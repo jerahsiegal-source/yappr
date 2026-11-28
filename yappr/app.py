@@ -133,15 +133,20 @@ class App:
         if not self.store.onboarded():
             self.root.after(600, lambda: self.open_window("welcome"))  # first run: say hello
         self.updater.start()
-        self.root.after(3000, self._started)
+        self.root.after(3000, lambda: threading.Thread(target=self._started, name="update-result", daemon=True).start())
         log.info("Yappr started")
 
     def _started(self) -> None:
         """A few seconds after startup: tell the update helper this version runs, and say how an update went."""
         root = updater.install_root()
         try:
-            updater.mark_healthy(self.data, root)
+            started_by_helper = updater.mark_healthy(self.data, root)
             r = updater.take_last_result(self.data, root)
+            for _ in range(60 if started_by_helper else 0):  # the helper writes the outcome once it sees us running
+                if r is not None:
+                    break
+                time.sleep(0.5)
+                r = updater.take_last_result(self.data, root)
         except Exception:
             log.exception("update state")
             return

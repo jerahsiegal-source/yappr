@@ -241,13 +241,15 @@ def take_last_result(data: Path, root: Path) -> dict | None:
         return None
 
 
-def mark_healthy(data: Path, root: Path) -> None:
-    """Tell the update helper that the version it started is up and running."""
-    nonce = os.environ.get("YAPPR_UPDATE_NONCE")
-    if nonce:
-        st = state_dir(data, root)
-        st.mkdir(parents=True, exist_ok=True)
-        (st / f"healthy-{nonce}").write_text("ok", encoding="utf-8")
+def mark_healthy(data: Path, root: Path) -> bool:
+    """Tell the update helper that the version it started is up and running. True if a helper started us."""
+    nonce = os.environ.pop("YAPPR_UPDATE_NONCE", None)  # popped: the window and later helpers mustn't reuse it
+    if not nonce:
+        return False
+    st = state_dir(data, root)
+    st.mkdir(parents=True, exist_ok=True)
+    (st / f"healthy-{nonce}").write_text("ok", encoding="utf-8")
+    return True
 
 
 class Updater:
