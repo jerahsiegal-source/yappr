@@ -179,12 +179,12 @@ def test_a_version_that_failed_is_not_tried_again(world):
 
 
 # ---------------------------------------------------------------- the helper
-def run_helper(world, new, branch="main", python=None):
+def run_helper(world, new, branch="main", python=None, old=None, mutex=""):
     st = updater.state_dir(world.data, world.inst)
     st.mkdir(parents=True, exist_ok=True)
-    plan = {"root": str(world.inst), "state_dir": str(st), "old": git(world.inst, "rev-parse", "HEAD"), "new": new,
+    plan = {"root": str(world.inst), "state_dir": str(st), "old": old or git(world.inst, "rev-parse", "HEAD"), "new": new,
             "branch": branch, "label": "next", "notes": "n", "python": python or sys.executable,
-            "pythonw": sys.executable, "wait_pid": 0}
+            "pythonw": sys.executable, "wait_pid": 0, "mutex": mutex}
     h = update_helper.Helper(plan)
     rc = h.run_update()
     h.logf.close()
@@ -254,10 +254,11 @@ def test_helper_never_touches_a_folder_edited_after_the_check(world, helper_env)
     c2 = commit(world.up, {"yappr/mode.txt": "new\n"}, "new version")
     git(world.inst, "fetch", "-q", "origin")
     (world.inst / "pyproject.toml").write_text("deps = my edit\n")
-    rc, result, ran, _ = run_helper(world, c2)
-    assert rc == 2 and "local edits" in result["reason"]
+    rc, result, ran, st = run_helper(world, c2)
+    assert rc == 1 and "local edits" in result["reason"] and result["skipped"]
     assert (world.inst / "pyproject.toml").read_text() == "deps = my edit\n"
     assert git(world.inst, "rev-parse", "HEAD") == world.c1 and ran == ["good"]
+    assert not (st / "bad-versions.json").exists()  # a good release: tried again once the edit is gone
 
 
 def test_helper_moves_a_detached_release_checkout(world, helper_env):
@@ -383,3 +384,38 @@ def test_tray_has_check_for_updates_now(monkeypatch):
     assert "Check for updates now" in items
     items["Check for updates now"](None)
     assert calls == ["check"]
+
+
+def test_helper_never_undoes_a_commit_made_after_the_check(world, helper_env):
+    c2 = commit(world.up, {"yappr/mode.txt": "new\n"}, "new version")
+    git(world.inst, "fetch", "-q", "origin")
+    planned = git(world.inst, "rev-parse", "HEAD")
+    mine = commit(world.inst, {"mine.txt": "my work"}, "my own work")  # between the check and the install
+    rc, result, ran, st = run_helper(world, c2, old=planned)
+    assert rc == 1 and result["skipped"] and "changed since" in result["reason"]
+    assert git(world.inst, "rev-parse", "HEAD") == mine and (world.inst / "mine.txt").exists()
+    assert not (st / "bad-versions.json").exists()
+
+
+def test_helper_leaves_a_yappr_started_meanwhile_running(world, helper_env):
+    import ctypes
+    import uuid
+
+    name = "Local\\yappr-test-" + uuid.uuid4().hex
+    k32 = ctypes.WinDLL("kernel32")
+    k32.CreateMutexW.restype = ctypes.c_void_p
+    h = k32.CreateMutexW(None, False, name)  # stands in for a Yappr started from the Start Menu mid-update
+    try:
+        c2 = commit(world.up, {"yappr/mode.txt": "new\n"}, "new version")
+        git(world.inst, "fetch", "-q", "origin")
+        rc, result, ran, st = run_helper(world, c2, mutex=name)
+    finally:
+        k32.CloseHandle(ctypes.c_void_p(h))
+    assert rc == 0 and result["ok"] and git(world.inst, "rev-parse", "HEAD") == c2
+    assert ran == [] and not (st / "bad-versions.json").exists()  # no second copy, no rollback
+
+
+def test_version_numbers_compare_by_leading_digits():
+    assert updater.version_tuple("v0.4.10-beta2") == (0, 4, 10)
+    assert updater.version_tuple("0.5rc1") == (0, 5)
+    assert updater.version_tuple("v1.2.3") > updater.version_tuple("1.2")

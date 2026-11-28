@@ -45,16 +45,21 @@ def setup_logging(data_dir: Path) -> None:
         root.addHandler(logging.StreamHandler())
 
 
-def single_instance() -> bool:
-    k32 = ctypes.WinDLL("kernel32", use_last_error=True)
-    k32.CreateMutexW.restype = ctypes.c_void_p
+def instance_name() -> str:
+    """The single-instance lock. Also handed to the update helper, so it can tell a Yappr is running."""
     name = "Local\\YapprDictation"
     custom = getenv("YAPPR_DATA_DIR")  # tests and scripts with their own data folder run alongside the real app
     if custom:
         import hashlib
 
         name += "-" + hashlib.sha1(str(Path(custom).resolve()).lower().encode()).hexdigest()[:10]
-    single_instance._h = k32.CreateMutexW(None, False, name)
+    return name
+
+
+def single_instance() -> bool:
+    k32 = ctypes.WinDLL("kernel32", use_last_error=True)
+    k32.CreateMutexW.restype = ctypes.c_void_p
+    single_instance._h = k32.CreateMutexW(None, False, instance_name())
     return ctypes.get_last_error() != 183  # ERROR_ALREADY_EXISTS
 
 
@@ -158,6 +163,8 @@ class App:
             return
         if r and r.get("ok"):
             self.notify(f"Yappr updated to {r.get('label', 'the latest version')}", r.get("notes") or "Enjoy!")
+        elif r and r.get("skipped"):
+            log.info("update to %s not installed: %s", r.get("label"), r.get("reason"))
         elif r:
             log.warning("update to %s failed: %s", r.get("label"), r.get("reason"))
             self.notify(f"Yappr couldn't update to {r.get('label', 'the new version')}",
@@ -191,7 +198,8 @@ class App:
     # ------------------------------------------------------------ updates
     def busy(self) -> bool:
         """Dictating, pasting, reading aloud or taking meeting notes."""
-        self.finishing = [m for m in self.finishing if not m.wait(0)]
+        with self.meeting_lock:
+            self.finishing = [m for m in self.finishing if not m.wait(0)]
         return (self.recording or self.pending > 0 or self.meeting is not None or self.meeting_busy
                 or bool(self.finishing) or self.reader.active)
 
@@ -455,13 +463,13 @@ class App:
                 if action == "start":
                     return
                 m, self.meeting = self.meeting, None
+                self.finishing = [f for f in self.finishing if not f.wait(0)] + [m]  # notes still to write
                 stopping = True
             else:
                 stopping = False
             self.meeting_busy = True
         try:
             if stopping:
-                self.finishing = [f for f in self.finishing if not f.wait(0)] + [m]
                 m.stop()
                 if not self.recording:
                     self.bar.set_state("idle")

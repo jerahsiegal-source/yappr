@@ -33,6 +33,23 @@ class Step(Exception):
     """A step failed; the message says which, in words for the log and the tray message."""
 
 
+class NotNow(Exception):
+    """The folder isn't as planned (changed or edited since the check): leave it exactly as it is."""
+
+
+def mutex_held(name: str) -> bool:
+    """Is a Yappr already running (someone started it while the update ran)?"""
+    if not name:
+        return False
+    k32 = ctypes.WinDLL("kernel32", use_last_error=True)
+    k32.OpenMutexW.restype = ctypes.c_void_p
+    h = k32.OpenMutexW(0x00100000, False, name)  # SYNCHRONIZE
+    if h:
+        k32.CloseHandle(ctypes.c_void_p(h))
+        return True
+    return False
+
+
 class Helper:
     def __init__(self, plan: dict):
         self.p = plan
@@ -117,7 +134,15 @@ class Helper:
     def selfcheck(self) -> None:
         self.run([self.p["python"], "-m", "yappr", "--selfcheck"], 300, "The new version's self-check")
 
+    def already_running(self) -> bool:
+        if mutex_held(self.p.get("mutex", "")):
+            self.log("Yappr was started by someone else meanwhile; leaving it running")
+            return True
+        return False
+
     def launch_and_wait(self) -> None:
+        if self.already_running():
+            return
         nonce = uuid.uuid4().hex
         marker = self.state / f"healthy-{nonce}"
         env = dict(os.environ, YAPPR_UPDATE_NONCE=nonce)
@@ -130,6 +155,8 @@ class Helper:
                 marker.unlink(missing_ok=True)
                 return
             if proc.poll() is not None:
+                if self.already_running():  # it stepped aside for a Yappr started meanwhile
+                    return
                 raise Step("Yappr closed right after starting")
             time.sleep(0.5)
         # the venv's pythonw is a launcher with the real Yappr as its child: end both
@@ -163,8 +190,16 @@ class Helper:
             return 1
         try:
             if self.head() != old:
-                raise Step("the folder changed since the update was planned")
+                raise NotNow("the folder changed since the update was planned")
+            if not self.clean():
+                raise NotNow("the folder has local edits")
+        except (NotNow, Step) as e:
+            return self.leave_alone(old, new, label, str(e))
+        try:
             self.switch(new)
+        except Exception as e:  # nothing moved, or git refused (e.g. an untracked file in the way)
+            return self.leave_alone(old, new, label, str(e) if isinstance(e, Step) else repr(e))
+        try:
             if self.deps_changed(old, new):
                 self.install_deps()
             self.selfcheck()
@@ -177,15 +212,29 @@ class Helper:
         self.log("update done")
         return 0
 
+    def leave_alone(self, old: str, new: str, label: str, reason: str) -> int:
+        """Not installed, and nothing in the folder was changed. Not a bad version: try again next time."""
+        self.log(f"not updating: {reason}; folder left as it is")
+        self.write_result(ok=False, old=old, new=new, label=label, reason=reason, skipped=True)
+        try:
+            self.launch_and_wait()
+        except Exception as e:
+            self.log(f"Yappr did not start again: {e}")
+        return 1
+
     def roll_back(self, old: str, new: str, label: str, reason: str) -> int:
+        """The new version itself failed (dependencies, self-check or start): go back to `old`."""
         self.remember_bad(new)
         back = False
         try:
-            moved = self.head() != old
-            self.switch(old)
-            back = True
-            if moved and self.deps_changed(old, new):
-                self.install_deps()
+            here = self.head()
+            if here == new:  # only ever undo our own move, never anything else
+                self.switch(old)
+                if self.deps_changed(old, new):
+                    self.install_deps()
+                back = True
+            else:
+                self.log(f"not going back: the folder is on {here[:10]}, not the new version")
         except Exception as e:
             self.log(f"could not go back: {e}")
         self.write_result(ok=False, old=old, new=new, label=label, reason=reason, rolled_back=back)

@@ -23,6 +23,7 @@ from __future__ import annotations
 import json
 import logging
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -91,8 +92,8 @@ def state_dir(data: Path, root: Path) -> Path:
 def version_tuple(v: str) -> tuple:
     out = []
     for part in v.lstrip("vV").split("."):
-        digits = "".join(ch for ch in part if ch.isdigit())
-        out.append(int(digits) if digits else 0)
+        m = re.match(r"\d+", part)  # "10-beta2" -> 10
+        out.append(int(m.group()) if m else 0)
     return tuple(out)
 
 
@@ -223,11 +224,17 @@ def start_helper(root: Path, data: Path, found: Check, head: str) -> None:
     pyw = exe.with_name("pythonw.exe") if exe.with_name("pythonw.exe").exists() else exe
     plan = {"root": str(root), "state_dir": str(st), "old": head, "new": found.target, "branch": found.branch,
             "label": found.label, "notes": found.notes, "python": str(py), "pythonw": str(pyw),
-            "wait_pid": os.getpid()}
+            "wait_pid": os.getpid(), "mutex": _instance_name()}
     (st / "plan.json").write_text(json.dumps(plan, indent=2), encoding="utf-8")
     subprocess.Popen([str(pyw), "-I", str(helper), str(st / "plan.json")], cwd=str(st),
                      stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
                      creationflags=DETACHED)
+
+
+def _instance_name() -> str:
+    from .app import instance_name
+
+    return instance_name()
 
 
 def take_last_result(data: Path, root: Path) -> dict | None:
@@ -276,7 +283,11 @@ class Updater:
         threading.Thread(target=self._check, args=(True,), name="update-check", daemon=True).start()
 
     def _loop(self) -> None:
-        time.sleep(FIRST_CHECK_S)
+        for name in ("YAPPR_UPDATE_URL", "YAPPR_UPDATE_RELEASES_URL"):
+            if getenv(name):
+                log.warning("updates come from %s=%s, not GitHub", name, getenv(name))
+        self._wake.wait(FIRST_CHECK_S)  # a Check now in the first minutes isn't held up by this wait
+        self._wake.clear()
         last = 0.0
         while True:
             if self.app.store.settings.auto_update and time.monotonic() - last >= CHECK_EVERY_S:
