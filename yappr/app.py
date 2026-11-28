@@ -224,6 +224,7 @@ class App:
 
     def notify(self, title: str, text: str = "") -> None:
         """A Windows notification from the tray icon (or a toast on the bar without one)."""
+        log.info("notify: %s | %s", title, text)
         try:
             if self.tray is not None:
                 self.tray.notify(text or title, title)
