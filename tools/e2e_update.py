@@ -57,7 +57,7 @@ def main():
         s = data / "settings.json"
         if not s.exists():  # AI goes to tools/fake_llm.py on port 8765: the test copy never uses the owner's key
             s.write_text(json.dumps({"llm_provider": "openai", "llm_base_url": "http://127.0.0.1:8765/v1",
-                                     "llm_model": "fake"}))
+                                     "llm_model": "fake", "meetings_dir": str(data.parent / "meetings")}))
         if len(args) > 3:
             (install / ".yappr-update").write_text(args[3])
         subprocess.Popen([str(install / ".venv" / "Scripts" / "pythonw.exe"), "-m", "yappr"], cwd=str(install),
