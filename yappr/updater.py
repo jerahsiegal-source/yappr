@@ -171,8 +171,8 @@ def check(root: Path, data: Path, channel: str | None = "") -> Check:
         if rel is None:
             return Check("up-to-date", current, reason="no releases yet")
         tag = rel["tag_name"]
-        g.out("fetch", "--quiet", "--no-tags", url, f"+refs/tags/{tag}:refs/yappr-update/tags/{tag}", timeout=180)
-        target = g.out("rev-parse", f"refs/yappr-update/tags/{tag}^{{commit}}")
+        g.out("fetch", "--quiet", "--no-tags", url, f"refs/tags/{tag}:refs/tags/{tag}", timeout=180)
+        target = g.out("rev-parse", f"refs/tags/{tag}^{{commit}}")
         label = tag.lstrip("v")
         notes = short_notes(rel.get("body", ""))
     if target == head or g.ok("merge-base", "--is-ancestor", target, head):
