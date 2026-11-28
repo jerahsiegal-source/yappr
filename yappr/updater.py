@@ -107,6 +107,7 @@ class Check:
     reason: str = ""  # why it is notify-only, or what went wrong
     branch: str = ""  # the branch being moved forward ("" = a detached checkout)
     link: str = RELEASES_PAGE
+    head: str = ""  # the commit the copy was on at the check: the install only goes ahead if it still is
 
 
 class Git:
@@ -183,7 +184,7 @@ def check(root: Path, data: Path, channel: str | None = "") -> Check:
     if channel == "main" and not notes:
         subjects = g.out("log", "--no-merges", "--format=%s", "-n", "3", f"{head}..{target}").splitlines()
         notes = short_notes("\n".join(subjects))
-    found = Check("notify", current, target, label, notes)
+    found = Check("notify", current, target, label, notes, head=head)
     branch = g.run("symbolic-ref", "-q", "--short", "HEAD").stdout.strip()
     if channel is None:
         found.reason = "this copy isn't set up for automatic updates (run install.ps1 once)"
@@ -213,8 +214,11 @@ def _bad_versions(data: Path, root: Path) -> list[str]:
         return []
 
 
-def start_helper(root: Path, data: Path, found: Check, head: str) -> None:
-    """Hand the update to a copy of update_helper.py, which waits for this process to exit."""
+def start_helper(root: Path, data: Path, found: Check) -> None:
+    """Hand the update to a copy of update_helper.py, which waits for this process to exit.
+
+    The plan carries the commit and branch the check saw, so if anything was committed or switched since
+    (an update can wait hours for Yappr to be idle), the helper leaves the folder alone."""
     st = state_dir(data, root)
     st.mkdir(parents=True, exist_ok=True)
     helper = st / "helper.py"
@@ -222,7 +226,7 @@ def start_helper(root: Path, data: Path, found: Check, head: str) -> None:
     exe = Path(sys.executable)
     py = exe.with_name("python.exe") if exe.with_name("python.exe").exists() else exe
     pyw = exe.with_name("pythonw.exe") if exe.with_name("pythonw.exe").exists() else exe
-    plan = {"root": str(root), "state_dir": str(st), "old": head, "new": found.target, "branch": found.branch,
+    plan = {"root": str(root), "state_dir": str(st), "old": found.head, "new": found.target, "branch": found.branch,
             "label": found.label, "notes": found.notes, "python": str(py), "pythonw": str(pyw),
             "wait_pid": os.getpid(), "mutex": _instance_name()}
     (st / "plan.json").write_text(json.dumps(plan, indent=2), encoding="utf-8")
@@ -338,14 +342,10 @@ class Updater:
         if not self.manual and not self.app.store.settings.auto_update:
             self.pending = None
             return
-        try:
-            head = Git(self.root).out("rev-parse", "HEAD")
-        except Exception:
-            return
         if not self.app.begin_update():
             return  # got busy at the last moment; try again on the next poll
         try:
-            start_helper(self.root, self.app.data, found, head)
+            start_helper(self.root, self.app.data, found)
             log.info("updating to %s (%s)", found.label, found.target[:10])
         except Exception:
             log.exception("could not start the update")

@@ -397,6 +397,53 @@ def test_helper_never_undoes_a_commit_made_after_the_check(world, helper_env):
     assert not (st / "bad-versions.json").exists()
 
 
+def _plan_like_the_app(world, found, monkeypatch):
+    """The plan the app hands the helper (updater.start_helper), without starting it."""
+    with monkeypatch.context() as m:  # subprocess is shared: only stub it while the plan is written
+        m.setattr(updater.subprocess, "Popen", lambda *a, **k: None)
+        m.setattr(updater, "_instance_name", lambda: "")
+        updater.start_helper(world.inst, world.data, found)
+    return json.loads((updater.state_dir(world.data, world.inst) / "plan.json").read_text())
+
+
+@pytest.mark.parametrize("change", ["commit", "branch"])
+def test_a_commit_or_branch_switch_after_the_check_is_left_alone(world, helper_env, monkeypatch, change):
+    world.channel("main")
+    c2 = commit(world.up, {"yappr/mode.txt": "new\n"}, "new version")
+    found = updater.check(world.inst, world.data)
+    assert found.status == "update" and found.head == world.c1
+    if change == "commit":  # the update waits for Yappr to be idle; meanwhile the owner commits
+        mine = commit(world.inst, {"mine.txt": "my work"}, "my own work")
+    else:
+        git(world.inst, "switch", "-q", "-c", "my-feature")
+        mine = world.c1
+    plan = _plan_like_the_app(world, found, monkeypatch)
+    rc, result, ran, st = run_helper(world, c2, old=plan["old"], branch=plan["branch"])
+    assert rc == 1 and result["skipped"]
+    assert git(world.inst, "rev-parse", "HEAD") == mine  # nothing moved, nothing dropped
+    if change == "branch":
+        assert git(world.inst, "symbolic-ref", "--short", "HEAD") == "my-feature"
+        assert git(world.inst, "rev-parse", "main") == world.c1
+    assert not (st / "bad-versions.json").exists()
+
+
+def test_going_forward_is_only_ever_a_fast_forward(world, helper_env):
+    other = commit(world.up, {"a.txt": "x"}, "elsewhere")
+    git(world.inst, "fetch", "-q", "origin")
+    git(world.up, "reset", "-q", "--hard", world.c1)
+    mine = commit(world.inst, {"mine.txt": "my work"}, "my own work")  # main has a commit the target lacks
+    rc, result, ran, st = run_helper(world, other)
+    assert rc == 1 and result["skipped"]
+    assert git(world.inst, "rev-parse", "HEAD") == mine
+
+
+def test_the_real_selfcheck_loads_every_module():
+    root = Path(__file__).resolve().parents[1]
+    r = subprocess.run([sys.executable, "-m", "yappr", "--selfcheck"], cwd=str(root), capture_output=True,
+                       text=True, timeout=300)
+    assert r.returncode == 0 and "selfcheck ok" in r.stdout, r.stderr[-2000:]
+
+
 def test_helper_leaves_a_yappr_started_meanwhile_running(world, helper_env):
     import ctypes
     import uuid

@@ -647,10 +647,11 @@ def focus_process_window(pid: int) -> None:
 def selfcheck() -> int:
     """`python -m yappr --selfcheck`: can this version load? Run by the update helper before switching over."""
     import importlib
+    import pkgutil
 
-    for m in ("api", "audio", "calendar_watch", "cleanup", "config", "google_auth", "hotkey_host", "hotkeys", "llm",
-              "meeting", "paste", "settings_ui", "speech_text", "storage", "stt", "tts", "ui", "updater", "window"):
-        importlib.import_module(f"yappr.{m}")
+    for m in pkgutil.iter_modules([str(Path(__file__).parent)]):  # every module, so a new or renamed one is covered
+        if m.name != "__main__":
+            importlib.import_module(f"yappr.{m.name}")
     print("selfcheck ok")
     return 0
 

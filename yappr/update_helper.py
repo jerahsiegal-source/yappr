@@ -85,6 +85,12 @@ class Helper:
     def clean(self) -> bool:
         return self.git("status", "--porcelain", "--untracked-files=no") == ""
 
+    def branch(self) -> str:
+        """The branch checked out, or "" for a detached checkout."""
+        r = subprocess.run(["git", "-C", str(self.root), "symbolic-ref", "-q", "--short", "HEAD"],
+                           capture_output=True, text=True, creationflags=NO_WINDOW)
+        return r.stdout.strip() if r.returncode == 0 else ""
+
     # ------------------------------------------------------------ steps
     def wait_for_app_exit(self) -> None:
         pid = int(self.p.get("wait_pid") or 0)
@@ -101,21 +107,20 @@ class Helper:
         finally:
             k32.CloseHandle(ctypes.c_void_p(h))
 
-    def switch(self, target: str) -> None:
-        """Move the folder to `target`: fast-forward the branch, or move a detached checkout."""
+    def switch(self, target: str, back: bool = False) -> None:
+        """Move the folder to `target`: fast-forward the branch, or move a detached checkout.
+
+        Going forward is only ever a fast-forward, so no commit can be dropped. Only the undo of our own
+        move (`back`) uses `reset --keep`, which refuses rather than overwrite anything changed in between."""
         if self.head() == target:
             return
         if not self.clean():
             raise Step("the folder has local edits")
         if self.p.get("branch"):
-            # forward only (`merge --ff-only`); going back to the old commit uses `reset --keep`,
-            # which refuses rather than overwrite anything that changed in between
-            fwd = subprocess.run(["git", "-C", str(self.root), "merge-base", "--is-ancestor", self.head(), target],
-                                 capture_output=True, creationflags=NO_WINDOW).returncode == 0
-            if fwd:
-                self.git("merge", "--ff-only", "--quiet", target, what="Getting the new code")
-            else:
+            if back:
                 self.git("reset", "--keep", "--quiet", target, what="Going back to the old code")
+            else:
+                self.git("merge", "--ff-only", "--quiet", target, what="Getting the new code")
         else:
             self.git("checkout", "--quiet", "--detach", target, what="Getting the new code")
         if self.head() != target:
@@ -193,6 +198,8 @@ class Helper:
         try:
             if self.head() != old:
                 raise NotNow("the folder changed since the update was planned")
+            if self.branch() != (self.p.get("branch") or ""):
+                raise NotNow("the folder is on another branch than when the update was planned")
             if not self.clean():
                 raise NotNow("the folder has local edits")
         except (NotNow, Step) as e:
@@ -238,7 +245,7 @@ class Helper:
         try:
             here = self.head()
             if here == new:  # only ever undo our own move, never anything else
-                self.switch(old)
+                self.switch(old, back=True)
                 if self.deps_changed(old, new):
                     self.install_deps()
                 back = True
