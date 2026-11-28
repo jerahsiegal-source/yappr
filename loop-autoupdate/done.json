@@ -1,0 +1,92 @@
+[
+ {
+  "id": "D1",
+  "item": "**Owner's daily copy:** a separate daily-use install that follows `main`, with the Start Menu shortcut pointing at it. Settings, history, AI key and meeting notes are unchanged.",
+  "check": "merge a harmless change to main; the running app updates on its own and shows the tray message.",
+  "kind": "user-facing",
+  "status": "pending",
+  "attempts": 0,
+  "evidence": ""
+ },
+ {
+  "id": "D2",
+  "item": "**Users follow releases:** normal installs update only to tagged releases, never to raw main.",
+  "check": "an end-to-end run against a test repo. A new commit on main is ignored, a new tag installs.",
+  "kind": "user-facing",
+  "status": "pass",
+  "attempts": 1,
+  "evidence": "E2E on a test install (own venv, local repo as GitHub, file as releases API). releases channel: main moved to 57ba3d5, copy stayed on cb7a01d through 2 checks ('up-to-date no releases yet'); release v0.2.0 published -> 'updating to 0.2.0' 11:47:14, 'notify: Yappr updated to 0.2.0 | Updates install themselves; Clearer read-aloud pauses' 11:47:23. v0.2.1 -> HEAD v0.2.1 on main. Unit: test_releases_channel_ignores_main_until_a_release, test_a_folder_ahead_of_the_release_is_up_to_date."
+ },
+ {
+  "id": "D3",
+  "item": "**Never mid-use:** an update never installs or restarts while Yappr is dictating, reading aloud or recording a meeting.",
+  "check": "start an update during each of the three; each one finishes first.",
+  "kind": "user-facing",
+  "status": "pending",
+  "attempts": 0,
+  "evidence": ""
+ },
+ {
+  "id": "D4",
+  "item": "**Dependencies follow:** when an update changes the dependencies, they're installed before the new version starts.",
+  "check": "an end-to-end run with a dependency change.",
+  "kind": "user-facing",
+  "status": "pending",
+  "attempts": 0,
+  "evidence": ""
+ },
+ {
+  "id": "D5",
+  "item": "**Bad update recovery:** if a new version fails to install or to start, Yappr goes back to the last working version on its own and says so.",
+  "check": "publish a deliberately broken test release; the app recovers to the old version and keeps working.",
+  "kind": "user-facing",
+  "status": "pending",
+  "attempts": 0,
+  "evidence": ""
+ },
+ {
+  "id": "D6",
+  "item": "**Hands off modified copies:** forks with changes, copies with local edits and zip downloads are never overwritten. They get a \"new version available\" message with a link instead. Forks without changes update normally.",
+  "check": "one test of each case; `git status` and file hashes are unchanged afterwards.",
+  "kind": "user-facing",
+  "status": "pending",
+  "attempts": 0,
+  "evidence": ""
+ },
+ {
+  "id": "D7",
+  "item": "**Controls:** a Settings switch turns automatic updates off. The tray has \"Check for updates now\", and the tray message says what changed.",
+  "check": "clicking through the real app, with screenshots.",
+  "kind": "user-facing",
+  "status": "pending",
+  "attempts": 0,
+  "evidence": ""
+ },
+ {
+  "id": "D8",
+  "item": "**Release safety:** a release can only go out after the full test suite passes on GitHub.",
+  "check": "a CI run that blocks a release with a failing test.",
+  "kind": "code",
+  "status": "pending",
+  "attempts": 0,
+  "evidence": ""
+ },
+ {
+  "id": "D9",
+  "item": "**Docs:** the README says how updates work, how to turn them off, and the one-time manual pull for people who installed before the updater existed. There's a short changelog.",
+  "check": "owner review.",
+  "kind": "judgment",
+  "status": "pending",
+  "attempts": 0,
+  "evidence": ""
+ },
+ {
+  "id": "D10",
+  "item": "**No regressions:** the full test suite passes, and the hotkeys, startup and data carry-over behave exactly as before.",
+  "check": "(see item)",
+  "kind": "regression",
+  "status": "pending",
+  "attempts": 0,
+  "evidence": ""
+ }
+]

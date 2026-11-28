@@ -3,8 +3,9 @@
 The window (yappr/window.py) runs in its own process, only while it is open, so the app itself stays
 small. Every read and write goes through `Api` in the app process, over a local named pipe
 (`serve`), so there is one owner of settings, keys and the dictionary. Nothing here touches the network
-except `test_connection`, which calls the AI service the user picked, exactly as Settings always did, and
-`google_connect`/`google_disconnect`, which talk to Google when the user clicks those buttons.
+except `test_connection`, which calls the AI service the user picked, exactly as Settings always did,
+`google_connect`/`google_disconnect`, which talk to Google when the user clicks those buttons, and
+`check_updates`, which asks GitHub for a newer version (yappr/updater.py).
 """
 from __future__ import annotations
 
@@ -359,6 +360,11 @@ class Api:
         Store.set_api_key((key or "").strip(), provider)
         self.app.reload_settings()
         return bool(key)
+
+    def check_updates(self) -> bool:
+        """Settings → Check now: the same as the tray's "Check for updates now" (the answer comes as a notification)."""
+        self.app.updater.check_now()
+        return True
 
     def reset_bar_position(self) -> bool:
         self.app.bar.post(self.app.bar.reset_position)  # saves through the bar's on_moved
