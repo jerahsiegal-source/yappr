@@ -142,11 +142,15 @@ class App:
         try:
             started_by_helper = updater.mark_healthy(self.data, root)
             r = updater.take_last_result(self.data, root)
-            for _ in range(60 if started_by_helper else 0):  # the helper writes the outcome once it sees us running
-                if r is not None:
-                    break
-                time.sleep(0.5)
-                r = updater.take_last_result(self.data, root)
+            if started_by_helper:  # the helper writes the outcome once it sees us running; skip any older one
+                head = updater.Git(root).out("rev-parse", "HEAD")
+                for _ in range(60):
+                    if r is not None and head == (r.get("new") if r.get("ok") else r.get("old")):
+                        break
+                    time.sleep(0.5)
+                    r = updater.take_last_result(self.data, root) or None
+                else:
+                    r = None
         except Exception:
             log.exception("update state")
             return
