@@ -37,6 +37,11 @@ Worktree: `Documents\Projects\yappr-autoupdate` (separate folder, so the owner's
 - Owner declined screen control for D7, so it was driven from inside the window; screenshots still needed.
 - Full suite 206 passed.
 
+- Review round 1 (CHANGES, 13 findings): fixed F1-F11 (F5 is part of the D1 gate), declined F12 (loop files ship on main like loop-cleanup/ui/video), F13 in handoff.
+- Review round 2 (CHANGES): install.ps1 broke without git (blocker), early-start mutex, @{u} message, part-way switch. All fixed; channel block checked under EAP=Stop on zip/detached/dev folders.
+- Review round 3: APPROVE. Full suite 210 passed. Branch fast-forwards onto origin/main 97b5e53.
+- Stopped at owner gates: D1, D8, D9; D7 blocked on screenshots.
+
 ## Found, not fixed
 - A rollback after a dependency upgrade reinstalls the old pyproject, but pip doesn't downgrade packages the new version upgraded (the old ranges usually still accept them). Rare; a full fix would need a lock file.
 - Copies that are notify-only get the message once per version per app run (so again after each restart). Fine for now; could be remembered on disk.

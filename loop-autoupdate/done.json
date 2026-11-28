@@ -6,7 +6,7 @@
   "kind": "user-facing",
   "status": "pending",
   "attempts": 0,
-  "evidence": ""
+  "evidence": "Gate: owner sets up the daily copy (see handoff). install.ps1 -Channel main and the main channel verified on a test install (updates ~9 s after publishing)."
  },
  {
   "id": "D2",
@@ -69,7 +69,7 @@
   "kind": "code",
   "status": "pending",
   "attempts": 0,
-  "evidence": ""
+  "evidence": "release.yml (tag on main, version + changelog check, Windows test suite, publish only after tests) and tests.yml written; release_check.py verified locally (match ok, mismatch rc=1, bad tag rc=1); YAML parses. Waiting for a push to see a real CI run block a release."
  },
  {
   "id": "D9",
@@ -78,7 +78,7 @@
   "kind": "judgment",
   "status": "pending",
   "attempts": 0,
-  "evidence": ""
+  "evidence": "README Updates + Releasing sections and CHANGELOG.md written; waiting for owner review."
  },
  {
   "id": "D10",
