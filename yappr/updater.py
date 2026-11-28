@@ -288,7 +288,8 @@ class Updater:
             self._wake.clear()
 
     def _check(self, manual: bool) -> None:
-        if not self.lock.acquire(blocking=False):
+        # a background check already running is skipped, but a click waits for it and then checks and answers
+        if not self.lock.acquire(blocking=manual, timeout=300 if manual else -1):
             return
         try:
             found = check(self.root, self.app.data, "" if manual or self.app.store.settings.auto_update else "off")

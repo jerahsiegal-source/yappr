@@ -37,6 +37,10 @@ STUB_MAIN = textwrap.dedent('''\
         sys.exit(1 if mode == "badcheck" else 0)
     if mode == "crash":
         sys.exit(3)
+    if mode == "hang":  # starts, but never says it's running
+        (pathlib.Path(os.environ["STUB_STATE"]) / "hang.pid").write_text(str(os.getpid()))
+        import time
+        time.sleep(600)
     st = pathlib.Path(os.environ["STUB_STATE"])
     with open(st / "ran.txt", "a") as f:
         f.write(mode + "\\n")
@@ -313,3 +317,42 @@ def test_once_an_update_begins_nothing_new_starts():
         assert a.meeting_busy  # a meeting start is refused while the update runs
     a.cancel_update()
     assert a.closing is False and a.meeting_busy is False
+
+
+class _App:
+    def __init__(self, data):
+        from types import SimpleNamespace
+
+        self.data = data
+        self.store = SimpleNamespace(settings=SimpleNamespace(auto_update=True))
+        self.notes = []
+
+    def notify(self, title, text=""):
+        self.notes.append(title)
+
+
+def test_check_now_answers_even_while_a_background_check_runs(world):
+    import threading
+
+    world.channel("main")
+    commit(world.up, {"a.txt": "x"}, "new")
+    app = _App(world.data)
+    u = updater.Updater(app, world.inst)
+    u.lock.acquire()  # a background check is under way
+    t = threading.Thread(target=u._check, args=(True,))
+    t.start()
+    t.join(0.5)
+    u.lock.release()
+    t.join(30)
+    assert app.notes and app.notes[-1].endswith("is ready") and u.pending is not None and u.manual
+
+
+def test_helper_ends_a_new_version_that_hangs_and_goes_back(world, helper_env, monkeypatch):
+    monkeypatch.setattr(update_helper, "HEALTHY_WAIT_S", 6)
+    c2 = commit(world.up, {"yappr/mode.txt": "hang\n"}, "hangs on start")
+    git(world.inst, "fetch", "-q", "origin")
+    rc, result, ran, st = run_helper(world, c2)
+    assert rc == 2 and "didn't finish starting" in result["reason"] and ran == ["good"]
+    pid = (st / "hang.pid").read_text()
+    alive = subprocess.run(["tasklist", "/FI", f"PID eq {pid}", "/NH"], capture_output=True, text=True).stdout
+    assert pid not in alive  # the hung process was ended, so it can't hold Yappr's single-instance lock

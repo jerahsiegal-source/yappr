@@ -31,9 +31,9 @@
   "item": "**Dependencies follow:** when an update changes the dependencies, they're installed before the new version starts.",
   "check": "an end-to-end run with a dependency change.",
   "kind": "user-facing",
-  "status": "pending",
-  "attempts": 0,
-  "evidence": ""
+  "status": "pass",
+  "attempts": 1,
+  "evidence": "Real test copy: release v0.3.1 adds tomli-w to pyproject.toml and imports it in yappr/__init__.py. Before: 'ModuleNotFoundError: No module named tomli_w' in the test venv. helper.log: '12:05:05 update 16a314ba7f -> fa7bcf5378 (0.3.1)', '12:05:08 installing dependencies', '12:05:22 update done'; pip show tomli_w 1.2.0; app notify 'Yappr updated to 0.3.1' (the running app imports tomli_w, so it only starts with it installed). Unit: test_helper_installs_dependencies_when_they_change, test_helper_skips_dependencies_when_they_did_not_change, test_helper_goes_back_when_dependencies_fail_to_install."
  },
  {
   "id": "D5",
