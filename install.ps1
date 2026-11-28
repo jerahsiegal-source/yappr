@@ -3,7 +3,12 @@
 #
 #   powershell -ExecutionPolicy Bypass -File install.ps1            # install + Start Menu shortcut, then start Yappr
 #   powershell -ExecutionPolicy Bypass -File install.ps1 -NoShortcut -NoStart
-param([switch]$NoShortcut, [switch]$NoStart)
+#   powershell -ExecutionPolicy Bypass -File install.ps1 -Channel main     # follow every change to main
+#
+# Updates: Yappr updates itself from GitHub (see yappr/updater.py). -Channel picks how, and is saved in
+# .yappr-update in this folder: "releases" (the default: each published release), "main" (every change
+# merged to main) or "off". Without -Channel, an existing choice is kept.
+param([switch]$NoShortcut, [switch]$NoStart, [ValidateSet("releases", "main", "off")][string]$Channel)
 $ErrorActionPreference = "Stop"
 $root = $PSScriptRoot
 
@@ -30,6 +35,10 @@ try { & $venvPy -m pip uninstall --quiet -y murmur-dictation 2>$null } catch {} 
 & $venvPy -m pip install --quiet -e "$root"
 if ($LASTEXITCODE -ne 0) { throw "Installing Yappr failed. The error above says why." }
 Ok "Yappr and its parts are installed"
+$channelFile = Join-Path $root ".yappr-update"
+if ($Channel) { Set-Content -Path $channelFile -Value $Channel -Encoding ascii }
+elseif (-not (Test-Path $channelFile)) { Set-Content -Path $channelFile -Value "releases" -Encoding ascii }
+Ok "Updates: $((Get-Content $channelFile -TotalCount 1).Trim())"
 
 Step 2 "Downloading the speech engine (one time, about 650 MB). It runs on this PC, so your voice never leaves it."
 & $venvPy -c "from yappr.stt import Transcriber; import numpy as np; t = Transcriber('nemo-parakeet-tdt-0.6b-v2', 'int8', 4, 0); t.ensure_loaded(); t.transcribe_segments(np.zeros(16000, np.float32)); print('models ready')"

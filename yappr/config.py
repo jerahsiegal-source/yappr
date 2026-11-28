@@ -161,6 +161,9 @@ class Settings:
     show_bar: bool = True
     bar_position: list = field(default_factory=list)  # [] = bottom centre; else [centre x, bottom y] as screen fractions
 
+    # Updates (yappr/updater.py): check GitHub every few hours and install when Yappr isn't in use
+    auto_update: bool = True
+
 
 class Store:
     """Thread-safe settings + dictionary persistence."""

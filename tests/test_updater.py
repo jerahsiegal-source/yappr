@@ -1,0 +1,266 @@
+"""Automatic updates: what the check decides for each kind of copy, and the helper's install and undo.
+
+These use real git repositories in a temp folder: `up` stands in for GitHub, and a JSON file stands in for
+GitHub's "latest release" lookup.
+"""
+import json
+import subprocess
+import sys
+import textwrap
+from pathlib import Path
+
+import pytest
+
+from yappr import update_helper, updater
+
+
+def git(cwd, *args):
+    r = subprocess.run(["git", "-C", str(cwd), *args], capture_output=True, text=True)
+    assert r.returncode == 0, r.stderr
+    return r.stdout.strip()
+
+
+def commit(repo, files: dict, msg: str) -> str:
+    for name, text in files.items():
+        p = Path(repo) / name
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_text(text, encoding="utf-8")
+    git(repo, "add", "-A")
+    git(repo, "-c", "user.name=t", "-c", "user.email=t@example.com", "commit", "-q", "-m", msg)
+    return git(repo, "rev-parse", "HEAD")
+
+
+STUB_MAIN = textwrap.dedent('''\
+    import os, sys, pathlib
+    mode = pathlib.Path(__file__).with_name("mode.txt").read_text().strip()
+    if "--selfcheck" in sys.argv:
+        sys.exit(1 if mode == "badcheck" else 0)
+    if mode == "crash":
+        sys.exit(3)
+    st = pathlib.Path(os.environ["STUB_STATE"])
+    with open(st / "ran.txt", "a") as f:
+        f.write(mode + "\\n")
+    (st / ("healthy-" + os.environ["YAPPR_UPDATE_NONCE"])).write_text("ok")
+''')
+
+
+@pytest.fixture
+def world(tmp_path, monkeypatch):
+    up = tmp_path / "up"
+    up.mkdir()
+    git(up, "init", "-q", "-b", "main")
+    c1 = commit(up, {"pyproject.toml": "deps = 1\n", "yappr/__init__.py": "", "yappr/__main__.py": STUB_MAIN,
+                     "yappr/mode.txt": "good\n"}, "first version")
+    inst = tmp_path / "install"
+    subprocess.run(["git", "clone", "-q", str(up), str(inst)], check=True)
+    rel = tmp_path / "latest.json"
+    monkeypatch.setenv("YAPPR_UPDATE_URL", str(up))
+    monkeypatch.setenv("YAPPR_UPDATE_RELEASES_URL", rel.as_uri())
+    data = tmp_path / "data"
+    data.mkdir()
+
+    class W:
+        pass
+
+    w = W()
+    w.up, w.inst, w.rel, w.data, w.c1, w.tmp = up, inst, rel, data, c1, tmp_path
+
+    def release(tag, body="- Faster cleanup\n- New voice"):
+        git(up, "tag", tag)
+        rel.write_text(json.dumps({"tag_name": tag, "body": body, "html_url": "https://example.invalid/r"}))
+
+    def channel(name):
+        (inst / ".yappr-update").write_text(name + "\n")
+
+    w.release, w.channel = release, channel
+    rel.write_text("{}")  # no release yet
+    return w
+
+
+def snapshot(folder: Path) -> dict:
+    return {str(p.relative_to(folder)): p.read_bytes() for p in folder.rglob("*")
+            if p.is_file() and ".git" not in p.relative_to(folder).parts}
+
+
+# ---------------------------------------------------------------- the check
+def test_main_channel_finds_each_change_on_main(world):
+    world.channel("main")
+    assert updater.check(world.inst, world.data).status == "up-to-date"
+    c2 = commit(world.up, {"a.txt": "x"}, "Read-aloud starts faster")
+    found = updater.check(world.inst, world.data)
+    assert (found.status, found.target, found.branch) == ("update", c2, "main")
+    assert found.label == f"main {c2[:7]}" and found.notes == "Read-aloud starts faster"
+    assert git(world.inst, "rev-parse", "HEAD") == world.c1  # checking never changes the copy
+
+
+def test_releases_channel_ignores_main_until_a_release(world):
+    world.channel("releases")
+    commit(world.up, {"a.txt": "x"}, "work in progress")
+    assert updater.check(world.inst, world.data).status == "up-to-date"  # main moved, but nothing released
+    world.release("v0.2.0")
+    found = updater.check(world.inst, world.data)
+    assert (found.status, found.label) == ("update", "0.2.0")
+    assert found.target == git(world.up, "rev-parse", "v0.2.0^{commit}")
+    assert found.notes == "Faster cleanup; New voice"
+
+
+def test_a_folder_ahead_of_the_release_is_up_to_date(world):
+    world.channel("releases")
+    world.release("v0.2.0")
+    commit(world.up, {"a.txt": "x"}, "after the release")
+    git(world.inst, "pull", "-q")
+    assert updater.check(world.inst, world.data).status == "up-to-date"  # never moves a copy backwards
+
+
+@pytest.mark.parametrize("change, reason", [
+    ("edit", "local edits"), ("commit", "changes of its own"), ("branch", "on the branch"), ("nofile", "isn't set up"),
+])
+def test_modified_copies_are_only_told(world, change, reason):
+    world.channel("main")
+    if change == "edit":
+        (world.inst / "pyproject.toml").write_text("deps = mine\n")
+    elif change == "commit":
+        commit(world.inst, {"mine.txt": "my change"}, "my own change")
+    elif change == "branch":
+        git(world.inst, "switch", "-q", "-c", "my-feature")
+    else:
+        (world.inst / ".yappr-update").unlink()
+        world.release("v0.2.0")
+    commit(world.up, {"a.txt": "x"}, "new upstream work")
+    if change == "nofile":
+        world.release("v0.3.0")
+    before, head = snapshot(world.inst), git(world.inst, "rev-parse", "HEAD")
+    found = updater.check(world.inst, world.data)
+    assert found.status == "notify" and reason in found.reason
+    assert snapshot(world.inst) == before and git(world.inst, "rev-parse", "HEAD") == head
+
+
+def test_a_fork_without_changes_updates_from_the_original(world, tmp_path):
+    fork = tmp_path / "fork.git"
+    subprocess.run(["git", "clone", "-q", "--bare", str(world.up), str(fork)], check=True)
+    mine = tmp_path / "fork-install"
+    subprocess.run(["git", "clone", "-q", str(fork), str(mine)], check=True)  # origin is the fork
+    (mine / ".yappr-update").write_text("main")
+    c2 = commit(world.up, {"a.txt": "x"}, "upstream change")  # the fork hasn't synced
+    found = updater.check(mine, world.data)
+    assert (found.status, found.target) == ("update", c2)
+
+
+def test_off_never_checks(world, monkeypatch):
+    world.channel("off")
+    monkeypatch.setenv("YAPPR_UPDATE_URL", str(world.tmp / "nowhere"))  # a fetch would fail
+    assert updater.check(world.inst, world.data).status == "off"
+
+
+def test_zip_download_gets_a_link(world, tmp_path):
+    folder = tmp_path / "zip"
+    folder.mkdir()
+    world.release("v9.0.0")
+    found = updater.check(folder, world.data)
+    assert (found.status, found.label, found.link) == ("notify", "9.0.0", "https://example.invalid/r")
+    assert "without git" in found.reason
+    world.rel.write_text(json.dumps({"tag_name": "v0.0.1"}))
+    assert updater.check(folder, world.data).status == "up-to-date"
+
+
+def test_a_version_that_failed_is_not_tried_again(world):
+    world.channel("main")
+    c2 = commit(world.up, {"a.txt": "x"}, "broken")
+    st = updater.state_dir(world.data, world.inst)
+    st.mkdir(parents=True)
+    (st / "bad-versions.json").write_text(json.dumps([c2]))
+    assert updater.check(world.inst, world.data).status == "up-to-date"
+    c3 = commit(world.up, {"a.txt": "y"}, "fixed")
+    assert updater.check(world.inst, world.data).target == c3
+
+
+# ---------------------------------------------------------------- the helper
+def run_helper(world, new, branch="main", python=None):
+    st = updater.state_dir(world.data, world.inst)
+    st.mkdir(parents=True, exist_ok=True)
+    plan = {"root": str(world.inst), "state_dir": str(st), "old": git(world.inst, "rev-parse", "HEAD"), "new": new,
+            "branch": branch, "label": "next", "notes": "n", "python": python or sys.executable,
+            "pythonw": sys.executable, "wait_pid": 0}
+    h = update_helper.Helper(plan)
+    rc = h.run_update()
+    h.logf.close()
+    result = json.loads((st / "last-update.json").read_text())
+    ran = (st / "ran.txt").read_text().split() if (st / "ran.txt").exists() else []
+    return rc, result, ran, st
+
+
+@pytest.fixture
+def helper_env(monkeypatch, world):
+    monkeypatch.setattr(update_helper, "HEALTHY_WAIT_S", 30)
+    monkeypatch.setenv("STUB_STATE", str(updater.state_dir(world.data, world.inst)))
+
+
+def test_helper_installs_and_starts_the_new_version(world, helper_env):
+    c2 = commit(world.up, {"yappr/mode.txt": "new\n"}, "new version")
+    git(world.inst, "fetch", "-q", "origin")
+    rc, result, ran, _ = run_helper(world, c2)
+    assert rc == 0 and result["ok"] and ran == ["new"]
+    assert git(world.inst, "rev-parse", "HEAD") == c2
+    assert git(world.inst, "symbolic-ref", "--short", "HEAD") == "main"  # still on main, fast-forwarded
+
+
+@pytest.mark.parametrize("mode, why", [("badcheck", "self-check"), ("crash", "closed right after starting")])
+def test_helper_goes_back_when_the_new_version_fails(world, helper_env, mode, why):
+    c2 = commit(world.up, {"yappr/mode.txt": mode + "\n"}, "broken version")
+    git(world.inst, "fetch", "-q", "origin")
+    rc, result, ran, st = run_helper(world, c2)
+    assert rc == 2 and not result["ok"] and result["rolled_back"] and why in result["reason"]
+    assert git(world.inst, "rev-parse", "HEAD") == world.c1
+    assert ran == ["good"]  # the old version is running again
+    assert json.loads((st / "bad-versions.json").read_text()) == [c2]
+
+
+def test_helper_installs_dependencies_when_they_change(world, helper_env, tmp_path):
+    calls = tmp_path / "pip-calls.txt"
+    fake = tmp_path / "fakepy.cmd"  # records pip calls; anything else goes to the real Python
+    fake.write_text(f'@echo off\r\nif "%2"=="pip" (echo %* >> "{calls}" & exit /b 0)\r\n"{sys.executable}" %*\r\n')
+    c2 = commit(world.up, {"pyproject.toml": "deps = 2\n", "yappr/mode.txt": "new\n"}, "needs a new library")
+    git(world.inst, "fetch", "-q", "origin")
+    rc, result, ran, _ = run_helper(world, c2, python=str(fake))
+    assert rc == 0 and ran == ["new"]
+    assert "pip install" in calls.read_text() and str(world.inst) in calls.read_text()
+
+
+def test_helper_skips_dependencies_when_they_did_not_change(world, helper_env, tmp_path):
+    calls = tmp_path / "pip-calls.txt"
+    fake = tmp_path / "fakepy.cmd"
+    fake.write_text(f'@echo off\r\nif "%2"=="pip" (echo %* >> "{calls}" & exit /b 0)\r\n"{sys.executable}" %*\r\n')
+    c2 = commit(world.up, {"yappr/mode.txt": "new\n"}, "code only")
+    git(world.inst, "fetch", "-q", "origin")
+    rc, _, _, _ = run_helper(world, c2, python=str(fake))
+    assert rc == 0 and not calls.exists()
+
+
+def test_helper_goes_back_when_dependencies_fail_to_install(world, helper_env, tmp_path):
+    fake = tmp_path / "fakepy.cmd"
+    fake.write_text(f'@echo off\r\nif "%2"=="pip" exit /b 1\r\n"{sys.executable}" %*\r\n')
+    c2 = commit(world.up, {"pyproject.toml": "deps = 2\n", "yappr/mode.txt": "new\n"}, "needs a new library")
+    git(world.inst, "fetch", "-q", "origin")
+    rc, result, ran, _ = run_helper(world, c2, python=str(fake))
+    assert rc == 2 and "Installing what the new version needs" in result["reason"]
+    assert git(world.inst, "rev-parse", "HEAD") == world.c1 and ran == ["good"]
+
+
+def test_helper_never_touches_a_folder_edited_after_the_check(world, helper_env):
+    c2 = commit(world.up, {"yappr/mode.txt": "new\n"}, "new version")
+    git(world.inst, "fetch", "-q", "origin")
+    (world.inst / "pyproject.toml").write_text("deps = my edit\n")
+    rc, result, ran, _ = run_helper(world, c2)
+    assert rc == 2 and "local edits" in result["reason"]
+    assert (world.inst / "pyproject.toml").read_text() == "deps = my edit\n"
+    assert git(world.inst, "rev-parse", "HEAD") == world.c1 and ran == ["good"]
+
+
+def test_helper_moves_a_detached_release_checkout(world, helper_env):
+    world.release("v0.1.0")
+    git(world.inst, "fetch", "-q", "--tags", "origin")
+    git(world.inst, "checkout", "-q", "--detach", "v0.1.0")
+    c2 = commit(world.up, {"yappr/mode.txt": "new\n"}, "next release")
+    git(world.inst, "fetch", "-q", "origin")
+    rc, _, ran, _ = run_helper(world, c2, branch="")
+    assert rc == 0 and ran == ["new"] and git(world.inst, "rev-parse", "HEAD") == c2

@@ -27,9 +27,20 @@ log = logging.getLogger(__name__)
 EDITABLE = {
     "llm_provider", "llm_base_url", "llm_model", "llm_summary_model", "price_in_per_m", "price_out_per_m",
     "use_llm_cleanup", "stt_idle_unload_min", "mic_device", "meetings_dir", "retention_days",
-    "calendar_ics_url", "calendar_prompt_min_before", "read_voice", "read_speed", "show_bar",
+    "calendar_ics_url", "calendar_prompt_min_before", "read_voice", "read_speed", "show_bar", "auto_update",
 }
 PIPE_PREFIX = r"\\.\pipe\yappr-window-"
+
+
+def app_version() -> str:
+    """The version shown in Settings: the release number, plus the commit when running from git."""
+    from . import __version__
+    from .updater import Git, install_root
+
+    try:
+        return Git(install_root()).out("describe", "--tags", "--always", timeout=5) or __version__
+    except Exception:
+        return __version__
 
 
 def _words(text: str) -> int:
@@ -126,6 +137,7 @@ class Api:
             "has_key": keys,
             "voices": VOICES,
             "start_with_windows": startup_enabled(),
+            "version": app_version(),
             "onboarded": self.store.onboarded(),
             "checklist_hidden": (self.store.root / ".checklist-hidden").exists(),
             "dictated_once": bool(storage.read_history(self.store.root, 1)),

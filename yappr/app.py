@@ -27,6 +27,7 @@ from .speech_text import clean_for_speech
 from .stt import Transcriber
 from .tts import Reader, Voice, clamp_speed
 from .ui import Bar, MeetingPrompt
+from . import updater
 
 log = logging.getLogger("yappr")
 ASSETS = Path(__file__).with_name("assets")
@@ -47,7 +48,13 @@ def setup_logging(data_dir: Path) -> None:
 def single_instance() -> bool:
     k32 = ctypes.WinDLL("kernel32", use_last_error=True)
     k32.CreateMutexW.restype = ctypes.c_void_p
-    single_instance._h = k32.CreateMutexW(None, False, "Local\\YapprDictation")
+    name = "Local\\YapprDictation"
+    custom = getenv("YAPPR_DATA_DIR")  # tests and scripts with their own data folder run alongside the real app
+    if custom:
+        import hashlib
+
+        name += "-" + hashlib.sha1(str(Path(custom).resolve()).lower().encode()).hexdigest()[:10]
+    single_instance._h = k32.CreateMutexW(None, False, name)
     return ctypes.get_last_error() != 183  # ERROR_ALREADY_EXISTS
 
 
@@ -81,6 +88,7 @@ class App:
         self.meeting = None
         self.meeting_lock = threading.Lock()
         self.meeting_busy = False  # a start/stop is in progress
+        self.finishing: list = []  # stopped meetings whose notes are still being written
         self.prompts: list = []
         self.google = GoogleAccount(self.data)  # read-only Google Calendar, once the user clicks Connect
         self.calendar = CalendarWatcher(lambda: self.store.settings.calendar_ics_url, self._calendar_prompt,
@@ -95,6 +103,9 @@ class App:
         self.window_proc = None  # the Yappr window (its own process, only while open)
         self.window_page = ""  # a page asked for (tray, bar) while the window was already open
         self.api_server = Server(Api(self))
+        self.closing = False  # stopping for an update: no new dictation, reading or meeting may start
+        self.last_input = time.monotonic()  # last hotkey, so updates wait until Yappr has been left alone
+        self.updater = updater.Updater(self)
 
     def _make_llm(self) -> LLMClient:
         s = self.store.settings
@@ -121,7 +132,26 @@ class App:
         self.root.after(3000, self.voice.preload_async)  # after startup, so it never slows it down
         if not self.store.onboarded():
             self.root.after(600, lambda: self.open_window("welcome"))  # first run: say hello
+        self.updater.start()
+        self.root.after(3000, self._started)
         log.info("Yappr started")
+
+    def _started(self) -> None:
+        """A few seconds after startup: tell the update helper this version runs, and say how an update went."""
+        root = updater.install_root()
+        try:
+            updater.mark_healthy(self.data, root)
+            r = updater.take_last_result(self.data, root)
+        except Exception:
+            log.exception("update state")
+            return
+        if r and r.get("ok"):
+            self.notify(f"Yappr updated to {r.get('label', 'the latest version')}", r.get("notes") or "Enjoy!")
+        elif r:
+            log.warning("update to %s failed: %s", r.get("label"), r.get("reason"))
+            self.notify(f"Yappr couldn't update to {r.get('label', 'the new version')}",
+                        "So it went back to the version you had, which is running now. It will try the next one."
+                        if r.get("rolled_back") else "Please run install.ps1 again to repair it.")
 
     def quit(self) -> None:
         def finish():
@@ -147,6 +177,61 @@ class App:
 
         threading.Thread(target=finish, name="quit", daemon=True).start()  # keep the UI responsive
 
+    # ------------------------------------------------------------ updates
+    def busy(self) -> bool:
+        """Dictating, pasting, reading aloud or taking meeting notes."""
+        self.finishing = [m for m in self.finishing if not m.wait(0)]
+        return (self.recording or self.pending > 0 or self.meeting is not None or self.meeting_busy
+                or bool(self.finishing) or self.reader.active)
+
+    def idle_for(self) -> float:
+        """Seconds since Yappr was last used (0 while its window is open)."""
+        p = self.window_proc
+        if p is not None and p.poll() is None:
+            return 0.0
+        return time.monotonic() - self.last_input
+
+    def begin_update(self) -> bool:
+        """Stop anything new from starting, unless something already did. False = busy, try later."""
+        with self.lock:
+            if self.recording or self.pending > 0:
+                return False
+            self.closing = True
+        with self.meeting_lock:
+            if self.meeting is not None or self.meeting_busy:
+                self.closing = False
+                return False
+            self.meeting_busy = True
+        if self.reader.active or not self.read_lock.acquire(blocking=False):
+            self.cancel_update()
+            return False
+        self.read_lock.release()
+        return True
+
+    def cancel_update(self) -> None:
+        with self.meeting_lock:
+            self.meeting_busy = False
+        self.closing = False
+
+    def finish_for_update(self) -> None:
+        """Close so the update helper can take over (it starts the new version)."""
+        self.bar.toast("Updating Yappr…", 10)
+        self.close_window()
+        self.hook.stop()
+        if self.tray is not None:
+            self.tray.stop()
+        self.bar.post(lambda: self.root.after(1500, self.root.destroy))  # long enough to see the toast
+
+    def notify(self, title: str, text: str = "") -> None:
+        """A Windows notification from the tray icon (or a toast on the bar without one)."""
+        try:
+            if self.tray is not None:
+                self.tray.notify(text or title, title)
+                return
+        except Exception:
+            log.exception("tray notification")
+        self.bar.toast(title, 4)
+
     def _housekeeping(self) -> None:
         from .meeting import recover_unfinished
 
@@ -167,6 +252,7 @@ class App:
     # ------------------------------------------------------------ hotkeys
     def on_hotkey(self, e: str) -> None:
         log.info("hotkey %s (recording=%s, pending=%d)", e, self.recording, self.pending)
+        self.last_input = time.monotonic()
         if e == "start":
             self._start_dictation()
         elif e == "handsfree":
@@ -200,6 +286,9 @@ class App:
             if self.reader.active:
                 tap_key(VK_MASK)  # X was swallowed: don't leave the app a bare Ctrl+Alt tap
                 self.reader.stop()
+                return
+            if self.closing:
+                tap_key(VK_MASK)
                 return
             if self.recording or self.meeting is not None:
                 tap_key(VK_MASK)
@@ -246,7 +335,7 @@ class App:
         # A new dictation may start while the previous one is still being cleaned up and pasted;
         # results are pasted in order by the single finish worker.
         with self.lock:
-            if self.recording:
+            if self.recording or self.closing:
                 return
             self.recording = True
             self.seg_futures = []
@@ -360,6 +449,7 @@ class App:
             self.meeting_busy = True
         try:
             if stopping:
+                self.finishing = [f for f in self.finishing if not f.wait(0)] + [m]
                 m.stop()
                 if not self.recording:
                     self.bar.set_state("idle")
@@ -453,6 +543,7 @@ class App:
             pystray.Menu.SEPARATOR,
             M("Meeting notes", lambda: self.bar.post(lambda: self.open_window("notes"))),
             M("Settings", lambda: self.bar.post(lambda: self.open_window("settings"))),
+            M("Check for updates now", lambda: self.updater.check_now()),
             pystray.Menu.SEPARATOR,
             M("Quit Yappr", lambda: self.bar.post(self.quit)),
         )
@@ -533,7 +624,20 @@ def focus_process_window(pid: int) -> None:
         user32.SetForegroundWindow(hwnd)
 
 
+def selfcheck() -> int:
+    """`python -m yappr --selfcheck`: can this version load? Run by the update helper before switching over."""
+    import importlib
+
+    for m in ("api", "audio", "calendar_watch", "cleanup", "config", "google_auth", "hotkey_host", "hotkeys", "llm",
+              "meeting", "paste", "settings_ui", "speech_text", "storage", "stt", "tts", "ui", "updater", "window"):
+        importlib.import_module(f"yappr.{m}")
+    print("selfcheck ok")
+    return 0
+
+
 def main() -> None:
+    if "--selfcheck" in sys.argv[1:]:
+        sys.exit(selfcheck())
     try:
         ctypes.windll.shcore.SetProcessDpiAwareness(2)
     except Exception:
