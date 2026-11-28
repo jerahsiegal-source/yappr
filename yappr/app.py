@@ -209,7 +209,7 @@ class App:
                 return False
             self.closing = True
         with self.meeting_lock:
-            if self.meeting is not None or self.meeting_busy:
+            if self.meeting is not None or self.meeting_busy or any(not m.wait(0) for m in self.finishing):
                 self.closing = False
                 return False
             self.meeting_busy = True

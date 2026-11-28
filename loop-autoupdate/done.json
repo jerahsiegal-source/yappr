@@ -22,9 +22,9 @@
   "item": "**Never mid-use:** an update never installs or restarts while Yappr is dictating, reading aloud or recording a meeting.",
   "check": "start an update during each of the three; each one finishes first.",
   "kind": "user-facing",
-  "status": "pending",
-  "attempts": 0,
-  "evidence": ""
+  "status": "pass",
+  "attempts": 1,
+  "evidence": "Real test copy (v0.2.x releases, window driven via test hook). Meeting: 'Yappr 0.2.5 is ready' 11:53:18 during recording, held through 3 checks, meeting stopped ~11:53:58, last chunk 11:54:00.27, summary.md written, 'updating to 0.2.5' 11:54:01.14. Read-aloud: ready 11:55:16.98, 'read finished' 11:55:24.01, 'updating to 0.2.6' 11:55:25.16. Dictation (hands-free 30 s, fake mic): ready 11:56:03.86 while recording, stop 11:56:27.94, pasted full text 11:56:29.20, 'updating to 0.2.7' 11:56:29.41. Unit: test_update_never_begins_while_yappr_is_in_use[5 states] (the notes case failed before the guard fix), test_once_an_update_begins_nothing_new_starts. Full suite 203 passed."
  },
  {
   "id": "D4",

@@ -264,3 +264,52 @@ def test_helper_moves_a_detached_release_checkout(world, helper_env):
     git(world.inst, "fetch", "-q", "origin")
     rc, _, ran, _ = run_helper(world, c2, branch="")
     assert rc == 0 and ran == ["new"] and git(world.inst, "rev-parse", "HEAD") == c2
+
+
+# ---------------------------------------------------------------- never mid-use
+class _Reader:
+    active = False
+
+
+def _bare_app():
+    import threading
+    from types import SimpleNamespace
+
+    from yappr import app as app_mod
+
+    a = object.__new__(app_mod.App)
+    a.lock, a.meeting_lock, a.read_lock = threading.Lock(), threading.Lock(), threading.Lock()
+    a.recording, a.pending, a.closing = False, 0, False
+    a.meeting, a.meeting_busy, a.finishing = None, False, []
+    a.reader = _Reader()
+    a.window_proc = None
+    a.store = SimpleNamespace(settings=SimpleNamespace(auto_update=True))
+    return a
+
+
+@pytest.mark.parametrize("state", ["recording", "pasting", "meeting", "notes", "reading"])
+def test_update_never_begins_while_yappr_is_in_use(state):
+    a = _bare_app()
+    if state == "recording":
+        a.recording = True
+    elif state == "pasting":
+        a.pending = 1
+    elif state == "meeting":
+        a.meeting = object()
+    elif state == "notes":  # stopped, but its notes are still being written
+        a.finishing = [type("M", (), {"wait": lambda self, t=None: False})()]
+    else:
+        a.reader.active = True
+    assert a.busy()
+    assert a.begin_update() is False and a.closing is False and a.meeting_busy is False
+
+
+def test_once_an_update_begins_nothing_new_starts():
+    a = _bare_app()
+    assert not a.busy() and a.begin_update() is True
+    a._start_dictation()  # a hotkey at the last moment
+    assert a.recording is False
+    with a.meeting_lock:
+        assert a.meeting_busy  # a meeting start is refused while the update runs
+    a.cancel_update()
+    assert a.closing is False and a.meeting_busy is False
