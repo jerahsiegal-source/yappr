@@ -40,18 +40,18 @@
   "item": "**Bad update recovery:** if a new version fails to install or to start, Yappr goes back to the last working version on its own and says so.",
   "check": "publish a deliberately broken test release; the app recovers to the old version and keeps working.",
   "kind": "user-facing",
-  "status": "pending",
-  "attempts": 0,
-  "evidence": ""
+  "status": "pass",
+  "attempts": 1,
+  "evidence": "Real test copy on v0.3.1. Release v0.4.0 (ui.py doesn't load): helper.log 'update failed: The new version's self-check failed; going back to fa7bcf5378' 12:05:48, 'old version running again' 12:05:54; notify 'Yappr couldn't update to 0.4.0 | So it went back to the version you had, which is running now. It will try the next one.'; window answered. Release v0.4.1 (crashes on startup after passing selfcheck): 'update failed: Yappr closed right after starting' 12:06:35, old running 12:06:41, HEAD back on v0.3.1. Next checks: 'up-to-date 0.4.1 didn't work here before; waiting for the next one'; bad-versions.json holds both. Good release v0.4.3 then installed 12:15:58 -> 'updated to 0.4.3' 12:16:06. Unit: test_helper_goes_back_when_the_new_version_fails[badcheck,crash], test_helper_ends_a_new_version_that_hangs_and_goes_back (hung process ended), test_helper_goes_back_when_dependencies_fail_to_install, test_a_version_that_failed_is_not_tried_again."
  },
  {
   "id": "D6",
   "item": "**Hands off modified copies:** forks with changes, copies with local edits and zip downloads are never overwritten. They get a \"new version available\" message with a link instead. Forks without changes update normally.",
   "check": "one test of each case; `git status` and file hashes are unchanged afterwards.",
   "kind": "user-facing",
-  "status": "pending",
-  "attempts": 0,
-  "evidence": ""
+  "status": "pass",
+  "attempts": 1,
+  "evidence": "Real copies, snapshot = sha256 over every file + git HEAD/status (loop-autoupdate/snap.py). Local edit (README.md modified): notify 'Yappr 0.4.4 is out | Not installed automatically: this copy has local edits. Get it at .../releases'; before/after files=213 sha256=337fab0acf88faa0 head=70ed6a7 status='M README.md' identical. Fork with its own commit: notify '0.4.5 is out | ... this copy has changes of its own'; before/after sha256=a76a23106b9b1f66 head=50f21ad identical. Zip download (git archive v0.4.3, run from its folder): notify '0.4.5 is out | ... downloaded without git. Get it at <release link>'; before/after sha256=11d1e4db9a0a23c6 identical. Fork without changes updates: test_a_fork_without_changes_updates_from_the_original (origin is the fork, update fetched from the original). Feature branch / no .yappr-update: test_modified_copies_are_only_told[branch,nofile]."
  },
  {
   "id": "D7",
