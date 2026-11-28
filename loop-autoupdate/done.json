@@ -85,8 +85,8 @@
   "item": "**No regressions:** the full test suite passes, and the hotkeys, startup and data carry-over behave exactly as before.",
   "check": "(see item)",
   "kind": "regression",
-  "status": "pending",
-  "attempts": 0,
-  "evidence": ""
+  "status": "pass",
+  "attempts": 1,
+  "evidence": "Full suite 206 passed (baseline 178, +28 new, 0 changed except the test app fixture gaining 'finishing'); selfcheck ok. Hotkeys: hands-free dictation on the test copy pasted the full 30 s text in 1.14 s (same path as before; the only additions are recording the last-hotkey time and refusing a new dictation while an update is stopping the app). Startup: nothing new runs at start except a 3 s-delayed thread that reads the update result file; the first network check is 120 s after start; the single-instance lock name is unchanged unless YAPPR_DATA_DIR is set. Data carry-over: migration code untouched, tests/test_migration.py passes. Settings/history/key/notes never touched by the helper (it only runs git in the install folder, pip in its venv)."
  }
 ]
