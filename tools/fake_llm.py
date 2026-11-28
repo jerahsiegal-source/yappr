@@ -34,8 +34,8 @@ class H(BaseHTTPRequestHandler):
         with open(log_path, "a", encoding="utf-8") as f:
             f.write(json.dumps(rec) + "\n")
         user = rec.get("user_text", "")
-        m = re.search(r"<dictation>(.*)</dictation>", user, re.S)
-        reply = m.group(1).strip() if m else "## Summary\n- (fake summary)\n## Next steps\n- [ ] (fake)"
+        m = re.search(r"<(dictation|transcript)>(.*)</\1>", user, re.S)
+        reply = m.group(2).strip() if m else "## Summary\n- (fake summary)\n## Next steps\n- [ ] (fake)"
         out = json.dumps({"choices": [{"message": {"role": "assistant", "content": reply}}],
                           "usage": {"prompt_tokens": len(user) // 4, "completion_tokens": len(reply) // 4}}).encode()
         self.send_response(200)

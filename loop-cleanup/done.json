@@ -60,7 +60,7 @@
   "kind": "code",
   "status": "pass",
   "attempts": 1,
-  "evidence": "Paired old/new speed on owner history (x3): short median 0.36->0.35 s, p90 0.87->0.85; long median 0.89->0.69, p90 1.28->1.24. Cost per call -31% (prompt cache)."
+  "evidence": "Paired old/new speed on owner history (x3): final code: short median 0.51->0.46 s, p90 1.03->0.66; long median 1.05->0.81, p90 1.65->1.39. Cost at real timing +5% (1-hour prompt cache; old ~$0.0087, new ~$0.0092 per 120 dictations), approved by owner 2026-11-28."
  },
  {
   "id": "D8",
