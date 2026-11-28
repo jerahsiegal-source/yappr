@@ -188,6 +188,8 @@ class Helper:
         except Step as e:
             self.log(f"stopped: {e}")  # the old app is still running; nothing was changed
             return 1
+        if self.already_running():  # started again before we got going: don't change code under it
+            return self.leave_alone(old, new, label, "Yappr was started again before the update")
         try:
             if self.head() != old:
                 raise NotNow("the folder changed since the update was planned")
@@ -197,8 +199,15 @@ class Helper:
             return self.leave_alone(old, new, label, str(e))
         try:
             self.switch(new)
-        except Exception as e:  # nothing moved, or git refused (e.g. an untracked file in the way)
-            return self.leave_alone(old, new, label, str(e) if isinstance(e, Step) else repr(e))
+        except Exception as e:  # git refused (e.g. an untracked file in the way), or moved part way
+            reason = str(e) if isinstance(e, Step) else repr(e)
+            try:
+                moved = self.head() == new
+            except Exception:
+                moved = True  # can't tell: treat it as moved, so the known-good version comes back
+            if moved:
+                return self.roll_back(old, new, label, reason)
+            return self.leave_alone(old, new, label, reason)
         try:
             if self.deps_changed(old, new):
                 self.install_deps()

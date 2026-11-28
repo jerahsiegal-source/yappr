@@ -37,7 +37,13 @@ try { & $venvPy -m pip uninstall --quiet -y murmur-dictation 2>$null } catch {} 
 # latest release installs that release's dependencies.
 $channelFile = Join-Path $root ".yappr-update"
 $firstTime = -not (Test-Path $channelFile)
+# git is only asked about a git clone (a zip download has no .git, and may have no git installed), and a git
+# message on stderr must not stop the install
+$isClone = (Test-Path (Join-Path $root ".git")) -and (Get-Command git -ErrorAction SilentlyContinue)
+$eap = $ErrorActionPreference
+$ErrorActionPreference = "Continue"
 if ($Channel) { Set-Content -Path $channelFile -Value $Channel -Encoding ascii }
+elseif ($firstTime -and -not $isClone) { Set-Content -Path $channelFile -Value "releases" -Encoding ascii }
 elseif ($firstTime) {
   $hooks = git -C $root config --get core.hooksPath 2>$null
   $branches = @(git -C $root for-each-ref --format="%(refname:short)" refs/heads 2>$null | Where-Object { $_ -ne "main" })
@@ -47,7 +53,7 @@ elseif ($firstTime) {
   } else { Set-Content -Path $channelFile -Value "releases" -Encoding ascii }
 }
 $chosen = (Get-Content $channelFile -TotalCount 1).Trim()
-if ($chosen -eq "releases" -and $firstTime) {
+if ($chosen -eq "releases" -and $firstTime -and $isClone) {
   # A new copy starts from the latest release, not from unreleased work on main. Only an exact copy of its
   # remote branch (no edits, no commits of its own) is moved, and only back to a release it already contains.
   $api = if ($env:YAPPR_UPDATE_RELEASES_URL) { $env:YAPPR_UPDATE_RELEASES_URL } else { "https://api.github.com/repos/jerahsiegal-source/yappr/releases/latest" }
@@ -55,7 +61,7 @@ if ($chosen -eq "releases" -and $firstTime) {
   try {
     $tag = (Invoke-RestMethod -Uri $api -TimeoutSec 15).tag_name
     $clean = -not (git -C $root status --porcelain --untracked-files=no)
-    $exact = (git -C $root rev-parse HEAD) -eq (git -C $root rev-parse "@{u}" 2>$null)
+    $exact = (git -C $root rev-parse HEAD) -eq (git -C $root rev-parse --verify -q "@{u}" 2>$null)
     if ($tag -and $clean -and $exact) {
       git -C $root fetch --quiet --no-tags $upstream "refs/tags/${tag}:refs/tags/${tag}"
       git -C $root merge-base --is-ancestor $tag HEAD
@@ -63,6 +69,7 @@ if ($chosen -eq "releases" -and $firstTime) {
     }
   } catch { Write-Host "        No published release found yet; staying on this version." }
 }
+$ErrorActionPreference = $eap
 & $venvPy -m pip install --quiet -e "$root"
 if ($LASTEXITCODE -ne 0) { throw "Installing Yappr failed. The error above says why." }
 Ok "Yappr and its parts are installed"

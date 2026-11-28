@@ -411,8 +411,23 @@ def test_helper_leaves_a_yappr_started_meanwhile_running(world, helper_env):
         rc, result, ran, st = run_helper(world, c2, mutex=name)
     finally:
         k32.CloseHandle(ctypes.c_void_p(h))
-    assert rc == 0 and result["ok"] and git(world.inst, "rev-parse", "HEAD") == c2
+    assert rc == 1 and result["skipped"] and git(world.inst, "rev-parse", "HEAD") == world.c1  # untouched
     assert ran == [] and not (st / "bad-versions.json").exists()  # no second copy, no rollback
+
+
+def test_helper_keeps_a_yappr_started_during_the_install(world, helper_env, monkeypatch):
+    calls = []
+
+    def held(name):  # nobody when the helper starts; someone by the time it launches the new version
+        calls.append(name)
+        return len(calls) > 1
+
+    monkeypatch.setattr(update_helper, "mutex_held", held)
+    c2 = commit(world.up, {"yappr/mode.txt": "new\n"}, "new version")
+    git(world.inst, "fetch", "-q", "origin")
+    rc, result, ran, st = run_helper(world, c2, mutex="Local\\x")
+    assert rc == 0 and result["ok"] and git(world.inst, "rev-parse", "HEAD") == c2
+    assert ran == [] and not (st / "bad-versions.json").exists()
 
 
 def test_version_numbers_compare_by_leading_digits():
