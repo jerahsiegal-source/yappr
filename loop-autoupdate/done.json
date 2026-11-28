@@ -58,9 +58,9 @@
   "item": "**Controls:** a Settings switch turns automatic updates off. The tray has \"Check for updates now\", and the tray message says what changed.",
   "check": "clicking through the real app, with screenshots.",
   "kind": "user-facing",
-  "status": "pending",
-  "attempts": 0,
-  "evidence": ""
+  "status": "blocked",
+  "attempts": 1,
+  "evidence": "Functionally verified in the real test copy, driven from inside its window (owner declined screen control, so no screenshots): Settings rows read 'Update Yappr automatically - Checks GitHub every few hours and installs new versions when you're not using Yappr. You have version v0.4.6.' and 'Check for updates - Also in the tray icon's menu... Check now'. Switch off -> settings.json auto_update false, 0 background checks in 45 s (normally one per 15 s in the test timing), still off after restart; switch on -> true. Check now (switch off) -> 'Yappr 0.4.6 is ready' 12:25:20 -> 'updating to 0.4.6' -> 'Yappr updated to 0.4.6 | Installed by Check now' 12:25:29. Tray: test_tray_has_check_for_updates_now builds the real menu and runs the item. Missing: screenshots of the Settings rows, the tray menu and the Windows notification (needs owner)."
  },
  {
   "id": "D8",

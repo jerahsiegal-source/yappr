@@ -356,3 +356,30 @@ def test_helper_ends_a_new_version_that_hangs_and_goes_back(world, helper_env, m
     pid = (st / "hang.pid").read_text()
     alive = subprocess.run(["tasklist", "/FI", f"PID eq {pid}", "/NH"], capture_output=True, text=True).stdout
     assert pid not in alive  # the hung process was ended, so it can't hold Yappr's single-instance lock
+
+
+def test_tray_has_check_for_updates_now(monkeypatch):
+    import pystray
+
+    from yappr import app as app_mod
+
+    made = {}
+
+    class Icon:
+        def __init__(self, name, img, title, menu):
+            made["menu"] = menu
+
+        def run_detached(self):
+            pass
+
+    monkeypatch.setattr(pystray, "Icon", Icon)
+    a = _bare_app()
+    calls = []
+    a.updater = type("U", (), {"check_now": lambda self: calls.append("check")})()
+    a.bar = None
+    a.store.settings.show_bar = True
+    app_mod.App._start_tray(a)
+    items = {str(i.text): i for i in made["menu"].items if str(i.text)}
+    assert "Check for updates now" in items
+    items["Check for updates now"](None)
+    assert calls == ["check"]
