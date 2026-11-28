@@ -34,7 +34,7 @@ def env_for(install: Path, data: Path, up: Path) -> dict:
                 YAPPR_UPDATE_URL=str(up), YAPPR_UPDATE_RELEASES_URL=(data.parent / "latest.json").as_uri(),
                 YAPPR_UPDATE_FIRST_CHECK_S="5", YAPPR_UPDATE_EVERY_S="15", YAPPR_UPDATE_IDLE_S="10",
                 YAPPR_UPDATE_POLL_S="2", YAPPR_WINDOW_TEST_DIR=str(data.parent / "drive"),
-                YAPPR_API_KEY="e2e-fake")  # with the settings below: tools/fake_llm.py, never the owner's AI key
+                YAPPR_API_KEY="e2e-fake", YAPPR_TEST_OPEN_WINDOW="settings")  # with the settings below: tools/fake_llm.py, never the owner's AI key
 
 
 def procs(install: Path) -> list[int]:

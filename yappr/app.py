@@ -132,6 +132,8 @@ class App:
         self.root.after(3000, self.voice.preload_async)  # after startup, so it never slows it down
         if not self.store.onboarded():
             self.root.after(600, lambda: self.open_window("welcome"))  # first run: say hello
+        elif getenv("YAPPR_TEST_OPEN_WINDOW"):  # end-to-end tests (tools/e2e_update.py) drive the window
+            self.root.after(600, lambda: self.open_window(getenv("YAPPR_TEST_OPEN_WINDOW")))
         self.updater.start()
         self.root.after(3000, lambda: threading.Thread(target=self._started, name="update-result", daemon=True).start())
         log.info("Yappr started")
