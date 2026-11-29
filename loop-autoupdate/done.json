@@ -1,0 +1,92 @@
+[
+ {
+  "id": "D1",
+  "item": "**Owner's daily copy:** a separate daily-use install that follows `main`, with the Start Menu shortcut pointing at it. Settings, history, AI key and meeting notes are unchanged.",
+  "check": "merge a harmless change to main; the running app updates on its own and shows the tray message.",
+  "kind": "user-facing",
+  "status": "pending",
+  "attempts": 0,
+  "evidence": "Gate: owner sets up the daily copy (see handoff). install.ps1 -Channel main and the main channel verified on a test install (updates ~9 s after publishing)."
+ },
+ {
+  "id": "D2",
+  "item": "**Users follow releases:** normal installs update only to tagged releases, never to raw main.",
+  "check": "an end-to-end run against a test repo. A new commit on main is ignored, a new tag installs.",
+  "kind": "user-facing",
+  "status": "pass",
+  "attempts": 1,
+  "evidence": "E2E on a test install (own venv, local repo as GitHub, file as releases API). releases channel: main moved to 57ba3d5, copy stayed on cb7a01d through 2 checks ('up-to-date no releases yet'); release v0.2.0 published -> 'updating to 0.2.0' 11:47:14, 'notify: Yappr updated to 0.2.0 | Updates install themselves; Clearer read-aloud pauses' 11:47:23. v0.2.1 -> HEAD v0.2.1 on main. Unit: test_releases_channel_ignores_main_until_a_release, test_a_folder_ahead_of_the_release_is_up_to_date."
+ },
+ {
+  "id": "D3",
+  "item": "**Never mid-use:** an update never installs or restarts while Yappr is dictating, reading aloud or recording a meeting.",
+  "check": "start an update during each of the three; each one finishes first.",
+  "kind": "user-facing",
+  "status": "pass",
+  "attempts": 1,
+  "evidence": "Real test copy (v0.2.x releases, window driven via test hook). Meeting: 'Yappr 0.2.5 is ready' 11:53:18 during recording, held through 3 checks, meeting stopped ~11:53:58, last chunk 11:54:00.27, summary.md written, 'updating to 0.2.5' 11:54:01.14. Read-aloud: ready 11:55:16.98, 'read finished' 11:55:24.01, 'updating to 0.2.6' 11:55:25.16. Dictation (hands-free 30 s, fake mic): ready 11:56:03.86 while recording, stop 11:56:27.94, pasted full text 11:56:29.20, 'updating to 0.2.7' 11:56:29.41. Unit: test_update_never_begins_while_yappr_is_in_use[5 states] (the notes case failed before the guard fix), test_once_an_update_begins_nothing_new_starts. Full suite 203 passed."
+ },
+ {
+  "id": "D4",
+  "item": "**Dependencies follow:** when an update changes the dependencies, they're installed before the new version starts.",
+  "check": "an end-to-end run with a dependency change.",
+  "kind": "user-facing",
+  "status": "pass",
+  "attempts": 1,
+  "evidence": "Real test copy: release v0.3.1 adds tomli-w to pyproject.toml and imports it in yappr/__init__.py. Before: 'ModuleNotFoundError: No module named tomli_w' in the test venv. helper.log: '12:05:05 update 16a314ba7f -> fa7bcf5378 (0.3.1)', '12:05:08 installing dependencies', '12:05:22 update done'; pip show tomli_w 1.2.0; app notify 'Yappr updated to 0.3.1' (the running app imports tomli_w, so it only starts with it installed). Unit: test_helper_installs_dependencies_when_they_change, test_helper_skips_dependencies_when_they_did_not_change, test_helper_goes_back_when_dependencies_fail_to_install."
+ },
+ {
+  "id": "D5",
+  "item": "**Bad update recovery:** if a new version fails to install or to start, Yappr goes back to the last working version on its own and says so.",
+  "check": "publish a deliberately broken test release; the app recovers to the old version and keeps working.",
+  "kind": "user-facing",
+  "status": "pass",
+  "attempts": 1,
+  "evidence": "Real test copy on v0.3.1. Release v0.4.0 (ui.py doesn't load): helper.log 'update failed: The new version's self-check failed; going back to fa7bcf5378' 12:05:48, 'old version running again' 12:05:54; notify 'Yappr couldn't update to 0.4.0 | So it went back to the version you had, which is running now. It will try the next one.'; window answered. Release v0.4.1 (crashes on startup after passing selfcheck): 'update failed: Yappr closed right after starting' 12:06:35, old running 12:06:41, HEAD back on v0.3.1. Next checks: 'up-to-date 0.4.1 didn't work here before; waiting for the next one'; bad-versions.json holds both. Good release v0.4.3 then installed 12:15:58 -> 'updated to 0.4.3' 12:16:06. Unit: test_helper_goes_back_when_the_new_version_fails[badcheck,crash], test_helper_ends_a_new_version_that_hangs_and_goes_back (hung process ended), test_helper_goes_back_when_dependencies_fail_to_install, test_a_version_that_failed_is_not_tried_again."
+ },
+ {
+  "id": "D6",
+  "item": "**Hands off modified copies:** forks with changes, copies with local edits and zip downloads are never overwritten. They get a \"new version available\" message with a link instead. Forks without changes update normally.",
+  "check": "one test of each case; `git status` and file hashes are unchanged afterwards.",
+  "kind": "user-facing",
+  "status": "pass",
+  "attempts": 1,
+  "evidence": "Real copies, snapshot = sha256 over every file + git HEAD/status (loop-autoupdate/snap.py). Local edit (README.md modified): notify 'Yappr 0.4.4 is out | Not installed automatically: this copy has local edits. Get it at .../releases'; before/after files=213 sha256=337fab0acf88faa0 head=70ed6a7 status='M README.md' identical. Fork with its own commit: notify '0.4.5 is out | ... this copy has changes of its own'; before/after sha256=a76a23106b9b1f66 head=50f21ad identical. Zip download (git archive v0.4.3, run from its folder): notify '0.4.5 is out | ... downloaded without git. Get it at <release link>'; before/after sha256=11d1e4db9a0a23c6 identical. Fork without changes updates: test_a_fork_without_changes_updates_from_the_original (origin is the fork, update fetched from the original). Feature branch / no .yappr-update: test_modified_copies_are_only_told[branch,nofile]."
+ },
+ {
+  "id": "D7",
+  "item": "**Controls:** a Settings switch turns automatic updates off. The tray has \"Check for updates now\", and the tray message says what changed.",
+  "check": "clicking through the real app, with screenshots.",
+  "kind": "user-facing",
+  "status": "blocked",
+  "attempts": 1,
+  "evidence": "Functionally verified in the real test copy, driven from inside its window (owner declined screen control, so no screenshots): Settings rows read 'Update Yappr automatically - Checks GitHub every few hours and installs new versions when you're not using Yappr. You have version v0.4.6.' and 'Check for updates - Also in the tray icon's menu... Check now'. Switch off -> settings.json auto_update false, 0 background checks in 45 s (normally one per 15 s in the test timing), still off after restart; switch on -> true. Check now (switch off) -> 'Yappr 0.4.6 is ready' 12:25:20 -> 'updating to 0.4.6' -> 'Yappr updated to 0.4.6 | Installed by Check now' 12:25:29. Tray: test_tray_has_check_for_updates_now builds the real menu and runs the item. Missing: screenshots of the Settings rows, the tray menu and the Windows notification (needs owner)."
+ },
+ {
+  "id": "D8",
+  "item": "**Release safety:** a release can only go out after the full test suite passes on GitHub.",
+  "check": "a CI run that blocks a release with a failing test.",
+  "kind": "code",
+  "status": "pending",
+  "attempts": 0,
+  "evidence": "release.yml (tag on main, version + changelog check, Windows test suite, publish only after tests) and tests.yml written; release_check.py verified locally (match ok, mismatch rc=1, bad tag rc=1); YAML parses. Waiting for a push to see a real CI run block a release."
+ },
+ {
+  "id": "D9",
+  "item": "**Docs:** the README says how updates work, how to turn them off, and the one-time manual pull for people who installed before the updater existed. There's a short changelog.",
+  "check": "owner review.",
+  "kind": "judgment",
+  "status": "pending",
+  "attempts": 0,
+  "evidence": "README Updates + Releasing sections and CHANGELOG.md written; waiting for owner review."
+ },
+ {
+  "id": "D10",
+  "item": "**No regressions:** the full test suite passes, and the hotkeys, startup and data carry-over behave exactly as before.",
+  "check": "(see item)",
+  "kind": "regression",
+  "status": "pass",
+  "attempts": 1,
+  "evidence": "Full suite 206 passed (baseline 178, +28 new, 0 changed except the test app fixture gaining 'finishing'); selfcheck ok. Hotkeys: hands-free dictation on the test copy pasted the full 30 s text in 1.14 s (same path as before; the only additions are recording the last-hotkey time and refusing a new dictation while an update is stopping the app). Startup: nothing new runs at start except a 3 s-delayed thread that reads the update result file; the first network check is 120 s after start; the single-instance lock name is unchanged unless YAPPR_DATA_DIR is set. Data carry-over: migration code untouched, tests/test_migration.py passes. Settings/history/key/notes never touched by the helper (it only runs git in the install folder, pip in its venv)."
+ }
+]

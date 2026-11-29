@@ -63,6 +63,23 @@ powershell -ExecutionPolicy Bypass -File install.ps1
 
 The installer creates `.venv`, installs dependencies, downloads the speech and voice models once (~750 MB) and adds **Yappr** to the Start Menu. Start it from there. A small pill appears at the bottom-centre of the screen, and a tray icon appears next to the clock.
 
+### Updates
+
+Yappr keeps itself up to date. Every few hours it checks GitHub for a new release. When there is one, it waits until you haven't used Yappr for a couple of minutes (never in the middle of a dictation, read-aloud or meeting), installs it, restarts, and shows a notification saying what changed. If the new version doesn't start, Yappr goes back to the one you had and skips that version. Your settings, history, AI key and meeting notes aren't touched.
+
+- **Check now:** tray icon → **Check for updates now**, or Settings → General → **Check now**.
+- **Turn it off:** Settings → General → **Update Yappr automatically**. Check now still works.
+- **Follow every change, not just releases:** run `install.ps1 -Channel main` (or `-Channel releases` to go back, `-Channel off` to never check). The choice is saved in `.yappr-update` in the Yappr folder.
+
+Yappr only updates a folder that is an exact copy of this repository. If you've edited files, committed your own changes, switched to another branch or downloaded a zip, it leaves your copy alone and only tells you that a new version is out. A fork without changes of its own updates normally.
+
+**Installed before automatic updates existed?** Update by hand once, and from then on it happens on its own:
+
+```powershell
+git pull
+powershell -ExecutionPolicy Bypass -File install.ps1
+```
+
 ### Upgrading from Murmur
 
 Yappr used to be called Murmur. Pull the latest code and run `install.ps1` again. It swaps the old **Murmur** Start Menu shortcut for **Yappr**. The first time Yappr starts, it copies over your settings, dictionary, history and the API keys saved in Credential Manager. It also moves the start-with-Windows entry over if you had one turned on. Your meeting notes stay in `Documents\Murmur\Meetings`, and Yappr keeps saving there. Nothing in the old Murmur folders is moved or deleted, so you can remove `%LOCALAPPDATA%\Murmur` yourself once you're happy. The old `MURMUR_*` environment variables still work.
@@ -156,6 +173,16 @@ git config core.hooksPath .githooks   # blocks commits that would add a key or p
 ```
 
 `tools/` holds the end-to-end checks used during development: real hotkeys with a WAV file standing in for the mic (`YAPPR_FAKE_MIC`), a synthetic two-person meeting generator, a network/privacy logger and resource measurements. Set `YAPPR_TEST_CHORD=ctrl+shift` to run them without colliding with apps bound to Ctrl+Win, and `YAPPR_DATA_DIR` to keep test data separate.
+
+### Releasing
+
+People get updates when a release is published, so a release is the moment a change reaches everyone:
+
+1. Move the "Unreleased" notes in `CHANGELOG.md` under a new `## 0.2.0` heading. Those lines become the notification text after an update, so keep them short.
+2. Set the same version in `pyproject.toml` and `yappr/__init__.py`, and commit to `main`.
+3. Tag and push: `git tag v0.2.0` then `git push origin v0.2.0`.
+
+`.github/workflows/release.yml` checks that the tag matches the version, runs the full test suite on Windows and only then publishes the release. If anything fails, nothing is published. `tools/e2e_update.py` runs the whole update flow against a throwaway install and a local stand-in for GitHub.
 
 ## License
 

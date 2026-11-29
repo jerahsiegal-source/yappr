@@ -3,8 +3,9 @@
 The window (yappr/window.py) runs in its own process, only while it is open, so the app itself stays
 small. Every read and write goes through `Api` in the app process, over a local named pipe
 (`serve`), so there is one owner of settings, keys and the dictionary. Nothing here touches the network
-except `test_connection`, which calls the AI service the user picked, exactly as Settings always did, and
-`google_connect`/`google_disconnect`, which talk to Google when the user clicks those buttons.
+except `test_connection`, which calls the AI service the user picked, exactly as Settings always did,
+`google_connect`/`google_disconnect`, which talk to Google when the user clicks those buttons, and
+`check_updates`, which asks GitHub for a newer version (yappr/updater.py).
 """
 from __future__ import annotations
 
@@ -27,9 +28,20 @@ log = logging.getLogger(__name__)
 EDITABLE = {
     "llm_provider", "llm_base_url", "llm_model", "llm_summary_model", "price_in_per_m", "price_out_per_m",
     "use_llm_cleanup", "stt_idle_unload_min", "mic_device", "meetings_dir", "retention_days",
-    "calendar_ics_url", "calendar_prompt_min_before", "read_voice", "read_speed", "show_bar",
+    "calendar_ics_url", "calendar_prompt_min_before", "read_voice", "read_speed", "show_bar", "auto_update",
 }
 PIPE_PREFIX = r"\\.\pipe\yappr-window-"
+
+
+def app_version() -> str:
+    """The version shown in Settings: the release number, plus the commit when running from git."""
+    from . import __version__
+    from .updater import Git, install_root
+
+    try:
+        return Git(install_root()).out("describe", "--tags", "--always", timeout=5) or __version__
+    except Exception:
+        return __version__
 
 
 def _words(text: str) -> int:
@@ -126,6 +138,7 @@ class Api:
             "has_key": keys,
             "voices": VOICES,
             "start_with_windows": startup_enabled(),
+            "version": app_version(),
             "onboarded": self.store.onboarded(),
             "checklist_hidden": (self.store.root / ".checklist-hidden").exists(),
             "dictated_once": bool(storage.read_history(self.store.root, 1)),
@@ -347,6 +360,11 @@ class Api:
         Store.set_api_key((key or "").strip(), provider)
         self.app.reload_settings()
         return bool(key)
+
+    def check_updates(self) -> bool:
+        """Settings → Check now: the same as the tray's "Check for updates now" (the answer comes as a notification)."""
+        self.app.updater.check_now()
+        return True
 
     def reset_bar_position(self) -> bool:
         self.app.bar.post(self.app.bar.reset_position)  # saves through the bar's on_moved

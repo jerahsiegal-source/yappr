@@ -53,6 +53,7 @@ def make_app(monkeypatch):
     a.meeting = None
     a.meeting_lock = threading.Lock()
     a.meeting_busy = False
+    a.finishing = []
     a.prompts = []
     return a
 

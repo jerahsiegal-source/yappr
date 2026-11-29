@@ -271,6 +271,8 @@ async function pageSettings(main, section) {
     <section class="sgroup" id="s-general"><h2>General</h2>
       ${row("Start Yappr when Windows starts", "", `<input type="checkbox" class="toggle" id="startup" aria-label="Start Yappr when Windows starts"${st.start_with_windows ? " checked" : ""}>`)}
       ${row("Show the bar on screen", "Drag the bar to move it anywhere, or right-click it to hide it. Hotkeys work either way, and you can always open Yappr from the tray icon by the clock.", `<input type="checkbox" class="toggle" data-k="show_bar" aria-label="Show the bar"${s.show_bar ? " checked" : ""}>`)}
+      ${row("Update Yappr automatically", `Checks GitHub every few hours and installs new versions when you're not using Yappr. You have version ${esc(st.version || "")}.`, `<input type="checkbox" class="toggle" data-k="auto_update" aria-label="Update Yappr automatically"${s.auto_update ? " checked" : ""}>`)}
+      ${row("Check for updates", "Also in the tray icon's menu. If there's a new version, it installs as soon as you're not dictating, reading aloud or taking notes.", `<button class="btn" id="checkupd">Check now</button>`)}
       ${st.bar_moved ? row("Bar position", "You moved the bar. Put it back at the bottom centre of the screen?", `<button class="btn" id="barreset">Move it back</button>`) : ""}
       ${row("Microphone", "", `<select class="field" data-k="mic_device" aria-label="Microphone">${opt("", "Windows default", s.mic_device)}${mics.map((m) => opt(m, m.replace(/, MME$/, ""), s.mic_device)).join("")}</select>`)}
       ${row("Free up memory after", "Yappr unloads its speech engine when you haven't dictated for a while; the next dictation then takes a second longer. 0 keeps it ready.", `<input class="field num" type="number" min="0" step="1" data-k="stt_idle_unload_min" value="${esc(s.stt_idle_unload_min)}" aria-label="Minutes idle"><span class="muted small">min idle</span>`)}
@@ -334,6 +336,7 @@ async function pageSettings(main, section) {
     const d = await window.pywebview.api.browse_folder();
     if (d) { const el = main.querySelector('[data-k="meetings_dir"]'); el.value = d; save({ meetings_dir: d }, el); }
   };
+  $("#checkupd").onclick = async () => { await api("check_updates"); toast("Checking for updates…"); };
   $("#sample").onclick = () => api("hear_sample", main.querySelector('[data-k="read_voice"]').value, Number(spd.value));
   $("#startup").onchange = async (e) => { await api("set_start_with_windows", e.target.checked); toast(e.target.checked ? "Yappr will start with Windows" : "Yappr won't start with Windows"); };
   const br = $("#barreset");

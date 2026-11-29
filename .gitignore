@@ -19,3 +19,5 @@ models/
 # Google Cloud client files (the downloaded one is usually client_secret_*.json)
 google-client.json
 client_secret*.json
+# How this install folder updates (install.ps1 -Channel)
+.yappr-update
