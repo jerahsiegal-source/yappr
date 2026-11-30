@@ -348,6 +348,25 @@ def test_check_now_answers_even_while_a_background_check_runs(world):
     assert app.notes and app.notes[-1].endswith("is ready") and u.pending is not None and u.manual
 
 
+
+def test_first_automatic_check_runs_soon_after_boot(tmp_path, monkeypatch):
+    """time.monotonic() counts from boot on Windows: a PC on for minutes must still get its first check."""
+    import threading
+
+    monkeypatch.setattr(updater, "FIRST_CHECK_S", 0)
+    monkeypatch.setattr(updater.time, "monotonic", lambda: 60.0)  # booted a minute ago
+    app = _App(tmp_path)
+    u = updater.Updater(app, tmp_path)
+    checked = threading.Event()
+
+    def fake_check(manual):
+        app.store.settings.auto_update = False  # the loop goes quiet after this one check
+        checked.set()
+
+    u._check = fake_check
+    u.start()
+    assert checked.wait(5)
+
 def test_helper_ends_a_new_version_that_hangs_and_goes_back(world, helper_env, monkeypatch):
     monkeypatch.setattr(update_helper, "HEALTHY_WAIT_S", 6)
     c2 = commit(world.up, {"yappr/mode.txt": "hang\n"}, "hangs on start")

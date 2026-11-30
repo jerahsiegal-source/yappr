@@ -292,9 +292,9 @@ class Updater:
                 log.warning("updates come from %s=%s, not GitHub", name, getenv(name))
         self._wake.wait(FIRST_CHECK_S)  # a Check now in the first minutes isn't held up by this wait
         self._wake.clear()
-        last = 0.0
+        last = None  # not 0.0: on Windows time.monotonic() counts from boot, so the first check would wait 4 h after it
         while True:
-            if self.app.store.settings.auto_update and time.monotonic() - last >= CHECK_EVERY_S:
+            if self.app.store.settings.auto_update and (last is None or time.monotonic() - last >= CHECK_EVERY_S):
                 last = time.monotonic()
                 self._check(False)
             if self.pending is not None:
