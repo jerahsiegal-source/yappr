@@ -27,8 +27,9 @@ log = logging.getLogger(__name__)
 # Settings the window may change. Everything else is internal (model files, threads, timeouts).
 EDITABLE = {
     "llm_provider", "llm_base_url", "llm_model", "llm_summary_model", "price_in_per_m", "price_out_per_m",
-    "use_llm_cleanup", "stt_idle_unload_min", "mic_device", "meetings_dir", "retention_days",
-    "calendar_ics_url", "calendar_prompt_min_before", "read_voice", "read_speed", "show_bar", "auto_update",
+    "use_llm_cleanup", "learn_from_edits", "screen_context", "stt_idle_unload_min", "mic_device", "meetings_dir",
+    "retention_days", "calendar_ics_url", "calendar_prompt_min_before", "read_voice", "read_speed", "show_bar",
+    "auto_update",
 }
 PIPE_PREFIX = r"\\.\pipe\yappr-window-"
 
@@ -420,15 +421,19 @@ class Api:
         if not word:
             return self.store.dictionary
         alias = [x.strip() for x in (sounds_like or "").split(",") if x.strip()]
-        entries = [e for e in self.store.dictionary if e["word"].lower() != word.lower()]
-        entries.append({"word": word, "sounds_like": alias})
-        self.store.save_dictionary(entries)
-        return entries
+
+        def add(entries):
+            new = [e for e in entries if e["word"].lower() != word.lower()] + [{"word": word, "sounds_like": alias}]
+            return new, new
+
+        return self.store.update_dictionary(add)  # one step, so a spelling learned meanwhile isn't lost
 
     def remove_word(self, word: str) -> list[dict]:
-        entries = [e for e in self.store.dictionary if e["word"].lower() != (word or "").lower()]
-        self.store.save_dictionary(entries)
-        return entries
+        def remove(entries):
+            new = [e for e in entries if e["word"].lower() != (word or "").lower()]
+            return new, new
+
+        return self.store.update_dictionary(remove)
 
     # ------------------------------------------------------------ first run
     def finish_onboarding(self) -> bool:

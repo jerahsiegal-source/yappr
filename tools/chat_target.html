@@ -1,0 +1,11 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>YapprChat</title>
+<style>body{font:14px Arial;margin:0;display:flex}nav{width:180px;background:#3f0e40;color:#ddd;padding:12px}main{padding:16px;flex:1}
+.msg{margin:8px 0}.who{font-weight:bold}#box{border:1px solid #999;border-radius:6px;min-height:3em;padding:8px;margin-top:16px}</style>
+<nav># general<br># design<br>Shawn Ortega<br>Mackenzie Lowe</nav>
+<main>
+<div class="msg"><span class="who">Shawn Ortega</span> 10:42<br>Can you loop in Mackenzie on the launch doc? Her email is m.lowe@example.com</div>
+<div id="box" contenteditable="true" role="textbox" aria-label="Message to Shawn Ortega"></div>
+</main>
+<script>const b=document.getElementById("box");b.focus();window.addEventListener("focus",()=>b.focus());</script>

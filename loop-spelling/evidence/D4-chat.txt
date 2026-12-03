@@ -1,0 +1,15 @@
+(Note: example addresses and domains changed to example.com forms afterwards, for the secret scan. The runs used other made-up domains.)
+[(1050856, 'YapprChat - Google Chrome')]
+AI cleanup: on
+
+said:    Sure, I'll loop in McKenzie today.
+heard:  Sure, I'll loop in McKenzie today.
+without screen: Sure, I'll loop in McKenzie today.
+pasted: Sure, I'll loop in Mackenzie today.  [rules]
+screen read ready 2.97s talk; waited 0 ms after STT; clean 0.00s vs 0.00s without; 1 emails, 5 words kept in memory
+
+said:    Her email is m dot lowe at example dot com, right?
+heard:  Her email is m.lo at exampel.com, right?
+without screen: Her email is m.lo at exampel.com, right?
+pasted: Her email is m.lo at exampel.com, right?  [llm]
+screen read ready 4.20s talk; waited 0 ms after STT; clean 2.22s vs 0.97s without; 1 emails, 6 words kept in memory

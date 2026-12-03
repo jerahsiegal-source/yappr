@@ -19,7 +19,7 @@ Yappr does three things:
 2. **Meeting notes.** Click **Notes** on the small bar at the bottom of your screen, or accept the prompt when a calendar meeting starts. Yappr records your mic and the call audio, transcribes it on your machine, and writes a summary with next steps.
 3. **Read aloud.** Highlight text anywhere and press **Ctrl+Alt+X**. A natural-sounding voice reads it to you, at the speed you choose. It's made for listening to AI replies: file paths are read as just the file name, links as the site name, and markdown symbols aren't read out.
 
-Speech-to-text runs **locally** (NVIDIA Parakeet, on the CPU). **Audio never leaves your computer.** Only the transcribed *text* is sent to the AI model you choose, for cleanup and summaries. Without a key, Yappr still works and uses local cleanup rules. Read-aloud is fully local too (the open [Kokoro](https://huggingface.co/hexgrad/Kokoro-82M) voice, Apache-2.0, on the CPU): free, and Yappr never sends the text you highlight anywhere. (It's copied through the Windows clipboard for a moment, so if you've turned on Windows clipboard history or cloud clipboard sync, Windows sees it like any other copy.)
+Speech-to-text runs **locally** (NVIDIA Parakeet, on the CPU). **Audio never leaves your computer.** Only the transcribed *text* is sent to the AI model you choose, for cleanup and summaries. If you turn on *Use spellings from my screen*, the only screen text that goes with it is the few names and email addresses from the window you're dictating into that match what you said. Without a key, Yappr still works and uses local cleanup rules. Read-aloud is fully local too (the open [Kokoro](https://huggingface.co/hexgrad/Kokoro-82M) voice, Apache-2.0, on the CPU): free, and Yappr never sends the text you highlight anywhere. (It's copied through the Windows clipboard for a moment, so if you've turned on Windows clipboard history or cloud clipboard sync, Windows sees it like any other copy.)
 
 ## Hotkeys
 
@@ -142,6 +142,8 @@ When a meeting is about to start, Yappr asks "Start notes?". It never records on
 
 **Settings → Dictionary**: add words Yappr should always spell your way (names, products, jargon). Fill in *Sounds like* with what the transcript writes instead (e.g. `Siobhan` ← `syabin, shivawn`). The dictionary applies to dictation, meeting transcripts and summaries.
 
+**Learn from my fixes** (on by default, Settings → Spelling): for 2 minutes after a paste, Yappr watches that text box (never a password box) through Windows UI Automation. When you respell a name it typed, it adds your spelling to My words and offers Undo. Nothing else from the box is kept.
+
 ## Storage, privacy and retention
 
 | What | Where | Kept |
@@ -153,6 +155,7 @@ When a meeting is about to start, Yappr asks "Start notes?". It never records on
 | API key | Windows Credential Manager | until you remove it |
 | Google sign-in (if connected) | Windows Credential Manager (`Yappr / google-refresh-token`); your email address in `settings.json` | until you click Disconnect |
 | Text you read aloud | memory only (your clipboard is restored right after copying it) | never written to disk |
+| Text read from other apps (the box Yappr pasted into; with screen spellings on, the page or document you're dictating into, never password boxes, other tabs or the address bar) | memory only | until the next dictation; only a respelled name you typed is saved, to My words |
 
 Network use: only the AI endpoint you configure (text only), your calendar (the iCal link, or Google Calendar at `oauth2.googleapis.com` and `www.googleapis.com` if you connected it), and a one-time model download from Hugging Face.
 

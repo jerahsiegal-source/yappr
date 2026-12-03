@@ -136,6 +136,8 @@ class Settings:
     price_out_per_m: float = 0.50
     llm_timeout_s: float = 4.0
     use_llm_cleanup: bool = True
+    learn_from_edits: bool = True  # respelling a word Yappr just pasted adds it to the dictionary
+    screen_context: bool = False  # use names and emails shown in the window being dictated into
 
     # Speech-to-text
     stt_model: str = "nemo-parakeet-tdt-0.6b-v2"
@@ -220,10 +222,21 @@ class Store:
 
     def save_dictionary(self, entries: list[dict]) -> None:
         with self._lock:
-            self.dictionary = entries
-            tmp = self.dictionary_path.with_suffix(".tmp")
-            tmp.write_text(json.dumps(entries, indent=2, ensure_ascii=False), encoding="utf-8")
-            tmp.replace(self.dictionary_path)
+            self._write_dictionary(entries)
+
+    def update_dictionary(self, fn):
+        """Read-modify-write the dictionary in one step, so changes from the window and from learning
+        never overwrite each other. `fn(entries) -> (new_entries, result)`; returns result."""
+        with self._lock:
+            entries, result = fn(self.dictionary)
+            self._write_dictionary(entries)
+            return result
+
+    def _write_dictionary(self, entries: list[dict]) -> None:
+        self.dictionary = entries
+        tmp = self.dictionary_path.with_suffix(".tmp")
+        tmp.write_text(json.dumps(entries, indent=2, ensure_ascii=False), encoding="utf-8")
+        tmp.replace(self.dictionary_path)
 
     # ---- first run
     def onboarded(self) -> bool:

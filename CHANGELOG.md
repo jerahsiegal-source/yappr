@@ -7,6 +7,8 @@ lines short and about what people will notice. New work goes under "Unreleased" 
 
 - Yappr now updates itself from GitHub. It checks every few hours and installs new versions when you're not using it. If a new version won't start, it goes back to the one you had.
 - Settings → General has a switch for automatic updates and a Check now button. The tray menu has "Check for updates now".
+- When you fix a name Yappr typed (Brian → Bryan), it adds your spelling to My words, with Undo. You can turn this off in Settings → Spelling.
+- New, off by default: Settings → Spelling → "Use spellings from my screen" spells names and email addresses you say the way the window you're dictating into shows them.
 
 ## 0.1.0
 

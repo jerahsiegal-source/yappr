@@ -1,0 +1,3 @@
+dictionary: [{'word': 'Caitlin', 'sounds_like': ['kaitlyn']}]
+toast: ['Added Caitlin to dictionary']
+after Undo: []

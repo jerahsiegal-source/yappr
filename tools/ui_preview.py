@@ -52,7 +52,7 @@ const today = new Date().toISOString().slice(0,10);
 const yest = new Date(Date.now()-86400000).toISOString().slice(0,10);
 const st = {
   settings: {llm_provider:"claude", llm_base_url:"https://api.openai.com/v1", llm_model:"claude-haiku-5-5", llm_summary_model:"",
-    price_in_per_m:0.1, price_out_per_m:0.5, use_llm_cleanup:true, stt_idle_unload_min:10, mic_device:"",
+    price_in_per_m:0.1, price_out_per_m:0.5, use_llm_cleanup:true, learn_from_edits:true, screen_context:false, stt_idle_unload_min:10, mic_device:"",
     meetings_dir:"C:\\\\Users\\\\you\\\\Documents\\\\Yappr\\\\Meetings", retention_days:90, calendar_ics_url: SC.cal ? "https://calendar.example/secret.ics" : "",
     calendar_prompt_min_before:1, read_voice:"af_heart", read_speed:1.3, show_bar:true},
   provider_defaults: {claude:["claude-haiku-5-5",0.1,0.5], openai:["gpt-4.1-nano",0.1,0.4]},

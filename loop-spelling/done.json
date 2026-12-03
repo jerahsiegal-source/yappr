@@ -1,0 +1,83 @@
+[
+ {
+  "id": "D1",
+  "item": "Learns from my fixes. When I edit a word in text Yappr just pasted (in common apps: browser fields, Gmail, Outlook, Word, Slack, Notepad), the corrected spelling is saved to the dictionary with how it sounded, and a toast says what was added with an Undo.",
+  "check": "in the real app, fix a word in each of those apps and see the toast and the new dictionary entry.",
+  "kind": "user-facing",
+  "status": "pending",
+  "attempts": 1,
+  "evidence": "Notepad, Chrome text box, Chrome rich editor, Word: learned + toast + Undo (try_learn.py runs). Gmail/Outlook/Slack: owner check (Outlook not set up, Slack won't load, Gmail needs owner's account)"
+ },
+ {
+  "id": "D2",
+  "item": "Uses what it learned. Next time I say the word, it comes out with my spelling.",
+  "check": "dictate it again after the fix, in the real app.",
+  "kind": "user-facing",
+  "status": "pass",
+  "attempts": 1,
+  "evidence": "loop-spelling/evidence/D2-check.txt: Notepad, dictated 'Brian' -> fixed to Bryan -> toast -> next dictation pasted 'Bryan said the deck looks great.' (real pipeline, spoken by Yappr's voice; live-hotkey repeat in D8)"
+ },
+ {
+  "id": "D3",
+  "item": "Doesn't learn junk. Rewriting a sentence, deleting text, adding words, or fixing a typo I made myself doesn't create entries. Undo removes the entry completely.",
+  "check": "a test set of real-looking edits (made up, not from my history) where only true respellings are saved; plus checking Undo in the app.",
+  "kind": "code",
+  "status": "pass",
+  "attempts": 1,
+  "evidence": "D3-check.txt: 56 learning tests (12 respellings incl. names at sentence start, 30+ non-learning edits from 3 review rounds, chains, half-typed words, Undo incl. hand-added entries); base fails shown in D3-base-fail.txt, N1-base-fail.txt"
+ },
+ {
+  "id": "D4",
+  "item": "Uses spellings from the active window. Names, emails and unusual words visible in the window I'm dictating into are used when what I say sounds like them.",
+  "check": "open an email from \"Bryan\" with his address showing, dictate \"reply to Brian at his email\" style sentences; the pasted text has \"Bryan\" and the exact address. Covers at least Gmail in the browser, Outlook and a chat app.",
+  "kind": "user-facing",
+  "status": "pending",
+  "attempts": 1,
+  "evidence": "real pipeline (tools/try_screen.py, spoken by Yappr's voice) on Gmail-style page D4-mail.txt and chat-style page D4-chat.txt (after review round 1): Bryan, Mackenzie, bryan.kim@example.com and c.moore@example.com exact; badly misheard Kitlin (Caitlin) and m.lo at exampel.com (m.lowe@example.com) left as said by design, and Sean/Shawn not matched. Real Gmail/Outlook/chat app: owner check"
+ },
+ {
+  "id": "D5",
+  "item": "Never forces a wrong match. If nothing on screen sounds like what I said, the text is the same as without screen context.",
+  "check": "eval cases where on-screen names are near but different (\"Brian\" said, \"Brianna\" on screen) stay as said.",
+  "kind": "code",
+  "status": "pass",
+  "attempts": 1,
+  "evidence": "D5-check.txt: 45 screen tests incl. 25+ near-miss names/words/addresses from review; unrelated screen leaves text and AI prompt identical"
+ },
+ {
+  "id": "D6",
+  "item": "Speed. With screen context on, dictation is no more than ~0.3 s slower than today (median and slow cases). With it off, no slower at all.",
+  "check": "before/after timing on the same set.",
+  "kind": "code",
+  "status": "pass",
+  "attempts": 1,
+  "evidence": "D6-cleanup-timing.txt: 40 dictations each way, median on-off -0.031s, p90 +0.150s; D6-read-timing.txt: window reads 0.03-0.55s, done while talking, paste waits at most 0.25s; off = early return (apply_screen(text, None)), local matching 1 ms"
+ },
+ {
+  "id": "D7",
+  "item": "Settings. Auto-learn is on by default with an off switch. Screen context is off by default, with an on switch that says plainly what it reads and where it goes.",
+  "check": "screenshots of the settings page.",
+  "kind": "user-facing",
+  "status": "pass",
+  "attempts": 1,
+  "evidence": "loop-spelling/evidence/D7-settings-light.png, D7-settings-dark.png (preview with fake data; local only); D7-check.txt / D7-base-fail.txt: defaults learn on / screen off, both save"
+ },
+ {
+  "id": "D8",
+  "item": "End to end. One real session: fix a name, see it learned, then reply to an on-screen email by voice and get names and address right.",
+  "check": "owner check.",
+  "kind": "judgment",
+  "status": "pending",
+  "attempts": 0,
+  "evidence": ""
+ },
+ {
+  "id": "D9",
+  "item": "No regressions. Existing tests pass. Hand-added dictionary entries, cleanup quality, the no-AI fallback and meeting notes work as before.",
+  "check": "full test suite vs baseline; dictionary/no-AI/meeting tests.",
+  "kind": "regression",
+  "status": "pass",
+  "attempts": 1,
+  "evidence": "D9-check.txt: after merging main (#11, #12): 317 passed. Screen off = identical cleanup input and prompt; dictionary, no-AI and meeting tests pass"
+ }
+]

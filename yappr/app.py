@@ -22,6 +22,8 @@ from .cleanup import Cleaner
 from .config import Store, getenv, migrate_from_murmur
 from .hotkeys import VK_MASK, HotkeyProcess
 from .llm import LLMClient, make_llm
+from .learn import Learner
+from .screen import ScreenReader
 from .paste import copy_selection, paste_text, tap_key
 from .speech_text import clean_for_speech
 from .stt import Transcriber
@@ -72,6 +74,9 @@ class App:
         s = store.settings
         self.llm = self._make_llm()
         self.cleaner = Cleaner(self.llm, store)
+        self.screen = ScreenReader()
+        self.screen_fut = None  # names and emails in the window being dictated into (screen context on)
+        self.learner = Learner(store, self._learned)
         self.transcriber = Transcriber(s.stt_model, s.stt_quantization, s.stt_threads, s.stt_idle_unload_min)
         self.bar = Bar(root, on_notes=self.toggle_meeting, on_stop_dictation=self.stop_handsfree,
                        on_settings=self.open_window, next_meeting=self._next_meeting,
@@ -252,6 +257,13 @@ class App:
             log.exception("tray notification")
         self.bar.toast(title, 4)
 
+    def _learned(self, msg: str, undo) -> None:
+        """A spelling was learned: say so with Undo on the bar, or as a notification while the bar is hidden."""
+        if self.store.settings.show_bar:
+            self.bar.toast(msg, 6, ("Undo", undo))
+        else:
+            self.notify(msg, "To take it back, remove it in My words.")
+
     def _housekeeping(self) -> None:
         from .meeting import recover_unfinished
 
@@ -359,6 +371,9 @@ class App:
                 return
             self.recording = True
             self.seg_futures = []
+        self.learner.stop()  # a new dictation: stop watching the last one for fixes
+        # screen context: read the window being dictated into while the user talks, so it costs nothing later
+        self.screen_fut = self.screen.start() if self.store.settings.screen_context else None
         if self.reader.active:  # don't dictate over the voice (the mic would hear it)
             self.reader.stop()
         self.transcriber.preload_async()
@@ -398,7 +413,7 @@ class App:
         else:
             # long dictation: phrases were transcribed while talking; only the tail is left
             futures = list(segs) + [self.stt_exec.submit(self.transcriber.transcribe, tail)]
-        self.finish_exec.submit(self._finish, futures, t_stop, audio_s)
+        self.finish_exec.submit(self._finish, futures, t_stop, audio_s, self.screen_fut)
 
     def _cancel_dictation(self) -> None:
         with self.lock:
@@ -409,7 +424,9 @@ class App:
             busy = self.pending > 0
         self.bar.set_state("processing" if busy else self._idle_state())
 
-    def _finish(self, futures, t_stop: float, audio_s: float) -> None:
+    SCREEN_WAIT_S = 0.25  # the most screen context may hold up a paste
+
+    def _finish(self, futures, t_stop: float, audio_s: float, screen_fut=None) -> None:
         try:
             parts = [f.result() for f in futures]
             raw = " ".join(p for p in parts if p).strip()
@@ -417,7 +434,13 @@ class App:
             if not raw:
                 self.bar.toast("Didn't catch that")
                 return
-            text, how = self.cleaner.clean(raw)
+            screen = None
+            if screen_fut is not None:
+                try:
+                    screen = screen_fut.result(timeout=self.SCREEN_WAIT_S)
+                except Exception:
+                    log.info("screen context not ready in time; dictating without it")
+            text, how = self.cleaner.clean(raw, screen)
             t_ready = time.monotonic()
             if not text:
                 self.bar.toast("Didn't catch that")
@@ -434,6 +457,7 @@ class App:
             else:
                 n = len(text.split())
                 self.bar.toast(f"✓ Pasted {n} word{'s' if n != 1 else ''}", 1.6)
+                self.learner.watch(text)
         except Exception:
             log.exception("dictation failed")
             self.bar.toast("Something went wrong. Please try again")

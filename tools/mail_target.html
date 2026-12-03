@@ -1,0 +1,13 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>YapprMail</title>
+<style>body{font:14px Arial;margin:0;display:flex}nav{width:160px;background:#f2f6fc;padding:12px}main{padding:16px;flex:1}
+.hdr{color:#555}#reply{border:1px solid #bbb;min-height:7em;padding:8px;margin-top:12px}</style>
+<nav>Compose<br>Inbox<br>Starred<br>Snoozed<br>Sent<br>Drafts</nav>
+<main>
+<h2>Q3 deck for the board</h2>
+<div class="hdr"><b>Bryan Kim</b> &lt;bryan.kim@example.com&gt; to me, Caitlin Moore &lt;c.moore@example.com&gt;</div>
+<p>Hi Jerah,<br>Can you send the final Q3 deck before Friday? Caitlin will review the numbers.<br>Thanks,<br>Bryan</p>
+<div id="reply" contenteditable="true" role="textbox" aria-label="Message Body"></div>
+</main>
+<script>const r=document.getElementById("reply");r.focus();window.addEventListener("focus",()=>r.focus());</script>
