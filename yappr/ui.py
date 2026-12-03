@@ -124,6 +124,7 @@ class Bar:
         self._anim = None
         self._toast_until = 0.0
         self._toast_text = ""
+        self._toast_action = None
         self._q: queue.Queue = queue.Queue()
         fam = _family()
         self.font = (fam, 10)
@@ -159,13 +160,20 @@ class Bar:
     def set_level(self, level: float) -> None:
         self.level = level  # read by the animation loop; plain float write is atomic
 
-    def toast(self, text: str, secs: float = 2.5) -> None:
+    def toast(self, text: str, secs: float = 2.5, action: tuple[str, Callable[[], None]] | None = None) -> None:
+        """Show a short message; `action` = (label, fn) adds a button (e.g. Undo) that closes the message."""
         def f():
             self._toast_text, self._toast_until = text, time.monotonic() + secs
+            self._toast_action = action
             self.render()
             self.root.after(int(secs * 1000) + 50, self.render)
 
         self.post(f)
+
+    def _toast_clicked(self, fn: Callable[[], None]) -> None:
+        self._toast_until, self._toast_action = 0.0, None
+        self.render()
+        fn()
 
     # ---- internals
     def _drain(self) -> None:
@@ -289,7 +297,11 @@ class Bar:
         st = self.state
         toast = self._toast_text if time.monotonic() < self._toast_until else ""
         if toast:
-            return [("skip", "rest"), ("text", toast, False, CREAM)]
+            parts = [("skip", "rest"), ("text", toast, False, CREAM)]
+            if self._toast_action:
+                label, fn = self._toast_action
+                parts.append(("button", label, lambda: self._toast_clicked(fn)))
+            return parts
         if st in ("listening", "handsfree"):
             parts = [("skip", "listen"), ("wave", 64, BUTTER)]
             if st == "handsfree":

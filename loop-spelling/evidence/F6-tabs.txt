@@ -1,0 +1,7 @@
+(Note: example addresses and domains changed to example.com forms afterwards, for the secret scan. The runs used other made-up domains.)
+window title (active tab): YapprChat - Google Chrome
+read 0.15s, 155 chars
+other tab (YapprMail page: Bryan / example.com) read: False
+address bar / browser buttons read: False
+emails: ['m.lowe@example.com']
+words: ['Shawn', 'Ortega', 'Mackenzie', 'Lowe', 'Message']

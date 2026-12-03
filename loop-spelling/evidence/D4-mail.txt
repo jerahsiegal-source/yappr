@@ -1,0 +1,21 @@
+(Note: example addresses and domains changed to example.com forms afterwards, for the secret scan. The runs used other made-up domains.)
+[(591864, 'YapprMail - Google Chrome')]
+AI cleanup: on
+
+said:    Hi Brian, thanks. I'll send the deck to Kaitlyn before Friday.
+heard:  Hi Brian, thanks. I'll send the deck to Kitlin before Friday.
+without screen: Hi Brian, thanks. I'll send the deck to Kitlin before Friday.
+pasted: Hi Bryan, thanks. I'll send the deck to Kitlin before Friday.  [rules]
+screen read ready 4.72s talk; waited 0 ms after STT; clean 0.00s vs 0.00s without; 2 emails, 14 words kept in memory
+
+said:    Please copy bryan dot kim at example dot com and c dot moore at example dot com.
+heard:  Please copy brian.kim at example.com and see.more at example.com.
+without screen: Please copy brian.kim at example.com and see.more at example.com.
+pasted: Please copy bryan.kim@example.com and c.moore@example.com.  [rules]
+screen read ready 6.42s talk; waited 0 ms after STT; clean 0.00s vs 0.00s without; 2 emails, 16 words kept in memory
+
+said:    Tom and Dan will join too.
+heard:  Tom and Dan will join too.
+without screen: Tom and Dan will join too.
+pasted: Tom and Dan will join too.  [rules]
+screen read ready 2.55s talk; waited 0 ms after STT; clean 0.00s vs 0.00s without; 2 emails, 17 words kept in memory

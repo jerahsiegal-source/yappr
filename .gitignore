@@ -21,3 +21,6 @@ google-client.json
 client_secret*.json
 # How this install folder updates (install.ps1 -Channel)
 .yappr-update
+
+# local check screenshots can show other windows: never commit them
+loop-*/evidence/*.png

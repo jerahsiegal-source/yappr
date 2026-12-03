@@ -11,6 +11,8 @@ from __future__ import annotations
 import logging
 import re
 
+from .screen import apply_screen, screen_fix
+
 log = logging.getLogger(__name__)
 
 _FILLER = re.compile(r"(?<![\w'])(?:u+m+|u+h+|e+r+m+|h+m+|m+h+m+)(?![\w'])[,.]?\s*", re.IGNORECASE)
@@ -121,10 +123,17 @@ def needs_llm(raw: str) -> bool:
             or not raw.endswith((".", "?", "!")))  # no end punctuation: the speech engine didn't punctuate it
 
 
-def system_prompt(entries: list[dict]) -> list[str]:
-    """[fixed instructions (cached by providers that support it), the user's dictionary spellings]."""
+def system_prompt(entries: list[dict], on_screen: list[str] | None = None) -> list[str]:
+    """[fixed instructions (cached by providers that support it), the user's dictionary spellings and any
+    on-screen spellings close to what was said]."""
     terms = ", ".join(e["word"] for e in entries)
-    return [SYSTEM_PROMPT, f"Use these exact spellings when the words occur: {terms}" if terms else ""]
+    extra = f"Use these exact spellings when the words occur: {terms}" if terms else ""
+    if on_screen:
+        extra += ("\n" if extra else "") + (
+            "Spelled this way on the speaker's screen: " + ", ".join(on_screen) + ". If the speaker said one of "
+            "these (the transcript may spell it differently, or spell out an email address), write it exactly as "
+            "shown. Never add one they didn't say.")
+    return [SYSTEM_PROMPT, extra]
 
 
 def user_message(text: str) -> str:
@@ -212,10 +221,12 @@ class Cleaner:
         self.llm = llm  # LLMClient or None
         self.store = store
 
-    def clean(self, raw: str) -> tuple[str, str]:
-        """Return (text, method) where method is 'llm', 'rules' or 'empty'."""
+    def clean(self, raw: str, screen: dict | None = None) -> tuple[str, str]:
+        """Return (text, method) where method is 'llm', 'rules' or 'empty'.
+
+        `screen`: names and email addresses from the window being dictated into (screen context), or None."""
         entries = self.store.dictionary
-        ruled = rule_clean(raw, entries)
+        ruled, on_screen = screen_fix(rule_clean(raw, entries), screen)
         if not ruled:
             return "", "empty"
         s = self.store.settings
@@ -225,7 +236,7 @@ class Cleaner:
             return ruled, "rules"  # short and already clean: the LLM would return it unchanged
         try:
             out = self.llm.chat(
-                system_prompt(entries),
+                system_prompt(entries, on_screen),
                 user_message(ruled),
                 kind="dictation",
                 timeout=s.llm_timeout_s,
@@ -238,4 +249,4 @@ class Cleaner:
         if not _looks_like_cleanup(ruled, out):
             log.warning("LLM output rejected: not a cleanup of the dictation")
             return ruled, "rules"
-        return apply_dictionary(out, entries), "llm"
+        return apply_screen(apply_dictionary(out, entries), screen), "llm"

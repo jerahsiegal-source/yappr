@@ -235,7 +235,7 @@ async function pageSettings(main, section) {
   const opt = (v, label, cur) => `<option value="${esc(v)}"${v === cur ? " selected" : ""}>${esc(label)}</option>`;
   main.innerHTML = `<div class="page settings">
     <div class="page-head"><h1>Settings</h1></div>
-    <nav class="snav" aria-label="Settings sections"><a href="#s-ai">AI helper</a><a href="#s-meetings">Meetings</a><a href="#s-read">Read aloud</a><a href="#s-general">General</a><a href="#s-keys">Shortcuts</a></nav>
+    <nav class="snav" aria-label="Settings sections"><a href="#s-ai">AI helper</a><a href="#s-spelling">Spelling</a><a href="#s-meetings">Meetings</a><a href="#s-read">Read aloud</a><a href="#s-general">General</a><a href="#s-keys">Shortcuts</a></nav>
 
     <section class="sgroup" id="s-ai"><h2>AI helper</h2>
       ${row("Tidy up my dictation with AI", "Fixes punctuation, “um”s and repeated words. Only the text is sent to the AI, never your voice. When this is off, Yappr tidies up on this PC with simple rules.", `<input type="checkbox" class="toggle" data-k="use_llm_cleanup" aria-label="Tidy up my dictation with AI"${s.use_llm_cleanup ? " checked" : ""}>`)}
@@ -249,6 +249,11 @@ async function pageSettings(main, section) {
         ${row("Prices, for the cost estimate", "US dollars per million tokens sent / received. A token is about ¾ of a word. Only used for the estimate below.", `<input class="field num" type="number" step="0.01" min="0" data-k="price_in_per_m" value="${esc(s.price_in_per_m)}" aria-label="Price per million tokens sent"><input class="field num" type="number" step="0.01" min="0" data-k="price_out_per_m" value="${esc(s.price_out_per_m)}" aria-label="Price per million tokens received">`)}
         ${row("What it's cost", `Last 30 days: ${usage.calls} request${usage.calls === 1 ? "" : "s"}, $${usage.usd.toFixed(4)}. At this rate, about $${usage.projected_month_usd.toFixed(2)} a month.`, "")}
       </details>
+    </section>
+
+    <section class="sgroup" id="s-spelling"><h2>Spelling</h2>
+      ${row("Learn from my fixes", "When you fix a word Yappr just typed (say “Brian” to “Bryan”), Yappr adds your spelling to My words and shows Undo on the bar. Only the word you changed is kept.", `<input type="checkbox" class="toggle" data-k="learn_from_edits" aria-label="Learn from my fixes"${s.learn_from_edits ? " checked" : ""}>`)}
+      ${row("Use spellings from my screen", "Names and email addresses you say come out spelled exactly as they are in the window you're dictating into. Yappr reads that window when you start talking (never password boxes), keeps only the names and addresses for that one dictation, and saves nothing. With AI tidy-up on, the few that match what you said go to your AI along with your text.", `<input type="checkbox" class="toggle" data-k="screen_context" aria-label="Use spellings from my screen"${s.screen_context ? " checked" : ""}>`)}
     </section>
 
     <section class="sgroup" id="s-meetings"><h2>Meetings</h2>

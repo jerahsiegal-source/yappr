@@ -1,0 +1,5 @@
+mail page (Chrome): read 0.03-0.23s, 857 chars -> 2 emails, 35 words
+chat page (Chrome): read 0.03-0.03s, 599 chars -> 1 emails, 26 words
+Word: read 0.44-0.55s, 1635 chars -> 0 emails, 117 words
+Notepad: read 0.07-0.11s, 948 chars -> 0 emails, 50 words
+Claude desktop app (big, busy window): read 0.08-0.09s, 8323 chars -> 0 emails, 86 words

@@ -263,3 +263,45 @@ def test_open_yappr_doesnt_move_an_open_window(monkeypatch):
     assert a.window_page == ""
     a.open_window("settings")
     assert a.window_page == "settings"
+
+
+def test_spelling_switches_default_and_save(app):
+    s = app.store.settings
+    assert s.learn_from_edits is True and s.screen_context is False  # screen reading is opt-in
+    r = Api(app).save_settings({"learn_from_edits": False, "screen_context": True})
+    assert r["ok"] and s.learn_from_edits is False and s.screen_context is True
+
+
+@pytest.mark.parametrize("on", [False, True])
+def test_the_window_is_read_only_when_screen_context_is_on(on):
+    import threading
+    from types import SimpleNamespace
+
+    from yappr import app as app_mod
+
+    a = object.__new__(app_mod.App)
+    a.lock, a.recording, a.closing = threading.Lock(), False, False
+    calls = []
+    a.learner = SimpleNamespace(stop=lambda: calls.append("learner.stop"))
+    a.screen = SimpleNamespace(start=lambda: calls.append("screen.start"))
+    a.store = SimpleNamespace(settings=SimpleNamespace(screen_context=on))
+    a.reader = SimpleNamespace(active=False)
+    a.transcriber = SimpleNamespace(preload_async=lambda: None)
+    a.rec = SimpleNamespace(start=lambda: None)
+    a.bar = SimpleNamespace(set_state=lambda s: None)
+    a._start_dictation()
+    assert calls == ["learner.stop"] + (["screen.start"] if on else [])
+
+
+@pytest.mark.parametrize("bar", [True, False])
+def test_a_learned_word_is_always_announced(bar):
+    from yappr import app as app_mod
+
+    a = object.__new__(app_mod.App)
+    seen = []
+    a.store = SimpleNamespace(settings=SimpleNamespace(show_bar=bar))
+    a.bar = SimpleNamespace(toast=lambda msg, secs, action: seen.append(("bar", msg, action[0])))
+    a.notify = lambda title, text="": seen.append(("notification", title))
+    a._learned("Added Bryan to dictionary", lambda: None)
+    assert seen == ([("bar", "Added Bryan to dictionary", "Undo")] if bar else
+                    [("notification", "Added Bryan to dictionary")])

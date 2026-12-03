@@ -1,0 +1,4 @@
+[(395218, '*learn-test.txt - Notepad')]
+1st dictation heard: Thanks Brian. See you Friday. | pasted: Thanks Brian. See you Friday.
+toast: ['Added Bryan to dictionary'] | dictionary: [{'word': 'Bryan', 'sounds_like': ['brian']}]
+2nd dictation heard: Brian said the deck looks great. | pasted: Bryan said the deck looks great.

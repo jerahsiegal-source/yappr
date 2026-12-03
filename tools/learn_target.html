@@ -1,0 +1,12 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>YapprLearn</title>
+<p>Yappr learning test. <a href="#" onclick="ed.focus();return false">Rich editor (like Gmail's compose box):</a></p>
+<div id="ed" contenteditable="true" role="textbox" aria-multiline="true" style="border:1px solid #999;min-height:6em;padding:6px"></div>
+<p>Plain text box:</p>
+<textarea id="t" rows="4" cols="80"></textarea>
+<script>
+  const ed = document.getElementById("ed"), t = document.getElementById("t");
+  (location.hash === "#plain" ? t : ed).focus();
+  window.addEventListener("focus", () => (location.hash === "#plain" ? t : ed).focus());
+</script>

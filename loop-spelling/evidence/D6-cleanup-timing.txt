@@ -1,0 +1,6 @@
+LLM output rejected: not a cleanup of the dictation
+AI cleanup: on; 40 dictations each way
+off: median 0.518s  p90 0.837s  max 2.638s
+on:  median 0.487s  p90 0.988s  max 1.463s
+on - off: median -0.031s  p90 +0.150s
+local matching: 1.05 ms per dictation
