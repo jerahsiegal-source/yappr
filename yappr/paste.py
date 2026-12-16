@@ -55,6 +55,7 @@ user32.SendInput.argtypes = [wintypes.UINT, ctypes.POINTER(INPUT), ctypes.c_int]
 user32.SendInput.restype = wintypes.UINT
 user32.GetAsyncKeyState.argtypes = [ctypes.c_int]
 user32.GetAsyncKeyState.restype = ctypes.c_short
+user32.GetForegroundWindow.restype = wintypes.HWND
 user32.OpenClipboard.argtypes = [wintypes.HWND]
 user32.GetClipboardData.argtypes = [wintypes.UINT]
 user32.GetClipboardData.restype = wintypes.HANDLE
@@ -261,22 +262,40 @@ _paste_lock = threading.Lock()
 _pending = {"token": 0, "snapshot": None}  # a restore that hasn't happened yet
 
 
-def paste_text(text: str, restore_after: float = 1.0, max_wait: float = 30.0) -> bool:
+def _restore_if_unchanged(text: str) -> None:
+    """Called with _paste_lock held. Keep anything the user has copied since."""
+    snap, _pending["snapshot"] = _pending["snapshot"], None
+    if snap is not None and get_clipboard_text() == text:
+        restore_clipboard(snap)
+
+
+def foreground_window() -> int:
+    """The active top-level window, or zero while Windows is changing focus."""
+    return user32.GetForegroundWindow() or 0
+
+
+def paste_text(text: str, restore_after: float = 1.0, max_wait: float = 30.0, *,
+               target: int | None = None) -> bool:
     """Put text on the clipboard, press Ctrl+V in the focused window, then put the old clipboard back.
 
     Never pastes while Ctrl/Win/Alt/Shift are still held (that would turn Ctrl+V into another
     shortcut); waits up to `max_wait` seconds, then gives up and leaves the result for Alt+Shift+Z.
+    Automatic pastes require the original window. An explicit Paste Last can go to a new window.
     """
-    if not text:
+    if not text or target == 0:
         return False
     if not wait_modifiers_released(max_wait):
         log.warning("modifier keys held too long; not pasting (Alt+Shift+Z pastes it)")
         return False
     with _paste_lock:
+        if target is not None and foreground_window() != target:
+            return False
         _pending["token"] += 1
         token = _pending["token"]
         # back-to-back pastes: keep the user's original clipboard, not our previous dictation
         previous = _pending["snapshot"] if _pending["snapshot"] is not None else snapshot_clipboard()
+        if previous is None:
+            return False  # can't put the clipboard back if we have to cancel
         if not set_clipboard_text(text):
             log.error("could not put the dictation on the clipboard")
             if previous:
@@ -285,6 +304,10 @@ def paste_text(text: str, restore_after: float = 1.0, max_wait: float = 30.0) ->
             return False
         _pending["snapshot"] = previous
         time.sleep(0.03)
+        # Focus can move to Start/Search even while we're preparing the clipboard.
+        if target is not None and foreground_window() != target:
+            _restore_if_unchanged(text)
+            return False
         send_keys([(VK_LCONTROL, False), (VK_V, False), (VK_V, True), (VK_LCONTROL, True)])
 
     def restore():
@@ -292,10 +315,7 @@ def paste_text(text: str, restore_after: float = 1.0, max_wait: float = 30.0) ->
         with _paste_lock:
             if _pending["token"] != token:
                 return  # a newer paste took over and will restore
-            snap, _pending["snapshot"] = _pending["snapshot"], None
-            # only restore if nobody replaced our text in the meantime
-            if snap and get_clipboard_text() == text:
-                restore_clipboard(snap)
+            _restore_if_unchanged(text)
 
     if restore_after > 0:
         threading.Thread(target=restore, name="clipboard-restore", daemon=True).start()
@@ -306,7 +326,6 @@ def paste_text(text: str, restore_after: float = 1.0, max_wait: float = 30.0) ->
 
 # ---- read the highlighted text (copy it, then put the user's clipboard back)
 user32.GetClipboardSequenceNumber.restype = wintypes.DWORD
-user32.GetForegroundWindow.restype = wintypes.HWND
 user32.GetClassNameW.argtypes = [wintypes.HWND, wintypes.LPWSTR, ctypes.c_int]
 VK_C, VK_INSERT, VK_MASK = 0x43, 0x2D, 0xE8
 # Terminals: Ctrl+C can interrupt the running program, so only Ctrl+Insert is used there.

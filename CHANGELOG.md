@@ -5,6 +5,7 @@ lines short and about what people will notice. New work goes under "Unreleased" 
 
 ## Unreleased
 
+- Fixed Start opening after a long Ctrl+Win hold. If another window takes focus, click where you want the text and press Alt+Shift+Z.
 - Yappr now updates itself from GitHub. It checks every few hours and installs new versions when you're not using it. If a new version won't start, it goes back to the one you had.
 - Settings → General has a switch for automatic updates and a Check now button. The tray menu has "Check for updates now".
 - When you fix a name Yappr typed (Brian → Bryan), it adds your spelling to My words, with Undo. You can turn this off in Settings → Spelling.

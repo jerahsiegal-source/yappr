@@ -1,6 +1,8 @@
 import time
 
-from yappr.hotkeys import HotkeyMachine, VK_LCONTROL, VK_LWIN, VK_SPACE, VK_LMENU, VK_LSHIFT, VK_Z, HANDSFREE, IDLE
+import pytest
+
+from yappr.hotkeys import HotkeyMachine, VK_LCONTROL, VK_LWIN, VK_RWIN, VK_SPACE, VK_LMENU, VK_LSHIFT, VK_Z, HANDSFREE, IDLE
 
 D = 0x44  # 'D'
 
@@ -28,6 +30,39 @@ def test_hold_win_then_ctrl_release_ctrl_first():
     m = HotkeyMachine()
     r = feed(m, [(VK_LWIN, 1, 0), (VK_LCONTROL, 1, 0.1), (VK_LCONTROL, 0, 1.5), (VK_LWIN, 0, 1.6)])
     assert events(r) == ["mask", "start", "stop"]
+
+
+@pytest.mark.parametrize("win", [VK_LWIN, VK_RWIN])
+@pytest.mark.parametrize("ctrl_first", [True, False])
+@pytest.mark.parametrize("release_ctrl_first", [True, False])
+def test_win_repeat_cannot_unmask_start(win, ctrl_first, release_ctrl_first):
+    m = HotkeyMachine()
+    first, second = (VK_LCONTROL, win) if ctrl_first else (win, VK_LCONTROL)
+    assert m.key(first, True, 0) == (False, [])
+    assert m.key(second, True, 0.1) == (False, ["mask", "start"])
+    assert m.key(win, True, 1) == (True, [])
+    if release_ctrl_first:
+        assert m.key(VK_LCONTROL, False, 2) == (False, ["stop"])
+        assert m.key(win, True, 2.1) == (True, [])
+        assert m.key(win, False, 2.2) == (False, [])
+    else:
+        assert m.key(win, False, 2) == (False, ["stop"])
+        assert m.key(VK_LCONTROL, False, 2.1) == (False, [])
+    # A new Win press, including its repeats, still belongs to Windows.
+    assert m.key(win, True, 3) == m.key(win, True, 4) == m.key(win, False, 5) == (False, [])
+
+
+def test_handsfree_masks_repeats_until_win_up_even_after_reset():
+    m = HotkeyMachine()
+    feed(m, [(VK_LCONTROL, 1, 0), (VK_LWIN, 1, 0.1), (VK_SPACE, 1, 0.3),
+             (VK_SPACE, 0, 0.4), (VK_LCONTROL, 0, 0.5)])
+    assert m.key(VK_LWIN, True, 0.6) == (True, [])
+    assert m.key(VK_LWIN, False, 0.7) == (False, [])
+    m.key(VK_LCONTROL, True, 2)
+    assert m.key(VK_LWIN, True, 2.1) == (False, ["mask", "stop"])
+    m.reset()
+    assert m.key(VK_LWIN, True, 3) == (True, [])
+    assert m.key(VK_LWIN, False, 3.1) == (False, [])
 
 
 def test_short_tap_cancels():
@@ -91,8 +126,6 @@ def test_test_chord_ctrl_alt_and_product_chord_ignored():
 
 
 def test_bad_chord_rejected():
-    import pytest
-
     with pytest.raises(ValueError):
         HotkeyMachine("ctrl+q")
 
