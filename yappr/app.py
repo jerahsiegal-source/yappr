@@ -24,7 +24,7 @@ from .hotkeys import VK_MASK, HotkeyProcess
 from .llm import LLMClient, make_llm
 from .learn import Learner
 from .screen import ScreenReader
-from .paste import copy_selection, paste_text, tap_key
+from .paste import copy_selection, foreground_window, paste_text, tap_key
 from .speech_text import clean_for_speech
 from .stt import Transcriber
 from .tts import Reader, Voice, clamp_speed
@@ -370,6 +370,7 @@ class App:
             if self.recording or self.closing:
                 return
             self.recording = True
+            self.dictation_target = foreground_window()
             self.seg_futures = []
         self.learner.stop()  # a new dictation: stop watching the last one for fixes
         # screen context: read the window being dictated into while the user talks, so it costs nothing later
@@ -403,6 +404,7 @@ class App:
             tail = self.rec.stop()
             full = self.rec.full_audio() if audio_s <= self.WHOLE_PASS_MAX_S else None
             segs = self.seg_futures
+            target = self.dictation_target
             self.recording = False
             self.pending += 1
         t_stop = time.monotonic()
@@ -413,7 +415,7 @@ class App:
         else:
             # long dictation: phrases were transcribed while talking; only the tail is left
             futures = list(segs) + [self.stt_exec.submit(self.transcriber.transcribe, tail)]
-        self.finish_exec.submit(self._finish, futures, t_stop, audio_s, self.screen_fut)
+        self.finish_exec.submit(self._finish, futures, t_stop, audio_s, target, self.screen_fut)
 
     def _cancel_dictation(self) -> None:
         with self.lock:
@@ -426,7 +428,7 @@ class App:
 
     SCREEN_WAIT_S = 0.25  # the most screen context may hold up a paste
 
-    def _finish(self, futures, t_stop: float, audio_s: float, screen_fut=None) -> None:
+    def _finish(self, futures, t_stop: float, audio_s: float, target: int, screen_fut=None) -> None:
         try:
             parts = [f.result() for f in futures]
             raw = " ".join(p for p in parts if p).strip()
@@ -446,14 +448,14 @@ class App:
                 self.bar.toast("Didn't catch that")
                 return
             self.last_text = text
-            ok = paste_text(text)
+            ok = paste_text(text, target=target)
             storage.append_history(self.data, {
                 "raw": raw, "text": text, "method": how, "audio_s": round(audio_s, 1),
                 "stt_s": round(t_stt - t_stop, 2), "ready_s": round(t_ready - t_stop, 2), "pasted": ok,
             })
             log.info("dictation %.1fs audio -> ready in %.2fs (stt %.2fs, %s)", audio_s, t_ready - t_stop, t_stt - t_stop, how)
             if not ok:
-                self.bar.toast("Couldn't paste — press Alt+Shift+Z")
+                self.bar.toast("Click where you want the text, then press Alt+Shift+Z", 5)
             else:
                 n = len(text.split())
                 self.bar.toast(f"✓ Pasted {n} word{'s' if n != 1 else ''}", 1.6)

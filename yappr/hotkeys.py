@@ -65,6 +65,7 @@ class HotkeyMachine:
         self.chord_was = False
         self.chord_consumed = False
         self.suppressed_up: set[int] = set()
+        self.masked_win: set[int] = set()
 
     def _has(self, group: set[int]) -> bool:
         return bool(self.down & group)
@@ -84,9 +85,14 @@ class HotkeyMachine:
 
         if vk in MODIFIERS:
             if is_down:
+                # Win auto-repeat can undo the Start-menu mask, even after Ctrl
+                # comes up. Pass the original down and the real up to Windows.
+                if vk in self.masked_win:
+                    return True, events
                 self.down.add(vk)
             else:
                 self.down.discard(vk)
+                self.masked_win.discard(vk)
             chord = self.chord()
             if chord and not self.chord_was:
                 if self.mode == IDLE and not self.chord_consumed and not any(self._has(g) for g in self.others):
@@ -97,6 +103,8 @@ class HotkeyMachine:
                     self.mode = IDLE
                     self.chord_consumed = True
                     events += ["mask", "stop"]
+                if "mask" in events:
+                    self.masked_win.update(self.down & WIN)
             elif not chord and self.chord_was:
                 if self.mode == HOLD:
                     self.mode = IDLE

@@ -34,6 +34,8 @@ Speech-to-text runs **locally** (NVIDIA Parakeet, on the CPU). **Audio never lea
 | **Ctrl+Alt+P** | Pause / resume reading |
 | **Ctrl+Alt+]** / **Ctrl+Alt+[** | Read faster / slower (0.8×–2.0×, remembered) |
 
+If a different window has focus when the text is ready, Yappr skips the automatic paste. Click where you want the text and press **Alt+Shift+Z**.
+
 Yappr puts your previous clipboard text back after pasting, and asks Windows not to keep dictations in clipboard history.
 
 > If another dictation app (e.g. Wispr Flow) is running with the same hotkey, quit it; otherwise both will react. The same goes for another read-aloud tool bound to Ctrl+Alt+X.
