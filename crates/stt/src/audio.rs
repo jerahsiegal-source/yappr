@@ -22,9 +22,11 @@ pub fn trim_silence(x: &[f32]) -> &[f32] {
         return &[];
     }
     let mut voiced = x
-        .chunks_exact(HOP)
+        .as_chunks::<HOP>()
+        .0
+        .iter()
         .enumerate()
-        .filter(|(_, w)| rms(w) > (0.1 * loud).max(0.004));
+        .filter(|(_, w)| rms(*w) > (0.1 * loud).max(0.004));
     let Some((first, _)) = voiced.next() else {
         return &[];
     };
@@ -52,7 +54,7 @@ pub fn find_cut_with(
         .max(x.len().saturating_sub((search_s * SR as f64) as usize));
     let threshold = silence.unwrap_or_else(|| (0.12 * loudness(x)).max(0.004));
     let (mut run, mut best, mut cut) = (0, 0, None);
-    for (i, w) in x[start..].chunks_exact(HOP).enumerate() {
+    for (i, w) in x[start..].as_chunks::<HOP>().0.iter().enumerate() {
         if rms(w) <= threshold {
             run += HOP;
             if run > best && run as f64 >= pause {

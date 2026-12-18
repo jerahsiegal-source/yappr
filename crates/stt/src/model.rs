@@ -65,14 +65,13 @@ fn session(
     let path = file(model, name)?;
     let mut builder = Session::builder(env)?
         .with_intra_threads(threads)
-        .and_then(|b| {
-            b.with_execution_providers([ort::ep::CPU::default()
-                .with_arena_allocator(false)
-                .build()])
-        })
-        .and_then(|b| b.with_config_entry("session.intra_op.allow_spinning", "0"))
-        .and_then(|b| b.with_log_level(ort::logging::LogLevel::Error))
-        .map_err(|e| anyhow::anyhow!("{e}"))?;
+        .map_err(ort::Error::<()>::from)?
+        .with_execution_providers([ort::ep::CPU::default().with_arena_allocator(false).build()])
+        .map_err(ort::Error::<()>::from)?
+        .with_config_entry("session.intra_op.allow_spinning", "0")
+        .map_err(ort::Error::<()>::from)?
+        .with_log_level(ort::logging::LogLevel::Error)
+        .map_err(ort::Error::<()>::from)?;
     Ok(builder.commit_from_file(path)?)
 }
 
