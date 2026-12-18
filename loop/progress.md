@@ -58,3 +58,4 @@
 - Found (release blocker): exes + onnxruntime.dll need the VC++ runtime, which nothing installs → would not start on a clean PC. → app4.
 - Started app4 (blockers, hook recovery on evidence, installed acceptance) and docs (retire Python modules, docs, PR text; no builds or desktop use so it cannot disturb app4).
 - app4 and docs builders started from 9965946 (ids in now.md).
+- app4 first start failed while creating its checkout (git timeout on the loaded PC, no work done); retried once, running as 2a3664ce. Bench now uses Alt+Win and the installed package.
