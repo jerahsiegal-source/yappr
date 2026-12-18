@@ -9,6 +9,6 @@
   - bench rust/t3-loop-bench   uuid ea8c7c15-f991-4d29-9739-d7e5e831fd0e (harness + baseline numbers)
 - Next: merge app2 + upd2, wire updater Host into runtime, package build, then quiet-machine A/B bench (D5/D6), install/upgrade journeys (D7), review round.
 - Regression check: `cargo test --workspace` + `cargo clippy --workspace --all-targets -- -D warnings` (PATH needs $HOME/.cargo/bin)
-- Gotchas: other arms share desktop + CPU (perf = interleaved A/B; retry desktop journeys); Wispr Flow shares Ctrl+Win → YAPPR_TEST_CHORD=ctrl+shift, never quit it; never touch owner's %LOCALAPPDATA%\Yappr → YAPPR_DATA_DIR.
+- Gotchas: other arms share desktop + CPU (perf = interleaved A/B; retry desktop journeys); Wispr Flow shares Ctrl+Win → YAPPR_TEST_CHORD=alt+win (other arms use ctrl+shift), never quit it; never touch owner's %LOCALAPPDATA%\Yappr → YAPPR_DATA_DIR.
 - TTS samples (owner listening gate): C:/Users/<user>/Documents/Projects/Yappr-t3-loop-samples (regenerate from final build).
 - Baseline python: C:/Users/<user>/Documents/Projects/Voice-to-text/.venv/Scripts/python.exe, PYTHONPATH=<f8eef60 checkout>
