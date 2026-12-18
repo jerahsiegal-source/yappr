@@ -161,11 +161,17 @@ def install_exe() -> Path:
 
 
 def repoint_shortcut(exe: Path) -> None:
-    """The Start Menu shortcut ran pythonw -m yappr; point it at yappr.exe."""
+    """The Start Menu shortcut ran pythonw -m yappr; point it at yappr.exe. Only when it starts this install:
+    another copy updating (a dev checkout, a test install) must not take over the person's own shortcut."""
     lnk = Path(os.environ.get("APPDATA", "")) / "Microsoft" / "Windows" / "Start Menu" / "Programs" / "Yappr.lnk"
     if not lnk.exists():
         return
     ps = ("$s=(New-Object -ComObject WScript.Shell).CreateShortcut($env:YAPPR_LNK);"
+          "$r=[IO.Path]::GetFullPath($env:YAPPR_ROOT).TrimEnd('\\');"
+          "$t=$s.TargetPath; $w=$s.WorkingDirectory;"
+          "$mine=($t -and [IO.Path]::GetFullPath($t).StartsWith($r+'\\',[StringComparison]::OrdinalIgnoreCase)) -or "
+          "($w -and [IO.Path]::GetFullPath($w).TrimEnd('\\') -ieq $r);"
+          "if(-not $mine){exit 0};"
           "$s.TargetPath=$env:YAPPR_EXE;$s.Arguments='';$s.WorkingDirectory=$env:YAPPR_ROOT;"
           "$s.IconLocation=$env:YAPPR_EXE+',0';$s.Save()")
     env = dict(os.environ, YAPPR_LNK=str(lnk), YAPPR_EXE=str(exe), YAPPR_ROOT=str(ROOT))

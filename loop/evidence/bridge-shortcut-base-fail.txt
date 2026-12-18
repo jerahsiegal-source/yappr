@@ -1,0 +1,5 @@
+
+tests\test_bridge.py:224: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/test_bridge.py::test_shortcut_of_another_install_is_left_alone
+1 failed, 1 passed, 10 deselected in 36.19s

@@ -182,3 +182,43 @@ def test_failed_download_exits_with_an_error_so_the_old_helper_rolls_back(env):
     # no release served at all
     assert bridge.main() == 1
     assert "could not get yappr.exe" in (data / "yappr.log").read_text(encoding="utf-8")
+
+
+def _make_lnk(path: Path, target: str, workdir: str) -> None:
+    import subprocess
+    path.parent.mkdir(parents=True, exist_ok=True)
+    ps = ("$s=(New-Object -ComObject WScript.Shell).CreateShortcut($env:L);$s.TargetPath=$env:T;"
+          "$s.Arguments='-m yappr';$s.WorkingDirectory=$env:W;$s.Save()")
+    subprocess.run(["powershell", "-NoProfile", "-NonInteractive", "-Command", ps], check=True,
+                   env=dict(os.environ, L=str(path), T=target, W=workdir))
+
+
+def _read_lnk(path: Path) -> str:
+    import subprocess
+    ps = "$s=(New-Object -ComObject WScript.Shell).CreateShortcut($env:L);$s.TargetPath"
+    return subprocess.run(["powershell", "-NoProfile", "-NonInteractive", "-Command", ps], capture_output=True,
+                          text=True, env=dict(os.environ, L=str(path))).stdout.strip()
+
+
+def test_shortcut_of_this_install_moves_to_the_exe(env, tmp_path):
+    bridge, root, data, fake = env
+    lnk = tmp_path / "appdata" / "Microsoft" / "Windows" / "Start Menu" / "Programs" / "Yappr.lnk"
+    (root / ".venv" / "Scripts").mkdir(parents=True)
+    (root / ".venv" / "Scripts" / "pythonw.exe").write_bytes(b"")
+    _make_lnk(lnk, str(root / ".venv" / "Scripts" / "pythonw.exe"), str(root))
+    (root / "yappr.exe").write_bytes(b"MZ")
+    bridge.repoint_shortcut(root / "yappr.exe")
+    assert _read_lnk(lnk).lower() == str(root / "yappr.exe").lower()
+
+
+def test_shortcut_of_another_install_is_left_alone(env, tmp_path):
+    # e.g. a second copy (a dev checkout, a test install) updating must not take over the person's own shortcut
+    bridge, root, data, fake = env
+    other = tmp_path / "other-install"
+    (other / ".venv" / "Scripts").mkdir(parents=True)
+    (other / ".venv" / "Scripts" / "pythonw.exe").write_bytes(b"")
+    lnk = tmp_path / "appdata" / "Microsoft" / "Windows" / "Start Menu" / "Programs" / "Yappr.lnk"
+    _make_lnk(lnk, str(other / ".venv" / "Scripts" / "pythonw.exe"), str(other))
+    (root / "yappr.exe").write_bytes(b"MZ")
+    bridge.repoint_shortcut(root / "yappr.exe")
+    assert _read_lnk(lnk).lower() == str(other / ".venv" / "Scripts" / "pythonw.exe").lower()
