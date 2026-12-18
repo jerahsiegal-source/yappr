@@ -426,6 +426,21 @@ pub fn copy_selection(hook: Option<&crate::hotkeys::Hook>) -> Option<String> {
     }
     result
 }
+/// Puts the clipboard back if the app copies after the wait gave up. Like the Python
+/// app it does not ask who owns the copy: OLE and browser copies come from hidden
+/// windows or helper processes.
+fn restore_late(id: u32, before: &Snapshot) {
+    if changed(id, 2000) {
+        let late = seq();
+        sleep(Duration::from_millis(50));
+        let _lock = PENDING.lock().unwrap();
+        if let Some(c) = Clipboard::open() {
+            if seq() == late {
+                c.write(before);
+            }
+        }
+    }
+}
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -751,21 +766,5 @@ mod tests {
             assert_ne!(DestroyWindow(target), 0);
         }
         assert!(restore(&old));
-    }
-}
-
-/// Puts the clipboard back if the app copies after the wait gave up. Like the Python
-/// app it does not ask who owns the copy: OLE and browser copies come from hidden
-/// windows or helper processes.
-fn restore_late(id: u32, before: &Snapshot) {
-    if changed(id, 2000) {
-        let late = seq();
-        sleep(Duration::from_millis(50));
-        let _lock = PENDING.lock().unwrap();
-        if let Some(c) = Clipboard::open() {
-            if seq() == late {
-                c.write(before);
-            }
-        }
     }
 }
