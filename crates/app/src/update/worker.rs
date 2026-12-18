@@ -9,6 +9,33 @@ use windows_sys::Win32::{
     },
 };
 
+fn version_id(id: &str) -> bool {
+    id.len() == 32 && id.bytes().all(|b| b.is_ascii_hexdigit())
+}
+fn reparse(path: &Path) -> io::Result<bool> {
+    use std::os::windows::fs::MetadataExt;
+    Ok(fs::symlink_metadata(path)?.file_attributes() & 0x400 != 0)
+}
+fn unused_tree(path: &Path) -> io::Result<bool> {
+    use std::os::windows::fs::OpenOptionsExt;
+    if reparse(path)? {
+        return Ok(false);
+    }
+    for entry in fs::read_dir(path)? {
+        let p = entry?.path();
+        if reparse(&p)? {
+            return Ok(false);
+        }
+        if p.is_dir() {
+            if !unused_tree(&p)? {
+                return Ok(false);
+            }
+        } else {
+            fs::OpenOptions::new().write(true).share_mode(0).open(&p)?;
+        }
+    }
+    Ok(true)
+}
 fn read(path: impl AsRef<Path>) -> String {
     fs::read_to_string(path)
         .unwrap_or_default()
@@ -355,10 +382,7 @@ impl Worker {
     pub(super) fn switch(&self, p: &Value) -> Result<()> {
         self.validate(p)?;
         let id = field(p, "new");
-        ensure!(
-            id.len() == 32 && id.bytes().all(|b| b.is_ascii_hexdigit()),
-            "invalid version"
-        );
+        ensure!(version_id(id), "invalid version");
         if p["channel"] == "main" {
             let rev = field(p, "commit");
             git(
@@ -405,15 +429,15 @@ impl Worker {
         if !bad.contains(&target) {
             bad.push(target)
         }
-        atomic(
+        let quarantine = atomic(
             &self.state().join("bad-versions.json"),
             &json!(bad).to_string(),
-        )?;
-        self.save(p, false, why, false, back)?;
+        );
+        let status = self.save(p, false, why, false, back);
         if back {
             self.restore_git(p)?
         }
-        Ok(())
+        quarantine.and(status)
     }
     pub(super) fn save(
         &self,
@@ -460,13 +484,64 @@ impl Worker {
         if self.running() {
             return self.save(&p, false, "Yappr already running", true, false);
         }
-        match self.switch(&p) {
-            Err(e) => self.save(&p, false, &e.to_string(), true, false)?,
+        let status = match self.switch(&p) {
+            Err(e) => self.save(&p, false, &e.to_string(), true, false),
             Ok(()) => match self.try_new(&self.root.join("versions").join(field(&p, "new"))) {
-                Ok(()) => return self.save(&p, true, "", false, false),
-                Err(e) => self.rollback(&p, &e.to_string())?,
+                Ok(()) => {
+                    if let Err(e) = self.maintain(field(&p, "new"), field(&p, "old")) {
+                        let _ = fs::write(self.state().join("maintenance.log"), e.to_string());
+                    }
+                    return self.save(&p, true, "", false, false);
+                }
+                Err(e) => self.rollback(&p, &e.to_string()),
             },
+        };
+        // If even the pointer could not be restored, bypass the failed version.
+        let old = field(&p, "old");
+        let dir = if status.is_err()
+            && read(self.root.join("current.txt")) == field(&p, "new")
+            && version_id(old)
+        {
+            self.root.join("versions").join(old)
+        } else {
+            self.root.clone()
+        };
+        self.relaunch(&dir)?;
+        status
+    }
+    fn maintain(&self, current: &str, previous: &str) -> io::Result<()> {
+        let versions = self.root.join("versions");
+        if read(self.root.join("current.txt")) != current || reparse(&versions)? {
+            return Ok(());
         }
+        let source = versions.join(current).join("launcher.exe");
+        let dest = self.root.join("yappr.exe");
+        let bytes = fs::read(source)?;
+        if fs::read(&dest).ok().as_ref() != Some(&bytes) {
+            let tmp = self
+                .root
+                .join(format!("launcher-{:032x}.tmp", rand::random::<u128>()));
+            fs::write(&tmp, bytes)?;
+            if let Err(e) = fs::rename(&tmp, &dest) {
+                let _ = fs::remove_file(tmp);
+                return Err(e);
+            }
+        }
+        for entry in fs::read_dir(&versions)?.flatten() {
+            let name = entry.file_name();
+            let id = name.to_string_lossy();
+            if version_id(&id)
+                && !id.eq_ignore_ascii_case(current)
+                && !id.eq_ignore_ascii_case(previous)
+                && unused_tree(&entry.path()).unwrap_or(false)
+                && read(self.root.join("current.txt")) == current
+            {
+                let _ = fs::remove_dir_all(entry.path());
+            }
+        }
+        Ok(())
+    }
+    fn relaunch(&self, dir: &Path) -> Result<()> {
         // The stable launcher exits immediately after spawning the versioned
         // process. A successful spawn alone does not establish that the old
         // app survived startup under the same resource pressure as the new one.
@@ -474,8 +549,8 @@ impl Worker {
             if self.running() {
                 return Ok(());
             }
-            let mut launcher = Command::new(self.root.join("yappr.exe"))
-                .current_dir(&self.root)
+            let mut launcher = Command::new(dir.join("yappr.exe"))
+                .current_dir(dir)
                 .spawn()?;
             if self.mutex.is_empty() {
                 return Ok(());

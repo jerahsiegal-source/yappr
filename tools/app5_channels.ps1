@@ -1,6 +1,7 @@
 # Run the installed launcher activation step only, against disposable paths.
 $ErrorActionPreference = 'Stop'
 $base = Join-Path "$PWD\target" ("channels-" + [guid]::NewGuid())
+$env:YAPPR_TEST_VAULT = "YapprFixture-$([guid]::NewGuid())"
 $env:YAPPR_INSTALL_DIR = "$base\install"
 $env:YAPPR_RUN_FILE = "$base\run"
 $env:YAPPR_START_MENU = "$base\menu"
@@ -8,6 +9,8 @@ New-Item -ItemType Directory "$base\install","$base\menu" | Out-Null
 Copy-Item "$PWD\install.ps1" $base
 Copy-Item "$PWD\target\install\yappr.exe" "$base\install"
 $id = (Get-Content "$PWD\target\install\current.txt").Trim()
+New-Item -ItemType Directory -Force "$base\install\versions\$id" | Out-Null
+Copy-Item "$base\install\yappr.exe" "$base\install\versions\$id\launcher.exe"
 $file = "$base\install\.yappr-update"
 function Assert-Channel($want, $options) {
     & "$base\install.ps1" -ActivateBridge $id @options
