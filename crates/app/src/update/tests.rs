@@ -776,6 +776,34 @@ fn fixes2_python_state() {
     assert_eq!(w.bad(), ["broken"]);
 }
 #[test]
+fn python_helper_result_is_shown() {
+    use sha1::{Digest, Sha1};
+    let d = tempfile::tempdir().unwrap();
+    let mut w = Worker::new(d.path(), String::new()).unwrap();
+    w.root = d.path().join("install");
+    fs::create_dir_all(&w.root).unwrap();
+    let clone = r"C:\Users\Someone\Yappr";
+    fs::write(w.root.join("source.txt"), clone).unwrap();
+    let digest = Sha1::digest(clone.to_lowercase().as_bytes());
+    let python = d.path().join("update").join(&hex::encode(digest)[..10]);
+    fs::create_dir_all(&python).unwrap();
+    let (tx, rx) = mpsc::channel();
+    let app = Reporter(tx);
+    // The helper writes this after the new app has started.
+    w.result(&app);
+    fs::write(
+        python.join("last-update.json"),
+        r#"{"ok":true,"label":"9","notes":"Welcome"}"#,
+    )
+    .unwrap();
+    w.result(&app);
+    w.result(&app);
+    assert_eq!(
+        rx.try_iter().collect::<Vec<_>>(),
+        ["Yappr updated to 9|Welcome"]
+    );
+}
+#[test]
 fn fixes2_helper_log() {
     let d = tempfile::tempdir().unwrap();
     let w = local(d.path());

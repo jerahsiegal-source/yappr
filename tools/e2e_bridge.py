@@ -6,6 +6,7 @@ from pathlib import Path
 import shutil
 import subprocess
 import sys
+import time
 import uuid
 import zipfile
 
@@ -131,6 +132,11 @@ if (!$env:BRIDGE_NATIVE) { Publish-Fixture 'v0.2.0' $env:BRIDGE_MODE }"""
             assert rc == 0 and result["ok"] and git("rev-parse", "HEAD") == new
             if installed:
                 assert "Yappr started" in (data / "yappr.log").read_text(encoding="utf8")
+                end = time.monotonic() + 90
+                while "notification: Yappr updated to" not in (data / "yappr.log").read_text(encoding="utf8"):
+                    assert time.monotonic() < end, "the new app did not report the update"
+                    time.sleep(.25)
+                print("PASS update notice after leaving Python", flush=True)
             else:
                 assert (data / "ran").read_text() == "native"
             assert run.read_text() == f'"{install / "yappr.exe"}"' and Path(target) == install / "yappr.exe"

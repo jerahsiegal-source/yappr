@@ -498,8 +498,11 @@ pub fn start(app: Arc<App>, event: Option<Event>) -> Result<Meeting> {
         app.toast("Writing your meeting notes…", 6.);
         match n.complete() {
             Ok(()) => app.toast("✓ Meeting notes ready. Open Yappr to read them", 4.),
-            Err(_) => {
-                app.error("meeting processing failed");
+            Err(e) => {
+                app.error(format!(
+                    "meeting processing failed: {}",
+                    yappr_core::llm::diagnostic(&e)
+                ));
                 app.toast("Couldn't finish the notes. Try again in Yappr → Notes", 5.)
             }
         }

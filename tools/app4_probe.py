@@ -53,7 +53,7 @@ def main():
     env.update(YAPPR_TEST_VAULT="YapprFixture-" + hashlib.sha1(str(profile.resolve()).lower().encode()).hexdigest()[:10],
                YAPPR_DATA_DIR=str(profile), YAPPR_RUN_FILE=str(scratch / "run"),
                YAPPR_START_MENU=str(scratch / "menu"), YAPPR_TEST_CHORD="alt+win",
-               YAPPR_EVIDENCE="loop/evidence/app5" if "--app5" in sys.argv else "loop/evidence/app4",
+               YAPPR_EVIDENCE=os.environ.get("PROBE_EVIDENCE") or ("loop/evidence/app5" if "--app5" in sys.argv else "loop/evidence/app4"),
                YAPPR_INSTALL_DIR=str(install), YAPPR_EXE=str(app),
                PYTHONPATH=str(scratch / "base"), HF_HUB_OFFLINE="1",
                PYTHONUTF8="1", PYTHON_KEYRING_BACKEND="keyring.backends.null.Keyring")

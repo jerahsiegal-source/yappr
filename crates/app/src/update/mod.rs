@@ -337,7 +337,10 @@ impl Updater {
                                 _=>()
                             }
                         }
-                        Err(_) if manual => app.notify("Couldn't check for updates","Check your internet connection and try again."),
+                        Err(e) if manual => {
+                            app.log_update(&format!("update check failed: {}", yappr_core::llm::diagnostic(&e)));
+                            app.notify("Couldn't check for updates","Check your internet connection and try again.")
+                        }
                         _=>()
                     }
                 }
@@ -345,7 +348,8 @@ impl Updater {
                 if !clicked && !app.auto_update() {pending=None;continue}
                 if !ready(&app,clicked) {continue}
                 if !staged {
-                    if w.stage().is_err() {
+                    if let Err(e) = w.stage() {
+                        app.log_update(&format!("update preparation failed: {}", yappr_core::llm::diagnostic(&e)));
                         pending=None;
                         app.notify("Couldn't prepare update","Your version is unchanged.");
                         continue

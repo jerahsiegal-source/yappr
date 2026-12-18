@@ -302,16 +302,19 @@ impl GoogleAccount {
         Ok(email(&string(&tok["id_token"])).unwrap_or_default())
     }
     pub fn access_token(&self) -> Result<String> {
-        let mut state = self.state.lock().unwrap();
-        if let Some((v, end)) = &state.access {
-            if Instant::now() < *end {
-                return Ok(v.clone());
+        let rt = {
+            let state = self.state.lock().unwrap();
+            if let Some((v, end)) = &state.access {
+                if Instant::now() < *end {
+                    return Ok(v.clone());
+                }
             }
-        }
-        let rt = self.refresh_token();
+            self.refresh_token()
+        };
         ensure!(!rt.is_empty(), "Not connected to Google.");
         let (id, secret) = load_client_logged(&self.root, self.warning)
             .ok_or_else(|| anyhow!("Google sign-in isn't set up in this copy of Yappr."))?;
+        // Google can take seconds to answer. The window reads this state meanwhile.
         let tok = self.post(
             &self.token,
             &[
@@ -321,6 +324,9 @@ impl GoogleAccount {
                 ("grant_type", "refresh_token"),
             ],
         );
+        let mut state = self.state.lock().unwrap();
+        // Disconnected or signed in again during the request: drop the answer.
+        ensure!(self.refresh_token() == rt, "Not connected to Google.");
         if tok["error"] == "invalid_grant" {
             state.problem = RECONNECT.into();
             bail!(RECONNECT)

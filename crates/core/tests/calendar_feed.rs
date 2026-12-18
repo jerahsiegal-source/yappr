@@ -74,6 +74,19 @@ fn narrow_window_inside_period() {
 }
 
 #[test]
+fn own_zone_with_leading_slash() {
+    // No daylight saving and an offset no PC uses, so the local zone cannot pass by chance.
+    let data = "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nBEGIN:VTIMEZONE\r\nTZID:/vendor.example/Custom\r\nBEGIN:STANDARD\r\nDTSTART:19700101T000000\r\nTZOFFSETFROM:+0117\r\nTZOFFSETTO:+0117\r\nEND:STANDARD\r\nEND:VTIMEZONE\r\nBEGIN:VEVENT\r\nUID:a\r\nDTSTART;TZID=/vendor.example/Custom:20260105T150000\r\nDURATION:PT30M\r\nSUMMARY:Call\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n";
+    let events = upcoming_events(
+        data.as_bytes(),
+        "2026-01-05T00:00:00Z".parse().unwrap(),
+        "2026-01-06T00:00:00Z".parse().unwrap(),
+    )
+    .unwrap();
+    assert_eq!(events[0].start.to_rfc3339(), "2026-01-05T13:43:00+00:00");
+}
+
+#[test]
 #[ignore = "release measurement"]
 fn large_feed() {
     let mut data = String::from("BEGIN:VCALENDAR\r\nVERSION:2.0\r\n");

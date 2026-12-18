@@ -390,3 +390,24 @@ fn fixes2_sign_in_failures() {
     assert_eq!(f.g.connect_with(Duration::ZERO, |_| panic!()).unwrap_err().to_string(),
         "Google sign-in isn't set up in this copy of Yappr yet. See the README, under Google Calendar.");
 }
+
+#[test]
+fn slow_refresh_leaves_the_state_free() {
+    let f = Fake::new();
+    f.g.vault.set(USER, "rt").unwrap();
+    std::thread::scope(|scope| {
+        let token = scope.spawn(|| f.g.access_token());
+        let request = f.s.recv_timeout(Duration::from_secs(12)).unwrap().unwrap();
+        let free = f.g.state.try_lock().is_ok();
+        if free {
+            // A disconnect during the request must not be undone by its answer.
+            f.g.vault.set(USER, "").unwrap();
+        }
+        let body = r#"{"access_token":"late","expires_in":3600}"#;
+        request.respond(Response::from_string(body)).unwrap();
+        let result = token.join().unwrap();
+        assert!(free, "the state was locked while Google answered");
+        assert_eq!(result.unwrap_err().to_string(), "Not connected to Google.");
+        assert!(f.g.state.lock().unwrap().access.is_none());
+    });
+}

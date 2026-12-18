@@ -433,7 +433,11 @@ fn restore_late(id: u32, before: &Snapshot) {
     if changed(id, 2000) {
         let late = seq();
         sleep(Duration::from_millis(50));
-        let _lock = PENDING.lock().unwrap();
+        let pending = PENDING.lock().unwrap();
+        // A paste by Yappr restores the clipboard itself.
+        if pending.is_some() {
+            return;
+        }
         if let Some(c) = Clipboard::open() {
             if seq() == late {
                 c.write(before);

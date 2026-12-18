@@ -569,12 +569,7 @@ impl Meeting {
                 emit(MeetingEvent::Level(tracks[0].peak.max(tracks[1].peak)));
             }
             drop(streams);
-            let end = tracks[0].pos.max(tracks[1].pos);
-            for t in &mut tracks {
-                t.pad(end)?;
-                t.close()?
-            }
-            for i in sent..tracks[0].finished {
+            for i in sent..close_tracks(&mut tracks, check_write) {
                 emit(MeetingEvent::Chunk(i))
             }
             Ok(())
@@ -584,9 +579,34 @@ impl Meeting {
         self.0.stop()
     }
 }
+/// Ends both tracks. A write error on one is reported and does not stop the other.
+fn close_tracks(tracks: &mut [Track; 2], mut check: impl FnMut(Result<()>)) -> usize {
+    let end = tracks[0].pos.max(tracks[1].pos);
+    for t in tracks.iter_mut() {
+        check(t.pad(end));
+        check(t.close());
+    }
+    tracks[0].finished.max(tracks[1].finished)
+}
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn failed_last_write_keeps_the_other_track() -> Result<()> {
+        let d = tempfile::tempdir()?;
+        let missing = d.path().join("missing");
+        let mut tracks = [
+            Track::new(&missing, "mic", 1),
+            Track::new(d.path(), "sys", 1),
+        ];
+        tracks[1].write(&[0.25; 500])?;
+        let mut errors = 0;
+        let chunks = close_tracks(&mut tracks, |r| errors += usize::from(r.is_err()));
+        assert_eq!((errors, chunks), (1, 1));
+        let mut r = claxon::FlacReader::open(d.path().join("sys_0000.flac"))?;
+        assert_eq!(r.samples().count(), 500);
+        Ok(())
+    }
     #[test]
     fn reconnect_deadlines() {
         use std::cell::RefCell;

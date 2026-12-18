@@ -565,7 +565,7 @@ try:
                 assert sample(1.,voice)>1
                 assert json.loads((root/'settings.json').read_text())['read_voice']==voice
             idle=time.monotonic()
-            wait(lambda:time.monotonic()-idle>=65)
+            wait(lambda:time.monotonic()-idle>=65,90)
             log("idle seconds",time.monotonic()-idle)
             assert sample(2.)>1
         else:
@@ -1671,7 +1671,7 @@ while u.GetMessageW(c.byref(msg),None,0,0)>0:
     start()
     recovered=wait(lambda:next((p.parent for p in notes.glob('*/state.json') if json.loads(p.read_text()).get('recovered')),None))
     log('recovered',recovered.name,(recovered/'transcript.md').read_text())
-    assert 'report' in (recovered/'transcript.md').read_text().lower()
+    assert ('report' if fixture else 'read it aloud') in (recovered/'transcript.md').read_text().lower()
     shutil.copytree(recovered,out/'recovered',dirs_exist_ok=True,ignore=shutil.ignore_patterns('audio'))
     for page in ['today','words','settings','notes']:
         js(f"window.pageDone=false;go('{page}').then(()=>window.pageDone=true);true")

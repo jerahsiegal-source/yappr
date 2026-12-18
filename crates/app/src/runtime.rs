@@ -67,6 +67,13 @@ impl Drop for Work {
         self.0.fetch_sub(1, SeqCst);
     }
 }
+/// Clears a flag even if the work that set it panics.
+struct Clear<'a>(&'a AtomicBool);
+impl Drop for Clear<'_> {
+    fn drop(&mut self) {
+        self.0.store(false, SeqCst);
+    }
+}
 pub struct App {
     pub llm: Mutex<Arc<yappr_core::llm::LlmClient>>,
     pub store: Store,
@@ -229,6 +236,7 @@ impl App {
         }
         let app = self.clone();
         Some(thread::spawn(move || {
+            let _switching = Clear(&app.switching);
             if app.in_call() {
                 if event.is_none() {
                     app.end_call()
@@ -256,8 +264,17 @@ impl App {
                     }
                 }
             }
-            app.switching.store(false, SeqCst);
         }))
+    }
+    /// Quitting waits for a meeting that is starting and for text still being
+    /// processed, so neither is lost.
+    fn settle(&self) {
+        let start = Instant::now();
+        while self.switching.load(SeqCst) && start.elapsed().as_secs() < 10
+            || self.pending.load(SeqCst) > 0 && start.elapsed().as_secs() < 120
+        {
+            thread::sleep(Duration::from_millis(50))
+        }
     }
     fn end_call(&self) {
         let meeting = self.call.lock().unwrap().take();
@@ -1164,9 +1181,7 @@ pub fn run_with(store: Store, stt: Arc<dyn Speech>, reader: Arc<dyn Reader>) -> 
         thread::sleep(Duration::from_millis(1500).saturating_sub(start.elapsed()))
     }
     let stop = Instant::now();
-    while app.switching.load(SeqCst) && stop.elapsed().as_secs() < 10 {
-        thread::sleep(Duration::from_millis(100))
-    }
+    app.settle();
     app.end_call();
     if app.finishing.load(SeqCst) > 0 {
         app.finishing_notice()
@@ -1371,6 +1386,18 @@ mod integration {
         assert!(app.start_toggle(None).is_none());
         app.read(Instant::now(), || panic!(), || ());
         assert!(!app.reader.active());
+    }
+    #[test]
+    fn quit_waits_for_text_in_progress() {
+        let (_d, a, _) = setup();
+        let work = Work::start(&a.pending);
+        let worker = thread::spawn(move || {
+            thread::sleep(Duration::from_millis(200));
+            drop(work)
+        });
+        a.settle();
+        assert_eq!(a.pending.load(SeqCst), 0);
+        worker.join().unwrap();
     }
     #[test]
     fn update_exclusion() {

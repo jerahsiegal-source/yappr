@@ -350,6 +350,10 @@ enum Zone<'a> {
     Named(Tz),
     Custom(&'a [Transition]),
 }
+/// Feeds may quote a zone name or start it with a slash, in one place and not the other.
+fn zone_name(name: &str) -> &str {
+    name.trim_matches('"').trim_start_matches('/')
+}
 impl<'a> Zone<'a> {
     fn for_property(p: &Property, zones: &'a Zones, default: Self) -> Self {
         let Some(name) = p
@@ -361,7 +365,7 @@ impl<'a> Zone<'a> {
         else {
             return default;
         };
-        let name = name.trim_matches('"').trim_start_matches('/');
+        let name = zone_name(name);
         if let Ok(tz) = windows_zone(name).parse::<chrono_tz::Tz>() {
             return Self::Named(tz.into());
         }
@@ -502,7 +506,13 @@ fn in_zone(p: &Property, s: &str, zones: &Zones, zone: Zone) -> Result<Wall> {
     if s.ends_with('Z') {
         return Ok(zone.local(n.and_utc()));
     }
-    if s.len() == 8 || !p.params.iter().flatten().any(|(k, _)| k == "TZID") {
+    if s.len() == 8
+        || !p
+            .params
+            .iter()
+            .flatten()
+            .any(|(k, _)| k.eq_ignore_ascii_case("TZID"))
+    {
         return Ok(n);
     }
     let src = Zone::for_property(p, zones, zone);
@@ -661,9 +671,6 @@ fn expand<'a>(
             if at >= end || at < start && until <= start {
                 continue;
             }
-            if at >= end || at < start && until <= start {
-                continue;
-            }
             let title = val(p, "SUMMARY")
                 .unwrap_or("Meeting")
                 .replace("\\,", ",")
@@ -753,7 +760,7 @@ fn counted_events(ics: &[u8], start: Time, end: Time, skipped: &mut usize) -> Re
     let cal = parse_calendar(ics).or_else(|_| recover(ics, skipped))?;
     let mut zones = Zones::new();
     for tz in &cal.timezones {
-        if let Some(name) = val(&tz.properties, "TZID") {
+        if let Some(name) = val(&tz.properties, "TZID").map(zone_name) {
             if windows_zone(name).parse::<chrono_tz::Tz>().is_err() {
                 if let Ok(Ok(list)) = std::panic::catch_unwind(|| transitions(tz, end)) {
                     zones.insert(name.to_owned(), list);

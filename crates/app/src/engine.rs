@@ -212,9 +212,15 @@ impl Reader for Playback {
                     start.elapsed().as_secs_f64()
                 ),
             ),
-            Err(_) => {
-                crate::runtime::write_source(&root, "ERROR", "playback", "voice model load failed")
-            }
+            Err(e) => crate::runtime::write_source(
+                &root,
+                "ERROR",
+                "playback",
+                &format!(
+                    "voice model load failed: {}",
+                    yappr_core::llm::diagnostic(&e)
+                ),
+            ),
         });
     }
     fn error_reported(&self) -> bool {

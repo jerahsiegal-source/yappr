@@ -20,11 +20,11 @@ Push-Location "$PSScriptRoot\.."
 try {
     git archive $Base Cargo.toml Cargo.lock crates LICENSE yappr/web yappr/assets -o "$work\base.tar"
     if ($LASTEXITCODE) { throw 'Cannot archive checkout' }
-    tar.exe -xf "$work\base.tar" -C $upstream
+    & "$env:SystemRoot\System32\tar.exe" -xf "$work\base.tar" -C $upstream
     if ($LASTEXITCODE) { throw 'Cannot extract checkout' }
     git archive HEAD crates/app/src/update packaging install.ps1 tools/update_host.rs -o "$work\overlay.tar"
     if ($LASTEXITCODE) { throw 'Cannot archive updater' }
-    tar.exe -xf "$work\overlay.tar" -C $upstream
+    & "$env:SystemRoot\System32\tar.exe" -xf "$work\overlay.tar" -C $upstream
     if ($LASTEXITCODE) { throw 'Cannot extract updater' }
     Write-Host "Workspace $(git rev-parse $Base) with updater $(git rev-parse HEAD)"
     git -C $upstream init -q -b main

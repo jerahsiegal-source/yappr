@@ -469,9 +469,24 @@ impl Worker {
         ));
         atomic(&self.state().join("last-update.json"),&json!({"ok":ok,"reason":reason,"skipped":skipped,"rolled_back":back,"old":p["old"],"new":p["target"],"label":p["label"],"notes":p["notes"],"at":std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH)?.as_secs()}).to_string())
     }
+    /// The Python app's helper reports the update that installed this app in the
+    /// folder it named after its own checkout.
+    fn results(&self) -> Vec<PathBuf> {
+        use sha1::{Digest, Sha1};
+        let mut dirs = vec![self.state().to_path_buf()];
+        let source = read(&self.root.join("source.txt"));
+        if let (false, Some(update)) = (source.is_empty(), self.state().parent()) {
+            let digest = Sha1::digest(source.to_lowercase().as_bytes());
+            dirs.push(update.join(&hex::encode(digest)[..10]));
+        }
+        dirs.dedup();
+        dirs.iter().map(|d| d.join("last-update.json")).collect()
+    }
     pub(super) fn result(&self, app: &impl App) {
-        let file = self.state().join("last-update.json");
-        if let Ok(r) = serde_json::from_str::<Value>(&read(&file)) {
+        for file in self.results() {
+            let Ok(r) = serde_json::from_str::<Value>(&read(&file)) else {
+                continue;
+            };
             if fs::remove_file(file).is_ok() {
                 if r["ok"] == true {
                     let notes = field(&r, "notes");
