@@ -1,0 +1,4 @@
+test system::tests::startup_entry_of_another_install_or_none_is_left_alone ... ok
+test system::tests::python_startup_entry_of_this_install_moves_to_the_exe ... FAILED
+thread 'system::tests::python_startup_entry_of_this_install_moves_to_the_exe' (887304) panicked at crates\yappr-win\src\system\tests.rs:185:5:
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 71 filtered out; finished in 0.00s

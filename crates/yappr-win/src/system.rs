@@ -302,6 +302,33 @@ pub fn migrate_startup_in(k: &dyn RunKey, lnk: &Path, command: &str) -> bool {
     changed
 }
 
+/// After an upgrade from the Python Yappr, its start-with-Windows entry still runs `pythonw -m yappr` from this
+/// install's .venv (the upgrade bridge). Point it at the exe, so Windows starts Yappr directly and the old .venv
+/// can be deleted. Only an entry that starts *this* install folder is changed; an absent entry stays absent.
+pub fn adopt_python_startup(root: &Path, command: &str) -> bool {
+    adopt_python_startup_in(&HkcuRun, root, command)
+}
+
+pub fn adopt_python_startup_in(k: &dyn RunKey, root: &Path, command: &str) -> bool {
+    let Some(cur) = k.get(STARTUP_VALUE) else { return false };
+    if cur == command {
+        return false;
+    }
+    // the program is the first (usually quoted) token
+    let t = cur.trim();
+    let prog = match t.strip_prefix('"') {
+        Some(rest) => rest.split('"').next().unwrap_or(""),
+        None => t.split_whitespace().next().unwrap_or(""),
+    };
+    let norm = |p: &str| p.replace('/', "\\").trim_end_matches('\\').to_lowercase();
+    let (prog, root) = (norm(prog), norm(&root.to_string_lossy()));
+    let is_python = prog.ends_with("\\pythonw.exe") || prog.ends_with("\\python.exe");
+    if root.is_empty() || !is_python || !prog.starts_with(&format!("{root}\\")) {
+        return false;
+    }
+    k.set(STARTUP_VALUE, command).is_ok()
+}
+
 // ---------------------------------------------------------------- process
 
 /// Below-normal priority: other apps get the CPU first; when the PC is idle it costs nothing.

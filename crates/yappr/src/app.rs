@@ -1162,6 +1162,9 @@ pub fn run() -> i32 {
     if system::migrate_startup(&system::startup_command()) {
         log::info!("start-with-Windows entry moved to Yappr");
     }
+    if system::adopt_python_startup(&updater::install_root(), &system::startup_command()) {
+        log::info!("start-with-Windows now starts yappr.exe instead of the old Python copy");
+    }
     let ui = Ui::create();
     let app = App::new(store, ui.clone());
     app.start();

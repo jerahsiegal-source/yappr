@@ -1,0 +1,7 @@
+test system::tests::startup_toggle_writes_and_removes_run_value ... ok
+test system::tests::startup_command_is_the_quoted_running_exe ... ok
+test system::tests::python_startup_entry_of_this_install_moves_to_the_exe ... ok
+test system::tests::startup_entry_of_another_install_or_none_is_left_alone ... ok
+test system::tests::migrate_leaves_an_unrelated_shortcut_and_startup_off ... ok
+test system::tests::migrate_replaces_the_murmur_startup_folder_shortcut ... ok
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 67 filtered out; finished in 0.08s

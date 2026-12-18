@@ -176,3 +176,27 @@ fn single_instance_interoperates_with_python() {
         .unwrap();
     assert_eq!(String::from_utf8_lossy(&out.stdout).trim(), "False");
 }
+
+#[test]
+fn python_startup_entry_of_this_install_moves_to_the_exe() {
+    let k = FakeRun::default();
+    let root = Path::new(r"C:\Users\x\AppData\Local\Programs\Yappr");
+    k.set("Yappr", r#""C:\Users\x\AppData\Local\Programs\Yappr\.venv\Scripts\pythonw.exe" -m yappr"#).unwrap();
+    assert!(adopt_python_startup_in(&k, root, CMD));
+    assert_eq!(k.get("Yappr").as_deref(), Some(CMD));
+    assert!(!adopt_python_startup_in(&k, root, CMD)); // already the exe
+}
+
+#[test]
+fn startup_entry_of_another_install_or_none_is_left_alone() {
+    let k = FakeRun::default();
+    let root = Path::new(r"C:\dev\yappr-test");
+    assert!(!adopt_python_startup_in(&k, root, CMD));
+    assert!(k.get("Yappr").is_none()); // never turns start-with-Windows on
+    let other = r#""C:\Users\x\AppData\Local\Programs\Yappr\.venv\Scripts\pythonw.exe" -m yappr"#;
+    k.set("Yappr", other).unwrap();
+    assert!(!adopt_python_startup_in(&k, root, CMD));
+    assert_eq!(k.get("Yappr").as_deref(), Some(other));
+    // a folder whose name merely starts the same is another install too
+    assert!(!adopt_python_startup_in(&k, Path::new(r"C:\Users\x\AppData\Local\Programs\Yap"), CMD));
+}
