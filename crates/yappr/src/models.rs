@@ -24,6 +24,9 @@ pub struct HfFile {
 
 const PARAKEET: &str = "istupakov/parakeet-tdt-0.6b-v2-onnx";
 const PARAKEET_REV: &str = "0bbb45a3365852604aef28b538a8f066f4ccaa85";
+/// The same bytes under other names: the site removed PARAKEET_REV in December 2026, when the model was exported
+/// again. (The cache folder keeps that name, so nobody who has the model downloads it a second time.)
+const PARAKEET_ALSO: &[&str] = &["adf8a747f5575a5305f17542fba5c695b2adea18", "onnx-asr-v0.13"];
 const SILERO: &str = "istupakov/silero-vad-onnx";
 const SILERO_REV: &str = "b3e3ee3cce4c11ceb63b1a0b229d916069c1ddf6";
 const KOKORO: &str = "onnx-community/Kokoro-82M-v1.0-ONNX";
@@ -142,14 +145,51 @@ fn hex(b: &[u8]) -> String {
     b.iter().map(|x| format!("{x:02x}")).collect()
 }
 
+/// Where to look for a file: its pinned revision, then others that hold the same bytes. Whatever arrives must match
+/// the file's SHA-256, so a changed file is refused.
+fn revisions(f: &HfFile) -> Vec<&'static str> {
+    let also = if f.repo == PARAKEET { PARAKEET_ALSO } else { &[] };
+    [&[f.rev], also, &["main"]].concat()
+}
+
+/// The same file under another revision in the cache (the Python app kept whichever was newest when it was installed).
+fn reuse(f: &HfFile) -> bool {
+    let Ok(snapshots) = std::fs::read_dir(repo_dir(f.repo).join("snapshots")) else { return false };
+    let dest = local_path(f);
+    snapshots.flatten().any(|s| {
+        let p = s.path().join(f.path);
+        std::fs::metadata(&p).is_ok_and(|m| m.len() == f.size)
+            && p != dest
+            && crate::updater::file_sha256(&p).is_ok_and(|h| h == f.sha256)
+            && dest.parent().is_some_and(|d| std::fs::create_dir_all(d).is_ok())
+            && std::fs::canonicalize(&p).is_ok_and(|real| std::fs::hard_link(&real, &dest).is_ok() || std::fs::copy(&real, &dest).is_ok())
+    })
+}
+
 /// Fetch whatever is missing. `progress(done_bytes, total_bytes)`.
 pub fn ensure(files: &[HfFile], progress: &dyn Fn(u64, u64)) -> Result<()> {
+    ensure_from("https://huggingface.co", files, progress)
+}
+
+fn ensure_from(site: &str, files: &[HfFile], progress: &dyn Fn(u64, u64)) -> Result<()> {
     let todo = missing(files);
     let total: u64 = todo.iter().map(|f| f.size).sum();
     let mut before = 0u64;
     for f in todo {
-        let url = format!("https://huggingface.co/{}/resolve/{}/{}", f.repo, f.rev, f.path);
-        download(&url, &local_path(f), f.sha256, Some(f.size), &|n| progress(before + n, total))?;
+        if !reuse(f) {
+            let mut revs = revisions(f).into_iter().peekable();
+            while let Some(rev) = revs.next() {
+                let url = format!("{site}/{}/resolve/{rev}/{}", f.repo, f.path);
+                match download(&url, &local_path(f), f.sha256, Some(f.size), &|n| progress(before + n, total)) {
+                    Ok(()) => break,
+                    // not there (any more): the same file may be under another revision
+                    Err(e) if revs.peek().is_some() && matches!(e.downcast_ref(), Some(ureq::Error::StatusCode(400..=499))) => {
+                        log::warn!("{e:#}; trying another revision");
+                    }
+                    Err(e) => return Err(e),
+                }
+            }
+        }
         before += f.size;
         // like huggingface_hub, record which revision "main" points to
         let refs = repo_dir(f.repo).join("refs");
@@ -240,6 +280,66 @@ mod tests {
     #[test]
     fn all_eight_voices_are_listed() {
         assert_eq!(VOICE_FILES.iter().filter(|f| f.path.starts_with("voices/")).count(), 8);
+    }
+
+    /// A site with these paths, and a hub cache of its own.
+    fn with_site(name: &str, pages: &[(&str, &str)], test: impl FnOnce(&str, &Path)) {
+        let cache = std::env::temp_dir().join(format!("yappr-models-{name}-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&cache);
+        std::fs::create_dir_all(&cache).unwrap();
+        let pages: Vec<(String, String)> = pages.iter().map(|(a, b)| (a.to_string(), b.to_string())).collect();
+        let l = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        let site = format!("http://{}", l.local_addr().unwrap());
+        std::thread::spawn(move || {
+            for mut c in l.incoming().flatten() {
+                let mut buf = [0u8; 4096];
+                let n = c.read(&mut buf).unwrap_or(0);
+                let path = String::from_utf8_lossy(&buf[..n]).split(' ').nth(1).unwrap_or("").to_string();
+                let (code, body) = pages.iter().find(|p| p.0 == path).map_or(("404 Not Found", ""), |p| ("200 OK", p.1.as_str()));
+                let _ = write!(c, "HTTP/1.1 {code}\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}", body.len());
+            }
+        });
+        let old = std::env::var_os("HF_HUB_CACHE");
+        std::env::set_var("HF_HUB_CACHE", &cache);
+        let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| test(&site, &cache)));
+        match old {
+            Some(v) => std::env::set_var("HF_HUB_CACHE", v),
+            None => std::env::remove_var("HF_HUB_CACHE"),
+        }
+        let _ = std::fs::remove_dir_all(&cache);
+        if let Err(e) = r {
+            std::panic::resume_unwind(e);
+        }
+    }
+
+    const ABC: &str = "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad";
+
+    #[test]
+    fn a_pinned_revision_that_is_gone_is_fetched_from_another_one() {
+        let files = [HfFile { repo: "a/b", rev: "gone", path: "x.txt", sha256: ABC, size: 3 }];
+        with_site("gone", &[("/a/b/resolve/main/x.txt", "abc")], |site, _| {
+            ensure_from(site, &files, &|_, _| {}).unwrap();
+            assert_eq!(std::fs::read_to_string(local_path(&files[0])).unwrap(), "abc");
+        });
+        // never a file with other contents
+        with_site("changed", &[("/a/b/resolve/main/x.txt", "abd")], |site, _| {
+            assert!(ensure_from(site, &files, &|_, _| {}).is_err());
+            assert!(!local_path(&files[0]).exists());
+        });
+    }
+
+    #[test]
+    fn the_same_file_from_another_revision_on_this_pc_is_reused() {
+        let files = [HfFile { repo: "a/b", rev: "new", path: "x.txt", sha256: ABC, size: 3 }];
+        with_site("reuse", &[], |site, cache| {
+            for (rev, text) in [("other", "abd"), ("python", "abc")] {
+                let d = cache.join("models--a--b").join("snapshots").join(rev);
+                std::fs::create_dir_all(&d).unwrap();
+                std::fs::write(d.join("x.txt"), text).unwrap();
+            }
+            ensure_from(site, &files, &|_, _| {}).unwrap();
+            assert_eq!(std::fs::read_to_string(local_path(&files[0])).unwrap(), "abc");
+        });
     }
 
     #[test]

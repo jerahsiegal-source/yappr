@@ -44,6 +44,7 @@ jobs:
           YAPPR_TEST_CHORD: ctrl+shift
         run: |
           cargo test --workspace --locked -- --test-threads=1
+          python -m pip install --quiet pytest
           python -m pytest -q tests
       - name: Build yappr.exe
         env:

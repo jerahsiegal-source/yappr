@@ -1,0 +1,9 @@
+test models::tests::a_pinned_revision_that_is_gone_is_fetched_from_another_one ... FAILED
+test models::tests::all_eight_voices_are_listed ... ok
+test models::tests::download_rejects_a_wrong_checksum ... ok
+test models::tests::paths_follow_the_hub_cache_layout ... ok
+test models::tests::the_same_file_from_another_revision_on_this_pc_is_reused ... FAILED
+thread 'models::tests::a_pinned_revision_that_is_gone_is_fetched_from_another_one' (1217448) panicked at crates\yappr\src\models.rs:285:51:
+thread 'models::tests::the_same_file_from_another_revision_on_this_pc_is_reused' (1144512) panicked at crates\yappr\src\models.rs:304:51:
+test result: FAILED. 3 passed; 2 failed; 0 ignored; 0 measured; 58 filtered out; finished in 0.01s
+error: test failed, to rerun pass `-p yappr --bin yappr`
