@@ -1,0 +1,21 @@
+P006 pending: app5/probe.txt --extras F24 reached WebView and cancel left no history. Verify default chord with desktop switching on isolated desktop
+P008 pending: app5/keys.log and tests.txt audio::tests::rates use WAV. Observe live capture sessions before, during and after stop and cancel on an authorized microphone
+P064 pending: app5/probe.txt --extras shows mask and F24 passthrough. Verify a second Ctrl+Win listener on isolated desktop without affecting owner shortcuts
+P072 pending: app5/tests.txt paste::tests::roundtrip and probe.txt --keys verify formats and text. Repeat installed with image clipboard on disposable desktop
+P083 pending: app5/selection.log and tests.txt paste::tests::terminal_copy. Trace actual Ctrl+Insert and fallback copy keys in GUI and Windows Terminal with disposable selection
+P140 pending: app5/probe.txt --extras and tests.txt uia::tests::document_scope. Verify excluded browser frame and password elements against an independent browser page
+P185 pending: app5/probe.txt --chunks and tests.txt audio::tests::reconnect_deadlines. Use authorized live Meet audio, change headset mid-call and verify new device note
+P195 pending: app5/probe.txt --chunks and tests.txt audio::tests::reconnect_deadlines. Use authorized live Meet audio, change headset mid-call and verify new device note
+P278 pending: app5/probe.txt --geometry measured child lifetime, title, 1040x700 and minimum 760x540. Confirm taskbar grouping on Windows
+P289 pending: app5/probe.txt --geometry narrow viewport and 3px keyboard outline, app4/probe.txt --pages media rules. Exercise live OS theme and reduced motion changes
+P352 pending: benchmark (app5/open.txt)
+P354 pending: app5/probe.txt Shell_NotifyIconW add and tray menu, tests.txt bar::bar_fallbacks. Inspect actual Shell tooltip and startup with notification area unavailable
+P364 pending: app5/probe.txt notification path. Force tray failure and time four-second fallback title
+P374 pending: app5/README.md bar captures and tests.txt reader_failure_toasts, context_and_announcements and capture_failures_and_recovery. Check remainder of catalogue including hardware failures
+P377 pending: app5/keys.log and probe.txt --migration. Trace full production startup order including Run migration on clean Windows
+P411 pending: app5/models.txt real 15 files with local transport, failure propagation and second install cache reuse. app5/install.txt cached package. Verify first live download on fresh Windows
+P413 pending: app5/tests.txt local tests and .github/workflows/tests.yml bridge step. Remote PR, push and gated tag workflows require CI
+P422 pending: app5/tests.txt startup::startup_run_value_and_migration and install.txt redirected Run. Check real Run and Startup migration on disposable Windows
+P453 pending: benchmark (app5/open.txt)
+P454 pending: benchmark (app5/open.txt)
+P455 pending: benchmark (app5/open.txt)
