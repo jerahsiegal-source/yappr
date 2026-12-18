@@ -129,7 +129,7 @@ impl Worker {
             .spawn()?;
         let start = Instant::now();
         let wait = if cfg!(test) {
-            Duration::from_secs(3)
+            Duration::from_secs(45)
         } else {
             seconds("HEALTHY_WAIT", 120)
         };

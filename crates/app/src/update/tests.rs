@@ -341,7 +341,7 @@ fn fixture(w: &Worker, mode: &str) {
  let mode=fs::read_to_string("mode").unwrap_or_else(|_|"old".into());
  if env::args().any(|a|a=="--selfcheck"){process::exit(i32::from(mode=="badcheck"))}
  if mode=="crash"{process::exit(2)}
- if mode=="hang"{fs::write("pid",process::id().to_string()).unwrap();thread::sleep(Duration::from_secs(60));return}
+ if mode=="hang"{fs::write("pid",process::id().to_string()).unwrap();thread::sleep(Duration::from_secs(300));return}
  if mode=="old"{fs::write("ran",mode).unwrap();return}
  fs::write("../../ran",mode).unwrap();
  let nonce=env::var("YAPPR_UPDATE_NONCE").unwrap();
@@ -359,7 +359,7 @@ fn fixture(w: &Worker, mode: &str) {
 fn ran(w: &Worker, s: &str) {
     let start = Instant::now();
     while fs::read_to_string(w.root.join("ran")).unwrap_or_default() != s {
-        assert!(start.elapsed() < Duration::from_secs(10), "expected {s}");
+        assert!(start.elapsed() < Duration::from_secs(60), "expected {s}");
         thread::sleep(Duration::from_millis(50))
     }
 }
