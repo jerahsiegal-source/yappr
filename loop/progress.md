@@ -57,3 +57,4 @@
 - Found: package shipped ORT 1.24.4 but parity was proven on 1.32.0. Decision: ship official 1.32.0 (what Python runs). Verified: 25/25 clips and 67/67 segments identical (loop/evidence/stt/shipped-ort-check.txt).
 - Found (release blocker): exes + onnxruntime.dll need the VC++ runtime, which nothing installs → would not start on a clean PC. → app4.
 - Started app4 (blockers, hook recovery on evidence, installed acceptance) and docs (retire Python modules, docs, PR text; no builds or desktop use so it cannot disturb app4).
+- app4 and docs builders started from 9965946 (ids in now.md).

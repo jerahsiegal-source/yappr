@@ -1,12 +1,12 @@
 # now
 - Brief: C:/Users/<user>/Documents/Projects/Yappr-t3-loop/INTENT.md
-- Base: main f8eef60 · Branch: rust/t3-loop (worktree C:/Users/<user>/Documents/Projects/Yappr-t3-loop), head 8af6867
-- Phase: build (integration)
-- Merged & verified: core, platform, stt, tts, ort-unify, app, update2 (Rust-only, 37 cases), bench harness, app2 (real engines; inventory 297 pass/158 pending/8 fail/3 blocked).
-- Agents running (Astra/codex; ids node:delegated-task:command%3Amcp%3A<cmd>%3Adelegate-task%3A<uuid>):
-  - app3 rust/t3-loop-app3 cmd e35d46bf-390c-48e8-b9dc-496b92f1c21f uuid e690ee66-9560-442f-8ce6-8bbb816396be (triage fixes, updater wiring, packaged-app parity rows)
-- Next: merge app3 → run A/B bench vs Rust (tools/bench, alt+win chord) for D5/D6 → acceptance matrix + run report → review round 1 (3 reviewers).
-- Regression check: `cargo test --workspace` + `cargo clippy --workspace --all-targets -- -D warnings` (PATH needs $HOME/.cargo/bin)
-- Gotchas: other arms share desktop + CPU (perf = interleaved A/B; retry desktop journeys); Wispr Flow shares Ctrl+Win → YAPPR_TEST_CHORD=alt+win (other arms use ctrl+shift), never quit it; never touch owner's %LOCALAPPDATA%\Yappr → YAPPR_DATA_DIR.
-- TTS samples (owner listening gate): C:/Users/<user>/Documents/Projects/Yappr-t3-loop-samples (regenerate from final build).
-- Baseline python: C:/Users/<user>/Documents/Projects/Voice-to-text/.venv/Scripts/python.exe, PYTHONPATH=<f8eef60 checkout>
+- Base: main f8eef60 · Branch: rust/t3-loop (worktree C:/Users/<user>/Documents/Projects/Yappr-t3-loop)
+- Phase: build. No Done item passes yet (0/10).
+- Merged and re-checked: core, platform, stt, tts, shared ORT, app, updater rework, bench harness, app2, app3.
+- Last: 158 tests, clippy, package, scratch install and selfcheck pass; official ORT 1.32.0 gives transcripts identical to Python.
+- Agents running (codex/gpt-6.3-astra medium; id = node:delegated-task:command%3Amcp%3Adf9c6194-aa94-47d7-bdef-507e7a8a21eb%3Adelegate-task%3A<uuid>):
+  - app4 rust/t3-loop-app4 14c03d0b-399b-48a8-bab3-7dc887f694dc (brief loop/briefs/app4.md)
+  - docs rust/t3-loop-docs 6280f71b-65ac-4459-abd3-72d4d4d51911 (brief loop/briefs/docs.md)
+- Next: merge docs, then app4; re-run tests/clippy/package; check no leftover processes; paired bench (nothing else running) for D5/D6; regenerate voice samples; acceptance matrix + run report; review round 1 (terra, gemini, opus).
+- Regression check: cargo test --workspace --no-fail-fast, clippy --workspace --all-targets -D warnings, release build. Run as one sequence (shared build lock), -j 4 to 6, about 15 min.
+- Gotchas: about 3 GB RAM free; builders can leak app windows (check ownership by YAPPR_DATA_DIR, close only ours); a commit changes the embedded version and forces a rebuild, so do not commit mid-run; Cargo.lock dirty blocks merges; YAPPR_TEST_CHORD=alt+win; never touch the owner's profile, Yappr or Wispr Flow.
