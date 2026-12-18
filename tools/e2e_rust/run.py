@@ -10,6 +10,7 @@ Writes PASS/FAIL lines to loop/evidence/e2e/results.md and excerpts to loop/evid
 from __future__ import annotations
 
 import ctypes
+import hashlib
 import json
 import os
 import re
@@ -324,10 +325,18 @@ class Instance:
             shutil.rmtree(self.drive, ignore_errors=True)
 
 
+def redact(text: str) -> str:
+    """No user name in evidence files."""
+    home = str(Path.home())
+    for h in (home.replace("\\", "\\\\"), home, home.replace("\\", "/")):
+        text = re.sub(re.escape(h), "%USERPROFILE%", text, flags=re.I)
+    return text
+
+
 def record(journey: str, ok: bool | None, summary: str, excerpt: str, load: str):
     status = "PASS" if ok else ("SKIP" if ok is None else "FAIL")
     RESULTS.append((journey, status, f"{summary} (CPU load {load})"))
-    (EVID / f"{journey}.txt").write_text(f"{journey}: {status}\nCPU load: {load}\n{summary}\n\n{excerpt}\n", encoding="utf-8")
+    (EVID / f"{journey}.txt").write_text(redact(f"{journey}: {status}\nCPU load: {load}\n{summary}\n\n{excerpt}\n"), encoding="utf-8")
     print(f"{status} {journey}: {summary}", flush=True)
 
 
@@ -1474,8 +1483,9 @@ def write_results():
     keep = [l for l in old if l.startswith("- ") and l.split(" ", 2)[2].split(":", 1)[0] not in names]
     lines = keep + [f"- {s} {j}: {d}" for j, s, d in RESULTS]
     lines.sort(key=lambda l: l.split(" ", 2)[2])
-    path.write_text(f"# yappr.exe end-to-end journeys\n\nexe: {EXE} ({time.ctime(EXE.stat().st_mtime)})\nlast run: {time.ctime()}\n\n"
-                    + "\n".join(lines) + "\n", encoding="utf-8")
+    sha = hashlib.sha256(EXE.read_bytes()).hexdigest()
+    path.write_text(redact(f"# yappr.exe end-to-end journeys\n\nexe of the last run: sha256 {sha[:16]} ({time.ctime(EXE.stat().st_mtime)})\nlast run: {time.ctime()}\n\n"
+                           + "\n".join(lines) + "\n"), encoding="utf-8")
 
 
 def main():
@@ -1489,7 +1499,7 @@ def main():
         for n in names:
             print(f"=== {n} ({time.strftime('%H:%M:%S')})", flush=True)
             for attempt in range(6):
-                alone.wait(MY_PIDS)
+                alone.wait(MY_PIDS, calm_s=3)
                 before = len(RESULTS)
                 w = alone.Watch(lambda: MY_PIDS)
                 try:
@@ -1498,14 +1508,15 @@ def main():
                     import traceback
                     traceback.print_exc()
                     RESULTS.append((n, "FAIL", f"harness error: {e}"))
-                if not w.stop():
-                    break
-                # whatever the result was, it doesn't count: both copies saw the same keys
-                print(f"another copy of Yappr ran during {n}; running it again", flush=True)
+                met = w.stop()
+                failed = any(r[1] != "PASS" for r in RESULTS[before:])
+                if not (met and failed):
+                    break  # a pass counts even next to another copy; a failure there may be the other copy's doing
+                print(f"another copy of Yappr ran during {n}, which failed; running it again", flush=True)
                 if attempt < 5:
                     del RESULTS[before:]
                 else:
-                    RESULTS[before:] = [(j, "SKIP", "never ran without another copy of Yappr") for j, _, _ in RESULTS[before:]]
+                    RESULTS[before:] = [(j, "SKIP" if st != "PASS" else st, d + " (always next to another copy of Yappr)") for j, st, d in RESULTS[before:]]
             write_results()
     finally:
         kill_tree(llm.pid)

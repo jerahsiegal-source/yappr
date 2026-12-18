@@ -99,7 +99,7 @@ it is `yappr.exe` and any `yappr.exe --window` child. Working set = `memory_info
 ## Output
 
 `<out>/raw.jsonl` has one JSON object per sample, load record or note. `<out>/run.json` has the apps
-(git head or exe size and mtime), the arguments, and the order. `<out>/summary.md` has median (p95)
+(git head or exe size and mtime), the arguments, and the order. `<out>/results.md` has median (p95)
 [n, flagged, warm-up, errors] per metric per app, plus a ratio column when there are two apps.
 `<out>/logs/<app>-r<N>-yappr.log` holds each instance's log, redacted: only known metric and status
 lines are kept, and every other message becomes `[redacted: N words]`. Transcripts never reach the

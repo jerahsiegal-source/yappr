@@ -16,7 +16,7 @@ Per app and round (apps interleaved A B, B A, A B, ...):
                   during a 30 s dictation; wait for the speech model to unload (mem_idle_after_unload_*);
                   read aloud (short + long, with pause / resume / stop latencies from the speaker loopback);
                   a recorded meeting played in at --meeting-speed, stopped from the bar (stop -> notes).
-Raw samples -> <out>/raw.jsonl; summary table -> <out>/summary.md; redacted app logs -> <out>/logs/.
+Raw samples -> <out>/raw.jsonl; summary table -> <out>/results.md; redacted app logs -> <out>/logs/.
 
 Safety: every instance gets its own temp YAPPR_DATA_DIR and YAPPR_TEST_CHORD=alt+shift; only processes
 this harness started (tracked by pid + creation time) are ever killed; one instance at a time; the fake
@@ -91,7 +91,7 @@ def parse() -> argparse.Namespace:
                          "add ;venv=<dir> or ;kind=python|rust if needed")
     ap.add_argument("--rounds", type=int, default=1)
     ap.add_argument("--out", default="", help="output folder (default loop/evidence/bench/<timestamp>)")
-    ap.add_argument("--label", default="", help="a line written at the top of summary.md (e.g. SMOKE TEST)")
+    ap.add_argument("--label", default="", help="a line written at the top of results.md (e.g. SMOKE TEST)")
     ap.add_argument("--metrics", default=",".join(ALL), help="comma list of: " + ",".join(ALL))
     ap.add_argument("--test-dir", default=str(DEFAULT_TEST), help="folder with short.wav, dictation30.wav, meet3\\ ...")
     ap.add_argument("--clips", default="short,dictation30", help="dictation clips (wav names in --test-dir)")
@@ -303,8 +303,8 @@ def main() -> None:
         (run_dir / "run.json").write_text(json.dumps(meta, indent=2, default=str), encoding="utf-8")
         rows, meta2 = summarize.load(run_dir)
         md = summarize.summarize(rows, meta2, a.label or "Yappr benchmark")
-        (run_dir / "summary.md").write_text(md, encoding="utf-8")
-        print(f"\nsummary: {run_dir / 'summary.md'}")
+        (run_dir / "results.md").write_text(md, encoding="utf-8")
+        print(f"\nsummary: {run_dir / 'results.md'}")
 
 
 if __name__ == "__main__":

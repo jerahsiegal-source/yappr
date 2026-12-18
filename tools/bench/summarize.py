@@ -136,7 +136,7 @@ def main() -> None:
     p = Path(a.path)
     rows, meta = load(p)
     md = summarize(rows, meta, a.title, a.exclude_flagged)
-    dest = (p if p.is_dir() else p.parent) / "summary.md"
+    dest = (p if p.is_dir() else p.parent) / "results.md"
     dest.write_text(md, encoding="utf-8")
     print(md)
 
