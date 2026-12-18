@@ -322,25 +322,28 @@ impl MicRecorder {
             ready.send(())?;
             let mut deadline = Instant::now();
             let mut buf = vec![];
-            loop {
+            let result = loop {
                 let data = match rx.recv_timeout(if fake.is_some() {
                     deadline.saturating_duration_since(Instant::now())
                 } else {
                     Duration::from_secs(60)
                 }) {
                     Ok(Packet::Audio(_, v)) => v,
-                    Ok(Packet::Failed(e)) => anyhow::bail!(e),
+                    Ok(Packet::Failed(e)) => break Err(anyhow::anyhow!(e)),
                     Err(RecvTimeoutError::Timeout) => {
                         let Some(f) = fake.as_mut() else { continue };
                         deadline += Duration::from_millis(100);
-                        let v = f.block()?;
+                        let v = match f.block() {
+                            Ok(v) => v,
+                            Err(e) => break Err(e),
+                        };
                         if v.is_empty() {
                             vec![0.; BLOCK]
                         } else {
                             v
                         }
                     }
-                    _ => break,
+                    _ => break Ok(()),
                 };
                 buf.extend(data);
                 if buf.len() < BLOCK && fake.is_none() {
@@ -359,10 +362,10 @@ impl MicRecorder {
                     drop(full);
                     segment(part)
                 }
-            }
+            };
             audio.lock().unwrap().append(&mut buf);
             level(0.);
-            Ok(())
+            result
         })?;
         Ok(Self {
             worker,
@@ -378,7 +381,10 @@ impl MicRecorder {
     }
     pub fn stop(&mut self) -> Result<Vec<f32>> {
         self.worker.stop()?;
-        Ok(self.all.lock().unwrap()[*self.offset.lock().unwrap()..].to_vec())
+        Ok(self.tail())
+    }
+    pub(crate) fn tail(&self) -> Vec<f32> {
+        self.all.lock().unwrap()[*self.offset.lock().unwrap()..].to_vec()
     }
 }
 pub(crate) mod track;
@@ -390,6 +396,7 @@ pub enum MeetingEvent {
     Devices(String, String),
     Note(f64, String),
     DeviceError,
+    WriteError,
 }
 struct DeviceMonitor {
     signature: [Option<String>; 2],
@@ -505,6 +512,19 @@ impl Meeting {
             let mut monitor = start + Duration::from_millis(500);
             let mut devices = DeviceMonitor::new(sig, start);
             let mut sent = 0;
+            let mut last_warning = None;
+            let mut check_write = |result: Result<()>| {
+                if result.is_err()
+                    && last_warning.is_none_or(|t: Instant| t.elapsed() >= Duration::from_secs(30))
+                {
+                    last_warning = Some(Instant::now());
+                    emit(MeetingEvent::WriteError);
+                    emit(MeetingEvent::Note(
+                        start.elapsed().as_secs_f64(),
+                        "_(could not save audio; part of the call may be missing)_".into(),
+                    ));
+                }
+            };
             ready.send(())?;
             loop {
                 let deadline = if fake.is_some() {
@@ -514,14 +534,14 @@ impl Meeting {
                 };
                 match rx.recv_timeout(deadline.saturating_duration_since(Instant::now())) {
                     Ok(Packet::Stop) | Err(RecvTimeoutError::Disconnected) => break,
-                    Ok(Packet::Audio(i, v)) => tracks[i].write(&v)?,
+                    Ok(Packet::Audio(i, v)) => check_write(tracks[i].write(&v)),
                     Ok(Packet::Failed(_)) => devices.broken = true,
                     Err(RecvTimeoutError::Timeout) => {}
                 }
                 if let Some(files) = fake.as_mut() {
                     if Instant::now() >= next {
                         for (track, wav) in tracks.iter_mut().zip(files) {
-                            track.write(&wav.block()?)?
+                            check_write(wav.block().and_then(|v| track.write(&v)))
                         }
                         next += block_time
                     }
@@ -530,7 +550,7 @@ impl Meeting {
                     monitor += Duration::from_millis(500);
                     let target = ((start.elapsed().as_secs_f64() - 0.5) * SR as f64) as usize;
                     for t in &mut tracks {
-                        t.pad(target)?
+                        check_write(t.pad(target))
                     }
                     while sent < tracks[0].finished.min(tracks[1].finished) {
                         emit(MeetingEvent::Chunk(sent));

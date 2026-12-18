@@ -32,7 +32,7 @@ pub fn trace_session(name: &str, threads: usize, arena: bool, spinning: &str) {
     use std::io::Write;
     if let (Some(dir), Some(_)) = (
         env::var_os("YAPPR_WINDOW_TEST_DIR"),
-        env::var_os("YAPPR_DATA_DIR"),
+        env::var_os("YAPPR_TEST_VAULT"),
     ) {
         if let Ok(mut f) = std::fs::OpenOptions::new()
             .create(true)

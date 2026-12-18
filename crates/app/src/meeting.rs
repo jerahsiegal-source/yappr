@@ -435,6 +435,13 @@ pub fn start(app: Arc<App>, event: Option<Event>) -> Result<Meeting> {
                 ui.bar.level(v / 6.)
             }
         }
+        MeetingEvent::WriteError => {
+            ui.log("meeting audio write failed, continuing capture");
+            ui.toast(
+                "Couldn't save some meeting audio. Check your disk space",
+                6.,
+            );
+        }
         MeetingEvent::DeviceError => ui.toast(
             "Your speakers or mic changed, and Yappr couldn't follow",
             6.,

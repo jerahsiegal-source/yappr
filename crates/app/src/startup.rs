@@ -55,6 +55,7 @@ fn run_file() -> Option<PathBuf> {
     env::var_os("YAPPR_RUN_FILE")
         .map(PathBuf::from)
         .or_else(|| {
+            env::var_os("YAPPR_TEST_VAULT")?;
             yappr_core::config::getenv("YAPPR_DATA_DIR")
                 .map(|d| PathBuf::from(d).join("startup.run"))
         })

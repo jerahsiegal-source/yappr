@@ -187,6 +187,14 @@ pub struct Cleaner<'a> {
 }
 impl Cleaner<'_> {
     pub fn clean(&self, raw: &str, screen: Option<&Terms>) -> (String, &'static str) {
+        self.clean_logged(raw, screen, |_| {})
+    }
+    pub fn clean_logged(
+        &self,
+        raw: &str,
+        screen: Option<&Terms>,
+        warn: impl Fn(&str),
+    ) -> (String, &'static str) {
         let (ruled, hints) = screen_fix(&rule_clean(raw, self.entries), screen);
         let n = ruled.split_whitespace().count();
         if ruled.is_empty() {
@@ -196,19 +204,29 @@ impl Cleaner<'_> {
             .llm
             .filter(|l| self.settings.use_llm_cleanup && l.available() && n >= 4 && needs_llm(raw))
         {
-            if let Ok(reply) = llm.rewrite(
+            match llm.rewrite(
                 &system_prompt(self.entries, &hints),
                 &user_message(&ruled),
                 self.settings.llm_timeout_s,
                 256.max(n * 5 / 2),
             ) {
-                let out = strip_wrappers(&reply);
-                if looks_like_cleanup(&ruled, &out) {
-                    return (
-                        apply_screen(&apply_dictionary(&out, self.entries), screen),
-                        "llm",
-                    );
+                Ok(reply) => {
+                    let out = strip_wrappers(&reply);
+                    if looks_like_cleanup(&ruled, &out) {
+                        return (
+                            apply_screen(&apply_dictionary(&out, self.entries), screen),
+                            "llm",
+                        );
+                    }
+                    warn("LLM output rejected, using rules");
                 }
+                Err(e) => warn(if e.is::<std::io::Error>() {
+                    "LLM cleanup failed (I/O error), using rules"
+                } else if e.is::<serde_json::Error>() {
+                    "LLM cleanup failed (JSON error), using rules"
+                } else {
+                    "LLM cleanup failed (provider error), using rules"
+                }),
             }
         }
         (ruled, "rules")

@@ -281,14 +281,40 @@ fn deliver(
     drop(c);
     // Closing publishes synthesized formats and can advance the sequence.
     // Only adopt the published sequence if our private payload is still there.
+    let published = seq();
+    let ours = |c: &Clipboard, text: &str| {
+        c.text().as_deref() == Some(text)
+            && PRIVACY
+                .iter()
+                .all(|f| unsafe { IsClipboardFormatAvailable(*f) } != 0)
+    };
     let Some(c) = open() else {
+        // Closing published the private text. Retry restoration only while it
+        // still belongs to this paste, including after a long clipboard lock.
+        let text = text.to_owned();
+        let recover = move || {
+            if seq() != published {
+                return true;
+            }
+            let Some(c) = Clipboard::open() else {
+                return false;
+            };
+            seq() != published || !ours(&c, &text) || c.write(&old)
+        };
+        if !recover() {
+            thread::spawn(move || {
+                for _ in 0..4 {
+                    sleep(Duration::from_millis(250));
+                    let _guard = PENDING.lock().unwrap();
+                    if recover() {
+                        break;
+                    }
+                }
+            });
+        }
         return false;
     };
-    if c.text().as_deref() != Some(text)
-        || !PRIVACY
-            .iter()
-            .all(|f| unsafe { IsClipboardFormatAvailable(*f) } != 0)
-    {
+    if !ours(&c, text) {
         return false;
     }
     let id = seq();
@@ -586,6 +612,36 @@ mod tests {
             || false
         ));
         assert_eq!(get_text().as_deref(), Some("new copy"));
+        let first = std::cell::Cell::new(true);
+        assert!(!deliver(
+            "words",
+            Some(12),
+            || 12,
+            || if first.replace(false) {
+                Clipboard::open()
+            } else {
+                None
+            },
+            |_| panic!(),
+            || false
+        ));
+        assert_eq!(get_text().as_deref(), Some("new copy"), "F12 failed reopen");
+        let first = std::cell::Cell::new(true);
+        assert!(!deliver(
+            "words",
+            Some(12),
+            || 12,
+            || if first.replace(false) {
+                Clipboard::open()
+            } else {
+                assert!(set_text("newer"));
+                None
+            },
+            |_| panic!(),
+            || false
+        ));
+        assert_eq!(get_text().as_deref(), Some("newer"));
+        assert!(set_text("new copy"));
         for external in [false, true] {
             let mut first = true;
             assert!(!deliver(

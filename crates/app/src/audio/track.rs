@@ -69,7 +69,13 @@ impl Track {
         .map_err(|e| anyhow::anyhow!(e.to_string()))?;
         let mut bytes = ByteSink::new();
         frame.write(&mut bytes)?;
-        self.file.as_mut().unwrap().write_all(bytes.as_slice())?;
+        // Retry a short write from the start of the frame.
+        let file = self.file.as_mut().unwrap();
+        let offset = file.stream_position()?;
+        if let Err(e) = file.write_all(bytes.as_slice()) {
+            file.seek(std::io::SeekFrom::Start(offset))?;
+            return Err(e.into());
+        }
         self.index += 1;
         self.buf.clear();
         Ok(())
@@ -77,6 +83,10 @@ impl Track {
     pub fn write(&mut self, mut x: &[f32]) -> Result<()> {
         if !x.is_empty() {
             self.peak = x.iter().fold(self.peak * 0.8, |p, v| p.max(v.abs()))
+        }
+        // A failed final frame/header must be retried before accepting the next chunk.
+        if self.file.is_some() && self.pos == (self.finished + 1) * self.len {
+            self.close()?;
         }
         while !x.is_empty() {
             if self.file.is_none() {
@@ -110,9 +120,9 @@ impl Track {
     }
     pub fn close(&mut self) -> Result<()> {
         self.flush()?;
-        if let Some(mut f) = self.file.take() {
-            header(&mut f, self.pos - self.finished * self.len)?;
-            drop(f);
+        if let Some(f) = self.file.as_mut() {
+            header(f, self.pos - self.finished * self.len)?;
+            self.file = None;
             self.finished += 1
         }
         Ok(())
