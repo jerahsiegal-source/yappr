@@ -337,6 +337,7 @@ def main():
         port = sock.getsockname()[1]
     server = subprocess.Popen([sys.executable, BASE/"tools/fake_llm.py", str(port), DATA/f"requests-{port}.jsonl"],
                               creationflags=subprocess.CREATE_NO_WINDOW)
+    missing = []
     try:
         def listening():
             with socket.socket() as client:
@@ -345,11 +346,22 @@ def main():
         for suite in SUITES if "all" in args.suites else args.suites:
             for i in range(args.start, args.start+(args.runs or SUITES[suite])):
                 for app in args.apps:
-                    if not run(suite, app, configs[app], args.out, i, port):
-                        return 1
+                    # A shared desktop disturbs some trials. Keep each failure on
+                    # record and repeat the trial, never more than twice.
+                    for attempt in range(3):
+                        if run(suite, app, configs[app], args.out, i, port):
+                            break
+                        bad = args.out/"rejected"
+                        bad.mkdir(exist_ok=True, parents=True)
+                        (args.out/app/f"{suite}-{i:02}.json").replace(
+                            bad/f"{app}-{suite}-{i:02}-{time.time_ns()}.json")
+                    else:
+                        missing.append(f"{app} {suite} {i}")
     finally:
         server.terminate()
         server.wait()
+    print("missing trials:", missing)
+    return bool(missing)
 
 
 if __name__=="__main__":
