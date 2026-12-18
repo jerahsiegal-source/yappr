@@ -129,13 +129,24 @@ pub fn microphones() -> Result<Vec<String>> {
             {
                 let name = caps.szPname;
                 let n = name.iter().position(|&c| c == 0).unwrap_or(name.len());
-                devices.push(format!("{}, MME", String::from_utf16_lossy(&name[..n])));
+                devices.push(mme_label(
+                    &String::from_utf16_lossy(&name[..n]),
+                    id == u32::MAX,
+                ));
             }
         }
     }
     devices.sort();
     devices.dedup();
     Ok(devices)
+}
+fn mme_label(name: &str, mapper: bool) -> String {
+    // PortAudio disambiguates its input and output mapper entries.
+    if mapper {
+        format!("{name} - Input, MME")
+    } else {
+        format!("{name}, MME")
+    }
 }
 fn matches_mic(saved: &str, endpoint: &str) -> bool {
     let name = saved.strip_suffix(", MME").unwrap_or(saved);
@@ -147,6 +158,14 @@ fn python_mme_capture() {
     // f8eef60 input_devices() and sounddevice.query_devices(), Windows 11.
     let saved = "Microphone Array (Intel\u{ae} Smart , MME";
     let endpoint = "Microphone Array (Intel\u{ae} Smart Sound Technology for Digital Microphones)";
+    assert_eq!(
+        mme_label("Microsoft Sound Mapper", true),
+        "Microsoft Sound Mapper - Input, MME"
+    );
+    assert_eq!(
+        mme_label(&endpoint.chars().take(31).collect::<String>(), false),
+        saved
+    );
     assert!(matches_mic(saved, endpoint));
     assert!(!matches_mic(saved, "Headset"));
     assert!(!matches_mic(

@@ -26,6 +26,9 @@ pub trait App: Send + Sync + 'static {
     fn auto_update(&self) -> bool;
     fn notify(&self, title: &str, text: &str);
     fn begin_update(&self) -> bool;
+    fn reserve_update(&self, _manual: bool) -> bool {
+        self.begin_update()
+    }
     fn cancel_update(&self);
     fn finish_for_update(&self);
     fn mutex_name(&self) -> String {
@@ -261,7 +264,7 @@ impl Updater {
                     staged=true;
                 }
                 if !ready(&app,clicked){continue}
-                match handoff(&app,||w.handoff()){
+                match handoff(&app,clicked,||w.handoff()){
                     Ok(true)=>break,
                     Ok(false)=>continue,
                     Err(_)=>{
@@ -274,8 +277,15 @@ impl Updater {
         Ok(Self(tx))
     }
 }
-fn handoff(app: &impl App, launch: impl FnOnce() -> io::Result<()>) -> io::Result<bool> {
-    if !app.begin_update() {
+pub(crate) fn idle_threshold() -> Duration {
+    seconds("IDLE", 120)
+}
+fn handoff(
+    app: &impl App,
+    manual: bool,
+    launch: impl FnOnce() -> io::Result<()>,
+) -> io::Result<bool> {
+    if !app.reserve_update(manual) {
         return Ok(false);
     }
     if let Err(error) = launch() {
@@ -288,7 +298,7 @@ fn handoff(app: &impl App, launch: impl FnOnce() -> io::Result<()>) -> io::Resul
 fn ready(app: &impl App, manual: bool) -> bool {
     !app.busy()
         && (manual
-            || (!app.window_open() && app.auto_update() && app.idle_for() >= seconds("IDLE", 120)))
+            || (!app.window_open() && app.auto_update() && app.idle_for() >= idle_threshold()))
 }
 
 #[cfg(test)]

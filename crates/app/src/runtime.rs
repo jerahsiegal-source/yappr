@@ -178,6 +178,7 @@ impl App {
                     Ok(m) => {
                         *app.call.lock().unwrap() = Some((m, Instant::now()));
                         app.active.store(true, SeqCst);
+                        app.bar.send(Command::Next(None));
                         app.bar.send(Command::Recording(true));
                         app.idle();
                     }
@@ -296,7 +297,13 @@ impl App {
         let raw = raw.trim();
         let stt = start.elapsed().as_secs_f64();
         let s = self.store.settings();
-        let terms = terms.and_then(|r| r.recv_timeout(Duration::from_millis(250)).ok());
+        let terms = terms.and_then(|r| match r.recv_timeout(Duration::from_millis(250)) {
+            Ok(terms) => Some(terms),
+            Err(_) => {
+                self.log("screen spellings unavailable");
+                None
+            }
+        });
         let llm = self.llm.lock().unwrap().clone();
         let (text, how) = Cleaner {
             settings: &s,
@@ -356,6 +363,7 @@ impl App {
                 return false;
             };
             for (id, msg) in notices {
+                app.log("learned a spelling from an edit");
                 if app.store.settings().show_bar {
                     app.button(msg, 6, "Undo", Click::Undo(session.clone(), id))
                 } else {
@@ -443,10 +451,12 @@ impl App {
                 view.events.clone_from(&cal.events);
                 view.last_error.clone_from(&cal.last_error)
             }
-            self.bar.send(Command::Next(
+            self.bar.send(Command::Next(if self.in_call() {
+                None
+            } else {
                 cal.next_event(now)
-                    .map(|e| (e.title.clone(), e.start.into())),
-            ));
+                    .map(|e| (e.title.clone(), e.start.into()))
+            }));
             for e in due {
                 if !self.in_call() {
                     let app = self.clone();
@@ -490,7 +500,17 @@ impl crate::update::App for Arc<App> {
         self.log(msg)
     }
     fn begin_update(&self) -> bool {
+        self.reserve_update(true)
+    }
+    fn reserve_update(&self, manual: bool) -> bool {
         let _guard = self.gate.lock().unwrap();
+        if !manual
+            && (self.window_open()
+                || !self.auto_update()
+                || self.idle_for() < crate::update::idle_threshold())
+        {
+            return false;
+        }
         let Ok(_read) = self.read_lock.try_lock() else {
             return false;
         };
@@ -747,6 +767,10 @@ pub fn run_with(store: Store, stt: Arc<dyn Speech>, reader: Arc<dyn Reader>) -> 
         }
         match input {
             Input::Open(page) => {
+                let _gate = app.gate.lock().unwrap();
+                if app.closing.load(SeqCst) {
+                    continue;
+                }
                 if let Some(c) = child
                     .as_mut()
                     .and_then(|c| matches!(c.try_wait(), Ok(None)).then_some(c))
@@ -899,6 +923,9 @@ pub fn run_with(store: Store, stt: Arc<dyn Speech>, reader: Arc<dyn Reader>) -> 
         thread::sleep(Duration::from_millis(100))
     }
     app.end_call();
+    if app.finishing.load(SeqCst) > 0 {
+        app.toast("Finishing meeting notes\u{2026}", 6.)
+    }
     while app.finishing.load(SeqCst) > 0 && stop.elapsed().as_secs() < 600 {
         thread::sleep(Duration::from_millis(100))
     }

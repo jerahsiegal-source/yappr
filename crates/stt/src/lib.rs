@@ -115,6 +115,9 @@ impl Transcriber {
         if x.len() < SR / 4 {
             return Ok(String::new());
         }
+        // Meeting inference lowers the process (including the ORT pool).
+        // Restore its normal scheduling while a dictation waits or runs.
+        let _foreground = Priority::enter(false);
         self.with_model(|m| m.run(x))
     }
     pub fn transcribe_segments(&self, x: &[f32]) -> Result<Vec<Segment>> {
@@ -132,26 +135,34 @@ impl Transcriber {
     }
 }
 
-static DEPTH: Mutex<usize> = Mutex::new(0);
+static DEPTH: Mutex<[usize; 2]> = Mutex::new([0, 0]);
 #[must_use]
-pub struct BackgroundPriority(());
-pub fn background_priority() -> BackgroundPriority {
-    let mut depth = DEPTH.lock();
-    if *depth == 0 {
-        set_priority(0x4000)
-    }
-    *depth += 1;
-    BackgroundPriority(())
+pub struct Priority(usize);
+pub fn background_priority() -> Priority {
+    Priority::enter(true)
 }
-impl Drop for BackgroundPriority {
-    fn drop(&mut self) {
+impl Priority {
+    fn enter(background: bool) -> Self {
+        let guard = Self(usize::from(background));
+        guard.adjust(|n| n + 1);
+        guard
+    }
+    fn adjust(&self, f: impl FnOnce(usize) -> usize) {
         let mut depth = DEPTH.lock();
-        *depth -= 1;
-        if *depth == 0 {
-            set_priority(0x20)
+        let low = |d: &[usize; 2]| d[0] == 0 && d[1] > 0;
+        let was = low(&depth);
+        depth[self.0] = f(depth[self.0]);
+        if was != low(&depth) {
+            set_priority(if was { 0x20 } else { 0x4000 })
         }
     }
 }
+impl Drop for Priority {
+    fn drop(&mut self) {
+        self.adjust(|n| n - 1)
+    }
+}
+
 fn set_priority(_class: u32) {
     #[cfg(windows)]
     unsafe {
@@ -243,6 +254,13 @@ fn nested_priority() {
     {
         let _inner = background_priority();
         assert_eq!(priority(), BELOW_NORMAL_PRIORITY_CLASS);
+    }
+    assert_eq!(priority(), BELOW_NORMAL_PRIORITY_CLASS);
+    {
+        let _dictation = Priority::enter(false);
+        assert_eq!(priority(), NORMAL_PRIORITY_CLASS);
+        let _another = background_priority();
+        assert_eq!(priority(), NORMAL_PRIORITY_CLASS);
     }
     assert_eq!(priority(), BELOW_NORMAL_PRIORITY_CLASS);
     drop(outer);

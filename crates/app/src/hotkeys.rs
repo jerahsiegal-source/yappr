@@ -351,6 +351,7 @@ impl Hook {
             .map_err(anyhow::Error::from)
             .and_then(|r| r.map_err(Into::into))
         {
+            hook_log(&format!("keyboard hook failed to start: {e}"));
             stopped.store(true, Release);
             return Err(e);
         }

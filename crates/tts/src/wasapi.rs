@@ -35,6 +35,12 @@ impl Speakers {
         // SAFETY: open, use and drop on the same fresh worker. Interface references
         // are released before the event and the thread's COM apartment are closed.
         unsafe {
+            // This worker sleeps on the render event. Keep its short buffer
+            // writes ahead of CPU-bound inference under contention.
+            use windows::Win32::System::Threading::{
+                GetCurrentThread, SetThreadPriority, THREAD_PRIORITY_ABOVE_NORMAL,
+            };
+            let _ = SetThreadPriority(GetCurrentThread(), THREAD_PRIORITY_ABOVE_NORMAL);
             CoInitializeEx(None, COINIT_MULTITHREADED).ok()?;
             let com = Apartment;
             let event = Event(CreateEventW(None, false, false, None)?);

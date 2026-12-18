@@ -648,14 +648,14 @@ fn handoff_exclusion() {
         }
     }
     let app = Gate(AtomicBool::new(false));
-    assert!(handoff(&app, || {
+    assert!(handoff(&app, true, || {
         assert!(!ready(&app, true));
-        assert!(!handoff(&app, || panic!("second launch")).unwrap());
+        assert!(!handoff(&app, true, || panic!("second launch")).unwrap());
         Err(io::Error::other("fixture"))
     })
     .is_err());
     assert!(!app.busy());
-    assert!(handoff(&app, || {
+    assert!(handoff(&app, true, || {
         assert!(app.busy());
         Ok(())
     })

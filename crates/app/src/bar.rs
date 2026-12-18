@@ -568,7 +568,7 @@ unsafe fn run(
         ..Default::default()
     };
     put(&mut tray.szTip, "Yappr: hold Ctrl+Win to talk");
-    Shell_NotifyIconW(NIM_ADD, &tray);
+    let tray_ready = Shell_NotifyIconW(NIM_ADD, &tray) != 0;
     let mut model = Model::new(visible, pos);
     let _ = ready.send(Ok(h as usize));
     let mut msg = MSG::default();
@@ -598,7 +598,11 @@ unsafe fn run(
                             n.uFlags = NIF_INFO;
                             put(&mut n.szInfoTitle, &title);
                             put(&mut n.szInfo, &body);
-                            Shell_NotifyIconW(NIM_MODIFY, &n);
+                            if !tray_ready || Shell_NotifyIconW(NIM_MODIFY, &n) == 0 {
+                                model.toast =
+                                    Some((title, Instant::now() + Duration::from_secs(4), None));
+                                SetTimer(h, 2, 4000, None);
+                            }
                         }
                     }
                 }
