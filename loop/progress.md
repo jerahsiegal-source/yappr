@@ -71,3 +71,5 @@
 - 2026-12-18 ~03:20 app5 builder started from a3f344c on rust/t3-loop-app5 (clientRequestId t3loop-app5-1): 158 pending rows, bridge tests in CI, VTIMEZONE calendars.
 - app5 merged (4ecaf23). Builder: 131 pass, 6 by design, 17 pending, 4 benchmark rows; ~12 real bugs fixed (Outlook "this and future" meetings showed at the wrong time, tray re-paste lost its target, calendar errors unlogged, icon/font fallbacks, late speech cancel, overlapping update checks, dev-install defaults). Orchestrator re-check: loop/evidence/orchestrator-app5/ (tests, bridge tests, clippy, package, install, selfcheck, imports, no Python files all exit 0).
 - Bench runner now repeats a disturbed trial up to twice and keeps every failure in rejected/, instead of stopping the whole run.
+- Paired benchmark is waiting for another arm's benchmark process to exit and for CPU < 35% with no builds. Identified only by its command line while checking who owned a Yappr process.
+- Isolation note: t3_thread_list (used for builder start/end times) also returned titles/status of other arms' threads. None opened. Do not use it again; read own threads by id.

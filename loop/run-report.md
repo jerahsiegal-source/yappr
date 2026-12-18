@@ -1,0 +1,44 @@
+# Run report: t3-loop arm (draft, completed at finish)
+
+## Identity
+| | |
+|---|---|
+| Arm | t3-loop skill in T3 Code (Claude Code harness) |
+| Orchestrator | Claude Opus 5.5 (`claude-opus-5-5`) |
+| Builder | GPT-6.3 Astra (`gpt-6.3-astra`, reasoning effort medium, Codex) |
+| Reviewers | GPT-6.1 Terra (medium), Gemini 4 Hydrogen (thought level high), Claude Opus 5.5 (effort high) |
+| Branch, baseline | `rust/t3-loop` from `main` f8eef6011d798e5ab5ae55c688e68a4df790b0a6 |
+| Final commit | filled in at finish |
+| Start | 2026-12-17T20:51:24-05:00 |
+| End, elapsed | filled in at finish |
+
+## Agents started by this run
+Times are T3 thread creation to last update (UTC), so the end can be up to a few minutes late (it includes delivery of the result). Rows marked "not collected" are filled in at finish.
+
+| Agent | Start | End | Result |
+|---|---|---|---|
+| Inventory (Claude Opus 5.5 subagent) | 2026-12-18 02:06 | 02:19 | 466 parity rows |
+| core, platform, stt, tts, update (Astra) | not collected | not collected | merged; update sent back once |
+| bench | 02:07 | 03:44 | merged |
+| app | 02:43 | 03:23 | merged |
+| update2 (rework) | 02:50 | 03:36 | merged |
+| ort | not collected | not collected | merged |
+| app2 | 03:22 | 04:20 | merged |
+| app3 | 04:18 | 06:41 | merged; left 72 processes running |
+| app4, first start | 06:40 | 06:40 | failed creating its checkout, no work done |
+| docs | 06:40 | 06:49 | merged |
+| app4, retry | 06:40 | by 08:05 | merged |
+| app5 | 08:03 | 09:07 | merged |
+
+## Tokens and cost
+Orchestrator and Claude subagent tokens come from this session's own Claude Code log. Filled in at finish. Codex token counts are not exposed by the T3 tools and stay marked unavailable. No total cost is claimed.
+
+## Questions, approvals, pauses
+- No question has been put to the owner during the run. No approval was requested or given.
+- The conversation was compacted once.
+- The benchmark waited for another experiment's benchmark to finish, so neither run disturbed the other.
+
+## Incidents
+- The app3 builder left 72 processes (about 9 GB) running from 23:38 to about 01:30 local time. Any experiment measuring in that window was affected by this run.
+- Isolation: the repo's secret scan reads every branch by default. One run of it was stopped without output. A T3 thread listing taken for the timings above also showed titles and status of the other arms' threads. None was opened and nothing from them was used.
+- The unpushed branch history was rewritten once to remove the Windows username from logs (evidence/commit-map.txt).
