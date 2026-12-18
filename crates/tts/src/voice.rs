@@ -244,10 +244,14 @@ impl Voice {
                     .collect(),
             );
         }
+        let arena = true;
         let session = Session::builder(yappr_ort::environment()?)?
+            .with_execution_providers([ort::ep::CPU::default().with_arena_allocator(arena).build()])
+            .map_err(ort::Error::<()>::from)?
             .with_intra_threads(self.threads)
             .map_err(ort::Error::<()>::from)?
             .commit_from_file(path)?;
+        yappr_ort::trace_session("Kokoro", self.threads, arena, "default");
         Ok(Model {
             session,
             styles,

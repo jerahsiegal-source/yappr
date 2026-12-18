@@ -318,6 +318,16 @@ impl Hook {
                 let machine = Machine::new(&chord).unwrap();
                 let worker = thread::spawn(move || unsafe {
                     SetThreadPriority(GetCurrentThread(), THREAD_PRIORITY_HIGHEST);
+                    if let Some(dir) = std::env::var_os("YAPPR_WINDOW_TEST_DIR") {
+                        let _ = std::fs::write(
+                            std::path::PathBuf::from(dir).join("hook.txt"),
+                            format!(
+                                "hook thread {} priority {}",
+                                GetCurrentThreadId(),
+                                GetThreadPriority(GetCurrentThread())
+                            ),
+                        );
+                    }
                     let mut msg = MSG::default();
                     PeekMessageW(&mut msg, null_mut(), 0, 0, PM_NOREMOVE);
                     #[cfg(test)]

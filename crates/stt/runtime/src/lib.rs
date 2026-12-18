@@ -26,3 +26,23 @@ pub fn environment() -> Result<&'static Environment> {
 }
 
 pub mod hub;
+
+/// Record only session configuration, and only for the isolated window driver.
+pub fn trace_session(name: &str, threads: usize, arena: bool, spinning: &str) {
+    use std::io::Write;
+    if let (Some(dir), Some(_)) = (
+        env::var_os("YAPPR_WINDOW_TEST_DIR"),
+        env::var_os("YAPPR_DATA_DIR"),
+    ) {
+        if let Ok(mut f) = std::fs::OpenOptions::new()
+            .create(true)
+            .append(true)
+            .open(PathBuf::from(dir).join("sessions.txt"))
+        {
+            let _ = writeln!(
+                f,
+                "{name} threads={threads} CPU arena={arena} intra_op.allow_spinning={spinning}"
+            );
+        }
+    }
+}
