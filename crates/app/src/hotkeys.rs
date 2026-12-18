@@ -1,0 +1,410 @@
+use crate::paste::send_keys;
+use std::{
+    cell::RefCell,
+    ptr::null_mut,
+    sync::{
+        atomic::{AtomicBool, Ordering::*},
+        mpsc, Arc,
+    },
+    thread,
+    time::{Duration, Instant},
+};
+use windows_sys::Win32::{
+    Foundation::*,
+    System::{LibraryLoader::*, Threading::*},
+    UI::{Input::KeyboardAndMouse::GetAsyncKeyState, WindowsAndMessaging::*},
+};
+pub const TAG: usize = 0x59415052;
+const MASK: u8 = 232;
+const MODS: [u8; 11] = [16, 17, 18, 91, 92, 160, 161, 162, 163, 164, 165];
+fn group(k: u8) -> u8 {
+    match k {
+        16 | 160 | 161 => 1,
+        17 | 162 | 163 => 2,
+        18 | 164 | 165 => 4,
+        91 | 92 => 8,
+        _ => 0,
+    }
+}
+#[derive(Default, PartialEq, Debug)]
+enum Mode {
+    #[default]
+    Idle,
+    Hold,
+    Free,
+}
+type Event = &'static str;
+pub struct Machine {
+    chord: u8,
+    down: [bool; 256],
+    masked: [bool; 256],
+    swallow: [bool; 256],
+    mode: Mode,
+    start: u64,
+    consumed: bool,
+}
+impl Machine {
+    pub fn new(chord: &str) -> anyhow::Result<Self> {
+        let names = chord.to_ascii_lowercase();
+        let parts: Vec<_> = names.split('+').collect();
+        anyhow::ensure!(parts.len() == 2, "invalid chord");
+        let mut chord = 0;
+        for key in parts {
+            chord |= match key {
+                "shift" => 1,
+                "ctrl" => 2,
+                "alt" => 4,
+                "win" => 8,
+                _ => anyhow::bail!("invalid chord"),
+            }
+        }
+        Ok(Self {
+            chord,
+            down: [false; 256],
+            masked: [false; 256],
+            swallow: [false; 256],
+            mode: Mode::Idle,
+            start: 0,
+            consumed: false,
+        })
+    }
+    fn mods(&self) -> u8 {
+        MODS.iter()
+            .filter(|&&k| self.down[k as usize])
+            .fold(0, |m, &k| m | group(k))
+    }
+    pub fn reset(&mut self) {
+        self.mode = Mode::Idle
+    }
+    pub fn key(&mut self, k: u8, press: bool, ms: u64) -> (bool, &'static [Event]) {
+        let i = k as usize;
+        let mods = self.mods();
+        let was = mods & self.chord == self.chord;
+        if group(k) != 0 {
+            if press && self.masked[i] {
+                return (true, &[]);
+            }
+            self.down[i] = press;
+            if !press {
+                self.masked[i] = false
+            }
+            let now = self.mods();
+            let both = now & self.chord == self.chord;
+            if both && !was {
+                let events: &[Event] = match self.mode {
+                    Mode::Idle if !self.consumed && now == self.chord => {
+                        self.mode = Mode::Hold;
+                        self.start = ms;
+                        &["mask", "start"]
+                    }
+                    Mode::Free => {
+                        self.reset();
+                        self.consumed = true;
+                        &["mask", "stop"]
+                    }
+                    _ => return (false, &[]),
+                };
+                self.masked[91..93].copy_from_slice(&self.down[91..93]);
+                return (false, events);
+            }
+            if was && !both {
+                self.consumed = false;
+                if self.mode == Mode::Hold {
+                    self.reset();
+                    return (
+                        false,
+                        if ms - self.start < 300 {
+                            &["cancel"]
+                        } else {
+                            &["stop"]
+                        },
+                    );
+                }
+            }
+            return (false, &[]);
+        }
+        if !press {
+            return (std::mem::take(&mut self.swallow[i]), &[]);
+        }
+        if was {
+            if k == 32 && self.mode != Mode::Idle {
+                self.swallow[i] = true;
+                let first = self.mode == Mode::Hold;
+                self.mode = Mode::Free;
+                return (true, if first { &["handsfree"] } else { &[] });
+            }
+            if self.mode == Mode::Hold {
+                self.reset();
+                self.consumed = true;
+                return (false, &["cancel"]);
+            }
+        } else if mods == 6 && (self.down[18] || self.down[164] || self.down[165] && self.down[163])
+        {
+            let events: &[Event] = match k {
+                88 | 80 if self.swallow[i] => &[],
+                88 => &["read"],
+                80 => &["mask", "read_pause"],
+                219 => &["mask", "read_slower"],
+                221 => &["mask", "read_faster"],
+                _ => return (false, &[]),
+            };
+            self.swallow[i] = true;
+            return (true, events);
+        } else if mods == 5 && k == 90 {
+            self.swallow[i] = true;
+            return (true, &["mask", "paste_last"]);
+        }
+        (false, &[])
+    }
+}
+struct State {
+    machine: Machine,
+    clock: Instant,
+    tx: mpsc::Sender<Event>,
+    held: Arc<[AtomicBool; 256]>,
+    since: [u64; 256],
+    stale: [bool; 256],
+    heal: [Option<u64>; 256],
+}
+impl State {
+    fn feed(&mut self, k: u8, d: bool) -> bool {
+        let now = self.clock.elapsed().as_millis() as u64;
+        let i = k as usize;
+        if !self.machine.down[i] {
+            self.since[i] = now;
+            self.stale[i] = false
+        }
+        let (s, e) = self.machine.key(k, d, now);
+        self.held[i].store(self.machine.down[i], Release);
+        for event in e {
+            let _ = self.tx.send(event);
+        }
+        s
+    }
+    fn tick(&mut self) {
+        let t = self.clock.elapsed().as_millis() as u64;
+        for k in MODS {
+            let i = k as usize;
+            let down = self.machine.down[i];
+            if !down && self.heal[i].is_some_and(|at| t >= at) {
+                self.heal[i] = None;
+                if unsafe { GetAsyncKeyState(k.into()) } < 0 {
+                    send_keys(&[(MASK, false), (MASK, true), (k, true)]);
+                }
+            }
+            if down && t - self.since[i] >= 300 {
+                let up = unsafe { GetAsyncKeyState(k.into()) } >= 0;
+                if up && self.stale[i] {
+                    self.feed(k, false);
+                }
+                self.stale[i] = up;
+            }
+        }
+    }
+}
+thread_local! {static STATE:RefCell<Option<State>>=const{RefCell::new(None)};}
+unsafe extern "system" fn callback(code: i32, w: WPARAM, l: LPARAM) -> LRESULT {
+    if code == 0 {
+        let kb = &*(l as *const KBDLLHOOKSTRUCT);
+        if kb.dwExtraInfo != TAG
+            && STATE.with(|s| {
+                s.try_borrow_mut()
+                    .ok()
+                    .and_then(|mut s| {
+                        s.as_mut().map(|s| {
+                            s.feed(
+                                kb.vkCode as u8,
+                                matches!(w as u32, WM_KEYDOWN | WM_SYSKEYDOWN),
+                            )
+                        })
+                    })
+                    .unwrap_or(false)
+            })
+        {
+            return 1;
+        }
+    }
+    CallNextHookEx(null_mut(), code, w, l)
+}
+pub struct Hook {
+    tid: u32,
+    held: Arc<[AtomicBool; 256]>,
+}
+impl Hook {
+    pub fn start(handler: impl Fn(Event) + Send + 'static) -> anyhow::Result<Self> {
+        let machine =
+            Machine::new(&std::env::var("YAPPR_TEST_CHORD").unwrap_or_else(|_| "ctrl+win".into()))?;
+        let (tx, rx) = mpsc::channel();
+        let (ready, id) = mpsc::channel();
+        let held = Arc::new([const { AtomicBool::new(false) }; 256]);
+        let keys = held.clone();
+        thread::spawn(move || unsafe {
+            SetThreadPriority(GetCurrentThread(), THREAD_PRIORITY_HIGHEST);
+            let mut msg = MSG::default();
+            PeekMessageW(&mut msg, null_mut(), 0, 0, PM_NOREMOVE);
+            STATE.with(|s| {
+                s.replace(Some(State {
+                    machine,
+                    tx,
+                    held: keys,
+                    clock: Instant::now(),
+                    since: [0; 256],
+                    stale: [false; 256],
+                    heal: [None; 256],
+                }))
+            });
+            let hook = SetWindowsHookExW(
+                WH_KEYBOARD_LL,
+                Some(callback),
+                GetModuleHandleW(std::ptr::null()),
+                0,
+            );
+            if hook.is_null() {
+                let _ = ready.send(Err(std::io::Error::last_os_error()));
+                return;
+            }
+            let timer = SetTimer(null_mut(), 0, 100, None);
+            if ready.send(Ok(GetCurrentThreadId())).is_ok() {
+                while GetMessageW(&mut msg, null_mut(), 0, 0) > 0 {
+                    STATE.with(|s| {
+                        let mut s = s.borrow_mut();
+                        let s = s.as_mut().unwrap();
+                        match msg.message {
+                            WM_TIMER => s.tick(),
+                            WM_APP => s.machine.reset(),
+                            x if x == WM_APP + 1 => {
+                                s.heal[msg.wParam & 255] =
+                                    Some(s.clock.elapsed().as_millis() as u64 + 150)
+                            }
+                            _ => {}
+                        }
+                    })
+                }
+            }
+            KillTimer(null_mut(), timer);
+            UnhookWindowsHookEx(hook);
+        });
+        let tid = id.recv_timeout(Duration::from_secs(5))??;
+        thread::spawn(move || {
+            for e in rx {
+                if e == "mask" {
+                    send_keys(&[(MASK, false), (MASK, true)]);
+                } else {
+                    handler(e)
+                }
+            }
+        });
+        Ok(Self { tid, held })
+    }
+    pub fn reset(&self) {
+        unsafe {
+            PostThreadMessageW(self.tid, WM_APP, 0, 0);
+        }
+    }
+    pub fn copy(&self, key: u8) {
+        let down = |k: u8| self.held[k as usize].load(Acquire);
+        let (seq, release) = copy_keys(key, down);
+        send_keys(&seq);
+        thread::sleep(Duration::from_millis(20));
+        let mut restore = vec![];
+        for k in release {
+            if down(k) {
+                unsafe {
+                    PostThreadMessageW(self.tid, WM_APP + 1, k.into(), 0);
+                }
+                restore.push((k, false));
+            }
+        }
+        if !restore.is_empty() {
+            restore.extend([(MASK, false), (MASK, true)]);
+            send_keys(&restore);
+        }
+    }
+}
+pub(crate) fn copy_keys(key: u8, down: impl Fn(u8) -> bool) -> (Vec<(u8, bool)>, Vec<u8>) {
+    let release: Vec<_> = MODS
+        .into_iter()
+        .filter(|&k| group(k) != 2 && down(k))
+        .collect();
+    let mut seq = vec![(162, false)];
+    seq.extend(release.iter().map(|&k| (k, true)));
+    seq.extend([(key, false), (key, true)]);
+    if !down(162) {
+        seq.push((162, true))
+    }
+    (seq, release)
+}
+impl Drop for Hook {
+    fn drop(&mut self) {
+        unsafe {
+            PostThreadMessageW(self.tid, WM_QUIT, 0, 0);
+        }
+    }
+}
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn repeats() {
+        for win in [91, 92] {
+            for first in [162, win] {
+                for up in [162, win] {
+                    let mut m = Machine::new("ctrl+win").unwrap();
+                    let other = |k| if k == win { 162 } else { win };
+                    assert_eq!(m.key(first, true, 0), (false, &[][..]));
+                    assert_eq!(m.key(other(first), true, 100).1, ["mask", "start"]);
+                    assert!(m.key(win, true, 500).0);
+                    assert_eq!(m.key(up, false, 1000).1, ["stop"]);
+                    if up == 162 {
+                        assert!(m.key(win, true, 1100).0)
+                    }
+                    m.key(other(up), false, 1200);
+                    assert!(!m.key(win, true, 1300).0);
+                }
+            }
+        }
+    }
+    #[test]
+    fn shortcuts() {
+        assert!(Machine::new("ctrl+q").is_err());
+        for (keys, want) in [
+            (&[162, 91, -91][..], "mask start cancel"),
+            (&[162, 91, 68, -68, -91], "mask start cancel"),
+            (
+                &[162, 91, 32, -32, -91, 91],
+                "mask start handsfree mask stop",
+            ),
+            (&[164, 160, 90, -90], "mask paste_last"),
+            (&[164, 162, 91], ""),
+            (&[162, 164, 88, 88, -88], "read"),
+            (&[163, 165, 88], "read"),
+            (
+                &[162, 164, 80, 80, 221, 221, 219],
+                "mask read_pause mask read_faster mask read_faster mask read_slower",
+            ),
+            (&[162, 165, 88, 80, 219, 221], ""),
+            (&[32, -32, 90, 88], ""),
+        ] {
+            let mut m = Machine::new("ctrl+win").unwrap();
+            let mut got = vec![];
+            for &k in keys {
+                let (s, e) = m.key(i32::unsigned_abs(k) as u8, k > 0, 0);
+                got.extend_from_slice(e);
+                assert_eq!(
+                    s,
+                    !want.is_empty() && matches!(k.abs(), 32 | 90 | 88 | 80 | 219 | 221)
+                );
+            }
+            assert_eq!(got.join(" "), want)
+        }
+    }
+    #[test]
+    fn copy() {
+        for ctrl in [162, 163, 0] {
+            let (s, r) = copy_keys(45, |k| k == 164 || k == ctrl);
+            assert_eq!(r, [164]);
+            assert_eq!(s[..4], [(162, false), (164, true), (45, false), (45, true)]);
+            assert_eq!(s.contains(&(162, true)), ctrl != 162)
+        }
+    }
+}

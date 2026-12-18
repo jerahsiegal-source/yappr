@@ -1,0 +1,260 @@
+//! Construct and use Automation on the same thread. No interface crosses a channel.
+use crate::paste;
+use std::{
+    collections::HashSet,
+    sync::{
+        atomic::{AtomicUsize, Ordering},
+        mpsc, Arc,
+    },
+    thread,
+    time::{Duration, Instant},
+};
+use windows::{
+    core::{Result, BSTR},
+    Win32::{
+        Foundation::HWND,
+        System::{Com::*, Variant::VARIANT},
+        UI::Accessibility::*,
+    },
+};
+pub struct Automation {
+    api: Option<IUIAutomation>,
+    initialized: bool,
+}
+impl Drop for Automation {
+    fn drop(&mut self) {
+        self.api.take();
+        if self.initialized {
+            unsafe { CoUninitialize() }
+        }
+    }
+}
+fn public(password: Option<bool>, kind: i32) -> bool {
+    password == Some(false)
+        && !matches!(kind, 50018 | 50019 | 50021 | 50010 | 50011 | 50009 | 50037)
+}
+fn use_frame(chromium: bool, docs: i32) -> bool {
+    !chromium && docs == 0
+}
+impl Automation {
+    pub fn new() -> Result<Self> {
+        unsafe {
+            let mut a = Self {
+                initialized: CoInitializeEx(None, COINIT_MULTITHREADED).is_ok(),
+                api: None,
+            };
+            a.api = Some(CoCreateInstance(
+                &CUIAutomation,
+                None,
+                CLSCTX_INPROC_SERVER,
+            )?);
+            Ok(a)
+        }
+    }
+    fn api(&self) -> &IUIAutomation {
+        self.api.as_ref().unwrap()
+    }
+    pub fn focused(&self) -> Option<IUIAutomationElement> {
+        unsafe { self.api().GetFocusedElement().ok() }
+    }
+    pub fn same(&self, a: &IUIAutomationElement, b: &IUIAutomationElement) -> bool {
+        unsafe { self.api().CompareElements(a, b).is_ok_and(|b| b.as_bool()) }
+    }
+    pub fn is_password(&self, e: &IUIAutomationElement) -> bool {
+        unsafe { !public(e.CurrentIsPassword().ok().map(|p| p.as_bool()), 0) }
+    }
+    pub fn element_text(&self, e: &IUIAutomationElement) -> Option<String> {
+        unsafe {
+            if self.is_password(e) {
+                return None;
+            }
+            e.GetCurrentPatternAs::<IUIAutomationTextPattern>(UIA_TextPatternId)
+                .and_then(|p| p.DocumentRange()?.GetText(200000))
+                .or_else(|_| {
+                    e.GetCurrentPatternAs::<IUIAutomationValuePattern>(UIA_ValuePatternId)?
+                        .CurrentValue()
+                })
+                .ok()
+                .map(|v| v.to_string())
+        }
+    }
+    pub fn window_text(&self, hwnd: usize, budget: Duration, limit: usize) -> Result<String> {
+        unsafe {
+            if hwnd == 0 {
+                return Ok(String::new());
+            }
+            let start = Instant::now();
+            let a = self.api();
+            let root = a.ElementFromHandle(HWND(hwnd as _))?;
+            let cache = a.CreateCacheRequest()?;
+            for id in [
+                UIA_NamePropertyId,
+                UIA_ValueValuePropertyId,
+                UIA_IsPasswordPropertyId,
+                UIA_ControlTypePropertyId,
+            ] {
+                cache.AddProperty(id)?
+            }
+            let doc =
+                a.CreatePropertyCondition(UIA_ControlTypePropertyId, &VARIANT::from(50030i32))?;
+            let find = || root.FindAllBuildCache(TreeScope_Descendants, &doc, &cache);
+            let mut docs = find()?;
+            let browser = paste::class(hwnd).starts_with("Chrome_WidgetWin");
+            if docs.Length()? == 0 && browser {
+                thread::sleep(Duration::from_millis(300));
+                docs = find()?;
+            }
+            let n = docs.Length()?;
+            let all = a.CreateTrueCondition()?;
+            let mut seen = HashSet::new();
+            let mut out = String::new();
+            let mut total = 0;
+            for i in 0..if use_frame(browser, n) { 1 } else { n } {
+                if start.elapsed() > budget {
+                    break;
+                }
+                let scope = if n == 0 {
+                    root.clone()
+                } else {
+                    docs.GetElement(i)?
+                };
+                let children = scope.FindAllBuildCache(TreeScope_Descendants, &all, &cache)?;
+                for j in 0..children.Length()? {
+                    if start.elapsed() > budget || total > limit {
+                        return Ok(out);
+                    }
+                    let Ok(el) = children.GetElement(j) else {
+                        continue;
+                    };
+                    let Ok(kind) = el.CachedControlType() else {
+                        continue;
+                    };
+                    if !public(el.CachedIsPassword().ok().map(|p| p.as_bool()), kind.0) {
+                        continue;
+                    }
+                    for v in [
+                        el.CachedName().ok(),
+                        el.GetCachedPropertyValue(UIA_ValueValuePropertyId)
+                            .ok()
+                            .and_then(|v| {
+                                (v.Anonymous.Anonymous.vt
+                                    == windows::Win32::System::Variant::VT_BSTR)
+                                    .then(|| BSTR::clone(&v.Anonymous.Anonymous.Anonymous.bstrVal))
+                            }),
+                    ]
+                    .into_iter()
+                    .flatten()
+                    {
+                        let s = v.to_string();
+                        if !s.is_empty() && seen.insert(s.clone()) {
+                            total += s.chars().count();
+                            if !out.is_empty() {
+                                out.push('\n')
+                            }
+                            out.push_str(&s)
+                        }
+                    }
+                }
+            }
+            Ok(out)
+        }
+    }
+}
+pub fn screen_read<T: Send + 'static>(
+    hwnd: usize,
+    extract: impl FnOnce(String) -> T + Send + 'static,
+) -> mpsc::Receiver<T> {
+    let (tx, rx) = mpsc::channel();
+    thread::spawn(move || {
+        if let Ok(text) =
+            Automation::new().and_then(|a| a.window_text(hwnd, Duration::from_millis(1500), 300000))
+        {
+            let _ = tx.send(extract(text));
+        }
+    });
+    rx
+}
+#[derive(Default)]
+pub struct Watcher(Arc<AtomicUsize>);
+impl Drop for Watcher {
+    fn drop(&mut self) {
+        self.cancel()
+    }
+}
+impl Watcher {
+    pub fn cancel(&self) {
+        self.0.fetch_add(1, Ordering::SeqCst);
+    }
+    /// The initial callback validates the pasted span. Subsequent calls report each settled edit once.
+    pub fn watch(&self, hwnd: usize, mut observe: impl FnMut(&str) -> bool + Send + 'static) {
+        self.cancel();
+        let token = self.0.clone();
+        let id = token.load(Ordering::SeqCst);
+        let alive = move || token.load(Ordering::SeqCst) == id;
+        thread::spawn(move || {
+            thread::sleep(Duration::from_millis(350));
+            if !alive() || paste::foreground() != hwnd {
+                return;
+            }
+            let Ok(a) = Automation::new() else { return };
+            let Some(el) = a.focused() else { return };
+            let Some(mut last) = a.element_text(&el) else {
+                return;
+            };
+            if last.is_empty() || !alive() || !observe(&last) {
+                return;
+            }
+            let start = Instant::now();
+            let mut changed = start;
+            let mut judged = last.clone();
+            while alive() && start.elapsed().as_secs() < 120 {
+                thread::sleep(Duration::from_millis(if start.elapsed().as_secs() < 20 {
+                    600
+                } else {
+                    1500
+                }));
+                let left = !a.focused().is_some_and(|e| a.same(&e, &el));
+                if !left {
+                    let Some(text) = a.element_text(&el) else {
+                        return;
+                    };
+                    if text != last {
+                        last = text;
+                        changed = Instant::now();
+                        continue;
+                    }
+                }
+                if !alive() {
+                    return;
+                }
+                if last != judged && changed.elapsed().as_secs() >= 3 {
+                    if !observe(&last) {
+                        return;
+                    }
+                    judged.clone_from(&last)
+                }
+                if left {
+                    return;
+                }
+            }
+        });
+    }
+}
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn privacy() {
+        assert!(!public(None, 50004));
+        assert!(!public(Some(true), 50004));
+        assert!(!public(Some(false), 50019));
+        assert!(public(Some(false), 50004))
+    }
+    #[test]
+    fn document_scope() {
+        assert!(!use_frame(true, 0));
+        assert!(!use_frame(false, 1));
+        assert!(!use_frame(true, 1));
+        assert!(use_frame(false, 0))
+    }
+}
