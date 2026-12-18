@@ -259,6 +259,12 @@ impl App {
             self.prepare_context(|| uia::screen_read(target, |t| screen::extract_terms(&t)));
         self.reader.interrupt();
         self.stt.preload_async();
+        if config::getenv("YAPPR_WINDOW_TEST_DIR").is_some() {
+            self.log(format!(
+                "speech preload requested, screen read started={}",
+                terms.is_some()
+            ));
+        }
         let (send, parts) = mpsc::channel();
         let tx = send.clone();
         let level = self.clone();
@@ -627,6 +633,16 @@ fn double_click_and_calendar_start() {
     assert!(!reserve_action(&busy, &active, true));
     assert!(reserve_action(&busy, &active, false));
 }
+fn purge_interval(accelerated: bool) -> Duration {
+    Duration::from_secs(if accelerated { 2 } else { 6 * 3600 })
+}
+
+#[test]
+fn housekeeping_interval() {
+    assert_eq!(purge_interval(false).as_secs(), 21600);
+    assert_eq!(purge_interval(true).as_secs(), 2);
+}
+
 pub fn run() -> Result<()> {
     let root = config::data_dir()?;
     let custom = config::getenv("YAPPR_DATA_DIR").is_some();
@@ -776,7 +792,10 @@ pub fn run_with(store: Store, stt: Arc<dyn Speech>, reader: Arc<dyn Reader>) -> 
                 Err(error) => a.log(format!("retention purge failed: {error}")),
                 _ => {}
             }
-            thread::sleep(Duration::from_secs(21600))
+            thread::sleep(purge_interval(
+                config::getenv("YAPPR_DATA_DIR").is_some()
+                    && config::getenv("YAPPR_TEST_PURGE").as_deref() == Some("1"),
+            ))
         }
     });
     let a = app.clone();
