@@ -162,8 +162,11 @@ def test_selfcheck_runs_without_network(env):
     import subprocess
 
     bridge, root, data, fake = env
-    r = subprocess.run([sys.executable, "-I", "-m", "yappr", "--selfcheck"], cwd=str(root), capture_output=True, text=True)
-    assert r.returncode == 0 and "selfcheck ok" in r.stdout
+    # as the old update helper runs it: from the install folder, whose yappr package must be the one that answers
+    cmd = [sys.executable, "-X", "importtime", "-m", "yappr", "--selfcheck"]
+    r = subprocess.run(cmd, cwd=str(root), capture_output=True, text=True)
+    assert r.returncode == 0 and "selfcheck ok" in r.stdout, r.stderr[-2000:]
+    assert "numpy" not in r.stderr and "yappr.app" not in r.stderr  # the bridge, not an installed Python Yappr
     assert fake.hits == []
 
 
