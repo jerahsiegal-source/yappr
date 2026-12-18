@@ -101,6 +101,8 @@ def make_zip(exe: Path, bad: bool) -> bytes:
         for name in ("install.ps1", "README.md", "LICENSE", "THIRD-PARTY-NOTICES.md", "CHANGELOG.md", "SECURITY.md"):
             if (REPO / name).exists():
                 z.write(REPO / name, name)
+        for lex in sorted((REPO / "crates" / "yappr-tts" / "data" / "lexicon").glob("*.lex")):
+            z.write(lex, f"lexicons/{lex.name}")  # as tools/package.ps1 ships them
     return buf.getvalue()
 
 
