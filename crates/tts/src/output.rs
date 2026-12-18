@@ -57,6 +57,10 @@ pub fn play(
         return Ok(());
     }
     ensure!(path.is_absolute(), "PortAudio requires an absolute path");
+    if let Ok(speakers) = crate::wasapi::Speakers::open() {
+        ready("WASAPI");
+        return speakers.play(fill, live);
+    }
     // SAFETY: Windows PortAudio ABI (32-bit unsigned long). No callbacks escape
     // this thread. Keep library, parameters and buffer alive until stream closes.
     unsafe {
@@ -116,7 +120,11 @@ pub fn play(
                 }
                 Ok((stream, kind))
             })?;
-            ready(if kind == WASAPI { "WASAPI" } else { "MME" });
+            ready(if kind == WASAPI {
+                "PortAudio WASAPI"
+            } else {
+                "MME"
+            });
             let mut buf = [0.; 240];
             let mut underflow = false;
             let mut rc = 0;

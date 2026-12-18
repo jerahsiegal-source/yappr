@@ -22,7 +22,9 @@ wheel archives (ZIP format), or use the same upstream native releases.
   Install the Microsoft Visual C++ x64 runtime. Initialize all ort consumers
   with the same DLL before the first inference session.
 * sounddevice 0.5.6, _sounddevice_data/portaudio-binaries/libportaudio64bit.dll
-  (non-ASIO build), plus PortAudio notices. Pass this file to Reader::new.
+  (non-ASIO build), plus PortAudio notices. Pass this file to Reader::new as a fallback. The primary output uses
+  Windows shared-mode WASAPI directly, resolving the current default
+  multimedia endpoint on each read.
 * Install eSpeak NG separately. The tested espeakng-loader 0.2.4 archive
   contains espeakng_loader/espeak-ng.dll and the adjacent espeak-ng-data tree.
   Keep the GPL component outside the application payload. Supply that parent

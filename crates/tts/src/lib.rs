@@ -15,3 +15,4 @@ mod reader;
 pub use reader::*;
 #[cfg(test)]
 mod reader_tests;
+mod wasapi;
