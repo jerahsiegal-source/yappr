@@ -9,14 +9,20 @@ use std::{
 };
 fn download(raw: &str, meta: bool) -> Result<Box<dyn Read>> {
     let url = url::Url::parse(raw)?;
-    if env::var_os("YAPPR_UPDATE_RELEASES_URL").is_some() && url.scheme() == "file" {
+    if (env::var_os("YAPPR_UPDATE_RELEASES_URL").is_some()
+        || env::var_os("MURMUR_UPDATE_RELEASES_URL").is_some())
+        && url.scheme() == "file"
+    {
         return Ok(Box::new(File::open(
             url.to_file_path().ok().context("invalid fixture URL")?,
         )?));
     }
     ensure!(url.scheme() == "https", "HTTPS required");
+    fetch(raw, meta, true)
+}
+fn fetch(raw: &str, meta: bool, https_only: bool) -> Result<Box<dyn Read>> {
     let agent = ureq::AgentBuilder::new()
-        .https_only(true)
+        .https_only(https_only)
         .timeout(Duration::from_secs(if meta { 15 } else { 900 }))
         .user_agent("Yappr-updater")
         .build();
@@ -70,5 +76,31 @@ fn main() -> Result<()> {
     for file in ["launcher.exe", "yappr.exe"] {
         ensure!(dir.join(file).is_file(), "missing {file}")
     }
+    Ok(())
+}
+
+#[test]
+fn fixes2_release_404() -> Result<()> {
+    use std::io::{BufRead, BufReader, Write};
+    let listener = std::net::TcpListener::bind("127.0.0.1:0")?;
+    let url = format!("http://{}/latest", listener.local_addr()?);
+    assert!(download(&url, true).is_err());
+    let thread = std::thread::spawn(move || {
+        let (mut s, _) = listener.accept().unwrap();
+        let headers = BufReader::new(&s)
+            .lines()
+            .map_while(Result::ok)
+            .take_while(|l| !l.is_empty())
+            .collect::<Vec<_>>();
+        s.write_all(b"HTTP/1.1 404 Not Found\r\nContent-Length: 0\r\nConnection: close\r\n\r\n")
+            .unwrap();
+        assert!(headers
+            .iter()
+            .any(|h| h.eq_ignore_ascii_case("User-Agent: Yappr-updater")));
+    });
+    let mut body = String::new();
+    fetch(&url, true, false)?.read_to_string(&mut body)?;
+    thread.join().unwrap();
+    assert_eq!(body, "null");
     Ok(())
 }

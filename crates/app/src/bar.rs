@@ -621,9 +621,11 @@ unsafe fn run(
         ..Default::default()
     };
     put(&mut tray.szTip, "Yappr: hold Ctrl+Win to talk");
-    let mut tray_ready = Shell_NotifyIconW(NIM_ADD, &tray) != 0;
+    let simulate_missing_tray = yappr_core::config::getenv("YAPPR_TEST_VAULT").is_some()
+        && yappr_core::config::getenv("YAPPR_TEST_NO_TRAY").is_some();
+    let mut tray_ready = !simulate_missing_tray && Shell_NotifyIconW(NIM_ADD, &tray) != 0;
     let trace_tray = |operation: &str, ok: bool| {
-        if let Some(dir) = std::env::var_os("YAPPR_WINDOW_TEST_DIR") {
+        if let Some(dir) = yappr_core::config::getenv("YAPPR_WINDOW_TEST_DIR") {
             let _ = std::fs::write(
                 std::path::PathBuf::from(dir).join(format!("tray-{operation}.txt")),
                 format!("Shell_NotifyIconW {operation} success={ok}"),

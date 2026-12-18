@@ -62,7 +62,7 @@ fn schedule_defaults_and_overrides() {
         if child {
             assert_eq!(interval.duration(), Duration::from_millis(ms));
         } else {
-            cmd.env(
+            cmd.env_remove(format!("YAPPR_UPDATE_{key}_S")).env(
                 format!("MURMUR_UPDATE_{key}_S"),
                 (ms as f64 / 1000.).to_string(),
             );
@@ -157,6 +157,7 @@ impl Worker {
             .env("YAPPR_UPDATE_MUTEX", &self.mutex)
             .env("YAPPR_UPDATE_ROOT", &self.root)
             .env_remove("YAPPR_UPDATE_NONCE")
+            .env_remove("MURMUR_UPDATE_NONCE")
             .current_dir(self.state())
             .stdin(Stdio::null())
             .stdout(Stdio::null())
@@ -237,11 +238,11 @@ pub fn dispatch_helper() -> Option<i32> {
         return Some(1);
     };
     let w = Worker {
-        root: env::var_os("YAPPR_UPDATE_ROOT")
+        root: yappr_core::config::getenv("YAPPR_UPDATE_ROOT")
             .map(PathBuf::from)
             .unwrap_or_default(),
         plan: plan.into(),
-        mutex: env::var("YAPPR_UPDATE_MUTEX").unwrap_or_default(),
+        mutex: yappr_core::config::getenv("YAPPR_UPDATE_MUTEX").unwrap_or_default(),
     };
     Some(match w.apply() {
         Ok(()) => 0,
@@ -253,11 +254,13 @@ pub fn dispatch_helper() -> Option<i32> {
 }
 
 pub fn mark_healthy() -> io::Result<bool> {
-    let Ok(nonce) = env::var("YAPPR_UPDATE_NONCE") else {
+    let Some(nonce) = yappr_core::config::getenv("YAPPR_UPDATE_NONCE") else {
         return Ok(false);
     };
-    let state = env::var_os("YAPPR_UPDATE_STATE")
+    let state = yappr_core::config::getenv("YAPPR_UPDATE_STATE")
         .ok_or_else(|| io::Error::other("Missing update state"))?;
+    env::remove_var("MURMUR_UPDATE_NONCE");
+    env::remove_var("MURMUR_UPDATE_STATE");
     env::remove_var("YAPPR_UPDATE_NONCE");
     env::remove_var("YAPPR_UPDATE_STATE");
     if nonce.len() != 32 || !nonce.bytes().all(|b| b.is_ascii_hexdigit()) {
@@ -267,6 +270,17 @@ pub fn mark_healthy() -> io::Result<bool> {
     Ok(true)
 }
 
+fn should_notify(seen: &mut HashSet<String>, label: &str, manual: bool) -> bool {
+    seen.insert(label.to_owned()) || manual
+}
+#[test]
+fn fixes2_background() {
+    let mut seen = HashSet::new();
+    assert!(should_notify(&mut seen, "9", false));
+    assert!(!should_notify(&mut seen, "9", false));
+    assert!(should_notify(&mut seen, "9", true));
+    assert!(should_notify(&mut seen, "10", false));
+}
 const MANUAL_WAIT: Duration = Duration::from_secs(300);
 pub struct Updater(mpsc::Sender<Instant>);
 impl Updater {
@@ -311,7 +325,7 @@ impl Updater {
                                     pending=Some(manual||was_manual);
                                     if manual {app.notify(&format!("Yappr {label} is ready"),"It installs as soon as you're not dictating, reading aloud or taking notes.");}
                                 }
-                                ["notify",label,reason,link] if seen.insert(label.to_string()) || manual =>
+                                ["notify",label,reason,link] if should_notify(&mut seen,label,manual) =>
                                     app.notify(&format!("Yappr {label} is out"),&format!("Not installed automatically: {reason}. Get it at {link}")),
                                 ["off"] if manual =>app.notify("Updates are off","This copy of Yappr is set not to update (.yappr-update says off)."),
                                 ["current",reason] => {app.log_update(reason);if manual {app.notify("Yappr is up to date",&format!("You have {}.",env!("YAPPR_VERSION")));}},

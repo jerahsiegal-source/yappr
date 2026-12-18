@@ -41,7 +41,7 @@ pub fn run(page: &str) -> Result<()> {
     )?;
     std::env::remove_var("YAPPR_WINDOW_KEY");
     std::env::set_var("WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS","--disable-features=ElasticOverscroll,msSmartScreenProtection,msEdgeEnhanceSecurityMode --disable-background-networking --disable-component-update --disable-domain-reliability --disable-client-side-phishing-detection --no-pings --disable-sync --metrics-recording-only --disable-breakpad --no-first-run");
-    let driver = std::env::var_os("YAPPR_WINDOW_TEST_DIR").map(std::path::PathBuf::from);
+    let driver = yappr_core::config::getenv("YAPPR_WINDOW_TEST_DIR").map(std::path::PathBuf::from);
     let mut next = std::time::Instant::now();
     let icon = png::Decoder::new(&include_bytes!("../../../yappr/assets/yappr-64.png")[..])
         .read_info()

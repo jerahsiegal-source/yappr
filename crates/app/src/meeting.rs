@@ -418,6 +418,12 @@ fn recovery_isolates_failure_and_excludes_new_recordings() {
         .unwrap()
         .contains("_No speech was captured._"));
 }
+pub(crate) fn device_error(app: &App) {
+    app.toast(
+        "Your speakers or mic changed, and Yappr couldn't follow",
+        6.,
+    );
+}
 pub fn start(app: Arc<App>, event: Option<Event>) -> Result<Meeting> {
     let s = app.store.settings();
     let title = event
@@ -455,10 +461,7 @@ pub fn start(app: Arc<App>, event: Option<Event>) -> Result<Meeting> {
                 6.,
             );
         }
-        MeetingEvent::DeviceError => ui.toast(
-            "Your speakers or mic changed, and Yappr couldn't follow",
-            6.,
-        ),
+        MeetingEvent::DeviceError => device_error(&ui),
         _ => {
             let _ = tx.send(ev);
         }

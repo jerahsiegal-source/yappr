@@ -339,3 +339,25 @@ fn fixes2_sign_in() {
         srv.join().unwrap();
     }
 }
+
+#[test]
+fn fixes2_client_environment() {
+    if std::env::var_os("YAPPR_CLIENT_CHILD").is_some() {
+        assert_eq!(
+            load_client(Path::new(".")),
+            Some(("fixture".into(), "fixture-secret".into()))
+        );
+        return;
+    }
+    let d = tempdir().unwrap();
+    assert!(std::process::Command::new(std::env::current_exe().unwrap())
+        .args(["--exact", "google_auth::tests::fixes2_client_environment"])
+        .env("YAPPR_TEST_VAULT", "YapprFixtureGoogleClient")
+        .env("YAPPR_DATA_DIR", d.path())
+        .env("YAPPR_CLIENT_CHILD", "1")
+        .env("YAPPR_GOOGLE_CLIENT_ID", " fixture ")
+        .env("YAPPR_GOOGLE_CLIENT_SECRET", "fixture-secret")
+        .status()
+        .unwrap()
+        .success());
+}

@@ -775,9 +775,16 @@ fn fixes2_notices() {
     let w = local(d.path());
     let (tx, rx) = mpsc::channel();
     let app = Reporter(tx);
-    for (skip,back,expected) in [(true,false,"log|update skipped: busy"),(false,false,"Yappr couldn't update to 9|Please run install.ps1 again to repair it."),(false,true,"Yappr couldn't update to 9|So it went back to the version you had, which is running now. It will try the next one.")]{
- w.save(&json!({"label":"9"}),false,"busy",skip,back).unwrap();w.result(&app);w.result(&app);assert_eq!(rx.try_iter().collect::<Vec<_>>(),[expected]);
- }
+    for (skip, back, expected) in [
+        (true, false, "log|update skipped: busy"),
+        (false, false, "Yappr couldn't update to 9|Please run install.ps1 again to repair it."),
+        (false, true, "Yappr couldn't update to 9|So it went back to the version you had, which is running now. It will try the next one."),
+    ] {
+        w.save(&json!({"label":"9"}),false,"busy",skip,back).unwrap();
+        w.result(&app);
+        w.result(&app);
+        assert_eq!(rx.try_iter().collect::<Vec<_>>(),[expected]);
+    }
     let reply = json!({"tag_name":"v9.0.0"});
     assert!(w
         .find("foo", reply, "")

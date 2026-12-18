@@ -286,9 +286,15 @@ fn connection_test_and_timeout() {
     let slow = Server::http("127.0.0.1:0").unwrap();
     c.base = format!("http://{}", slow.server_addr());
     let now = Instant::now();
-    assert!(c
+    let timeout = c
         .chat(System::Text("s"), "u", "dictation", 0.1, None, None)
-        .is_err());
+        .unwrap_err();
+    assert_eq!(diagnostic(&timeout), "timeout", "{timeout}");
+    assert_eq!(
+        plain_error(&timeout.to_string()),
+        "Couldn't reach the AI service. Check your internet connection and the service address.",
+        "{timeout}"
+    );
     assert!(now.elapsed() < Duration::from_secs(5));
     assert_eq!(usage_summary(&t.path().join("usage.jsonl"), 30)["calls"], 1)
 }

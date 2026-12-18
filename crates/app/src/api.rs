@@ -189,9 +189,7 @@ impl App {
                 if !self.closing.load(SeqCst) {
                     let _work = crate::runtime::Work::start(&self.finishing);
                     drop(_guard);
-                    let result = dir().and_then(|path| meeting::summarize(&path, store));
-
-                    result?;
+                    meeting::summarize(&dir()?, store)?;
                 }
                 ok
             }

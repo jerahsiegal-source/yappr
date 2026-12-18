@@ -370,6 +370,7 @@ pub fn diagnostic(e: &anyhow::Error) -> String {
     for (pattern, kind) in [
         ("claude rejected the api key", "HTTP 401"),
         ("claude rate limit reached", "HTTP 429"),
+        ("10060", "timeout"),
         ("timeout", "timeout"),
         ("timed out", "timeout"),
         ("dns", "DNS"),

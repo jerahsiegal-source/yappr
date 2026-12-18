@@ -164,6 +164,15 @@ impl App {
         {
             return;
         }
+        if config::getenv("YAPPR_TEST_VAULT").is_some()
+            && config::getenv("YAPPR_TEST_NOTICES").is_some()
+            && matches!(
+                msg,
+                "Loading voice?" | "Paused" | "Reading" | "Finishing meeting notes?"
+            )
+        {
+            self.log(format!("bar {msg} for {seconds}s"));
+        }
         self.bar.send(Command::Toast(
             msg.into(),
             Duration::from_secs_f64(seconds),
@@ -321,6 +330,11 @@ impl App {
     }
     fn submit(&self, audio: Vec<f32>, tx: Sender<Result<String>>) {
         let stt = self.stt.clone();
+        if config::getenv("YAPPR_TEST_VAULT").is_some()
+            && config::getenv("YAPPR_TEST_NOTICES").is_some()
+        {
+            self.log(format!("STT submitted {} samples", audio.len()));
+        }
         let _ = self.stt_worker.send(Box::new(move || {
             let _ = tx.send(stt.transcribe(&audio));
         }));
@@ -572,7 +586,12 @@ impl App {
                     );
                 }
                 if let Some(kind) = cal.take_failure() {
-                    self.error(format!("calendar fetch failed: {kind}"));
+                    write_source(
+                        &self.store.root,
+                        "WARNING",
+                        "calendar",
+                        &format!("calendar fetch failed: {kind}"),
+                    );
                 }
                 let mut view = self.calendar.lock().unwrap();
                 view.events.clone_from(&cal.events);
@@ -640,7 +659,7 @@ impl crate::update::App for Arc<App> {
         self.bar.send(Command::Balloon(title.into(), text.into()))
     }
     fn log_update(&self, msg: &str) {
-        self.log(msg)
+        write_source(&self.store.root, "INFO", "updater", msg)
     }
     fn begin_update(&self) -> bool {
         self.reserve_update(true)
@@ -765,6 +784,7 @@ pub fn run() -> Result<()> {
             "MURMUR_TEST_",
             "MURMUR_FAKE_",
             "YAPPR_WINDOW_TEST_DIR",
+            "MURMUR_WINDOW_TEST_DIR",
         ]
         .iter()
         .any(|prefix| key.starts_with(prefix))
@@ -987,6 +1007,11 @@ pub fn run_with(store: Store, stt: Arc<dyn Speech>, reader: Arc<dyn Reader>) -> 
             }
             if reading != app.reader.active() {
                 reading = !reading;
+                if config::getenv("YAPPR_TEST_VAULT").is_some()
+                    && config::getenv("YAPPR_TEST_NOTICES").is_some()
+                {
+                    app.log(format!("reader active={reading}"));
+                }
                 app.bar.send(Command::Reading(reading))
             }
             let Ok(input) = rx.recv_timeout(Duration::from_millis(500)) else {
@@ -1565,7 +1590,13 @@ mod integration {
             "Couldn't play sound \u{2014} check your speakers",
             "Couldn't load the voice \u{2014} see the log",
         ] {
-            app.toast(msg, 4.);
+            let error = if msg.contains("voice") {
+                "Voice synthesis failed"
+            } else {
+                "Cannot open speakers"
+            };
+            let (_, actual) = crate::engine::playback_error(&anyhow::anyhow!(error));
+            app.toast(actual, 4.);
             app.playback_result(Err(anyhow::anyhow!("failed")), true);
             assert!(matches!(rx.try_recv(),Ok(Command::Toast(t,_,_)) if t==msg));
             assert!(rx.try_recv().is_err());
@@ -1643,6 +1674,14 @@ mod integration {
         assert_eq!(app.finishing.load(SeqCst), 0);
     }
     #[test]
+    fn fixes2_device_error() {
+        let (_d, app, rx) = setup();
+        meeting::device_error(&app);
+        assert!(
+            matches!(rx.try_recv(),Ok(Command::Toast(t,d,_)) if t=="Your speakers or mic changed, and Yappr couldn't follow" && d==Duration::from_secs(6))
+        );
+    }
+    #[test]
     fn fixes2_screen_wait() {
         let (_d, app, _) = setup();
         let (_tx, rx) = mpsc::channel();
@@ -1668,6 +1707,17 @@ mod integration {
         assert!(fs::read_to_string(d.path().join("yappr.log"))
             .unwrap()
             .contains("isn't a valid Google client file"));
+    }
+    #[test]
+    fn fixes2_levels() {
+        let (d, app, _) = setup();
+        app.warn("test warning");
+        app.error("test error");
+        let log = fs::read_to_string(d.path().join("yappr.log")).unwrap();
+        assert!(
+            log.contains("WARNING yappr.runtime: test warning")
+                && log.contains("ERROR yappr.runtime: test error")
+        );
     }
     #[test]
     fn rotation_and_redaction() {

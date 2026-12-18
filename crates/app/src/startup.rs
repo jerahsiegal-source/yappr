@@ -193,3 +193,27 @@ fn fixes2_missing_run() -> io::Result<()> {
     hkcu.delete_subkey_all(name)?;
     result
 }
+
+#[test]
+fn fixes2_murmur_instance() {
+    if let Ok(expected) = env::var("YAPPR_EXPECT_INSTANCE") {
+        assert_eq!(instance_name(), expected);
+        return;
+    }
+    let d = tempfile::tempdir().unwrap();
+    let digest = hex::encode(Sha1::digest(
+        d.path().to_string_lossy().to_lowercase().as_bytes(),
+    ));
+    assert!(std::process::Command::new(env::current_exe().unwrap())
+        .args(["--exact", "startup::fixes2_murmur_instance"])
+        .env_remove("YAPPR_DATA_DIR")
+        .env("MURMUR_DATA_DIR", d.path())
+        .env("YAPPR_TEST_VAULT", "YapprInstanceFixture")
+        .env(
+            "YAPPR_EXPECT_INSTANCE",
+            format!(r"Local\YapprDictation-{}", &digest[..10])
+        )
+        .status()
+        .unwrap()
+        .success());
+}

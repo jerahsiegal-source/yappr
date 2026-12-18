@@ -319,7 +319,7 @@ impl Hook {
                 let machine = Machine::new(&chord).unwrap();
                 let worker = thread::spawn(move || unsafe {
                     SetThreadPriority(GetCurrentThread(), THREAD_PRIORITY_HIGHEST);
-                    if let Some(dir) = std::env::var_os("YAPPR_WINDOW_TEST_DIR") {
+                    if let Some(dir) = yappr_core::config::getenv("YAPPR_WINDOW_TEST_DIR") {
                         let _ = std::fs::write(
                             std::path::PathBuf::from(dir).join("hook.txt"),
                             format!(
@@ -581,7 +581,7 @@ pub(crate) fn copy_keys(key: u8, down: impl Fn(u8) -> bool) -> (Vec<(u8, bool)>,
 }
 fn hook_log(msg: &str) {
     if let Ok(root) = yappr_core::config::data_dir() {
-        crate::runtime::write_log(&root, msg)
+        crate::runtime::write_source(&root, "WARNING", "hotkeys", msg)
     }
 }
 impl Drop for Hook {

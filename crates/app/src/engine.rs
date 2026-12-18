@@ -172,17 +172,7 @@ impl Playback {
             native("PORTAUDIO_DLL", bin.join("libportaudio64bit.dll")),
             move |result| {
                 if let Err(e) = result {
-                    let (context, message) = if e.to_string() == "Voice synthesis failed" {
-                        (
-                            "voice model load failed",
-                            "Couldn't load the voice \u{2014} see the log",
-                        )
-                    } else {
-                        (
-                            "could not open the audio output",
-                            "Couldn't play sound \u{2014} check your speakers",
-                        )
-                    };
+                    let (context, message) = playback_error(&e);
                     crate::runtime::write_source(&log, "ERROR", "playback", context);
                     if let Some(app) = ui.get().and_then(Weak::upgrade) {
                         app.toast(message, 4.)
@@ -263,5 +253,19 @@ impl Reader for Playback {
     fn stats(&self) -> serde_json::Value {
         let s = self.reader.stats();
         serde_json::json!({"chars":s.chars,"chunks":s.chunks,"first_audio_s":s.first_audio_s,"first_synth_s":s.first_synth_s,"underruns":s.underruns,"underrun_s":s.underrun_s,"device_underflows":s.device_underflows,"backend":s.backend})
+    }
+}
+
+pub(crate) fn playback_error(e: &anyhow::Error) -> (&'static str, &'static str) {
+    if e.to_string() == "Voice synthesis failed" {
+        (
+            "voice model load failed",
+            "Couldn't load the voice \u{2014} see the log",
+        )
+    } else {
+        (
+            "could not open the audio output",
+            "Couldn't play sound \u{2014} check your speakers",
+        )
     }
 }
