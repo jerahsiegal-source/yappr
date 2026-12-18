@@ -198,10 +198,18 @@ def main() -> int:
     # watches for it), so a version that starts and then fails is still rolled back. Otherwise: until it holds
     # the single-instance lock.
     nonce = os.environ.get("YAPPR_UPDATE_NONCE", "")
-    marker = data_dir() / "update" / hashlib.sha1(str(ROOT).lower().encode()).hexdigest()[:10] / f"healthy-{nonce}"
+    # yappr.exe also writes running-<nonce> just for this bridge: the helper deletes healthy-<nonce> as soon as it
+    # sees it, often before this loop looks.
+    state = data_dir() / "update" / hashlib.sha1(str(ROOT).lower().encode()).hexdigest()[:10]
+    marker, running = state / f"healthy-{nonce}", state / f"running-{nonce}"
     deadline = time.monotonic() + WAIT_S
     while time.monotonic() < deadline:
-        if marker.exists() if nonce else mutex_held(instance_name()):
+        if (marker.exists() or running.exists()) if nonce else mutex_held(instance_name()):
+            if nonce:
+                try:
+                    running.unlink()
+                except OSError:
+                    pass
             log(f"started {exe.name}")
             return 0
         if proc.poll() is not None:

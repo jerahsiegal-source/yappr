@@ -1,0 +1,4 @@
+tests\test_bridge.py:256: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/test_bridge.py::test_bridge_finishes_when_the_helper_took_the_healthy_marker_first
+1 failed, 12 deselected in 9.22s

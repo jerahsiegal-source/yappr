@@ -153,6 +153,7 @@ impl Helper {
         while Instant::now() < deadline {
             if marker.exists() {
                 let _ = std::fs::remove_file(&marker);
+                let _ = std::fs::remove_file(self.state.join(format!("running-{nonce}"))); // no bridge here
                 return Ok(());
             }
             if let Ok(Some(_)) = child.try_wait() {

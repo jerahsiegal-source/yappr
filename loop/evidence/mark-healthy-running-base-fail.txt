@@ -1,0 +1,8 @@
+
+
+failures:
+    updater::tests::started_by_a_helper_leaves_a_marker_the_python_bridge_can_still_see
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 40 filtered out; finished in 0.26s
+
+error: test failed, to rerun pass `-p yappr --bin yappr`

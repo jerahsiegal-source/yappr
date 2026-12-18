@@ -363,6 +363,9 @@ pub fn mark_healthy(data: &Path, root: &Path) -> bool {
     }
     let st = state_dir(data, root);
     let _ = std::fs::create_dir_all(&st);
+    // running-<nonce> is for the Python bridge left by an upgrade from Python Yappr: the old helper deletes
+    // healthy-<nonce> the moment it sees it, so the bridge watches this one instead (and deletes it).
+    let _ = std::fs::write(st.join(format!("running-{nonce}")), "ok");
     std::fs::write(st.join(format!("healthy-{nonce}")), "ok").is_ok()
 }
 
@@ -578,6 +581,21 @@ mod tests {
         assert!(same_commit(full, "0123456789ABCDEF"));
         assert!(!same_commit(full, "0123457"));
         assert!(!same_commit(full, "012345")); // too short to mean anything
+    }
+
+    #[test]
+    fn started_by_a_helper_leaves_a_marker_the_python_bridge_can_still_see() {
+        // the Python helper deletes healthy-<nonce> as soon as it sees it; the bridge watches running-<nonce>
+        let d = std::env::temp_dir().join(format!("yappr-mark-healthy-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&d);
+        let (data, root) = (d.join("data"), d.join("install"));
+        std::env::set_var("YAPPR_UPDATE_NONCE", "abc123");
+        assert!(mark_healthy(&data, &root));
+        let st = state_dir(&data, &root);
+        assert!(st.join("healthy-abc123").exists());
+        assert!(st.join("running-abc123").exists());
+        assert!(std::env::var("YAPPR_UPDATE_NONCE").is_err());
+        let _ = std::fs::remove_dir_all(&d);
     }
 
     #[test]

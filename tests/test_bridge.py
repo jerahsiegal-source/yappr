@@ -222,3 +222,37 @@ def test_shortcut_of_another_install_is_left_alone(env, tmp_path):
     (root / "yappr.exe").write_bytes(b"MZ")
     bridge.repoint_shortcut(root / "yappr.exe")
     assert _read_lnk(lnk).lower() == str(other / ".venv" / "Scripts" / "pythonw.exe").lower()
+
+
+def test_bridge_finishes_when_the_helper_took_the_healthy_marker_first(env, monkeypatch):
+    """The old helper deletes healthy-<nonce> as soon as it sees it, so the bridge may never see it; yappr.exe also
+    writes running-<nonce> for the bridge. The bridge must then end promptly with success, not wait and fail."""
+    import subprocess
+    import time as _time
+
+    bridge, root, data, fake = env
+    (root / "yappr.exe").write_bytes(b"MZ-already")
+    monkeypatch.setattr(bridge, "exe_version", lambda exe: bridge.__version__)
+    monkeypatch.setattr(bridge, "WAIT_S", 8.0)
+    monkeypatch.setenv("YAPPR_UPDATE_NONCE", "abc123")
+    state = data / "update" / hashlib.sha1(str(root.resolve()).lower().encode()).hexdigest()[:10]
+    real_popen = subprocess.Popen
+    started = []
+
+    def fake_exe(cmd, **kw):  # stands in for yappr.exe: says it's running, the healthy marker is already gone
+        script = ("import pathlib, time, sys; d = pathlib.Path(sys.argv[1]); d.mkdir(parents=True, exist_ok=True);"
+                  "(d / 'running-abc123').write_text('ok'); time.sleep(30)")
+        p = real_popen([sys.executable, "-c", script, str(state)], stdin=subprocess.DEVNULL)
+        started.append(p)
+        return p
+
+    monkeypatch.setattr(bridge.subprocess, "Popen", fake_exe)
+    t0 = _time.monotonic()
+    try:
+        rc = bridge.main()
+    finally:
+        for p in started:
+            p.kill()
+    assert rc == 0
+    assert _time.monotonic() - t0 < 6
+    assert not (state / "running-abc123").exists()  # the bridge cleans up its marker
