@@ -467,11 +467,37 @@ impl Worker {
                 Err(e) => self.rollback(&p, &e.to_string())?,
             },
         }
-        if !self.running() {
-            Command::new(self.root.join("yappr.exe"))
+        // The stable launcher exits immediately after spawning the versioned
+        // process. A successful spawn alone does not establish that the old
+        // app survived startup under the same resource pressure as the new one.
+        for attempt in 0..2 {
+            if self.running() {
+                return Ok(());
+            }
+            let mut launcher = Command::new(self.root.join("yappr.exe"))
                 .current_dir(&self.root)
                 .spawn()?;
+            if self.mutex.is_empty() {
+                return Ok(());
+            }
+            let deadline = Instant::now() + Duration::from_secs(15);
+            while Instant::now() < deadline {
+                if self.running() {
+                    return Ok(());
+                }
+                thread::sleep(Duration::from_millis(200));
+            }
+            if launcher.try_wait()?.is_none() {
+                return Ok(());
+            }
+            if attempt == 0 {
+                let _ = fs::write(
+                    self.state().join("helper.log"),
+                    "No startup mutex after rollback, retrying launcher",
+                );
+            }
         }
+        ensure!(self.running(), "Restored launcher did not start Yappr");
         Ok(())
     }
 }

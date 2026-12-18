@@ -709,12 +709,18 @@ pub fn run_with(store: Store, stt: Arc<dyn Speech>, reader: Arc<dyn Reader>) -> 
         a.finishing.fetch_sub(1, SeqCst);
         loop {
             let s = a.store.settings();
-            let _ = storage::purge(
+            match storage::purge(
                 &a.store.root,
                 Path::new(&s.meetings_dir),
                 s.retention_days,
                 None,
-            );
+            ) {
+                Ok(counts) if counts["meetings"] != 0 || counts["history"] != 0 => {
+                    a.log(format!("retention purge: {counts}"))
+                }
+                Err(error) => a.log(format!("retention purge failed: {error}")),
+                _ => {}
+            }
             thread::sleep(Duration::from_secs(21600))
         }
     });
