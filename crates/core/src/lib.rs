@@ -12,5 +12,6 @@ pub use config::{Entry, Settings, Store};
 pub use vault::Vault;
 pub mod cleanup;
 pub mod learn;
+pub mod llm;
 mod patterns;
 pub mod screen;
