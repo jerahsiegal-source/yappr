@@ -97,6 +97,10 @@ impl Bar {
             }
         }
     }
+    #[cfg(test)]
+    pub(crate) fn meter(&self) -> f32 {
+        f32::from_bits(self.level.load(Ordering::Relaxed))
+    }
     pub fn level(&self, v: f32) {
         self.level.store(v.to_bits(), Ordering::Relaxed)
     }

@@ -391,6 +391,67 @@ pub enum MeetingEvent {
     Note(f64, String),
     DeviceError,
 }
+struct DeviceMonitor {
+    signature: [Option<String>; 2],
+    checked: Instant,
+    retry: Instant,
+    broken: bool,
+}
+impl DeviceMonitor {
+    fn new(signature: [Option<String>; 2], now: Instant) -> Self {
+        Self {
+            signature,
+            checked: now,
+            retry: now,
+            broken: false,
+        }
+    }
+    fn poll<T>(
+        &mut self,
+        now: Instant,
+        start: Instant,
+        streams: &mut Option<[(T, String); 2]>,
+        signature: impl FnOnce() -> [Option<String>; 2],
+        connect: impl FnOnce() -> Result<[(T, String); 2]>,
+        emit: impl Fn(MeetingEvent),
+    ) {
+        if now.duration_since(self.checked) < Duration::from_secs(3) {
+            return;
+        }
+        self.checked = now;
+        let current = signature();
+        let changed = current != self.signature;
+        if !changed && (!self.broken || now < self.retry) {
+            return;
+        }
+        let note = changed || streams.is_some();
+        self.signature = current;
+        drop(streams.take());
+        let message = match connect() {
+            Ok(pair) => {
+                let a = pair[0].1.clone();
+                let b = pair[1].1.clone();
+                *streams = Some(pair);
+                self.broken = false;
+                self.retry = now;
+                emit(MeetingEvent::Devices(a.clone(), b.clone()));
+                format!("_(audio device changed: now recording {a} and {b})_")
+            }
+            Err(e) => {
+                self.broken = true;
+                self.retry = now + Duration::from_secs(30);
+                emit(MeetingEvent::DeviceError);
+                format!("_(audio device changed and could not be reopened: {e}; part of the call may be missing)_")
+            }
+        };
+        if note {
+            emit(MeetingEvent::Note(
+                now.duration_since(start).as_secs_f64(),
+                message,
+            ))
+        }
+    }
+}
 pub struct Meeting(Worker);
 impl Meeting {
     pub fn start(
@@ -419,7 +480,7 @@ impl Meeting {
                 || Ok::<_, anyhow::Error>([open(&name, 0, tx.clone())?, open("", 1, tx.clone())?]);
             let signature =
                 || [false, true].map(|out| device("", out).ok().and_then(|d| d.name().ok()));
-            let mut sig = signature();
+            let sig = signature();
             let mut streams = if fake.is_none() {
                 Some(connect()?)
             } else {
@@ -442,9 +503,7 @@ impl Meeting {
                 .unwrap_or(1.);
             let block_time = Duration::from_secs_f64((0.1 / speed).clamp(0.000001, 3600.));
             let mut monitor = start + Duration::from_millis(500);
-            let mut check = start;
-            let mut retry = start;
-            let mut broken = false;
+            let mut devices = DeviceMonitor::new(sig, start);
             let mut sent = 0;
             ready.send(())?;
             loop {
@@ -456,7 +515,7 @@ impl Meeting {
                 match rx.recv_timeout(deadline.saturating_duration_since(Instant::now())) {
                     Ok(Packet::Stop) | Err(RecvTimeoutError::Disconnected) => break,
                     Ok(Packet::Audio(i, v)) => tracks[i].write(&v)?,
-                    Ok(Packet::Failed(_)) => broken = true,
+                    Ok(Packet::Failed(_)) => devices.broken = true,
                     Err(RecvTimeoutError::Timeout) => {}
                 }
                 if let Some(files) = fake.as_mut() {
@@ -477,35 +536,15 @@ impl Meeting {
                         emit(MeetingEvent::Chunk(sent));
                         sent += 1
                     }
-                    if fake.is_none() && check.elapsed().as_secs() >= 3 {
-                        check = Instant::now();
-                        let now = signature();
-                        if now != sig || broken && check >= retry {
-                            let note = now != sig || streams.is_some();
-                            sig = now;
-                            drop(streams.take());
-                            let when = start.elapsed().as_secs_f64();
-                            let msg = match connect() {
-                                Ok(s) => {
-                                    let a = s[0].1.clone();
-                                    let b = s[1].1.clone();
-                                    streams = Some(s);
-                                    broken = false;
-                                    retry = check;
-                                    emit(MeetingEvent::Devices(a.clone(), b.clone()));
-                                    format!("_(audio device changed: now recording {a} and {b})_")
-                                }
-                                Err(e) => {
-                                    broken = true;
-                                    retry = check + Duration::from_secs(30);
-                                    emit(MeetingEvent::DeviceError);
-                                    format!("_(audio device changed and could not be reopened: {e}; part of the call may be missing)_")
-                                }
-                            };
-                            if note {
-                                emit(MeetingEvent::Note(when, msg))
-                            }
-                        }
+                    if fake.is_none() {
+                        devices.poll(
+                            Instant::now(),
+                            start,
+                            &mut streams,
+                            signature,
+                            connect,
+                            &emit,
+                        );
                     }
                 }
                 emit(MeetingEvent::Level(tracks[0].peak.max(tracks[1].peak)));
@@ -529,6 +568,42 @@ impl Meeting {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn reconnect_deadlines() {
+        use std::cell::RefCell;
+        let start = Instant::now();
+        let mut devices = DeviceMonitor::new([None, None], start);
+        let pair = || [((), "mic".into()), ((), "speakers".into())];
+        let mut streams = Some(pair());
+        let events = RefCell::new(Vec::new());
+        let emit = |e| events.borrow_mut().push(e);
+        let signature = || [Some("new".into()), None];
+        let at = |sec| start + Duration::from_secs(sec);
+        devices.poll(at(2), start, &mut streams, || panic!(), || panic!(), emit);
+        devices.poll(at(3), start, &mut streams, signature, || Ok(pair()), emit);
+        assert!(
+            matches!(&events.take()[..],[MeetingEvent::Devices(a,b),MeetingEvent::Note(3.,msg)] if a=="mic" && b=="speakers" && msg.contains("now recording mic and speakers"))
+        );
+        devices.broken = true;
+        devices.poll(
+            at(6),
+            start,
+            &mut streams,
+            signature,
+            || anyhow::bail!("test"),
+            emit,
+        );
+        assert!(streams.is_none());
+        assert!(
+            matches!(&events.take()[..],[MeetingEvent::DeviceError,MeetingEvent::Note(6.,msg)] if msg.contains("could not be reopened: test"))
+        );
+        for t in (9..36).step_by(3) {
+            devices.poll(at(t), start, &mut streams, signature, || panic!(), emit);
+        }
+        devices.poll(at(36), start, &mut streams, signature, || Ok(pair()), emit);
+        assert!(streams.is_some() && !devices.broken);
+        assert!(matches!(&events.take()[..], [MeetingEvent::Devices(_, _)]));
+    }
     #[test]
     fn pauses() {
         let continuous = vec![0.3; 40 * SR + 1];
