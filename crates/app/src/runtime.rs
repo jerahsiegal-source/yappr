@@ -656,15 +656,27 @@ pub fn run() -> Result<()> {
     } else {
         Vault::default()
     };
-    if !custom {
-        let migrated = config::migrate_from_murmur(
-            &root,
-            &config::legacy_data_dir(),
-            &config::legacy_meetings_dir(),
-            &vault,
-            &Vault("Murmur".into()),
-        )
-        .unwrap_or_else(|e| vec![format!("migration failed: {e}")]);
+    // A redirected profile never reads the live Murmur folder or service.
+    // The isolated driver may supply a synthetic predecessor inside its own root.
+    let fixture = custom
+        && config::getenv("YAPPR_WINDOW_TEST_DIR").is_some()
+        && config::getenv("YAPPR_TEST_MIGRATION").as_deref() == Some("1");
+    if !custom || fixture {
+        let (old, notes, legacy) = if fixture {
+            (
+                root.join("legacy-fixture"),
+                root.join("legacy-notes"),
+                Vault(format!("{}-legacy", vault.0)),
+            )
+        } else {
+            (
+                config::legacy_data_dir(),
+                config::legacy_meetings_dir(),
+                Vault("Murmur".into()),
+            )
+        };
+        let migrated = config::migrate_from_murmur(&root, &old, &notes, &vault, &legacy)
+            .unwrap_or_else(|e| vec![format!("migration failed: {e}")]);
         if !migrated.is_empty() {
             write_log(
                 &root,

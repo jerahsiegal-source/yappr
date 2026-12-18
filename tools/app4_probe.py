@@ -52,7 +52,8 @@ def main():
            and k not in ("ESPEAK_DIR", "ORT_DYLIB_PATH", "PORTAUDIO_DLL")}
     env.update(YAPPR_DATA_DIR=str(profile), YAPPR_RUN_FILE=str(scratch / "run"),
                YAPPR_START_MENU=str(scratch / "menu"), YAPPR_TEST_CHORD="alt+win",
-               YAPPR_EVIDENCE="loop/evidence/app4", YAPPR_EXE=str(app),
+               YAPPR_EVIDENCE="loop/evidence/app5" if "--app5" in sys.argv else "loop/evidence/app4",
+               YAPPR_INSTALL_DIR=str(install), YAPPR_EXE=str(app),
                PYTHONPATH=str(scratch / "base"), HF_HUB_OFFLINE="1",
                PYTHONUTF8="1", PYTHON_KEYRING_BACKEND="keyring.backends.null.Keyring")
     # Gate all imports and child creation until job assignment succeeds.
@@ -82,6 +83,17 @@ def main():
         print("job survivors", members(), flush=True)
         assert not members()
         kernel.CloseHandle(job)
+        if "--migration" in sys.argv:
+            from keyring.backends.Windows import WinVaultKeyring
+            vault = WinVaultKeyring()
+            service = "YapprFixture-" + hashlib.sha1(str(profile.resolve()).lower().encode()).hexdigest()[:10]
+            for name in (service, service+"-legacy"):
+                for user in ("llm-api-key", "anthropic-api-key"):
+                    while (value := vault.get_password(name, user)) is not None:
+                        assert value in ("synthetic-old", "synthetic-kept", "synthetic-extra")
+                        vault.delete_password(name, user)
+                    assert vault.get_password(name, user) is None
+            print("both scratch migration services empty", flush=True)
         if "--credentials" in sys.argv:
             clear_fixture_key(profile)
 
