@@ -1,3 +1,4 @@
-from .app import main
+from .update_helper import main
 
-main()
+if __name__ == "__main__":
+    main()
