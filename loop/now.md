@@ -1,12 +1,12 @@
 # now
 - Brief: C:/Users/<user>/Documents/Projects/Yappr-t3-loop/INTENT.md
 - Base: main f8eef60 · Branch: rust/t3-loop (worktree C:/Users/<user>/Documents/Projects/Yappr-t3-loop)
-- Phase: review round 1 while benchmarking is impossible. No Done item passes yet (0/10).
+- Phase: review round 1, then the paired benchmark. No Done item passes yet (0/10).
 - Code under test: 775dcb7. Every automated check passes (loop/evidence/orchestrator-775dcb7). Later commits are notes and evidence only.
-- Benchmark blocked: Windows has about 0.2 GB free RAM until it is restarted (loop/evidence/bench/machine-memory.md). The restart is the owner's decision.
-- Agents: three reviewers on loop/briefs/review1.md; task ids at the end of progress.md. Completion wakes this thread; do not poll.
+- The PC restarted 08:20 and has about 21 GB free RAM, so benchmarking is possible. Start it when no agent is running. Free RAM will shrink again with every program start (loop/evidence/bench/machine-memory.md).
+- Agents: Gemini reviewer, Opus reviewer (t3loop-r1-opus-3), and an Opus subagent auditing inventory pass rows into target/audit.md. Terra done (evidence/review).
 - Next: settle every finding in progress.md; send real fixes, plus the feasible pending rows (P072 P083 P140 P278 P289 P354 P364 P374), to one Astra builder; full re-check; review round 2 if needed; then stop report with the owner gates.
-- Owner gates: restart Windows for the benchmark, listening decision (samples in ../Yappr-t3-loop-samples), live Google sign-in, clean PC.
+- Owner gates: listening decision (samples in ../Yappr-t3-loop-samples), live Google sign-in, clean PC.
 - Benchmark once RAM is free: scratchpad bench.sh; `b read13; b startup --runs 20; b rules --runs 10; b llm --runs 10; b back_to_back; b read20; b interrupt; b window; b meeting; b concurrent; b long; b idle`.
 - Regression check: secrets (branch only), cargo test --workspace, clippy -D warnings, bridge tests, package, install, selfcheck, imports (scratchpad verify.sh).
 - Gotchas: each started process leaks memory on this PC; a commit changes the embedded version and forces a rebuild; YAPPR_TEST_CHORD=alt+win; never push rust/t3-loop-unscrubbed; scan only f8eef60..rust/t3-loop; never touch the owner's profile, Yappr or Wispr Flow.
