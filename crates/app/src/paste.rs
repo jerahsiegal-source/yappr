@@ -342,8 +342,44 @@ mod tests {
         }
     }
     #[test]
-    #[ignore = "requires a disposable Windows clipboard"]
     fn roundtrip() {
+        // Window stations have independent clipboards. Keep the change process-local
+        // to a child running only this test, even when cargo tests run concurrently.
+        if std::env::var_os("YAPPR_CLIPBOARD_CHILD").is_none() {
+            assert!(std::process::Command::new(std::env::current_exe().unwrap())
+                .args(["--exact", "paste::tests::roundtrip"])
+                .env("YAPPR_CLIPBOARD_CHILD", "1")
+                .status()
+                .unwrap()
+                .success());
+            return;
+        }
+        unsafe {
+            use std::ptr::null;
+            use windows_sys::Win32::System::StationsAndDesktops::*;
+            let name: Vec<_> = format!("YapprTest{}", std::process::id())
+                .encode_utf16()
+                .chain([0])
+                .collect();
+            let station = CreateWindowStationW(null(), 0, GENERIC_ALL, null());
+            assert!(!station.is_null());
+            let mut actual = [0u16; 256];
+            assert_ne!(
+                GetUserObjectInformationW(
+                    station,
+                    UOI_NAME,
+                    actual.as_mut_ptr().cast(),
+                    512,
+                    null_mut()
+                ),
+                0
+            );
+            assert!(String::from_utf16_lossy(&actual).starts_with("Service-"));
+            assert_ne!(SetProcessWindowStation(station), 0);
+            let desktop = CreateDesktopW(name.as_ptr(), null(), null(), 0, GENERIC_ALL, null());
+            assert!(!desktop.is_null());
+            assert_ne!(SetThreadDesktop(desktop), 0);
+        }
         let c = Clipboard::open().unwrap();
         let old = c.snapshot(MAX, Instant::now());
         let f = register("Yappr Test Binary");
