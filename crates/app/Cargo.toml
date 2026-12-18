@@ -1,0 +1,14 @@
+[package]
+name = "yappr"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[[bin]]
+name = "yappr"
+path = "src/main.rs"
+
+[dependencies]
+yappr-core = { path = "../core" }
+yappr-stt = { path = "../stt" }
+yappr-tts = { path = "../tts" }
