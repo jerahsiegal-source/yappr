@@ -12,6 +12,10 @@ import keyring
 
 repo = Path(__file__).resolve().parents[1]
 work = Path(sys.argv[1]).resolve()
+if sys.prefix == sys.base_prefix:
+    raise SystemExit("Use the baseline virtual environment's Python to copy its installed packages")
+if work.exists() and any(work.iterdir()):
+    raise SystemExit("Choose an empty scratch directory")
 clone = work / "clone"
 base = "f8eef6011d798e5ab5ae55c688e68a4df790b0a6"
 data = work / "profile"
@@ -31,16 +35,16 @@ def git(*args):
     return subprocess.check_output(["git", "-C", clone, *args]).decode().strip()
 
 
-if not (clone / ".git").exists():
-    git("init", "-qb", "main")
-    git("fetch", "-q", "--no-tags", str(repo), base)
-    git("checkout", "-B", "main", "FETCH_HEAD")
+git("init", "-qb", "main")
+git("fetch", "-q", "--no-tags", str(repo), base)
+git("checkout", "-B", "main", "FETCH_HEAD")
 assert git("rev-parse", "HEAD") == base
 venv = clone / ".venv"
-if not venv.exists():
-    shutil.copytree(sys.prefix, venv, ignore=shutil.ignore_patterns("__editable__*", "__pycache__"))
+shutil.copytree(sys.prefix, venv, ignore=shutil.ignore_patterns("__editable__*", "__pycache__"))
 py = venv / "Scripts/python.exe"
 pyw = py.with_name("pythonw.exe")
+subprocess.run([py, "-m", "pip", "install", "--disable-pip-version-check",
+                "-e", clone, "--no-deps"], cwd=clone, check=True)
 helper = state / "old-helper.py"
 helper.write_bytes(subprocess.check_output(["git", "-C", repo, "show", "f8eef60:yappr/update_helper.py"]))
 print("helper SHA256", hashlib.sha256(helper.read_bytes()).hexdigest(), flush=True)
