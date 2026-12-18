@@ -240,10 +240,11 @@ pub fn mark_healthy() -> io::Result<bool> {
     Ok(true)
 }
 
-pub struct Updater(mpsc::Sender<()>);
+const MANUAL_WAIT: Duration = Duration::from_secs(300);
+pub struct Updater(mpsc::Sender<Instant>);
 impl Updater {
     pub fn check_now(&self) {
-        let _ = self.0.send(());
+        let _ = self.0.send(Instant::now());
     }
     pub fn start(app: impl App, data: &Path) -> io::Result<Self> {
         let w = Worker::new(data, app.mutex_name())?;
@@ -255,7 +256,7 @@ impl Updater {
         first: Duration,
         mut check: impl FnMut(&Worker) -> anyhow::Result<String> + Send + 'static,
     ) -> io::Result<Self> {
-        let (tx, rx) = mpsc::channel();
+        let (tx, rx) = mpsc::channel::<Instant>();
         thread::Builder::new().name("updater".into()).spawn(move || {
             let mut next = Instant::now()+first;
             let poll = POLL.duration().max(Duration::from_millis(100));
@@ -268,10 +269,11 @@ impl Updater {
                 let manual = match rx.recv_timeout(delay) {
                     Err(mpsc::RecvTimeoutError::Disconnected)=>break,
                     Err(mpsc::RecvTimeoutError::Timeout)=>false,
-                    Ok(())=>true,
+                    Ok(clicked) if clicked.elapsed()>=MANUAL_WAIT=>continue,
+                    Ok(_)=>true,
                 };
                 if manual || (app.auto_update() && Instant::now()>=next) {
-                    if !manual {next = Instant::now()+CHECK_EVERY.duration().max(poll);}
+                    if !manual || Instant::now()>=next {next = Instant::now()+CHECK_EVERY.duration().max(poll);}
                     match check(&w) {
                         Ok(s) => {
                             let was_manual = pending.take()==Some(true);

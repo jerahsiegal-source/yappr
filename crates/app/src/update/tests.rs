@@ -532,11 +532,18 @@ fn manual_during_background() {
     )
     .unwrap();
     assert_eq!(rx.recv_timeout(Duration::from_secs(5)).unwrap(), "checking");
+    assert_eq!(MANUAL_WAIT, Duration::from_secs(5 * 60));
+    u.0.send(Instant::now() - MANUAL_WAIT).unwrap();
     u.check_now();
     go.send(()).unwrap();
     assert_eq!(
         rx.recv_timeout(Duration::from_secs(5)).unwrap(),
         "Yappr 9.0 is ready"
+    );
+    drop(u);
+    assert_eq!(
+        rx.recv_timeout(Duration::from_secs(3)),
+        Err(mpsc::RecvTimeoutError::Disconnected)
     );
 }
 #[test]
