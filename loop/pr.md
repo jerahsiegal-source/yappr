@@ -9,14 +9,14 @@
 
 ## Verification so far
 
-The [earlier Windows run](evidence/orchestrator-app3.txt) recorded 158 workspace tests passed, three ignored, Clippy with warnings denied and a successful release build. The [package inspection](evidence/package-31d3397.txt) found zero Python files in that install. These results predate final integration.
+On 775dcb7: 189 Rust tests pass, none fail and three are ignored. The three kept Python bridge tests, Clippy with warnings denied, the secret scan, the package build, an install without Python on PATH, the self-check and the import audit also pass ([output](evidence/orchestrator-775dcb7/)). The [acceptance matrix](evidence/acceptance-matrix.md) lists what each result proves.
 
 [Installed probes](evidence/app3/README.md) exercised the versioned executable with isolated profiles, synthetic inputs and a local AI stand-in. [Bridge results](evidence/update/bridge-proof.log) cover the old helper. See the [regression map](evidence/test-map.md), [updater map](evidence/update/test-map.md) and [parity inventory](evidence/parity-inventory.md) for coverage and evidence types.
 
 ## Open before release
 
 - Repeat Windows CI, security checks, packaging and clean-machine install, upgrade and rollback against the final revision. Verify the shipped runtime and native prerequisites.
-- Complete installed journeys, including live Google authorization and disconnect. Source and unit checks still need application evidence.
+- Settle the 26 open [parity rows](evidence/app5/open.txt), including live Google sign-in and disconnect.
 - Repeat [paired benchmarks](evidence/bench/README.md) without competing workloads. Earlier runs suffered desktop interference and memory pressure from leftover baseline processes. Performance and memory gates remain open.
 - Verify sustained normal and maximum-speed playback without gaps and complete the owner's [matched listening review](evidence/tts/README.md).
 

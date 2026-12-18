@@ -1,0 +1,28 @@
+# Acceptance matrix (t3-loop arm)
+
+**Not accepted yet: 0 of 10 Done items pass.** Each row states what is proven, on which build, and what is missing.
+
+Code under test: 775dcb7. Package SHA-256 `A2F3F01478A6ABE6C9E97D7F79F76CBC7B5043DD39274244FC37A819D84622BD`, installed `yappr.exe` SHA-256 `46D38BB786219AE7335C66EFB99A8B1B6B72C24CE06D6AFE5F8C5E7BD8802E7C`. Windows 11 Home build 26300 x64, CPU only. Baseline: f8eef60.
+
+Kinds of evidence: **real** = installed app driven and observed; **test** = automated test of shipped code; **synthetic** = real app with a recorded or generated input, or a local stand-in for an AI or calendar service; **claim** = reported, not checked.
+
+Most installed journeys were recorded on earlier builds of this branch (app3 to app5). The automated checks were repeated on 775dcb7; the journeys were not.
+
+| Item | Proven | Kind | Evidence | Missing |
+|---|---|---|---|---|
+| D1 Complete Rust app | Package builds from the documented command, installs with Python off PATH, starts, self-checks, has no Python files and only allowed imports | real (developer PC), 775dcb7 | [checks](orchestrator-775dcb7/), [README](../../README.md) | Clean Windows PC without developer tools; all journeys there |
+| D2 Whole-app parity | 438 of 466 rows pass, 2 do not apply | real, synthetic and test (see last column of inventory) | [inventory](parity-inventory.md), [app4](app4/README.md), [app5](app5/README.md) | 26 rows: 4 benchmark, 5 live Google sign-in, 17 others ([list](app5/open.txt)) |
+| D3 Read-aloud parity | Selection, clipboard, pause, resume, stop, speed, all 8 voices and dictation interrupting playback, on the real output device with no gaps | real, earlier builds | [app4](app4/README.md), [bench](bench/) | Repeat on the final build: word round-trip, long passage at 2.0x, after idle |
+| D4 More natural speech | Matched samples; word errors 8/1448 against 21/1448 on an earlier build | synthetic | [samples and method](tts/README.md) | The owner's listening decision |
+| D5 Performance | Startup, dictation and back-to-back were no worse on earlier builds. Pause and stop were slower (194 against 172 ms, 15 against 7 ms); changed in 775dcb7, not yet re-measured | real, earlier builds, shared PC | [bench](bench/), [machine state](bench/machine-memory.md) | Full paired run on the final build, including 90-minute meeting, window, meeting, concurrent, 2.0x and interrupt |
+| D6 Less RAM | Lower in every state sampled so far (ready, dictation peak, after unload, read-aloud peak) | real, earlier builds | [bench](bench/) | Meeting peak, window open and idle for Rust; final build |
+| D7 Install and upgrade | Fresh install, copied-profile upgrade from Python, channels, busy deferral, rollback | real and test, earlier builds, scratch profile and redirected startup entries | [update](update/README.md), [map](update/test-map.md), [app3](app3/README.md), [app5 install](app5/install.txt), [channels](app5/channels.txt) | Repeat on final build; real startup entry on a disposable PC |
+| D8 Ready to ship | 189 Rust tests pass, 0 fail, 3 ignored; 3 bridge tests; clippy; secret scan (1,006 blobs, 0 findings); docs, licences, changelog, PR text | test, 775dcb7 | [checks](orchestrator-775dcb7/), [test map](test-map.md), [PR text](../pr.md) | Windows CI (runs only after push), independent review |
+| D9 Proof | This matrix and the linked raw evidence | n/a | this file | Final build identity and the missing evidence above |
+| D10 Run record | Draft | n/a | [run report](../run-report.md) | Final times, tokens and stop reason |
+
+## Ignored tests
+Three tests do not run by default: one needs the desktop to itself for the keyboard-hook watchdog (run separately, [app4](app4/README.md)), one needs a disposable folder for a daily build, and one compares against the Python LLM client. `wasapi::pause_resume_and_stop_wake_the_speakers` reports a pass without testing when there is no speaker, which will be the case in CI. It ran on real speakers on this PC.
+
+## Reproduce
+Build and check commands are in [app5](app5/README.md#reproduce). Benchmark commands are in [tools/bench](../../tools/bench/README.md). Voice commands are in [crates/tts](../../crates/tts/README.md#verification).
