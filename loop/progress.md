@@ -50,6 +50,9 @@ Isolation: other experiment branches/worktrees exist on this machine (e.g. `rust
 - Python baseline for benchmarks: Voice-to-text checkout (f8eef60 + docs) or the pinned worktree ../Yappr-claude-baseline (f8eef60).
 
 ## Found, not fixed
+- OPEN D5 RISK: ASR at 4 threads used 8-17% more CPU seconds than Python per call (contended bench; same session options:
+  no arena, allow_spinning=0). At 1 thread Rust used less. Suspect ONNX Runtime 1.31 (ort rc.15) vs Python's 1.32. Re-measure on a quiet machine.
+- yappr-asr has a private dsp.rs that duplicates yappr-core::dsp (trim_silence/rms); dedupe later.
 
 ## Blocked
 
