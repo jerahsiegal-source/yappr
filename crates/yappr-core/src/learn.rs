@@ -704,6 +704,18 @@ mod tests {
     }
 
     #[test]
+    fn a_new_dictation_stops_watching_the_last_paste() {
+        // the app calls stop() when a dictation starts; a fix made after that belongs to nobody
+        let (store, toasts, ln) = learner(vec![s(0.0, P), s(0.9, &P.replace("Brian", "Bryan"))], None, true, 2.0);
+        ln.watch(P);
+        std::thread::sleep(Duration::from_millis(500));
+        ln.stop();
+        std::thread::sleep(Duration::from_millis(1500));
+        assert_eq!(*store.dictionary(), vec![]);
+        assert!(toasts.lock().is_empty());
+    }
+
+    #[test]
     fn half_typed_word_left_to_sit_is_replaced_by_the_finished_one() {
         // "Bry" sits still long enough to count, then gets finished: only Bryan stays learned
         let script = vec![s(0.0, P), s(0.4, &P.replace("Brian", "Bry")), s(1.2, &P.replace("Brian", "Bryan"))];

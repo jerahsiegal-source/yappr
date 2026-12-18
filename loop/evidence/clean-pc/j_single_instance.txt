@@ -1,0 +1,6 @@
+j_single_instance: PASS
+CPU load: 5%
+second launch exit code=0; first still alive=True; 'already running' logged=True
+
+LOG:
+2026-12-18 10:32:20 INFO already running

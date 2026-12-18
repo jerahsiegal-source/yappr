@@ -1,0 +1,58 @@
+p_update: PASS
+CPU load: 9%
+14/14 update behaviours work; failing=[]
+
+ok   old version starts
+ok   update found during a dictation
+ok   not installed during the dictation
+ok   the dictation still pastes
+ok   installs itself once idle
+ok   new version running
+ok   broken version: says so
+ok   broken version: rolled back and running
+ok   broken version: not tried again
+ok   settings and dictionary unchanged
+ok   starts again
+ok   automatic updates off: no check
+ok   Check now installs it
+ok   channel off: Check now says updates are off
+
+HELPER LOG:
+2026-12-18T10:39:40 update edge@aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa -> edge@bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb (main bbbbbbb)
+2026-12-18T10:39:45 update done
+2026-12-18T10:39:50 update edge@bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb -> edge@cccccccccccccccccccccccccccccccccccccccc (main ccccccc)
+2026-12-18T10:39:52 update failed: The new version's self-check could not run (This version of %1 is not compatible with the version of Windows you're running. Check your computer's system information and then contact the software publisher. (os error 216)); going back to edge@bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+2026-12-18T10:39:55 old version running again
+2026-12-18T10:40:29 update edge@bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb -> edge@dddddddddddddddddddddddddddddddddddddddd (main ddddddd)
+2026-12-18T10:40:34 update done
+
+APP LOG:
+2026-12-18 10:39:13 INFO Yappr started
+2026-12-18 10:39:13 WARN updates come from YAPPR_UPDATE_RELEASES_URL=http://127.0.0.1:52193/none, not GitHub
+2026-12-18 10:39:13 WARN updates come from YAPPR_UPDATE_EDGE_URL=http://127.0.0.1:52193/edge, not GitHub
+2026-12-18 10:39:21 INFO update check: update main bbbbbbb 
+2026-12-18 10:39:34 INFO dictation 19.3s audio -> ready in 0.02s (stt 0.00s, rules)
+2026-12-18 10:39:37 INFO update check: update main bbbbbbb 
+2026-12-18 10:39:40 INFO updating to main bbbbbbb (edge@bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb)
+2026-12-18 10:39:42 INFO Yappr started
+2026-12-18 10:39:42 WARN updates come from YAPPR_UPDATE_RELEASES_URL=http://127.0.0.1:52193/none, not GitHub
+2026-12-18 10:39:42 WARN updates come from YAPPR_UPDATE_EDGE_URL=http://127.0.0.1:52193/edge, not GitHub
+2026-12-18 10:39:45 INFO notify: Yappr updated to main bbbbbbb | Test build.
+2026-12-18 10:39:50 INFO update check: update main ccccccc 
+2026-12-18 10:39:50 INFO updating to main ccccccc (edge@cccccccccccccccccccccccccccccccccccccccc)
+2026-12-18 10:39:52 WARN updates come from YAPPR_UPDATE_RELEASES_URL=http://127.0.0.1:52193/none, not GitHub
+2026-12-18 10:39:52 INFO Yappr started
+2026-12-18 10:39:52 WARN updates come from YAPPR_UPDATE_EDGE_URL=http://127.0.0.1:52193/edge, not GitHub
+2026-12-18 10:39:55 WARN update to main ccccccc failed: The new version's self-check could not run (This version of %1 is not compatible with the version of Windows you're running. Check your computer's system information and then contact the software publisher. (os error 216))
+2026-12-18 10:39:55 INFO notify: Yappr couldn't update to main ccccccc | So it went back to the version you had, which is running now. It will try the next one.
+2026-12-18 10:40:00 INFO update check: up-to-date  main ccccccc didn't work here before; waiting for the next one
+2026-12-18 10:40:02 WARN updates come from YAPPR_UPDATE_RELEASES_URL=http://127.0.0.1:52193/none, not GitHub
+2026-12-18 10:40:02 INFO Yappr started
+2026-12-18 10:40:02 WARN updates come from YAPPR_UPDATE_EDGE_URL=http://127.0.0.1:52193/edge, not GitHub
+2026-12-18 10:40:29 INFO update check: update main ddddddd 
+2026-12-18 10:40:29 INFO notify: Yappr main ddddddd is ready | It installs as soon as you're not dictating, reading aloud or taking notes.
+2026-12-18 10:40:29 INFO updating to main ddddddd (edge@dddddddddddddddddddddddddddddddddddddddd)
+2026-12-18 10:40:31 INFO Yappr started
+2026-12-18 10:40:31 WARN updates come from YAPPR_UPDATE_RELEASES_URL=http://127.0.0.1:52193/none, not GitHub
+2026-12-18 10:40:31 WARN updates come from YAPPR_UPDATE_EDGE_URL=http://127.0.0.1:52193/edge, not GitHub
+2026-12-18 10:40:39 INFO notify: Updates are off | This copy of Yappr is set not to update (.yappr-update says off).

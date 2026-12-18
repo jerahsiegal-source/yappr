@@ -123,3 +123,12 @@ Isolation: other experiment branches/worktrees exist on this machine (e.g. `rust
   2.97/2.81 s, 5-min audio 40.1/43.1 s; wall short 0.198/0.184 s, dictation 0.911/0.856 s, 5-min 14.1/14.6 s; private memory 1261/716 MB.
 - INCIDENT: pushed two evidence files containing this PC's user path to my public branch (the command did not wait for the scan's answer).
   Redacted, the two commits replaced on my own branch with a lease-checked force push within about 3 minutes. Pushes now need a clean scan.
+- 2026-12-18 05:00-05:30: the engine is now Microsoft's onnxruntime.dll next to the exe instead of linked in. Why: the bench showed Rust starting slower than
+  Python (1.21 s against 0.91 s): antivirus reads the whole exe at every launch, and the old build also needed DirectX and C++ runtime files some PCs lack.
+  Start-up after, interleaved x11: Python median 1.178 s, Rust 0.622 s (evidence/bench/startup-after.txt). The speech model loads in 1.6 s against 2.9-3.5 s.
+- The bench's stop-latency reading failed for both apps: Windows' loopback sends nothing once playback ends, and the script took that as "never went quiet". Fixed; rerun needed.
+- Parity: rows proven only by reading code get a new journey, `edges`, instead of being waved through.
+- 2026-12-18 05:24-05:45: local journeys on the new build kept meeting another experiment's Yappr (hands-free and paste-again failed next to it, twice). Not counted.
+  The same build on the clean GitHub PC (run 50275275946, ccb594b) passed every journey, hands-free included, the clean install 12/12 and updates 14/14
+  (evidence/clean-pc/). Locally only `read`, `states` and `edges` are still to run: they need speakers or are new.
+- The T3 server restarted at about 05:50 and ended the background work. Checked afterwards: no source left broken by the mutation check, no process of this run left over.

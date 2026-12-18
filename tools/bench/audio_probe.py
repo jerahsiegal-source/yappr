@@ -67,11 +67,12 @@ def sound_at(blocks, t: float, span: float = 0.6) -> bool:
     return any(r > TH for tt, r in blocks if t - span <= tt <= t)
 
 
-def silence_onset(blocks, t0: float, min_quiet: float = 0.8) -> float | None:
+def silence_onset(blocks, t0: float, min_quiet: float = 0.8, until: float | None = None) -> float | None:
     """Seconds from t0 to the end of the last sound before a quiet stretch of >= min_quiet s.
-    0.0 if it was already quiet at t0; None if it never went quiet."""
+    0.0 if it was already quiet at t0; None if it never went quiet.
+    `until`: when listening ended. Windows sends no blocks at all once nothing plays, so the last block isn't the end."""
     loud = [t for t, r in blocks if r > TH and t >= t0]
-    end = blocks[-1][0] if blocks else t0
+    end = until if until is not None else blocks[-1][0] if blocks else t0
     prev = t0
     for t in loud:
         if t - prev >= min_quiet:

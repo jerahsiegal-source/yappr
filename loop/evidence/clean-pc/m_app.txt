@@ -1,0 +1,55 @@
+m_app: PASS
+CPU load: 7%
+15/15 app behaviours work; failing=[]
+
+ok   startup deletes dictations past their keep time: ''
+ok   usage history is kept: ''
+ok   silence says Didn't catch that and leaves no history: ''
+ok   tray menu items: ['Open Yappr', 'Take meeting notes', 'Paste last dictation', 'Hide the bar', '-', 'Meeting notes', 'Settings', 'Check for updates now', '-', 'Quit Yappr']
+ok   tray hides and shows the bar, and it is saved: ['Open Yappr', 'Take meeting notes', 'Paste last dictation', 'Show the bar', '-', 'Meeting notes', 'Settings', 'Check for updates now', '-', 'Quit Yappr']
+ok   a dictation never lands in a window it wasn't for: ([False, True], '', 'Please send the report to Maria by Friday.')
+ok   it says how to paste it: ''
+ok   the second goes to its own window, once: 'Please send the report to Maria by Friday.'
+ok   success says how many words: ''
+ok   nothing highlighted says so: ''
+ok   the screen isn't read by default: ''
+ok   the tray offers Stop while taking notes: ''
+ok   reading is refused during notes: ''
+ok   quitting finishes the notes first: (0, True, ['Open Yappr', 'Stop meeting notes', 'Paste last dictation', 'Hide the bar', '-', 'Meeting notes', 'Settings', 'Check for updates now', '-', 'Quit Yappr'])
+ok   no crashes: ''
+
+LOG:
+2026-12-18 10:35:00 WARN updates come from YAPPR_UPDATE_RELEASES_URL=http://127.0.0.1:9/none, not GitHub
+2026-12-18 10:35:00 INFO Yappr started
+2026-12-18 10:35:00 INFO retention purge: {'history': 1, 'meetings': 0}
+2026-12-18 10:35:00 WARN updates come from YAPPR_UPDATE_EDGE_URL=http://127.0.0.1:9/none, not GitHub
+2026-12-18 10:35:00 INFO hotkey start (recording=False, pending=0)
+2026-12-18 10:35:02 INFO STT model loaded in 1.5s
+2026-12-18 10:35:02 INFO hotkey stop (recording=True, pending=0)
+2026-12-18 10:35:02 INFO toast: Didn't catch that
+2026-12-18 10:35:04 INFO voice model loaded in 1.2s
+
+======== second instance
+2026-12-18 10:35:08 WARN updates come from YAPPR_UPDATE_RELEASES_URL=http://127.0.0.1:9/none, not GitHub
+2026-12-18 10:35:08 INFO Yappr started
+2026-12-18 10:35:08 WARN updates come from YAPPR_UPDATE_EDGE_URL=http://127.0.0.1:9/none, not GitHub
+2026-12-18 10:35:12 INFO voice model loaded in 1.2s
+2026-12-18 10:35:13 INFO hotkey start (recording=False, pending=0)
+2026-12-18 10:35:15 INFO STT model loaded in 1.6s
+2026-12-18 10:35:18 INFO hotkey stop (recording=True, pending=0)
+2026-12-18 10:35:19 INFO hotkey start (recording=False, pending=1)
+2026-12-18 10:35:23 INFO hotkey stop (recording=True, pending=1)
+2026-12-18 10:35:23 INFO dictation 5.1s audio -> ready in 0.28s (stt 0.26s, rules)
+2026-12-18 10:35:23 INFO toast: Click where you want the text, then press Alt+Shift+Z
+2026-12-18 10:35:24 INFO dictation 5.0s audio -> ready in 0.25s (stt 0.25s, rules)
+2026-12-18 10:35:24 INFO toast: ✓ Pasted 8 words
+2026-12-18 10:35:24 INFO learn: can't see the pasted text in this app; not watching
+2026-12-18 10:35:27 INFO hotkey read (recording=False, pending=0)
+2026-12-18 10:35:27 INFO toast: Highlight some text first
+2026-12-18 10:35:29 INFO hotkey read (recording=False, pending=0)
+2026-12-18 10:35:29 INFO toast: Not during meeting notes
+2026-12-18 10:35:43 INFO toast: Finishing meeting notes…
+2026-12-18 10:35:47 INFO meeting chunk 0 transcribed (10+5 segments)
+2026-12-18 10:35:48 INFO toast: Writing your meeting notes…
+2026-12-18 10:35:48 INFO toast: ✓ Meeting notes ready. Open Yappr to read them
+

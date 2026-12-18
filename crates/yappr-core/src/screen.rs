@@ -486,4 +486,13 @@ Shawn Ortega <s.ortega@example.com>  Erik Lund  Reply  Forward  Forums  Battle p
         let bad = ScreenReader::new(Arc::new(|_| anyhow::bail!("no window")), 1.5);
         assert_eq!(bad.start().result(Duration::from_secs(5)).unwrap(), None);
     }
+
+    #[test]
+    fn a_slow_screen_is_given_up_on_in_time() {
+        let slow = ScreenReader::new(Arc::new(|_| { std::thread::sleep(Duration::from_secs(2)); Ok(String::new()) }), 1.5);
+        let terms = slow.start();
+        let t0 = std::time::Instant::now();
+        assert!(terms.result(Duration::from_millis(250)).is_err());
+        assert!((200..1000).contains(&t0.elapsed().as_millis()), "{:?}", t0.elapsed());
+    }
 }

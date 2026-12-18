@@ -521,6 +521,28 @@ mod tests {
     }
 
     #[test]
+    fn a_key_store_that_fails_means_no_key() {
+        struct Broken;
+        impl Secrets for Broken {
+            fn get(&self, _: &str, _: &str) -> anyhow::Result<Option<String>> {
+                anyhow::bail!("the credential store is unavailable")
+            }
+            fn set(&self, _: &str, _: &str, _: &str) -> anyhow::Result<()> {
+                anyhow::bail!("the credential store is unavailable")
+            }
+            fn delete(&self, _: &str, _: &str) -> anyhow::Result<()> {
+                anyhow::bail!("the credential store is unavailable")
+            }
+        }
+        for provider in ["claude", "openai"] {
+            if getenv(env_key(provider)).is_none() {
+                assert_eq!(Store::get_api_key(&Broken, provider), "");
+            }
+        }
+        assert!(Store::set_api_key(&Broken, "k", "claude").is_err()); // the window says it wasn't saved
+    }
+
+    #[test]
     fn dictionary_round_trip_and_cleanup() {
         let d = tmp();
         fs::write(d.join("dictionary.json"), r#"[{"word": " Acme ", "sounds_like": ["akmi", " ", "act me"]}, {"word": ""}, {"nope": 1}]"#).unwrap();

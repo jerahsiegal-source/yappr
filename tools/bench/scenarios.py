@@ -373,8 +373,9 @@ def read_aloud(ctx: Ctx, inst: apps.Instance, which: str, text: str) -> None:
             winsys.chord(CTRL, ALT, X)
             time.sleep(2.5)
             if lb:
-                w = lb.window(ts, time.perf_counter())
-                ctx.emit("read_stop_latency_s", audio_probe.silence_onset(w, ts, 0.8), "s", playing_before=playing,
+                end = time.perf_counter()
+                w = lb.window(ts, end)
+                ctx.emit("read_stop_latency_s", audio_probe.silence_onset(w, ts, 0.8, until=end), "s", playing_before=playing,
                          silent_after=audio_probe.first_sound(lb.window(ts + 1.0, time.perf_counter()), ts) is None, **extra)
             r = inst.log.wait_for(apps.RX["read"], 10, since=t0)
             t_end = time.perf_counter()

@@ -109,6 +109,7 @@ struct Fake {
     set_calls: Mutex<usize>,
     restore_calls: Mutex<Vec<ClipSnapshot>>,
     send_calls: Mutex<usize>,
+    set_fails: Mutex<bool>,
 }
 struct FakeDesktop(Arc<Fake>);
 impl Desktop for FakeDesktop {
@@ -120,7 +121,7 @@ impl Desktop for FakeDesktop {
     }
     fn set_clipboard_text(&self, _: &str) -> bool {
         *self.0.set_calls.lock() += 1;
-        true
+        !*self.0.set_fails.lock()
     }
     fn get_clipboard_text(&self) -> Option<String> {
         self.0.clipboard_text.lock().clone()
@@ -171,6 +172,17 @@ fn unavailable_clipboard_is_left_alone() {
     assert!(!p.paste_text("words", 1.0, 30.0, Some(12)));
     assert_eq!(*f.set_calls.lock(), 0);
     assert_eq!(*f.send_calls.lock(), 0);
+}
+
+#[test]
+fn text_that_cannot_be_put_on_the_clipboard_gives_the_old_clipboard_back() {
+    let (p, f) = desktop();
+    *f.fg.lock() = vec![12];
+    *f.set_fails.lock() = true;
+    assert!(!p.paste_text("words", 1.0, 30.0, Some(12)));
+    assert_eq!(*f.send_calls.lock(), 0);
+    assert_eq!(*f.restore_calls.lock(), vec![f.snapshot.lock().clone().unwrap()]);
+    assert!(p.lock.lock().snapshot.is_none());
 }
 
 #[test]

@@ -163,6 +163,40 @@ fn speed_change_redoes_queued_chunks_at_new_speed() {
 }
 
 #[test]
+fn silence_after_a_chunk_follows_the_speed() {
+    let gap = |speed: f64| {
+        let v = FakeVoice::new(0);
+        let (r, _) = make(v.clone(), speed);
+        r.speak(&text(), None);
+        assert!(wait_for(|| v.n() == pieces().len() && r.produced_all(), 3.0));
+        let (audio, _) = pump(&r, 10.0);
+        let first_end = audio.iter().rposition(|x| *x == 1.0).unwrap();
+        let second = audio.iter().position(|x| *x == 2.0).unwrap();
+        (second - first_end - 1) as f64 / SR as f64
+    };
+    let pause = chunks(&text())[0].pause;
+    assert!(pause > 0.0);
+    for (speed, want) in [(1.0, pause), (2.0, pause / 2.0), (0.8, pause / 0.8)] {
+        assert!((gap(speed) - want).abs() < 0.001, "speed {speed}: {} s, wanted {want} s", gap(speed));
+    }
+}
+
+#[test]
+fn a_new_read_replaces_the_old_one_and_empty_text_leaves_it_playing() {
+    let v = FakeVoice::new(0);
+    let (r, _) = make(v.clone(), 1.0);
+    r.speak(&text(), None);
+    assert!(wait_for(|| v.n() == pieces().len(), 3.0));
+    assert!(!r.speak("  ", None));
+    assert!(r.active());
+    assert_eq!(order(&pump(&r, 0.05).0), [1]); // still the first text
+    let before = v.n() as i64;
+    assert!(r.speak("Something else.", None));
+    assert!(wait_for(|| r.produced_all(), 3.0));
+    assert_eq!(order(&pump(&r, 5.0).0), [before + 1]); // only the new text
+}
+
+#[test]
 fn stop_silences_and_stops_producing() {
     let v = FakeVoice::new(50);
     let (r, _) = make(v.clone(), 1.0);

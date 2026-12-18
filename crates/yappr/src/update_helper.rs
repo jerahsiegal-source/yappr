@@ -434,6 +434,15 @@ mod tests {
     }
 
     #[test]
+    fn helper_waits_for_yappr_to_close_but_not_for_ever() {
+        use std::os::windows::process::CommandExt;
+        let mut p = std::process::Command::new("ping").args(["-n", "3", "127.0.0.1"]).stdout(Stdio::null()).creation_flags(0x0800_0000).spawn().unwrap();
+        assert!(!crate::platform::wait_process(p.id(), 100)); // still there: the helper gives up with "Yappr didn't close"
+        assert!(crate::platform::wait_process(p.id(), 30_000)); // it closes after 2 s
+        let _ = p.wait();
+    }
+
+    #[test]
     fn helper_installs_and_starts_the_new_version() {
         let w = world("installs", "new");
         let (rc, result, ran) = run(plan(&w, &unique_mutex()), 30.0);

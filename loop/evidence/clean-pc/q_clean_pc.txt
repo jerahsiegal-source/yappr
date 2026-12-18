@@ -1,0 +1,19 @@
+q_clean_pc: PASS
+CPU load: 7%
+12/12; failing=[]
+
+ok   starts
+ok   the voice loads
+ok   modules could be listed
+ok   the speech engine and C++ runtime are the ones in Yappr's folder
+ok   no Python library loaded
+ok   no python program running from it
+ok   off at first
+ok   switch turns on
+ok   Windows starts this yappr.exe
+ok   that command starts Yappr
+ok   still on after a restart
+ok   switch turns off
+
+Run value: "C:\Yappr\yappr.exe"
+modules: 443

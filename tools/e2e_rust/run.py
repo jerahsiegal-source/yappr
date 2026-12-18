@@ -1,7 +1,7 @@
 """End-to-end journeys against the real yappr.exe (the Rust port), driven by real keys, the real window and files.
 
     python tools/e2e_rust/run.py [journey ...]      # default: all
-    journeys: dictation (a,b,c,i)  cancel_b2b (c-cancel,d)  read (e)  window_meeting (f,g,j)  first_run (h)  recovery (k)  actions (l)  app (m)  context (n)  states (o)
+    journeys: dictation (a,b,c,i)  cancel_b2b (c-cancel,d)  read (e)  window_meeting (f,g,j)  first_run (h)  recovery (k)  actions (l)  app (m)  context (n)  states (o)  edges (r)
     update (p): needs YAPPR_E2E_OLD_EXE, an official build of another commit (see j_update)
     clean_pc (q): only on a throwaway PC (YAPPR_E2E_CLEAN_PC=1): it turns "Start Yappr when Windows starts" on and off
 
@@ -82,6 +82,18 @@ def cpu_load() -> str:
         return r.stdout.strip() + "%"
     except Exception as e:  # noqa: BLE001
         return f"? ({e})"
+
+
+def in_front() -> str:
+    """The window that has the focus: class and process only, never its title (it can belong to the desktop's user)."""
+    h = user32.GetForegroundWindow()
+    buf, pid = ctypes.create_unicode_buffer(64), wintypes.DWORD()
+    user32.GetClassNameW(wintypes.HWND(h), buf, 64)
+    user32.GetWindowThreadProcessId(wintypes.HWND(h), ctypes.byref(pid))
+    try:
+        return f"{buf.value} ({psutil.Process(pid.value).name()}{', ours' if pid.value in MY_PIDS else ''})"
+    except psutil.Error:
+        return buf.value
 
 
 def windows_of(pids: set[int]) -> list[tuple[int, str, tuple[int, int, int, int], bool]]:
@@ -181,8 +193,9 @@ class Target:
 # ----------------------------------------------------------------------------- the app under test
 class Instance:
     def __init__(self, name: str, *, mic: str = "dictation.wav", onboarded: bool = True, chord_name: str = "ctrl+alt",
-                 extra_env: dict | None = None, settings: dict | None = None, data: Path | None = None):
+                 extra_env: dict | None = None, settings: dict | None = None, data: Path | None = None, exe: Path | None = None):
         self.name = name
+        self.exe = exe or EXE
         self.chord_name = chord_name
         self.data = data or (E2E_ROOT / f"{name}-{time.strftime('%H%M%S')}")
         self.new_profile = data is None
@@ -216,7 +229,7 @@ class Instance:
             return ""
 
     def launch(self, wait_started: float = 120) -> bool:
-        self.p = subprocess.Popen([str(EXE)], env=self.env, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+        self.p = subprocess.Popen([str(self.exe)], env=self.env, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
                                   stderr=subprocess.DEVNULL, creationflags=0x00000008 | 0x00000200)
         MY_PIDS.add(self.p.pid)
         self.t_launch = time.time()
@@ -443,21 +456,25 @@ def j_dictation():
     if not t.focused:
         record("b_handsfree", None, "test target never got focus", "", load)
     else:
+        front = [user32.GetForegroundWindow() == t.hwnd]
         inst.press_chord_down()
         time.sleep(0.4)
         key(VK["SPACE"]); key(VK["SPACE"], True)
         time.sleep(0.1)
+        front.append(user32.GetForegroundWindow() == t.hwnd)
         inst.press_chord_up()
         time.sleep(17.705 + 0.6)
+        front.append(user32.GetForegroundWindow() == t.hwnd)
+        other = in_front()
         inst.press_chord_down(); t_stop = time.time(); time.sleep(0.1); inst.press_chord_up()
-        txt = t.wait_text(lambda s: len(s) > 20, 240)
-        m = inst.wait_log(r"dictation [\d.]+s audio -> ready in", 30, since=m0)
+        m = inst.wait_log(r"dictation [\d.]+s audio -> ready in", 240, since=m0)
+        txt = t.wait_text(lambda s: len(s) > 20, 15)
         time.sleep(1.5)
         h = inst.history()
         ok = "Jonathan" in txt and len(h) == n_hist + 1 and h[-1].get("pasted") is True and " " not in txt[:1]
         record("b_handsfree", ok,
                f"pasted {len(txt)} chars ~{time.time() - t_stop:.0f}s after stop; new history rows={len(h) - n_hist}; "
-               f"space leaked into target={txt.startswith(' ')}",
+               f"space leaked into target={txt.startswith(' ')}; test window in front before/started/stopping={front} (at the stop: {other})",
                f"TARGET TEXT: {txt!r}\n\nLOG:\n" + log_lines(inst, r"hotkey|dictation|error|ERROR|WARN", m0), load)
     t.close()
 
@@ -1698,6 +1715,301 @@ def j_states():
     record("o_states", not bad_, f"{len(checks) - len(bad_)}/{len(checks)} behaviours work; failing={bad_}", "\n".join(seen) + "\n\nLOG:\n" + logs[-12000:], load)
 
 
+def j_edges():
+    """r: slow apps, a busy clipboard, held keys, terminals, and the parts of the window no other journey looks at."""
+    import winreg
+    load = cpu_load()
+    checks: dict[str, bool] = {}
+    seen: list[str] = []
+    logs = ""
+
+    def check(name: str, ok: bool, got=""):
+        checks[name] = bool(ok)
+        seen.append(f"{'ok  ' if ok else 'FAIL'} {name}: {got!r}"[:600])
+
+    def part(name: str, body, **kw):
+        nonlocal logs
+        kw.setdefault("extra_env", {})["YAPPR_DEBUG"] = "1"
+        kw.setdefault("chord_name", "ctrl+shift")
+        inst = Instance(name, **kw)
+        try:
+            if not inst.launch():
+                raise RuntimeError("no 'Yappr started'")
+            body(inst)
+        except Exception:  # noqa: BLE001
+            import traceback
+            check(f"harness {name}", False, traceback.format_exc()[-500:])
+        logs += f"\n==== {name}\n" + inst.log()
+        inst.cleanup()
+
+    toasts = lambda inst, text, since: len(re.findall(r"toast: " + re.escape(text), inst.log()[since:]))
+    saw = lambda inst, text, since, timeout=30: inst.wait_log(r"toast: " + re.escape(text), timeout, since=since) is not None
+    read_key = lambda: chord(VK["LCTRL"], VK["LALT"], VK["X"])
+    settings = lambda inst: json.loads((inst.data / "settings.json").read_text(encoding="utf-8"))
+    pause = "const wait=(ms)=>new Promise(r=>setTimeout(r,ms));"
+
+    def window_of(pid: int, title: str, cls: str | None = None) -> int:
+        buf = ctypes.create_unicode_buffer(64)
+        for _ in range(200):
+            for h, t, _, vis in windows_of(tree(pid)):
+                user32.GetClassNameW(wintypes.HWND(h), buf, 64)
+                if vis and (t == title if cls is None else buf.value == cls):
+                    time.sleep(0.4)
+                    return h
+            time.sleep(0.05)
+        return 0
+
+    # ---- pasting: keys still held, a busy clipboard, Z held down; and reading from slow apps and a terminal
+    def desk(inst: Instance):
+        saved = winkeys.snapshot_clipboard(budget_s=2.0)
+        mine = f"clipboard sentinel {time.time():.0f}"
+        t, procs = Target("edges"), []
+        try:
+            inst.press_chord_down(); time.sleep(4.9); inst.press_chord_up()
+            first = t.wait_text(lambda x: "Maria" in x, 120)
+            time.sleep(1.5)  # the clipboard is given back after 1 s
+            winkeys.set_clipboard_text(mine, private=False)
+            for v in (VK["LALT"], VK["LSHIFT"], VK["Z"], VK["Z"], VK["Z"]):  # Windows repeats a key that's held
+                key(v); time.sleep(0.08)
+            time.sleep(1.5)
+            held = t.text()
+            user32.OpenClipboard(None)  # another app is using the clipboard for a moment
+            for v in (VK["Z"], VK["LSHIFT"], VK["LALT"]):
+                key(v, True)
+            time.sleep(0.3)
+            user32.CloseClipboard()
+            after = t.wait_text(lambda x: x.count("Maria") >= 4, 20)
+            check("nothing is pasted while Alt or Shift is still held", held == first, (first, held))
+            check("holding Alt+Shift+Z pastes once for each repeat, also when the clipboard was busy", after.count("Maria") == 4, after)
+            time.sleep(1.6)
+            check("and the clipboard comes back after all of them", winkeys.get_clipboard_text() == mine, winkeys.get_clipboard_text())
+
+            # a window that copies 1.6 s after being asked: Yappr has given up, the user's clipboard still comes back
+            p = subprocess.Popen([PY, str(HERE / "slow_copy_target.py"), "Yappr slow copy", "1600", "too late"]); procs.append(p); MY_PIDS.add(p.pid)
+            focus(window_of(p.pid, "Yappr slow copy"))
+            m0 = inst.mark()
+            read_key(); time.sleep(0.15); read_key()  # the second press comes during the copy
+            said = saw(inst, "Highlight some text first", m0, 10)
+            time.sleep(2.5)
+            n = toasts(inst, "Highlight some text first", m0)
+            check("a second press while copying is ignored", said and n == 1 and inst.log()[m0:].count("hotkey read ") == 2, n)
+            check("a copy that arrives late is undone", winkeys.get_clipboard_text() == mine, winkeys.get_clipboard_text())
+            kill_tree(p.pid)
+
+            # a copy that works, but dictation starts meanwhile: nothing is read
+            p = subprocess.Popen([PY, str(HERE / "slow_copy_target.py"), "Yappr slow copy", "500", "some text to read aloud"]); procs.append(p); MY_PIDS.add(p.pid)
+            h = window_of(p.pid, "Yappr slow copy")
+            inst.wait_log(r"voice model loaded in", 120)
+            focus(h)
+            m0 = inst.mark()
+            read_key()
+            inst.press_chord_down(); time.sleep(2.0); inst.press_chord_up()
+            time.sleep(1.5)
+            lg = inst.log()[m0:]
+            check("dictation started during the copy wins: nothing is read", "hotkey start" in lg and "read:" not in lg and "Highlight" not in lg, log_lines(inst, r"hotkey|read|toast", m0))
+            inst.wait_log(r"dictation [\d.]+s audio|toast: Didn't catch that", 60, since=m0)
+            kill_tree(p.pid)
+
+            # a terminal with nothing selected: the program in it must not get Ctrl+C
+            out = E2E_ROOT / "interrupt.txt"
+            out.unlink(missing_ok=True)
+            p = subprocess.Popen(["conhost.exe", PY, str(HERE / "interrupt_target.py"), str(out)]); procs.append(p); MY_PIDS.add(p.pid)
+            h = window_of(p.pid, "", "ConsoleWindowClass")
+            for _ in range(50):
+                if out.exists() and out.read_text() == "running":
+                    break
+                time.sleep(0.1)
+            ok = bool(h) and focus(h)
+            m0 = inst.mark()
+            read_key()
+            said = saw(inst, "Highlight some text first", m0, 10)
+            time.sleep(0.5)
+            check("reading in a terminal never interrupts the program", ok and said and out.read_text() == "running", (ok, said, out.read_text()))
+            check("no crashes (desk)", "crash in thread" not in inst.log())
+        finally:
+            if saved:
+                winkeys.restore_clipboard(saved)
+            for q in procs:
+                kill_tree(q.pid)
+            t.close()
+
+    part("desk", desk, mic="short.wav")
+
+    # ---- the window: states, sizes and settings no other journey looks at
+    def page(inst: Instance):
+        wait_page(inst)
+        txt = lambda: inst.js("document.querySelector('#main').innerText")
+        m0 = inst.mark()
+        a, b = inst.wait_log(r"(\d\d):(\d\d):(\d\d)\S* .*Yappr started", 5), inst.wait_log(r"(\d\d):(\d\d):(\d\d)\S* .*voice model loaded in ([\d.]+)s", 120)
+        sec = lambda m: int(m[1]) * 3600 + int(m[2]) * 60 + int(m[3])
+        began = (sec(b) - float(b[4]) - sec(a)) % 86400 if a and b else None
+        check("the voice loads by itself about 3 s after the start", began is not None and 1.5 <= began <= 5.5, began)
+        check("an empty day says how to start", "Nothing yet today." in txt())
+        t = inst.ajs(pause + "const r=[]; for (const p of ['notes','words','settings','today']) { document.querySelector(`.nav[data-page=${p}]`).click(); await wait(900);"
+                     "r.push([p, [...document.querySelectorAll('.nav[aria-current=page]')].map(x=>x.dataset.page).join(), document.activeElement.id]); } return r;")
+        check("the rail's four pages mark themselves and take the focus", t == [[p, p, "main"] for p in ("notes", "words", "settings", "today")], t)
+        t = inst.ajs(pause + "const bad=[]; for (const [p,a] of [['today'],['notes',{mode:'meetings'}],['notes',{mode:'dictations'}]]) { await go(p,a); await wait(500);"
+                     "bad.push(...[...document.querySelectorAll('#main button, #main [contenteditable], #main input, #main textarea')].map(x=>x.innerText||x.tagName).filter(x=>/delete|edit|export|INPUT|TEXTAREA/i.test(x))); } return bad;")
+        check("Today and Notes have nothing to delete, edit or export", t == [], t)
+        ids = inst.ajs("const r=[]; for (const id of ['../..','..','C:\\\\Windows','nope']) { for (const m of ['meeting','transcript','open_notes_folder']) { try { await api(m,id); r.push(m+' '+id); } catch(e) { if(!/No such meeting/.test(e.message)) r.push(e.message); } } } return r;")
+        check("a meeting id can't reach outside the notes folder", ids == [], ids)
+        # page errors
+        inst.js("setTimeout(()=>{throw new Error('e2e-page-error '+'x'.repeat(900))},0); 1")
+        e = inst.wait_log(r"window page: ([^\n]*e2e-page-error[^\n]*)", 10, since=m0)
+        check("an error in the page goes to the log, cut at 500 characters", e is not None and len(e[1]) <= 500, e and len(e[1]))
+        t = inst.ajs(pause + "const real=PAGES.words; PAGES.words=()=>{throw new Error('e2e')}; await go('words'); const broken=document.querySelector('#main').innerText; PAGES.words=real;"
+                     "document.querySelector('#main .btn').click(); await wait(900); return [broken, document.querySelector('#main h1').textContent];")
+        check("a page that fails says so, and Try again works", "Something went wrong showing this page." in t[0] and "Try again" in t[0] and t[1] == "My words", t)
+        # looks
+        with winreg.OpenKey(winreg.HKEY_CURRENT_USER, r"Software\Microsoft\Windows\CurrentVersion\Themes\Personalize") as k:
+            try:
+                dark = winreg.QueryValueEx(k, "AppsUseLightTheme")[0] == 0
+            except OSError:
+                dark = False
+        bg = inst.js("getComputedStyle(document.documentElement).getPropertyValue('--bg').trim()")
+        check("the colours follow Windows' light or dark setting", bg == ("#1a1411" if dark else "#fbf8f3"), (dark, bg))
+        inst.ajs(pause + "await go('today'); await wait(500); return 1;")
+        wide = inst.js("getComputedStyle(document.querySelector('.today')).gridTemplateColumns")
+        h = next(h for h, title, r, vis in windows_of(inst.pids()) if title == "Yappr" and vis)
+        r = wintypes.RECT(); user32.GetWindowRect(wintypes.HWND(h), ctypes.byref(r))
+        scale = user32.GetDpiForWindow(wintypes.HWND(h)) / 96
+        user32.SetWindowPos(wintypes.HWND(h), None, 0, 0, int(860 * scale), r.bottom - r.top, 0x16)
+        time.sleep(1.5)
+        narrow = inst.js("[innerWidth, getComputedStyle(document.querySelector('.today')).gridTemplateColumns, document.documentElement.scrollWidth<=innerWidth]")
+        user32.SetWindowPos(wintypes.HWND(h), None, 0, 0, r.right - r.left, r.bottom - r.top, 0x16)
+        check("a narrow window stacks the page in one column", len(wide.split()) == 2 and narrow[0] <= 900 and len(narrow[1].split()) == 1 and narrow[2], (wide, narrow))
+        focus(h)
+        inst.js("document.activeElement.blur(); 1")
+        key(0x09); key(0x09, True); time.sleep(0.4)
+        t = inst.js("[document.activeElement.className, getComputedStyle(document.activeElement).outlineStyle, getComputedStyle(document.activeElement).outlineWidth]")
+        check("Tab moves through the page with a visible focus ring", t[0] != "" and t[1] not in ("none", ""), t)
+        # settings
+        t = inst.ajs(pause + "await go('settings'); await wait(700); document.querySelector('.adv').open=true; const set=(k,v)=>{const e=document.querySelector(`[data-k=\"${k}\"]`); e.value=v; e.dispatchEvent(new Event('change'));};"
+                     "const s=document.querySelector('#s-ai').innerText; set('llm_summary_model','big-model'); await wait(700); set('price_in_per_m','0.5'); await wait(700); set('llm_base_url','http://example.com/v1'); await wait(700);"
+                     "return [s, document.querySelector('#s-ai').innerText, document.querySelector('#s-meetings').innerText];")
+        s = settings(inst)
+        check("More AI options: address, models, prices and cost", all(x in t[0] for x in ("Service address", "Model for meeting summaries", "Prices, for the cost estimate", "What it's cost"))
+              and s["llm_summary_model"] == "big-model" and s["price_in_per_m"] == 0.5, t[0][-300:])
+        check("a service address that isn't safe is refused", s["llm_base_url"] == f"http://127.0.0.1:{LLM_PORT}/v1" and "https://" in t[1], s["llm_base_url"])
+        check("without a Google sign-in set up, only the calendar link is offered", "Calendar link" in t[2] and "Connect Google Calendar" not in t[2] and "another calendar" not in t[2], t[2][:300])
+        # the bar, put back in the middle
+        before = inst.bar()[1]
+        t = inst.ajs(pause + "const had=!!document.querySelector('#barreset'); document.querySelector('#barreset').click(); await wait(1500); return [had, !!document.querySelector('#barreset')];")
+        after = inst.bar()[1]
+        check("Move it back puts the bar at the bottom centre", t == [True, False] and before != after and settings(inst)["bar_position"] == []
+              and abs((after[0] + after[2]) / 2 - user32.GetSystemMetrics(0) / 2) < 3, (t, before, after))
+        # the folder picker: Windows' own, cancelled and used
+        chosen = E2E_ROOT / "picked"
+        chosen.mkdir(exist_ok=True)
+        for use in (False, True):
+            old = settings(inst)["meetings_dir"]
+            inst.js("document.querySelector('#browse').click(); 1")
+            dlg = 0
+            buf = ctypes.create_unicode_buffer(64)
+            for _ in range(100):
+                time.sleep(0.1)
+                for w, _, _, vis in windows_of(inst.pids()):
+                    user32.GetClassNameW(wintypes.HWND(w), buf, 64)
+                    if buf.value == "#32770" and vis:
+                        dlg = w
+                if dlg:
+                    break
+            time.sleep(1.5)
+            if use and dlg:
+                user32.SendMessageW(wintypes.HWND(user32.GetDlgItem(wintypes.HWND(dlg), 1152)), 0x000C, 0, ctypes.c_wchar_p(str(chosen)))  # the folder box
+                time.sleep(0.5)
+            user32.PostMessageW(wintypes.HWND(dlg), 0x0111, 1 if use else 2, 0)  # OK, or Cancel
+            for _ in range(40):
+                time.sleep(0.25)
+                if not user32.IsWindow(wintypes.HWND(dlg)):
+                    break
+            time.sleep(1.0)
+            now = settings(inst)["meetings_dir"]
+            if use:
+                check("Browse: the folder you pick is saved", bool(dlg) and Path(now) == chosen, now)
+            else:
+                check("Browse: Cancel changes nothing", bool(dlg) and now == old, now)
+        # the welcome's key step: a wrong address keeps nothing, a working one is tested, then saved
+        t = inst.ajs(pause + f"const good='http://127.0.0.1:{LLM_PORT}/v1'; await showWelcome(2); const said=async()=>{{for(let i=0;i<80;i++){{await wait(250); const m=document.querySelector('#wkeyrow .msg'); if(!m) return 'moved on'; if(/[✓!]/.test(m.innerText)) return m.innerText;}} return 'no answer';}};"
+                     "const tryit=async(u)=>{document.querySelector('#wurl').value=u; document.querySelector('#wkey').value='e2e-welcome-key'; document.querySelector('#next2').click(); const m=await said(); return [m, (await api('state')).has_key.openai];};"
+                     "const a=await tryit('http://127.0.0.1:9/v1'); const b=await tryit(good); await wait(1500); const step=document.querySelector('#welcome').innerText; hideWelcome(); await api('set_api_key','openai',''); return [a,b,step];", 90)
+        check("the welcome tests a key before keeping it", t[0][0].startswith("!") and t[0][1] is False and t[1][0].startswith("✓") and t[1][1] is True and "Step 3 of 3" in t[2], t)
+        # WebView2 runs with the flags that keep it quiet on the network
+        args = " ".join(" ".join(psutil.Process(q).cmdline()) for q in inst.pids() if psutil.Process(q).name().lower() == "msedgewebview2.exe")
+        check("the window's browser runs with its background traffic off", "--disable-background-networking" in args and "msSmartScreenProtection" in args and "--disable-sync" in args)
+        check("no crashes (page)", "crash in thread" not in inst.log())
+
+    part("page", page, settings={"bar_position": [0.2, 0.3]}, extra_env={"YAPPR_TEST_OPEN_WINDOW": "today", "YAPPR_API_KEY": ""})
+
+    # ---- Google Calendar's row, with a client ID; Google's answers are stood in for (nothing is sent to Google)
+    def google(inst: Instance):
+        wait_page(inst)
+        t = inst.ajs(pause + "window.confirm=()=>true; await go('settings'); await wait(700); const el=document.querySelector('#grow'), o=[document.querySelector('#s-meetings').innerText];"
+                     "const real=window.pywebview.api.call; let n=0; window.pywebview.api.call=(m,a)=>{ if(m==='google_connect') return Promise.resolve({available:true,connected:false,busy:true,error:''});"
+                     "if(m==='google_status') {n++; return Promise.resolve(n<2?{busy:true}:{available:true,connected:true,busy:false,email:'me@example.com',error:''});} if(m==='google_disconnect') return Promise.resolve({available:true,connected:false,busy:false,error:'e2e reason'}); return real(m,a); };"
+                     "el.querySelector('[data-g=on]').click(); await wait(400); o.push(el.innerText); for(let i=0;i<20&&!/Connected/.test(el.innerText);i++) await wait(250); o.push(el.innerText, document.querySelector('#toast').textContent);"
+                     "el.querySelector('[data-g=off]').click(); await wait(400); o.push(el.innerText); window.pywebview.api.call=real; return o;")
+        check("with a Google client ID: Connect, and the other calendar link folded away", "Connect Google Calendar" in t[0] and "Use another calendar instead" in t[0], t[0][:300])
+        check("signing in: waiting with Cancel, then connected with the address and Disconnect", "Finish signing in in your browser" in t[1] and "Cancel" in t[1] and "Connected as me@example.com" in t[2]
+              and "Disconnect" in t[2] and t[3] == "Google Calendar connected", t[1:4])
+        check("disconnected again, with the reason", "Connect Google Calendar" in t[4] and "e2e reason" in t[4], t[4])
+
+    part("google", google, extra_env={"YAPPR_TEST_OPEN_WINDOW": "today", "YAPPR_GOOGLE_CLIENT_ID": "e2e-client", "YAPPR_GOOGLE_CLIENT_SECRET": "e2e"})
+
+    # ---- notes being taken, seen on the bar and on Today
+    def notes(inst: Instance):
+        wait_page(inst)
+        m0 = inst.mark()
+        inst.ajs(pause + "await go('today'); await wait(400); document.querySelector('#mt').click(); await wait(2500); return 1;")
+        t = inst.js("document.querySelector('#main').innerText")
+        check("Today shows notes being taken, with Stop", "Taking notes now" in t and "Stop notes" in t, t[:200])
+        shots = []
+        for _ in range(4):
+            shots.append(bar_pixels(inst)); time.sleep(1.0)
+        check("the bar's timer and wave move while notes are taken", all(differs(x, y) > 0 for x, y in zip(shots, shots[1:])), [round(differs(x, y), 2) for x, y in zip(shots, shots[1:])])
+        inst.js("document.querySelector('#mt').click(); 1")
+        check("Stop notes says it's writing them, then that they're ready", saw(inst, "Writing your meeting notes…", m0, 120) and saw(inst, "✓ Meeting notes ready. Open Yappr to read them", m0, 240))
+        check("no crashes or page errors (notes)", not log_lines(inst, r"window page:|crash in thread"))
+
+    part("notes", notes, extra_env={"YAPPR_FAKE_MEETING": str(make_fake_meeting()), "YAPPR_FAKE_MEETING_SPEED": "8", "YAPPR_TEST_OPEN_WINDOW": "today"})
+
+    # ---- a window that can't open, and a voice that can't load
+    broken = E2E_ROOT / "no-espeak"
+    (broken / "espeak-ng-data").mkdir(parents=True, exist_ok=True)
+    (broken / "espeak-ng.dll").write_bytes(b"not a program")
+
+    # the window is yappr.exe started again: with its file renamed meanwhile (Windows allows that), it can't start
+    install = E2E_ROOT / f"cannot-install-{time.strftime('%H%M%S')}"
+    shutil.copytree(EXE.parent, install, ignore=lambda d, names: [n for n in names if not (n == EXE.name or n == "lexicons" or n.endswith((".dll", ".lex")))])
+
+    def cannot(inst: Instance):
+        (install / EXE.name).rename(install / "moved.exe")
+        m0 = inst.mark()
+        tray_menu(inst, "Open Yappr")
+        check("a window that can't open says so", saw(inst, "Couldn't open Yappr. Try again from the tray icon", m0, 60))
+        txt = E2E_ROOT / "edges_text.txt"
+        txt.write_text("A short text to read.", encoding="utf-8")
+        p = subprocess.Popen([PY, str(HERE / "read_target.py"), "Yappr read target", str(txt)]); MY_PIDS.add(p.pid)
+        saved = winkeys.snapshot_clipboard(budget_s=2.0)
+        try:
+            focus(window_of(p.pid, "Yappr read target"))
+            m0 = inst.mark()
+            read_key()
+            a = inst.wait_log(r"toast: Couldn't[^\n]*", 60, since=m0)
+            check("a voice that can't load says so, and Yappr keeps running", a is not None and inst.alive(), a and a.group(0))
+        finally:
+            if saved:
+                winkeys.restore_clipboard(saved)
+            kill_tree(p.pid)
+            txt.unlink(missing_ok=True)
+
+    part("cannot", cannot, exe=install / EXE.name, extra_env={"YAPPR_ESPEAK_DIR": str(broken)})
+    shutil.rmtree(install, ignore_errors=True)
+
+    bad = [k for k, v in checks.items() if not v]
+    record("r_edges", not bad, f"{len(checks) - len(bad)}/{len(checks)} behaviours work; failing={bad}", "\n".join(seen) + "\n\nLOG:\n" + logs[-12000:], load)
+
+
 class FakeReleases:
     """A stand-in for GitHub's `edge` release: publish(commit, zip bytes) is what a merge to main does."""
 
@@ -1758,7 +2070,8 @@ def j_update():
     sha = lambda p: hashlib.sha256(Path(p).read_bytes()).hexdigest()  # noqa: E731
     old_sha, new_sha = sha(old_exe), sha(EXE)
     gh = FakeReleases()
-    inst = Instance("update", mic="short.wav", settings={"auto_update": True, "read_speed": 1.3}, extra_env={
+    inst = Instance("update", mic="short.wav", chord_name="alt+shift", settings={"auto_update": True, "read_speed": 1.3}, extra_env={
+        "YAPPR_DEBUG": "1",
         "YAPPR_UPDATE_EDGE_URL": gh.base + "/edge", "YAPPR_UPDATE_RELEASES_URL": gh.base + "/none",
         "YAPPR_UPDATE_FIRST_CHECK_S": "8", "YAPPR_UPDATE_EVERY_S": "15", "YAPPR_UPDATE_IDLE_S": "6",
         "YAPPR_UPDATE_POLL_S": "1", "YAPPR_UPDATE_HEALTHY_WAIT_S": "240"})
@@ -1828,7 +2141,15 @@ def j_update():
         checks["not installed during the dictation"] = "updating to" not in inst.log()[m:] and running() == old_sha
         inst.press_chord_up()
         checks["the dictation still pastes"] = "Maria" in t.wait_text(lambda s: "Maria" in s, 60)
-        checks["installs itself once idle"] = wait(r"updating to main bbbbbbb", m, 60) and wait(r"notify: Yappr updated to", m, 180)
+        closing = wait(r"updating to main bbbbbbb", m, 60)
+        # the app exits 1.5 s later: in between, Ctrl+Alt+X (nothing is highlighted) must not start anything
+        wait(r"toast: Updating Yappr", m, 10)
+        m_read = len(inst.log())
+        chord(VK["LCTRL"], VK["LALT"], VK["X"])
+        pressed = wait(r"hotkey read ", m_read, 2)
+        after = inst.log()[m_read:].split("Yappr started")[0]
+        checks["reading asked for while it closes for the update does nothing"] = pressed and not re.search(r"toast: (Highlight|Loading)|read: ", after)
+        checks["installs itself once idle"] = closing and wait(r"notify: Yappr updated to", m, 180)
         checks["new version running"] = running() == new_sha
         t.close()
         # 2. a version that can't run: back to the working one, said so, and not tried again
@@ -1940,6 +2261,7 @@ def j_clean_pc():
 
 JOURNEYS = {"dictation": j_dictation, "cancel_b2b": j_cancel_b2b, "read": j_read, "window_meeting": j_window_meeting,
             "first_run": j_first_run, "recovery": j_recovery, "actions": j_actions, "app": j_app, "context": j_context, "states": j_states,
+            "edges": j_edges,
             "update": j_update, "clean_pc": j_clean_pc}
 
 

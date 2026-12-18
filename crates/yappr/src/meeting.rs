@@ -807,6 +807,45 @@ mod tests {
         assert_eq!(std::fs::read_dir(&tmp.0).unwrap().count(), 0);
     }
 
+    #[test]
+    fn a_device_that_cannot_be_reopened_is_noted_once_and_said_each_time() {
+        struct Gone;
+        impl MeetingSource for Gone {
+            fn start(&mut self) -> Result<()> {
+                Ok(())
+            }
+            fn stop(&mut self) {}
+            fn devices(&self) -> std::collections::HashMap<String, String> {
+                Default::default()
+            }
+            fn healthy(&self) -> bool {
+                false
+            }
+        }
+        let tmp = Tmp::new("reopen");
+        let (said, opened) = (Arc::new(Mutex::new(Vec::new())), AtomicUsize::new(0));
+        let s2 = said.clone();
+        let m = MeetingSession::new(MeetingOptions {
+            meetings_dir: tmp.0.clone(),
+            title: "Plan".into(),
+            stt: Arc::new(FakeStt::default()),
+            summarize: Arc::new(|_, _| anyhow::bail!("not used")),
+            dictionary: Arc::new(|| Arc::new(Vec::new())),
+            on_status: Arc::new(move |s| s2.lock().push(s.to_string())),
+            chunk_s: 1,
+            capture: Some(Box::new(move |_, _| if opened.fetch_add(1, Ordering::SeqCst) == 0 { Ok(Box::new(Gone)) } else { anyhow::bail!("no device") })),
+            mic_device: String::new(),
+            event: None,
+        })
+        .unwrap();
+        assert!(!m.restart_capture(true)); // the first failure
+        assert!(!m.restart_capture(false)); // the retry 30 s later: the monitor asks for no second note
+        assert_eq!(*said.lock(), ["device-error", "device-error"]);
+        let notes = m.sh.notes.lock();
+        assert_eq!(notes.len(), 1);
+        assert!(notes[0].1.contains("could not be reopened: no device"), "{}", notes[0].1);
+    }
+
     // ---------------------------------------------------------- recovery (port of tests/test_recovery.py)
     use yappr_core::storage::new_meeting_dir;
 

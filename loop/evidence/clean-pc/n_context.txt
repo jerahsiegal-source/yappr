@@ -1,0 +1,86 @@
+n_context: PASS
+CPU load: 6%
+19/19 behaviours work; failing=[]
+
+ok   a corrected name is learned (bar): ('Please send the report to Mariah by Friday.', 'toast: Added Mariah to dictionary', [{'word': 'Mariah', 'sounds_like': ['maria']}])
+ok   it is announced (bar): 'toast: Added Mariah to dictionary'
+ok   Undo takes the word back: []
+ok   what's in the box stays out of the log (bar): ''
+ok   a corrected name is learned (bar hidden): ('Please send the report to Mariah by Friday.', 'notify: Added Mariah to dictionary | To take it back, remove it in My words.', [{'word': 'Mariah', 'sounds_like': ['maria']}])
+ok   it is announced (bar hidden): 'notify: Added Mariah to dictionary | To take it back, remove it in My words.'
+ok   what's in the box stays out of the log (bar hidden): ''
+ok   screen spellings off: the screen changes nothing: 'Please send the report to Maria by Friday.'
+ok   nothing read from the screen is saved (off): []
+ok   screen spellings on: the name on the screen is used: 'Please send the report to Mariah by Friday.'
+ok   nothing read from the screen is saved (on): []
+ok   Today shows the next meeting: 'Today\nFriday, December 18\n10:39\nClient call - Northwind\nStarts in 2 min · Yappr will offer to take notes\nTake notes now\n0\nwords dictated\n0\ndictations\n0\nmeetings noted\nNothing yet today.\nClick into any'
+ok   the tray's Settings and Meeting notes move an open window; Open Yappr doesn't: ('Settings', 'Settings', 'notes')
+ok   still one window: ''
+ok   the prompt comes at the chosen time: 119.581368
+ok   Take notes starts notes named after the event: ['2026-12-18 1037 Client call - Northwind']
+ok   the notes are written: ''
+ok   the same event doesn't ask twice: ''
+ok   no crashes or page errors: ''
+
+LOG:
+
+==== learn, bar
+2026-12-18 10:35:53 INFO Yappr started
+2026-12-18 10:35:53 WARN updates come from YAPPR_UPDATE_RELEASES_URL=http://127.0.0.1:9/none, not GitHub
+2026-12-18 10:35:53 WARN updates come from YAPPR_UPDATE_EDGE_URL=http://127.0.0.1:9/none, not GitHub
+2026-12-18 10:35:55 INFO hotkey start (recording=False, pending=0)
+2026-12-18 10:35:56 INFO STT model loaded in 1.8s
+2026-12-18 10:35:57 INFO voice model loaded in 1.3s
+2026-12-18 10:36:00 INFO hotkey stop (recording=True, pending=0)
+2026-12-18 10:36:00 INFO dictation 5.0s audio -> ready in 0.27s (stt 0.26s, rules)
+2026-12-18 10:36:00 INFO toast: ✓ Pasted 8 words
+2026-12-18 10:36:06 INFO learned a spelling from an edit
+2026-12-18 10:36:06 INFO toast: Added Mariah to dictionary
+
+==== learn, bar hidden
+2026-12-18 10:36:08 INFO Yappr started
+2026-12-18 10:36:08 WARN updates come from YAPPR_UPDATE_RELEASES_URL=http://127.0.0.1:9/none, not GitHub
+2026-12-18 10:36:08 WARN updates come from YAPPR_UPDATE_EDGE_URL=http://127.0.0.1:9/none, not GitHub
+2026-12-18 10:36:09 INFO hotkey start (recording=False, pending=0)
+2026-12-18 10:36:11 INFO STT model loaded in 1.7s
+2026-12-18 10:36:12 INFO voice model loaded in 1.2s
+2026-12-18 10:36:14 INFO hotkey stop (recording=True, pending=0)
+2026-12-18 10:36:15 INFO dictation 5.0s audio -> ready in 0.27s (stt 0.26s, rules)
+2026-12-18 10:36:15 INFO toast: ✓ Pasted 8 words
+2026-12-18 10:36:20 INFO learned a spelling from an edit
+2026-12-18 10:36:20 INFO notify: Added Mariah to dictionary | To take it back, remove it in My words.
+
+==== screen False
+2026-12-18 10:36:21 INFO Yappr started
+2026-12-18 10:36:21 WARN updates come from YAPPR_UPDATE_RELEASES_URL=http://127.0.0.1:9/none, not GitHub
+2026-12-18 10:36:21 WARN updates come from YAPPR_UPDATE_EDGE_URL=http://127.0.0.1:9/none, not GitHub
+2026-12-18 10:36:22 INFO hotkey start (recording=False, pending=0)
+2026-12-18 10:36:23 INFO STT model loaded in 1.7s
+2026-12-18 10:36:25 INFO voice model loaded in 1.4s
+2026-12-18 10:36:27 INFO hotkey stop (recording=True, pending=0)
+2026-12-18 10:36:27 INFO dictation 5.0s audio -> ready in 0.35s (stt 0.34s, rules)
+2026-12-18 10:36:27 INFO toast: ✓ Pasted 8 words
+
+==== screen True
+2026-12-18 10:36:28 INFO Yappr started
+2026-12-18 10:36:28 WARN updates come from YAPPR_UPDATE_RELEASES_URL=http://127.0.0.1:9/none, not GitHub
+2026-12-18 10:36:28 WARN updates come from YAPPR_UPDATE_EDGE_URL=http://127.0.0.1:9/none, not GitHub
+2026-12-18 10:36:29 INFO hotkey start (recording=False, pending=0)
+2026-12-18 10:36:31 INFO STT model loaded in 1.7s
+2026-12-18 10:36:32 INFO voice model loaded in 1.2s
+2026-12-18 10:36:34 INFO hotkey stop (recording=True, pending=0)
+2026-12-18 10:36:34 INFO dictation 5.0s audio -> ready in 0.27s (stt 0.26s, rules)
+2026-12-18 10:36:34 INFO toast: ✓ Pasted 8 words
+
+==== calendar
+2026-12-18 10:36:35 INFO Yappr started
+2026-12-18 10:36:35 WARN updates come from YAPPR_UPDATE_RELEASES_URL=http://127.0.0.1:9/none, not GitHub
+2026-12-18 10:36:35 WARN updates come from YAPPR_UPDATE_EDGE_URL=http://127.0.0.1:9/none, not GitHub
+2026-12-18 10:36:36 INFO window opened (today)
+2026-12-18 10:36:39 INFO voice model loaded in 1.2s
+2026-12-18 10:37:44 INFO toast: Finishing your notes…
+2026-12-18 10:37:46 INFO STT model loaded in 1.6s
+2026-12-18 10:37:48 INFO meeting chunk 0 transcribed (8+0 segments)
+2026-12-18 10:37:49 INFO toast: Writing your meeting notes…
+2026-12-18 10:37:49 INFO toast: ✓ Meeting notes ready. Open Yappr to read them
+
