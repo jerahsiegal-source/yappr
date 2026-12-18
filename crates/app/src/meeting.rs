@@ -209,7 +209,8 @@ impl<'a> Notes<'a> {
             .write_all(buf.as_bytes())?;
         Ok(())
     }
-    fn piece(&mut self, i: usize, recover: bool, flush: bool) -> Result<()> {
+    fn piece(&mut self, i: usize, recover: bool, flush: bool) -> Result<[usize; 2]> {
+        let mut counts = [0; 2];
         let dur = self.st["chunk_s"].as_f64().unwrap_or(300.) as f32;
         let start = i as f32 * dur;
         let paths = ["mic", "sys"].map(|name| self.dir.join(format!("audio/{name}_{i:04}.flac")));
@@ -253,12 +254,13 @@ impl<'a> Notes<'a> {
                         .collect();
                 }
             }
+            counts = tracks.each_ref().map(Vec::len);
             let mut rows = std::mem::take(&mut self.notes);
             rows.extend(merge(tracks));
             self.append(rows)?;
             self.carry = next;
             if flush {
-                return Ok(());
+                return Ok(counts);
             }
             failed.retain(|n| *n != i);
             self.st["failed_chunks"] = json!(failed);
@@ -270,7 +272,7 @@ impl<'a> Notes<'a> {
                 fs::remove_file(p)?
             }
         }
-        Ok(())
+        Ok(counts)
     }
     fn finish(&mut self, recovered: bool) -> Result<()> {
         let result = summarize(&self.dir, self.store);
@@ -457,16 +459,17 @@ pub fn start(app: Arc<App>, event: Option<Event>) -> Result<Meeting> {
         for event in rx {
             match event {
                 MeetingEvent::Note(t, msg) => n.notes.push((t as f32, "Note", msg)),
-                MeetingEvent::Chunk(i) => {
-                    if let Err(e) = n.piece(i, false, false) {
+                MeetingEvent::Chunk(i) => match n.piece(i, false, false) {
+                    Err(e) => {
                         n.st["failed_chunks"].as_array_mut().unwrap().push(json!(i));
                         n.st["chunks_done"] = json!(i + 1);
                         let _ = n.save();
                         let _=n.append(vec![(i as f32*300.,"Note",format!("_(this part could not be transcribed: {e}; its audio is kept and Yappr retries it next time it starts)_"))]);
-                    } else {
-                        app.log(format!("meeting chunk {i} transcribed"))
                     }
-                }
+                    Ok([me, others]) => app.log(format!(
+                        "meeting chunk {i} transcribed ({me}+{others} segments)"
+                    )),
+                },
                 _ => {}
             }
         }
@@ -511,7 +514,7 @@ fn incremental_carry_and_silence() -> Result<()> {
         assert_eq!(n.carry[0].0.len(), i * 16000);
         assert!(!fs::read_to_string(dir.join("transcript.md"))?.contains("hello"));
     }
-    n.piece(3, false, true)?;
+    assert_eq!(n.piece(3, false, true)?, [1, 0]);
     n.finish(false)?;
     let text = fs::read_to_string(dir.join("transcript.md"))?;
     assert_eq!(text.matches("hello").count(), 1);

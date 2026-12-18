@@ -20,6 +20,19 @@ user = ctypes.WinDLL("user32")
 user.FindWindowW.restype = user.GetForegroundWindow.restype = ctypes.c_void_p
 
 
+def activate(hwnd):
+    """Windows denies focus to a new window while another app had the last input.
+    A neutral key (as in tools/focus_window.py) lifts that without side effects."""
+    def attempt():
+        if user.GetForegroundWindow()==hwnd:
+            return True
+        key(0xE8)
+        key(0xE8, True)
+        user.SetForegroundWindow(ctypes.c_void_p(hwnd))
+        return user.GetForegroundWindow()==hwnd
+    wait(attempt, 5, .1)
+
+
 @contextmanager
 def editor(run, read=False):
     if read:
@@ -31,6 +44,7 @@ def editor(run, read=False):
                            "read" if read else "empty"], creationflags=subprocess.CREATE_NO_WINDOW) as proc:
         try:
             hwnd = wait(lambda: user.FindWindowW(None, run.folder.name), 20)
+            activate(hwnd)
             time.sleep(.35)
             def focused():
                 if user.GetForegroundWindow()!=hwnd:

@@ -1,0 +1,509 @@
+2026-12-18T04:49:33-0500 startup baseline 1
+{'cold.started_s': 0.9238777999999002, 'cold.hotkeys_s': 1.2504113999893889, 'cold.cpu_s': 1.15625, 'warm.started_s': 2.1593547999946168, 'warm.hotkeys_s': 2.5335448999976506, 'warm.cpu_s': 2.375}
+2026-12-18T04:49:37-0500 startup candidate 1
+{'cold.started_s': 3.345009199998458, 'cold.hotkeys_s': 3.4052577999973437, 'cold.cpu_s': 0.546875, 'warm.started_s': 0.6607659000001149, 'warm.hotkeys_s': 0.7142317999969237, 'warm.cpu_s': 0.28125}
+2026-12-18T04:49:42-0500 startup baseline 2
+{'cold.started_s': 1.6511994000029517, 'cold.hotkeys_s': 2.030881500002579, 'cold.cpu_s': 1.828125, 'warm.started_s': 1.0950640000082785, 'warm.hotkeys_s': 1.6797704000055091, 'warm.cpu_s': 1.25}
+2026-12-18T04:49:46-0500 startup candidate 2
+{'cold.started_s': 0.650195199996233, 'cold.hotkeys_s': 0.7035075000021607, 'cold.cpu_s': 0.390625, 'warm.started_s': 0.7639125999994576, 'warm.hotkeys_s': 0.8167948999907821, 'warm.cpu_s': 0.421875}
+2026-12-18T04:49:48-0500 startup baseline 3
+{'cold.started_s': 1.2197345000022324, 'cold.hotkeys_s': 1.6001383999973768, 'cold.cpu_s': 1.5, 'warm.started_s': 1.3293594999995548, 'warm.hotkeys_s': 1.7065832999942359, 'warm.cpu_s': 1.5}
+2026-12-18T04:49:52-0500 startup candidate 3
+{'cold.started_s': 0.7847242999996524, 'cold.hotkeys_s': 0.8383251999912318, 'cold.cpu_s': 0.34375, 'warm.started_s': 0.7415260999987368, 'warm.hotkeys_s': 0.7952026999992086, 'warm.cpu_s': 0.359375}
+2026-12-18T04:49:54-0500 startup baseline 4
+{'cold.started_s': 1.0180304999958025, 'cold.hotkeys_s': 1.3386254999932135, 'cold.cpu_s': 1.296875, 'warm.started_s': 1.0768529000051785, 'warm.hotkeys_s': 1.4022160000022268, 'warm.cpu_s': 1.28125}
+2026-12-18T04:49:57-0500 startup candidate 4
+{'cold.started_s': 0.6605264999961946, 'cold.hotkeys_s': 0.71470149999368, 'cold.cpu_s': 0.390625, 'warm.started_s': 0.8032842000102391, 'warm.hotkeys_s': 0.8560803000000305, 'warm.cpu_s': 0.390625}
+2026-12-18T04:49:59-0500 startup baseline 5
+{'cold.started_s': 1.4021901999949478, 'cold.hotkeys_s': 1.719582799996715, 'cold.cpu_s': 1.6875, 'warm.started_s': 1.1429549000022234, 'warm.hotkeys_s': 1.4673763000027975, 'warm.cpu_s': 1.375}
+2026-12-18T04:50:03-0500 startup candidate 5
+{'cold.started_s': 0.6451463999983389, 'cold.hotkeys_s': 0.7013180999929318, 'cold.cpu_s': 0.34375, 'warm.started_s': 0.6449308000010205, 'warm.hotkeys_s': 0.6977393999986816, 'warm.cpu_s': 0.34375}
+2026-12-18T04:50:05-0500 startup baseline 6
+{'cold.started_s': 1.4468495000037365, 'cold.hotkeys_s': 1.769399600001634, 'cold.cpu_s': 1.65625, 'warm.started_s': 0.6593375999946147, 'warm.hotkeys_s': 0.9870026999997208, 'warm.cpu_s': 0.9375}
+2026-12-18T04:50:08-0500 startup candidate 6
+{'cold.started_s': 0.6382971999992151, 'cold.hotkeys_s': 0.6924911999958567, 'cold.cpu_s': 0.3125, 'warm.started_s': 0.6366720999940298, 'warm.hotkeys_s': 0.69278789999953, 'warm.cpu_s': 0.28125}
+2026-12-18T04:50:10-0500 startup baseline 7
+{'cold.started_s': 1.166599899996072, 'cold.hotkeys_s': 1.4868774999922607, 'cold.cpu_s': 1.4375, 'warm.started_s': 0.9297309999965364, 'warm.hotkeys_s': 1.2550115999911213, 'warm.cpu_s': 1.15625}
+2026-12-18T04:50:13-0500 startup candidate 7
+{'cold.started_s': 0.636136399989482, 'cold.hotkeys_s': 0.6899350999883609, 'cold.cpu_s': 0.328125, 'warm.started_s': 0.6619745000061812, 'warm.hotkeys_s': 0.7175339999957941, 'warm.cpu_s': 0.34375}
+2026-12-18T04:50:15-0500 startup baseline 8
+{'cold.started_s': 1.3425122000044212, 'cold.hotkeys_s': 1.6621818999992684, 'cold.cpu_s': 1.609375, 'warm.started_s': 1.022575399998459, 'warm.hotkeys_s': 1.3440815999929328, 'warm.cpu_s': 1.25}
+2026-12-18T04:50:18-0500 startup candidate 8
+{'cold.started_s': 0.6472854000021471, 'cold.hotkeys_s': 0.7001773999945726, 'cold.cpu_s': 0.328125, 'warm.started_s': 0.603933300008066, 'warm.hotkeys_s': 0.6568061000143643, 'warm.cpu_s': 0.359375}
+2026-12-18T04:50:20-0500 startup baseline 9
+{'cold.started_s': 1.167969300004188, 'cold.hotkeys_s': 1.545620399992913, 'cold.cpu_s': 1.375, 'warm.started_s': 1.0902520999952685, 'warm.hotkeys_s': 1.412775499993586, 'warm.cpu_s': 1.390625}
+2026-12-18T04:50:23-0500 startup candidate 9
+{'cold.started_s': 0.723967600002652, 'cold.hotkeys_s': 0.7774305000057211, 'cold.cpu_s': 0.390625, 'warm.started_s': 0.6823920000024373, 'warm.hotkeys_s': 0.7350107000092976, 'warm.cpu_s': 0.296875}
+2026-12-18T04:50:25-0500 startup baseline 10
+{'cold.started_s': 0.990421000009519, 'cold.hotkeys_s': 1.2643930000049295, 'cold.cpu_s': 1.296875, 'warm.started_s': 1.2266649000084726, 'warm.hotkeys_s': 1.5525613000063458, 'warm.cpu_s': 1.578125}
+2026-12-18T04:50:28-0500 startup candidate 10
+{'cold.started_s': 0.5885500000003958, 'cold.hotkeys_s': 0.6449327000009362, 'cold.cpu_s': 0.25, 'warm.started_s': 0.7313985999935539, 'warm.hotkeys_s': 0.7863706999924034, 'warm.cpu_s': 0.453125}
+missing trials: []
+2026-12-18T04:50:32-0500 rules baseline 1
+{'ready.ws_MiB': 274.637, 'ready.private_MiB': 249.574, 'paste_s': 2.3254828000062844, 'peak.ws_MiB': 958.996, 'peak.private_MiB': 983.035, 'active_cpu_s': 6.796875, 'unloaded.ws_MiB': 275.543, 'unloaded.private_MiB': 310.285, 'cpu_s': 7.09375}
+2026-12-18T04:51:05-0500 rules candidate 1
+Traceback (most recent call last):
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\run.py", line 200, in event
+    return wait(lambda: re.search(pattern, self.read()), timeout, .01)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\run.py", line 85, in wait
+    raise TimeoutError(str(fn))
+TimeoutError: <function Run.event.<locals>.<lambda> at 0x000001CDE40B9D00>
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\run.py", line 294, in run
+    obj.launch(suite)
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\run.py", line 261, in launch
+    workload(self)
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\desktop.py", line 334, in workload
+    run.event(r"dictation [^\n]+ -> ready in [^\n]+\n[\s\S]*STT model unloaded \(idle\)",50)
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\run.py", line 202, in event
+    raise TimeoutError(pattern + " " + self.read()[-500:])
+TimeoutError: dictation [^\n]+ -> ready in [^\n]+\n[\s\S]*STT model unloaded \(idle\) 2026-12-18 04:51:06,458 INFO yappr: Yappr started
+2026-12-18 04:51:10,490 INFO yappr: voice model loaded in 1.0s
+2026-12-18 04:51:12,452 INFO yappr: hotkey start (recording=False, pending=0)
+2026-12-18 04:51:24,800 INFO yappr: hotkey stop (recording=True, pending=0)
+2026-12-18 04:51:27,670 INFO yappr: dictation 12.4s audio -> ready in 2.83s (stt 2.83s, rules)
+
+{'ready.ws_MiB': 190.629, 'ready.private_MiB': 192.281, 'paste_s': 2.8753100000030827, 'peak.ws_MiB': 902.75, 'peak.private_MiB': 934.863, 'active_cpu_s': 6.73438}
+2026-12-18T04:52:19-0500 rules candidate 1
+Traceback (most recent call last):
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\run.py", line 200, in event
+    return wait(lambda: re.search(pattern, self.read()), timeout, .01)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\run.py", line 85, in wait
+    raise TimeoutError(str(fn))
+TimeoutError: <function Run.event.<locals>.<lambda> at 0x000001CDE4593740>
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\run.py", line 294, in run
+    obj.launch(suite)
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\run.py", line 261, in launch
+    workload(self)
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\desktop.py", line 334, in workload
+    run.event(r"dictation [^\n]+ -> ready in [^\n]+\n[\s\S]*STT model unloaded \(idle\)",50)
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\run.py", line 202, in event
+    raise TimeoutError(pattern + " " + self.read()[-500:])
+TimeoutError: dictation [^\n]+ -> ready in [^\n]+\n[\s\S]*STT model unloaded \(idle\) 2026-12-18 04:52:19,585 INFO yappr: Yappr started
+2026-12-18 04:52:23,495 INFO yappr: voice model loaded in 0.9s
+2026-12-18 04:52:25,353 INFO yappr: hotkey start (recording=False, pending=0)
+2026-12-18 04:52:37,720 INFO yappr: hotkey stop (recording=True, pending=0)
+2026-12-18 04:52:40,304 INFO yappr: dictation 12.4s audio -> ready in 2.54s (stt 2.54s, rules)
+
+{'ready.ws_MiB': 190.684, 'ready.private_MiB': 192.402, 'paste_s': 2.6057522000046447, 'peak.ws_MiB': 882.195, 'peak.private_MiB': 905.023, 'active_cpu_s': 6.328125}
+2026-12-18T04:53:31-0500 rules candidate 1
+Traceback (most recent call last):
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\run.py", line 200, in event
+    return wait(lambda: re.search(pattern, self.read()), timeout, .01)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\run.py", line 85, in wait
+    raise TimeoutError(str(fn))
+TimeoutError: <function Run.event.<locals>.<lambda> at 0x000001CDE4593920>
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\run.py", line 294, in run
+    obj.launch(suite)
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\run.py", line 261, in launch
+    workload(self)
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\desktop.py", line 334, in workload
+    run.event(r"dictation [^\n]+ -> ready in [^\n]+\n[\s\S]*STT model unloaded \(idle\)",50)
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\run.py", line 202, in event
+    raise TimeoutError(pattern + " " + self.read()[-500:])
+TimeoutError: dictation [^\n]+ -> ready in [^\n]+\n[\s\S]*STT model unloaded \(idle\) 2026-12-18 04:53:32,236 INFO yappr: Yappr started
+2026-12-18 04:53:36,150 INFO yappr: voice model loaded in 0.9s
+2026-12-18 04:53:38,014 INFO yappr: hotkey start (recording=False, pending=0)
+2026-12-18 04:53:50,363 INFO yappr: hotkey stop (recording=True, pending=0)
+2026-12-18 04:53:52,844 INFO yappr: dictation 12.4s audio -> ready in 2.31s (stt 2.31s, rules)
+
+{'ready.ws_MiB': 190.664, 'ready.private_MiB': 192.449, 'paste_s': 2.485755200003041, 'peak.ws_MiB': 864.363, 'peak.private_MiB': 877.508, 'active_cpu_s': 5.76563}
+2026-12-18T04:54:44-0500 rules baseline 2
+{'ready.ws_MiB': 273.785, 'ready.private_MiB': 249.996, 'paste_s': 2.8632961999974214, 'peak.ws_MiB': 985.73, 'peak.private_MiB': 1011.824, 'active_cpu_s': 7.5625, 'unloaded.ws_MiB': 283.758, 'unloaded.private_MiB': 308.926, 'cpu_s': 7.90625}
+2026-12-18T04:55:17-0500 rules candidate 2
+Traceback (most recent call last):
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\run.py", line 200, in event
+    return wait(lambda: re.search(pattern, self.read()), timeout, .01)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\run.py", line 85, in wait
+    raise TimeoutError(str(fn))
+TimeoutError: <function Run.event.<locals>.<lambda> at 0x000001CDE45939C0>
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\run.py", line 294, in run
+    obj.launch(suite)
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\run.py", line 261, in launch
+    workload(self)
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\desktop.py", line 334, in workload
+    run.event(r"dictation [^\n]+ -> ready in [^\n]+\n[\s\S]*STT model unloaded \(idle\)",50)
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\run.py", line 202, in event
+    raise TimeoutError(pattern + " " + self.read()[-500:])
+TimeoutError: dictation [^\n]+ -> ready in [^\n]+\n[\s\S]*STT model unloaded \(idle\) 2026-12-18 04:55:17,851 INFO yappr: Yappr started
+2026-12-18 04:55:21,998 INFO yappr: voice model loaded in 1.1s
+2026-12-18 04:55:24,209 INFO yappr: hotkey start (recording=False, pending=0)
+2026-12-18 04:55:36,559 INFO yappr: hotkey stop (recording=True, pending=0)
+2026-12-18 04:55:39,316 INFO yappr: dictation 12.4s audio -> ready in 2.71s (stt 2.71s, rules)
+
+{'ready.ws_MiB': 190.348, 'ready.private_MiB': 192.148, 'paste_s': 2.762567999991006, 'peak.ws_MiB': 908.805, 'peak.private_MiB': 933.965, 'active_cpu_s': 7.093755}
+2026-12-18T04:56:30-0500 rules candidate 2
+Traceback (most recent call last):
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\run.py", line 200, in event
+    return wait(lambda: re.search(pattern, self.read()), timeout, .01)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\run.py", line 85, in wait
+    raise TimeoutError(str(fn))
+TimeoutError: <function Run.event.<locals>.<lambda> at 0x000001CDE4593A60>
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\run.py", line 294, in run
+    obj.launch(suite)
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\run.py", line 261, in launch
+    workload(self)
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\desktop.py", line 334, in workload
+    run.event(r"dictation [^\n]+ -> ready in [^\n]+\n[\s\S]*STT model unloaded \(idle\)",50)
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\run.py", line 202, in event
+    raise TimeoutError(pattern + " " + self.read()[-500:])
+TimeoutError: dictation [^\n]+ -> ready in [^\n]+\n[\s\S]*STT model unloaded \(idle\) 2026-12-18 04:56:33,285 INFO yappr: Yappr started
+2026-12-18 04:56:39,167 INFO yappr: voice model loaded in 2.8s
+2026-12-18 04:56:45,255 INFO yappr: hotkey start (recording=False, pending=0)
+2026-12-18 04:56:57,309 INFO yappr: hotkey stop (recording=True, pending=0)
+2026-12-18 04:57:00,017 INFO yappr: dictation 12.0s audio -> ready in 2.66s (stt 2.64s, rules)
+
+{'ready.ws_MiB': 189.465, 'ready.private_MiB': 192.238, 'paste_s': 2.7283613000035984, 'peak.ws_MiB': 752.77, 'peak.private_MiB': 931.355, 'active_cpu_s': 6.9375}
+2026-12-18T04:57:51-0500 rules candidate 2
+Traceback (most recent call last):
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\run.py", line 200, in event
+    return wait(lambda: re.search(pattern, self.read()), timeout, .01)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\run.py", line 85, in wait
+    raise TimeoutError(str(fn))
+TimeoutError: <function Run.event.<locals>.<lambda> at 0x000001CDE4592980>
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\run.py", line 294, in run
+    obj.launch(suite)
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\run.py", line 261, in launch
+    workload(self)
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\desktop.py", line 334, in workload
+    run.event(r"dictation [^\n]+ -> ready in [^\n]+\n[\s\S]*STT model unloaded \(idle\)",50)
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\run.py", line 202, in event
+    raise TimeoutError(pattern + " " + self.read()[-500:])
+TimeoutError: dictation [^\n]+ -> ready in [^\n]+\n[\s\S]*STT model unloaded \(idle\) 2026-12-18 04:57:52,033 INFO yappr: Yappr started
+2026-12-18 04:57:56,559 INFO yappr: voice model loaded in 1.5s
+2026-12-18 04:58:00,120 INFO yappr: hotkey start (recording=False, pending=0)
+2026-12-18 04:58:12,170 INFO yappr: hotkey stop (recording=True, pending=0)
+2026-12-18 04:58:16,818 INFO yappr: dictation 12.1s audio -> ready in 4.52s (stt 4.51s, rules)
+
+{'ready.ws_MiB': 190.285, 'ready.private_MiB': 192.109, 'paste_s': 4.660429800002021, 'peak.ws_MiB': 896.379, 'peak.private_MiB': 931.949, 'active_cpu_s': 8.96875}
+2026-12-18T04:59:08-0500 rules baseline 3
+{'ready.ws_MiB': 272.98, 'ready.private_MiB': 249.77, 'paste_s': 2.81873070000438, 'peak.ws_MiB': 960.668, 'peak.private_MiB': 972.605, 'active_cpu_s': 7.73438, 'unloaded.ws_MiB': 293.133, 'unloaded.private_MiB': 309.875, 'cpu_s': 8.046875}
+2026-12-18T04:59:42-0500 rules candidate 3
+Traceback (most recent call last):
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\run.py", line 200, in event
+    return wait(lambda: re.search(pattern, self.read()), timeout, .01)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\run.py", line 85, in wait
+    raise TimeoutError(str(fn))
+TimeoutError: <function Run.event.<locals>.<lambda> at 0x000001CDE4593560>
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\run.py", line 294, in run
+    obj.launch(suite)
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\run.py", line 261, in launch
+    workload(self)
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\desktop.py", line 334, in workload
+    run.event(r"dictation [^\n]+ -> ready in [^\n]+\n[\s\S]*STT model unloaded \(idle\)",50)
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\run.py", line 202, in event
+    raise TimeoutError(pattern + " " + self.read()[-500:])
+TimeoutError: dictation [^\n]+ -> ready in [^\n]+\n[\s\S]*STT model unloaded \(idle\) 2026-12-18 04:59:43,194 INFO yappr: Yappr started
+2026-12-18 04:59:47,274 INFO yappr: voice model loaded in 1.1s
+2026-12-18 04:59:49,158 INFO yappr: hotkey start (recording=False, pending=0)
+2026-12-18 05:00:01,509 INFO yappr: hotkey stop (recording=True, pending=0)
+2026-12-18 05:00:05,609 INFO yappr: dictation 12.4s audio -> ready in 4.06s (stt 4.05s, rules)
+
+{'ready.ws_MiB': 190.578, 'ready.private_MiB': 192.387, 'paste_s': 4.104658399999607, 'peak.ws_MiB': 860.656, 'peak.private_MiB': 895.75, 'active_cpu_s': 7.3125}
+2026-12-18T05:00:56-0500 rules candidate 3
+Traceback (most recent call last):
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\run.py", line 200, in event
+    return wait(lambda: re.search(pattern, self.read()), timeout, .01)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\run.py", line 85, in wait
+    raise TimeoutError(str(fn))
+TimeoutError: <function Run.event.<locals>.<lambda> at 0x000001CDE4593560>
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\run.py", line 294, in run
+    obj.launch(suite)
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\run.py", line 261, in launch
+    workload(self)
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\desktop.py", line 334, in workload
+    run.event(r"dictation [^\n]+ -> ready in [^\n]+\n[\s\S]*STT model unloaded \(idle\)",50)
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\run.py", line 202, in event
+    raise TimeoutError(pattern + " " + self.read()[-500:])
+TimeoutError: dictation [^\n]+ -> ready in [^\n]+\n[\s\S]*STT model unloaded \(idle\) 2026-12-18 05:00:57,554 INFO yappr: Yappr started
+2026-12-18 05:01:01,597 INFO yappr: voice model loaded in 1.0s
+2026-12-18 05:01:03,642 INFO yappr: hotkey start (recording=False, pending=0)
+2026-12-18 05:01:15,995 INFO yappr: hotkey stop (recording=True, pending=0)
+2026-12-18 05:01:18,195 INFO yappr: dictation 12.4s audio -> ready in 2.16s (stt 2.16s, rules)
+
+{'ready.ws_MiB': 190.598, 'ready.private_MiB': 192.488, 'paste_s': 2.2076685999927577, 'peak.ws_MiB': 856.074, 'peak.private_MiB': 866.457, 'active_cpu_s': 5.546875}
+2026-12-18T05:02:09-0500 rules candidate 3
+Traceback (most recent call last):
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\run.py", line 200, in event
+    return wait(lambda: re.search(pattern, self.read()), timeout, .01)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\run.py", line 85, in wait
+    raise TimeoutError(str(fn))
+TimeoutError: <function Run.event.<locals>.<lambda> at 0x000001CDE45939C0>
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\run.py", line 294, in run
+    obj.launch(suite)
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\run.py", line 261, in launch
+    workload(self)
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\desktop.py", line 334, in workload
+    run.event(r"dictation [^\n]+ -> ready in [^\n]+\n[\s\S]*STT model unloaded \(idle\)",50)
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\run.py", line 202, in event
+    raise TimeoutError(pattern + " " + self.read()[-500:])
+TimeoutError: dictation [^\n]+ -> ready in [^\n]+\n[\s\S]*STT model unloaded \(idle\) 2026-12-18 05:02:10,094 INFO yappr: Yappr started
+2026-12-18 05:02:14,050 INFO yappr: voice model loaded in 1.0s
+2026-12-18 05:02:15,960 INFO yappr: hotkey start (recording=False, pending=0)
+2026-12-18 05:02:28,310 INFO yappr: hotkey stop (recording=True, pending=0)
+2026-12-18 05:02:33,771 INFO yappr: dictation 12.4s audio -> ready in 5.34s (stt 5.32s, rules)
+
+{'ready.ws_MiB': 190.469, 'ready.private_MiB': 192.199, 'paste_s': 5.490237299993169, 'peak.ws_MiB': 851.348, 'peak.private_MiB': 904.434, 'active_cpu_s': 8.203125}
+2026-12-18T05:03:25-0500 rules baseline 4
+Traceback (most recent call last):
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\run.py", line 294, in run
+    obj.launch(suite)
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\run.py", line 261, in launch
+    workload(self)
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\desktop.py", line 330, in workload
+    dictate(run,2 if run.suite=="back_to_back" else 1,focused)
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\desktop.py", line 101, in dictate
+    wait(lambda: len(changes())>=count, 35)
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\run.py", line 85, in wait
+    raise TimeoutError(str(fn))
+TimeoutError: <function dictate.<locals>.<lambda> at 0x000001CDE4592B60>
+{'ready.ws_MiB': 273.609, 'ready.private_MiB': 249.566}
+2026-12-18T05:04:21-0500 rules baseline 4
+Traceback (most recent call last):
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\run.py", line 294, in run
+    obj.launch(suite)
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\run.py", line 261, in launch
+    workload(self)
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\desktop.py", line 330, in workload
+    dictate(run,2 if run.suite=="back_to_back" else 1,focused)
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\desktop.py", line 101, in dictate
+    wait(lambda: len(changes())>=count, 35)
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\run.py", line 85, in wait
+    raise TimeoutError(str(fn))
+TimeoutError: <function dictate.<locals>.<lambda> at 0x000001CDE4593880>
+{'ready.ws_MiB': 275.777, 'ready.private_MiB': 249.848}
+2026-12-18T05:05:16-0500 rules baseline 4
+Traceback (most recent call last):
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\run.py", line 294, in run
+    obj.launch(suite)
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\run.py", line 261, in launch
+    workload(self)
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\desktop.py", line 330, in workload
+    dictate(run,2 if run.suite=="back_to_back" else 1,focused)
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\desktop.py", line 101, in dictate
+    wait(lambda: len(changes())>=count, 35)
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\run.py", line 85, in wait
+    raise TimeoutError(str(fn))
+TimeoutError: <function dictate.<locals>.<lambda> at 0x000001CDE45936A0>
+{'ready.ws_MiB': 275.961, 'ready.private_MiB': 249.945}
+2026-12-18T05:06:12-0500 rules candidate 4
+Traceback (most recent call last):
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\run.py", line 200, in event
+    return wait(lambda: re.search(pattern, self.read()), timeout, .01)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\run.py", line 85, in wait
+    raise TimeoutError(str(fn))
+TimeoutError: <function Run.event.<locals>.<lambda> at 0x000001CDE40B9BC0>
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\run.py", line 294, in run
+    obj.launch(suite)
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\run.py", line 261, in launch
+    workload(self)
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\desktop.py", line 334, in workload
+    run.event(r"dictation [^\n]+ -> ready in [^\n]+\n[\s\S]*STT model unloaded \(idle\)",50)
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\run.py", line 202, in event
+    raise TimeoutError(pattern + " " + self.read()[-500:])
+TimeoutError: dictation [^\n]+ -> ready in [^\n]+\n[\s\S]*STT model unloaded \(idle\) 2026-12-18 05:06:14,197 INFO yappr: Yappr started
+2026-12-18 05:06:20,741 INFO yappr: voice model loaded in 3.5s
+2026-12-18 05:06:26,036 INFO yappr: hotkey start (recording=False, pending=0)
+2026-12-18 05:06:38,225 INFO yappr: hotkey stop (recording=True, pending=0)
+2026-12-18 05:06:40,428 INFO yappr: dictation 12.2s audio -> ready in 1.88s (stt 1.86s, rules)
+
+{'ready.ws_MiB': 189.281, 'ready.private_MiB': 192.199, 'paste_s': 2.215908300000592, 'peak.ws_MiB': 906.285, 'peak.private_MiB': 933.277, 'active_cpu_s': 6.546875}
+2026-12-18T05:07:31-0500 rules candidate 4
+Traceback (most recent call last):
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\run.py", line 200, in event
+    return wait(lambda: re.search(pattern, self.read()), timeout, .01)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\run.py", line 85, in wait
+    raise TimeoutError(str(fn))
+TimeoutError: <function Run.event.<locals>.<lambda> at 0x000001CDE4593E20>
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\run.py", line 294, in run
+    obj.launch(suite)
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\run.py", line 261, in launch
+    workload(self)
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\desktop.py", line 334, in workload
+    run.event(r"dictation [^\n]+ -> ready in [^\n]+\n[\s\S]*STT model unloaded \(idle\)",50)
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\run.py", line 202, in event
+    raise TimeoutError(pattern + " " + self.read()[-500:])
+TimeoutError: dictation [^\n]+ -> ready in [^\n]+\n[\s\S]*STT model unloaded \(idle\) 2026-12-18 05:07:32,466 INFO yappr: Yappr started
+2026-12-18 05:07:36,401 INFO yappr: voice model loaded in 0.9s
+2026-12-18 05:07:38,843 INFO yappr: hotkey start (recording=False, pending=0)
+2026-12-18 05:07:51,193 INFO yappr: hotkey stop (recording=True, pending=0)
+2026-12-18 05:07:55,235 INFO yappr: dictation 12.4s audio -> ready in 2.80s (stt 2.80s, rules)
+
+{'ready.ws_MiB': 190.906, 'ready.private_MiB': 192.734, 'paste_s': 3.4592698000051314, 'peak.ws_MiB': 857.531, 'peak.private_MiB': 877.113, 'active_cpu_s': 6.9375}
+2026-12-18T05:08:46-0500 rules candidate 4
+Traceback (most recent call last):
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\run.py", line 200, in event
+    return wait(lambda: re.search(pattern, self.read()), timeout, .01)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\run.py", line 85, in wait
+    raise TimeoutError(str(fn))
+TimeoutError: <function Run.event.<locals>.<lambda> at 0x000001CDE4593920>
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\run.py", line 294, in run
+    obj.launch(suite)
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\run.py", line 261, in launch
+    workload(self)
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\desktop.py", line 334, in workload
+    run.event(r"dictation [^\n]+ -> ready in [^\n]+\n[\s\S]*STT model unloaded \(idle\)",50)
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\run.py", line 202, in event
+    raise TimeoutError(pattern + " " + self.read()[-500:])
+TimeoutError: dictation [^\n]+ -> ready in [^\n]+\n[\s\S]*STT model unloaded \(idle\) 2026-12-18 05:08:47,237 INFO yappr: Yappr started
+2026-12-18 05:08:51,146 INFO yappr: voice model loaded in 0.9s
+2026-12-18 05:08:53,001 INFO yappr: hotkey start (recording=False, pending=0)
+2026-12-18 05:09:05,351 INFO yappr: hotkey stop (recording=True, pending=0)
+2026-12-18 05:09:09,431 INFO yappr: dictation 12.4s audio -> ready in 2.42s (stt 2.42s, rules)
+
+{'ready.ws_MiB': 190.391, 'ready.private_MiB': 192.207, 'paste_s': 3.075104800009285, 'peak.ws_MiB': 884.559, 'peak.private_MiB': 894.977, 'active_cpu_s': 6.17187}
+2026-12-18T05:10:00-0500 rules baseline 5
+Traceback (most recent call last):
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\run.py", line 294, in run
+    obj.launch(suite)
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\run.py", line 261, in launch
+    workload(self)
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\desktop.py", line 330, in workload
+    dictate(run,2 if run.suite=="back_to_back" else 1,focused)
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\desktop.py", line 116, in dictate
+    raise ValueError("wrong audio duration")
+ValueError: wrong audio duration
+{'ready.ws_MiB': 271.941, 'ready.private_MiB': 249.48}
+2026-12-18T05:10:28-0500 rules baseline 5
+{'ready.ws_MiB': 273.684, 'ready.private_MiB': 249.711, 'paste_s': 5.915456300004735, 'peak.ws_MiB': 997.285, 'peak.private_MiB': 1041.488, 'active_cpu_s': 8.42187, 'unloaded.ws_MiB': 264.066, 'unloaded.private_MiB': 308.836, 'cpu_s': 8.71875}
+2026-12-18T05:11:04-0500 rules candidate 5
+Traceback (most recent call last):
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\run.py", line 200, in event
+    return wait(lambda: re.search(pattern, self.read()), timeout, .01)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\run.py", line 85, in wait
+    raise TimeoutError(str(fn))
+TimeoutError: <function Run.event.<locals>.<lambda> at 0x000001CDE4593EC0>
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\run.py", line 294, in run
+    obj.launch(suite)
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\run.py", line 261, in launch
+    workload(self)
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\desktop.py", line 334, in workload
+    run.event(r"dictation [^\n]+ -> ready in [^\n]+\n[\s\S]*STT model unloaded \(idle\)",50)
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\run.py", line 202, in event
+    raise TimeoutError(pattern + " " + self.read()[-500:])
+TimeoutError: dictation [^\n]+ -> ready in [^\n]+\n[\s\S]*STT model unloaded \(idle\) 2026-12-18 05:11:06,010 INFO yappr: Yappr started
+2026-12-18 05:11:13,542 INFO yappr: voice model loaded in 4.0s
+2026-12-18 05:11:15,711 INFO yappr: hotkey start (recording=False, pending=0)
+2026-12-18 05:11:28,064 INFO yappr: hotkey stop (recording=True, pending=0)
+2026-12-18 05:11:29,412 INFO yappr: dictation 12.5s audio -> ready in 1.11s (stt 1.09s, rules)
+
+{'ready.ws_MiB': 190.641, 'ready.private_MiB': 192.355, 'paste_s': 1.3662028999970062, 'peak.ws_MiB': 866.902, 'peak.private_MiB': 933.523, 'active_cpu_s': 4.953125}
+2026-12-18T05:12:20-0500 rules candidate 5
+Traceback (most recent call last):
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\run.py", line 200, in event
+    return wait(lambda: re.search(pattern, self.read()), timeout, .01)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\run.py", line 85, in wait
+    raise TimeoutError(str(fn))
+TimeoutError: <function Run.event.<locals>.<lambda> at 0x000001CDE4593EC0>
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\run.py", line 294, in run
+    obj.launch(suite)
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\run.py", line 261, in launch
+    workload(self)
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\desktop.py", line 334, in workload
+    run.event(r"dictation [^\n]+ -> ready in [^\n]+\n[\s\S]*STT model unloaded \(idle\)",50)
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\run.py", line 202, in event
+    raise TimeoutError(pattern + " " + self.read()[-500:])
+TimeoutError: dictation [^\n]+ -> ready in [^\n]+\n[\s\S]*STT model unloaded \(idle\) 2026-12-18 05:12:21,415 INFO yappr: Yappr started
+2026-12-18 05:12:25,796 INFO yappr: voice model loaded in 1.4s
+2026-12-18 05:12:28,568 INFO yappr: hotkey start (recording=False, pending=0)
+2026-12-18 05:12:40,918 INFO yappr: hotkey stop (recording=True, pending=0)
+2026-12-18 05:12:43,963 INFO yappr: dictation 12.4s audio -> ready in 2.99s (stt 2.98s, rules)
+
+{'ready.ws_MiB': 189.445, 'ready.private_MiB': 191.617, 'paste_s': 3.0475038000004133, 'peak.ws_MiB': 866.277, 'peak.private_MiB': 875.473, 'active_cpu_s': 7.8125}
+2026-12-18T05:13:35-0500 rules candidate 5
+Traceback (most recent call last):
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\run.py", line 200, in event
+    return wait(lambda: re.search(pattern, self.read()), timeout, .01)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\run.py", line 85, in wait
+    raise TimeoutError(str(fn))
+TimeoutError: <function Run.event.<locals>.<lambda> at 0x000001CDE45936A0>
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\run.py", line 294, in run
+    obj.launch(suite)
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\run.py", line 261, in launch
+    workload(self)
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\desktop.py", line 334, in workload
+    run.event(r"dictation [^\n]+ -> ready in [^\n]+\n[\s\S]*STT model unloaded \(idle\)",50)
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\run.py", line 202, in event
+    raise TimeoutError(pattern + " " + self.read()[-500:])
+TimeoutError: dictation [^\n]+ -> ready in [^\n]+\n[\s\S]*STT model unloaded \(idle\) 2026-12-18 05:13:35,866 INFO yappr: Yappr started
+2026-12-18 05:13:39,921 INFO yappr: voice model loaded in 1.1s
+2026-12-18 05:13:42,005 INFO yappr: hotkey start (recording=False, pending=0)
+2026-12-18 05:13:54,359 INFO yappr: hotkey stop (recording=True, pending=0)
+2026-12-18 05:14:00,596 INFO yappr: dictation 12.4s audio -> ready in 6.19s (stt 6.17s, rules)
+
+{'ready.ws_MiB': 190.152, 'ready.private_MiB': 192.137, 'paste_s': 6.364826000004541, 'peak.ws_MiB': 863.379, 'peak.private_MiB': 895.77, 'active_cpu_s': 8.26562}
+missing trials: ['candidate rules 1', 'candidate rules 2', 'candidate rules 3', 'baseline rules 4', 'candidate rules 4', 'candidate rules 5']

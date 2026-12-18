@@ -713,6 +713,8 @@ pub fn run() -> Result<()> {
         s.stt_threads.max(1) as usize,
         s.stt_idle_unload_min,
     );
+    let log = store.root.clone();
+    speech.on_lifecycle(move |line| write_log(&log, line));
     let reader = crate::engine::Playback::new(store.root.clone(), s.read_speed)?;
     run_with(store, Arc::new(speech), Arc::new(reader))
 }

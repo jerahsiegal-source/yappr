@@ -27,10 +27,12 @@ pub fn fix_spacing(s: &str) -> String {
     text
 }
 
+type Report = Box<dyn Fn(String) + Send + Sync>;
 struct State {
     model: Option<Model>,
     users: usize,
     idle_minutes: f64,
+    report: Option<Report>,
     last: Instant,
 }
 struct Inner {
@@ -48,7 +50,17 @@ impl State {
             && self.idle_minutes > 0.
             && self.last.elapsed().as_secs_f64() > self.idle_minutes * 60.
         {
-            self.model = None;
+            self.unload();
+        }
+    }
+    fn unload(&mut self) {
+        if self.model.take().is_some() {
+            self.report("STT model unloaded (idle)".into());
+        }
+    }
+    fn report(&self, message: String) {
+        if let Some(f) = &self.report {
+            f(message)
         }
     }
 }
@@ -67,6 +79,7 @@ impl Transcriber {
                 model: None,
                 users: 0,
                 idle_minutes: idle_unload_min,
+                report: None,
                 last: Instant::now(),
             }),
         });
@@ -83,7 +96,12 @@ impl Transcriber {
     fn with_model<T>(&self, f: impl FnOnce(&mut Model) -> Result<T>) -> Result<T> {
         let mut state = self.0.state.lock();
         if state.model.is_none() {
+            let start = Instant::now();
             state.model = Some(Model::load(&self.0.name, &self.0.q, self.0.threads)?);
+            state.report(format!(
+                "STT model loaded in {:.1}s",
+                start.elapsed().as_secs_f64()
+            ));
         }
         let out = f(state.model.as_mut().unwrap());
         state.last = Instant::now();
@@ -96,6 +114,11 @@ impl Transcriber {
     pub fn preload_async(&self) -> thread::JoinHandle<Result<()>> {
         let this = self.clone();
         thread::spawn(move || this.ensure_loaded())
+    }
+    /// Receive one line when the model is loaded or released. Called under the
+    /// model lock, so it must not call back into this transcriber.
+    pub fn on_lifecycle(&self, report: impl Fn(String) + Send + Sync + 'static) {
+        self.0.state.lock().report = Some(Box::new(report));
     }
     pub fn set_idle(&self, minutes: f64) {
         self.0.state.lock().idle_minutes = minutes;
@@ -112,7 +135,7 @@ impl Transcriber {
         state.last = Instant::now();
     }
     pub fn unload(&self) {
-        self.0.state.lock().model = None;
+        self.0.state.lock().unload();
     }
     pub fn transcribe(&self, x: &[f32]) -> Result<String> {
         let x = trim_silence(x);
@@ -211,6 +234,9 @@ mod tests {
             return Ok(());
         }
         let t = Transcriber::new(MODEL, "int8", 4, 0.);
+        let lines = Arc::new(Mutex::new(vec![]));
+        let sink = lines.clone();
+        t.on_lifecycle(move |line| sink.lock().push(line));
         t.pin();
         t.preload_async().join().unwrap()?;
         assert!(t.loaded());
@@ -234,6 +260,10 @@ mod tests {
         t.unpin();
         t.unload();
         assert!(!t.loaded());
+        let lines = lines.lock();
+        assert_eq!(lines.len(), 2, "{lines:?}");
+        assert!(lines[0].starts_with("STT model loaded in "));
+        assert_eq!(lines[1], "STT model unloaded (idle)");
         Ok(())
     }
     #[test]
