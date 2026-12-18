@@ -99,3 +99,4 @@
 - F4: no change needed; the disclosure is already in run-report.md and stays there. Opus audit of all inventory pass rows running (F2), output target/audit.md.
 - Review round 1, Opus: CHANGES 5/10, 16 findings (loop/evidence/review/round1-opus.md). Every behaviour finding confirmed by reading the code and the Python version. F16 declined with reason. Builders: fixes1 (rust/t3-loop-fixes1, loop/briefs/fixes1.md) and calendar (rust/t3-loop-calendar, loop/briefs/calendar.md), no shared files. F6 waits for the row audit.
 - Decision: benchmark after these fixes merge, because they change audio, reading and cleanup code.
+- Review round 1, Gemini: CHANGES 6/10, 11 findings (loop/evidence/review/round1-gemini.md). All three reviews are in. New confirmed points plus the row-audit results go to one more builder, fixes2, after fixes1 merges.
