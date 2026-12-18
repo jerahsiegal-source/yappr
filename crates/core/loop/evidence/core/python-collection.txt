@@ -1,0 +1,180 @@
+﻿tests/test_storage.py::test_purge_removes_old_history_and_meetings_only
+tests/test_storage.py::test_meeting_dir_names_are_safe_and_unique
+tests/test_storage.py::test_history_roundtrip
+tests/test_storage.py::test_zero_retention_is_clamped_and_unfinished_calls_survive
+tests/test_migration.py::test_copies_settings_history_and_keys_without_touching_murmur
+tests/test_migration.py::test_runs_once_and_never_overwrites_yappr_data
+tests/test_migration.py::test_existing_yappr_key_wins
+tests/test_migration.py::test_custom_meetings_folder_kept
+tests/test_migration.py::test_fresh_install_without_murmur
+tests/test_migration.py::test_murmur_meeting_folders_still_recognised
+tests/test_migration.py::test_old_env_var_names_still_work
+tests/test_cleanup.py::test_fillers_and_stutters_removed
+tests/test_cleanup.py::test_dictionary_aliases_and_casing
+tests/test_cleanup.py::test_dictionary_respects_word_boundaries
+tests/test_cleanup.py::test_grammatical_repeats_kept
+tests/test_cleanup.py::test_length_guard
+tests/test_cleanup.py::test_outputs_that_act_on_the_dictation_are_rejected
+tests/test_cleanup.py::test_real_cleanups_pass_the_guard
+tests/test_cleanup.py::test_checklist_from_llm_falls_back_to_the_spoken_words
+tests/test_cleanup.py::test_llm_used_and_dictionary_reapplied
+tests/test_cleanup.py::test_llm_failure_falls_back_to_rules
+tests/test_cleanup.py::test_llm_answering_instead_of_cleaning_is_rejected
+tests/test_cleanup.py::test_short_clean_dictation_skips_llm_but_anything_to_fix_does_not
+tests/test_cleanup.py::test_short_text_skips_llm
+tests/test_llm.py::test_dictation_request_is_fast_and_text_only
+tests/test_llm.py::test_fixed_prompt_is_cached_and_cache_cost_logged
+tests/test_llm.py::test_openai_compatible_joins_prompt_parts
+tests/test_llm.py::test_meeting_summary_keeps_thinking_and_logs_cost
+tests/test_llm.py::test_refusal_raises_so_dictation_falls_back_to_rules
+tests/test_llm.py::test_no_key_means_unavailable
+tests/test_llm.py::test_factory_picks_provider
+tests/test_llm.py::test_new_install_defaults_to_claude_haiku
+tests/test_llm.py::test_settings_saved_before_claude_support_keep_openai
+tests/test_llm.py::test_keys_are_stored_per_provider
+tests/test_llm.py::test_env_key_override_only_applies_to_its_own_provider
+tests/test_llm.py::test_base_url_must_be_https_unless_local[https://api.openai.com/v1-True]
+tests/test_llm.py::test_base_url_must_be_https_unless_local[https://openrouter.ai/api/v1-True]
+tests/test_llm.py::test_base_url_must_be_https_unless_local[http://localhost:11434/v1-True]
+tests/test_llm.py::test_base_url_must_be_https_unless_local[http://127.0.0.1:1234/v1-True]
+tests/test_llm.py::test_base_url_must_be_https_unless_local[http://[::1]:8080/v1-True]
+tests/test_llm.py::test_base_url_must_be_https_unless_local[http://api.openai.com/v1-False]
+tests/test_llm.py::test_base_url_must_be_https_unless_local[http://localhost.evil.com/v1-False]
+tests/test_llm.py::test_base_url_must_be_https_unless_local[ftp://example.com-False]
+tests/test_llm.py::test_base_url_must_be_https_unless_local[api.openai.com/v1-False]
+tests/test_llm.py::test_base_url_must_be_https_unless_local[-False]
+tests/test_llm.py::test_plain_http_base_url_never_sends_the_key
+tests/test_llm.py::test_redirects_are_not_followed_with_the_key
+tests/test_learn.py::test_respellings_are_learned[Thanks Brian, I'll send the deck to Kaitlyn before Friday.-Thanks Bryan, I'll send the deck to Kaitlyn before Friday.-want0]
+tests/test_learn.py::test_respellings_are_learned[Thanks Brian, I'll send the deck to Kaitlyn before Friday.-Thanks Brian, I'll send the deck to Caitlin before Friday.-want1]
+tests/test_learn.py::test_respellings_are_learned[Hi all,\nThanks Brian, I'll send the deck to Kaitlyn before Friday.\nBest-Hi all,\nThanks Bryan, I'll send the deck to Kaitlyn before Friday.\nBest-want2]
+tests/test_learn.py::test_respellings_are_learned[We moved the cluster to cooper netties last week.-We moved the cluster to Kubernetes last week.-want3]
+tests/test_learn.py::test_respellings_are_learned[My new iphone is great.-My new iPhone is great.-want4]
+tests/test_learn.py::test_respellings_are_learned[Ask Mackenzie about it.-Ask McKenzie about it.-want5]
+tests/test_learn.py::test_respellings_are_learned[Thanks Brian, I'll send the deck to Kaitlyn before Friday.-Thanks Bryan, I'll send the deck to Caitlin before Friday.-want6]
+tests/test_learn.py::test_respellings_are_learned[Meet with Shawn at Acme.-Meet with Sean at Acme.-want7]
+tests/test_learn.py::test_respellings_are_learned[Brian said hi.-Bryan said hi.-want8]
+tests/test_learn.py::test_respellings_are_learned[Brian, can you send the deck?-Bryan, can you send the deck?-want9]
+tests/test_learn.py::test_respellings_are_learned[We use nasa data.-We use NASA data.-want10]
+tests/test_learn.py::test_other_edits_teach_nothing[Thanks Brian, I'll send the deck to Kaitlyn before Friday.-Thanks, I'll get the slides over to the whole team on Monday.-rewrite]
+tests/test_learn.py::test_other_edits_teach_nothing[Thanks Brian, I'll send the deck to Kaitlyn before Friday.-Thanks Brian, I'll share the slides with everyone before Friday.-partial rewrite]
+tests/test_learn.py::test_other_edits_teach_nothing[Thanks Brian, I'll send the deck to Kaitlyn before Friday.-Thanks Brian, I'll send the deck to Kaitlyn.-deletion]
+tests/test_learn.py::test_other_edits_teach_nothing[Thanks Brian, I'll send the deck to Kaitlyn before Friday.--cleared the box]
+tests/test_learn.py::test_other_edits_teach_nothing[Thanks Brian, I'll send the deck to Kaitlyn before Friday.-Thanks Brian, I'll send the deck to Kaitlyn before Friday morning.-added word]
+tests/test_learn.py::test_other_edits_teach_nothing[Thanks Brian, I'll send the deck to Kaitlyn before Friday.-Thanks Brian, I'll send the deck to Kaitlyn before Friday. Let me know if anything changes.-added sentence]
+tests/test_learn.py::test_other_edits_teach_nothing[I think their going to love it.-I think they're going to love it.-grammar]
+tests/test_learn.py::test_other_edits_teach_nothing[It's better then last time.-It's better than last time.-then/than]
+tests/test_learn.py::test_other_edits_teach_nothing[Send it to the team.-Send it to the group.-synonym]
+tests/test_learn.py::test_other_edits_teach_nothing[Thanks Brian.-Thanks Brian!-punctuation]
+tests/test_learn.py::test_other_edits_teach_nothing[brian said hi.-Brian said hi.-capitalising a sentence start]
+tests/test_learn.py::test_other_edits_teach_nothing[We need 3 copies.-We need 4 copies.-a number]
+tests/test_learn.py::test_other_edits_teach_nothing[Send the deck to Kaitlyn.-Send the deck to Steve.-a different person]
+tests/test_learn.py::test_other_edits_teach_nothing[I'll send the meeting notes to Brian tomorrow.-I'll send the meetings notes to Brian tomorrow.-plural]
+tests/test_learn.py::test_other_edits_teach_nothing[I'll send the meeting notes to Brian tomorrow.-I'll send the meeting note to Brian tomorrow.-singular]
+tests/test_learn.py::test_other_edits_teach_nothing[I'll send the meeting notes to Brian tomorrow.-I'll sent the meeting notes to Brian tomorrow.-tense]
+tests/test_learn.py::test_other_edits_teach_nothing[I'll send the meeting notes to Brian tomorrow.-I'll send the meeting notes to Brian's tomorrow.-possessive]
+tests/test_learn.py::test_other_edits_teach_nothing[I walked to work.-I walking to work.--ing]
+tests/test_learn.py::test_other_edits_teach_nothing[Please schedule it.-Please scheduled it.--ed]
+tests/test_learn.py::test_other_edits_teach_nothing[I will call you.-I'll call you.-contraction]
+tests/test_learn.py::test_other_edits_teach_nothing[That was a great talk.-That was a grand talk.-synonym]
+tests/test_learn.py::test_other_edits_teach_nothing[I like the color.-I like the colour.-regional spelling]
+tests/test_learn.py::test_other_edits_teach_nothing[We should analyze it.-We should analyse it.-regional spelling]
+tests/test_learn.py::test_other_edits_teach_nothing[The organization grew.-The organisation grew.-regional spelling]
+tests/test_learn.py::test_other_edits_teach_nothing[I'll send the meeting notes to Brian tomorrow.-I'll send the meeting notes to Brian tomorow.-a typo the user made]
+tests/test_learn.py::test_other_edits_teach_nothing[Write to bryan.kim@example.com today.-Write to bryan.kim@example.com.au today.-editing an email address]
+tests/test_learn.py::test_other_edits_teach_nothing[Great, see you there.-Grand, see you there.-first word of a sentence, capitalised anyway]
+tests/test_learn.py::test_other_edits_teach_nothing[Please do not merge it yet.-Please do NOT merge it yet.-capitals for emphasis]
+tests/test_learn.py::test_other_edits_teach_nothing[That is very good.-That is VERY good.-capitals for emphasis]
+tests/test_learn.py::test_other_edits_teach_nothing[Thanks Brian, I'll send the deck to Kaitlyn before Friday.-Thanks Brian, I'll send the deck to Katie before Friday.-a different person with a similar name]
+tests/test_learn.py::test_other_edits_teach_nothing[Thanks Brian, I'll send the deck to Kaitlyn before Friday.-Thanks Bruno, I'll send the deck to Kaitlyn before Friday.-a different person]
+tests/test_learn.py::test_fixing_my_own_typo_outside_the_paste_teaches_nothing
+tests/test_learn.py::test_paste_not_in_box_teaches_nothing
+tests/test_learn.py::test_learned_spelling_is_used_next_time
+tests/test_learn.py::test_a_name_that_is_an_everyday_word_never_rewrites_that_word[Mark-Marc-please mark the date and add a question mark]
+tests/test_learn.py::test_a_name_that_is_an_everyday_word_never_rewrites_that_word[Sky-Skye-the sky is blue]
+tests/test_learn.py::test_a_name_that_is_an_everyday_word_never_rewrites_that_word[Max-Maxx-set it to max volume]
+tests/test_learn.py::test_undo_removes_the_entry_completely
+tests/test_learn.py::test_undo_puts_back_what_it_took_from_a_hand_added_entry
+tests/test_learn.py::test_old_spelling_entry_cannot_undo_the_new_one
+tests/test_learn.py::test_watcher_learns_after_typing_settles_and_undo_works
+tests/test_learn.py::test_half_typed_word_left_to_sit_is_replaced_by_the_finished_one
+tests/test_learn.py::test_a_slip_then_a_fix_never_learns_from_its_own_result
+tests/test_learn.py::test_a_learned_spelling_survives_the_sentence_being_deleted
+tests/test_learn.py::test_undo_then_hand_added_entry_is_never_removed_by_a_later_edit
+tests/test_learn.py::test_a_grammar_fix_first_doesnt_stop_a_name_fix_after_it
+tests/test_learn.py::test_two_fixes_at_once_learn_only_the_name
+tests/test_learn.py::test_watcher_off_switch
+tests/test_learn.py::test_leaving_the_box_stops_watching_it
+tests/test_screen.py::test_uses_screen_spelling[Reply to Brian and say thanks.-Reply to Bryan and say thanks.]
+tests/test_screen.py::test_uses_screen_spelling[Thanks Brian Kim.-Thanks Bryan Kim.]
+tests/test_screen.py::test_uses_screen_spelling[Send it to bryan dot kim at example dot com please.-Send it to bryan.kim@example.com please.]
+tests/test_screen.py::test_uses_screen_spelling[His email is Brian Kim at example.com.-His email is bryan.kim@example.com.]
+tests/test_screen.py::test_uses_screen_spelling[Email brian.kim@example.com today.-Email bryan.kim@example.com today.]
+tests/test_screen.py::test_uses_screen_spelling[Loop in Eric.-Loop in Erik.]
+tests/test_screen.py::test_uses_screen_spelling[Ask Mackenzie.-Ask McKenzie.]
+tests/test_screen.py::test_uses_screen_spelling[Copy s dot ortega at example dot com.-Copy s.ortega@example.com.]
+tests/test_screen.py::test_uses_screen_spelling[Copy ess.ortega at example.com and Bryan.-Copy s.ortega@example.com and Bryan.]
+tests/test_screen.py::test_never_forces_a_wrong_match[Ask Brian about it.-Brianna on screen, Brian said: different names-terms0]
+tests/test_screen.py::test_never_forces_a_wrong_match[Ask Brianna about it.--terms1]
+tests/test_screen.py::test_never_forces_a_wrong_match[That is right.-everyday words never change-terms2]
+tests/test_screen.py::test_never_forces_a_wrong_match[Ping Mark tomorrow.-nobody close on screen-terms3]
+tests/test_screen.py::test_never_forces_a_wrong_match[Meet Kim at noon.-'at' without an address-terms4]
+tests/test_screen.py::test_never_forces_a_wrong_match[Go to example.com and sign up.-a web address isn't an email-terms5]
+tests/test_screen.py::test_never_forces_a_wrong_match[Email ana at example dot com.-an address that isn't on screen stays as said-terms6]
+tests/test_screen.py::test_never_forces_a_wrong_match[Talk to Jon.-John and Jonn both fit: don't guess-terms7]
+tests/test_screen.py::test_never_forces_a_wrong_match[Loop in Sean.-Shawn is a different spelling family: leave it-terms8]
+tests/test_screen.py::test_never_forces_a_wrong_match[Send it to dan@example.com.-near-miss address-terms9]
+tests/test_screen.py::test_never_forces_a_wrong_match[Send it to dan at example dot com.-near-miss spoken address-terms10]
+tests/test_screen.py::test_never_forces_a_wrong_match[Look at the docs at example dot com.-not the address on screen-terms11]
+tests/test_screen.py::test_never_forces_a_wrong_match[Send the contract to bob at example dot com.-lookalike domain on screen-terms12]
+tests/test_screen.py::test_never_forces_a_wrong_match[Send the contract to bob@example.com.-lookalike domain on screen-terms13]
+tests/test_screen.py::test_never_forces_a_wrong_match[Send the contract to bob@example.com.-lookalike domain on screen-terms14]
+tests/test_screen.py::test_never_forces_a_wrong_match[Send the contract to bob@example.com.-lookalike domain on screen-terms15]
+tests/test_screen.py::test_never_forces_a_wrong_match[Send to Brian at work.-'at' without a domain-terms16]
+tests/test_screen.py::test_never_forces_a_wrong_match[The bottle is in the forms folder.-everyday words, even near on-screen ones-terms17]
+tests/test_screen.py::test_never_forces_a_wrong_match[Ask Tom about the plan.-Tom is not Tim-terms18]
+tests/test_screen.py::test_never_forces_a_wrong_match[Ask Jan about the plan.-Jan is not Jen-terms19]
+tests/test_screen.py::test_never_forces_a_wrong_match[Ask Dan about the plan.-Dan is not Dean-terms20]
+tests/test_screen.py::test_never_forces_a_wrong_match[Ask Ann about the plan.-Ann is not Anna-terms21]
+tests/test_screen.py::test_never_forces_a_wrong_match[Ask Sam about the plan.-Sam is not Sami-terms22]
+tests/test_screen.py::test_never_forces_a_wrong_match[Ask Joe about the plan.-Joe is not Joey-terms23]
+tests/test_screen.py::test_never_forces_a_wrong_match[Ask Carl about the plan.-Carl is not Carol-terms24]
+tests/test_screen.py::test_never_forces_a_wrong_match[Ask Lena about the plan.-Lena is not Lane-terms25]
+tests/test_screen.py::test_never_forces_a_wrong_match[Ask Matt about the plan.-Matt is not Mitt-terms26]
+tests/test_screen.py::test_never_forces_a_wrong_match[Ask Emma about the plan.-Emma is not Emmy-terms27]
+tests/test_screen.py::test_never_forces_a_wrong_match[Ask Marco about the plan.-Marco is not Marc-terms28]
+tests/test_screen.py::test_never_forces_a_wrong_match[Ask Gerry about the plan.-Gerry is not Gary-terms29]
+tests/test_screen.py::test_never_forces_a_wrong_match[Ask Mark about the plan.-Mark is not Marcus-terms30]
+tests/test_screen.py::test_never_forces_a_wrong_match[Tim and Tom.-two different people-terms31]
+tests/test_screen.py::test_never_forces_a_wrong_match[Mark the date.-a verb that is also a name-terms32]
+tests/test_screen.py::test_never_forces_a_wrong_match[Ray of light.-a word that is also a name-terms33]
+tests/test_screen.py::test_never_forces_a_wrong_match[Send to Bryan Kim at example dot com.-two addresses fit-terms34]
+tests/test_screen.py::test_never_forces_a_wrong_match[We need a new model.-lowercase words never change-terms35]
+tests/test_screen.py::test_terms_are_names_emails_and_brands_not_everyday_words
+tests/test_screen.py::test_only_the_spellings_used_go_to_the_ai
+tests/test_screen.py::test_unrelated_screen_changes_nothing_not_even_the_ai_prompt
+tests/test_screen.py::test_cleanup_uses_screen_spelling_with_and_without_ai
+tests/test_google.py::test_connect_saves_refresh_token_and_uses_pkce
+tests/test_google.py::test_wrong_state_is_ignored
+tests/test_google.py::test_cancelled_on_google
+tests/test_google.py::test_calendar_box_unticked_is_not_kept
+tests/test_google.py::test_no_client_id_says_so
+tests/test_google.py::test_client_file_from_google_cloud
+tests/test_google.py::test_refresh_and_revoked
+tests/test_google.py::test_offline_is_a_plain_message
+tests/test_google.py::test_disconnect_revokes_and_forgets
+tests/test_google.py::test_google_events_skip_what_isnt_a_meeting
+tests/test_google.py::test_meet_link_from_conference_data
+tests/test_google.py::test_watcher_prefers_google_when_connected
+tests/test_google.py::test_watcher_error_is_kept_not_raised
+tests/test_google.py::test_current_event_for_take_notes_now
+tests/test_google.py::test_summary_lists_attendees_and_call_and_only_names_go_to_ai
+tests/test_google.py::test_notes_without_calendar_unchanged
+tests/test_google.py::test_open_link_only_opens_google_calendar_and_meet
+tests/test_recovery.py::test_interrupted_call_is_finished_and_its_audio_deleted
+tests/test_recovery.py::test_active_meeting_is_not_recovered
+tests/test_recovery.py::test_piece_transcribed_before_crash_is_not_duplicated
+tests/test_recovery.py::test_one_broken_folder_does_not_block_the_others
+tests/test_recovery.py::test_failed_piece_is_retried_not_deleted_after_a_crash
+
+178 tests collected in 0.86s
