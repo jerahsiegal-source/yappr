@@ -1,3 +1,101 @@
-ready|main 56a2ab3
-PASS staged cargo build, main advanced 7f7e4f30d383ad8982100b1302543b00097e3fa5 -> 56a2ab35028c3769224df6a4b4be31de9ed62cfc
+Scratch C:\Users\<user>\AppData\Local\Temp\yappr-daily-24cda110-423e-44c2-9621-0c88e7911c38
+Workspace 6abc07b8b80386d47a48ab0b2e3ae1ca281b52bf with updater c10d91f0f5836b6d4fcc73a616be960f90107414
+warning: in the working copy of 'Cargo.lock', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Cargo.toml', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'LICENSE', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'crates/README.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'crates/app/Cargo.toml', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'crates/app/examples/README.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'crates/app/examples/evidence.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'crates/app/examples/pages.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'crates/app/examples/platform.rs', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'crates/app/src/audio.rs', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'crates/app/src/audio/track.rs', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'crates/app/src/bar.rs', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'crates/app/src/hotkeys.rs', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'crates/app/src/lib.rs', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'crates/app/src/main.rs', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'crates/app/src/paste.rs', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'crates/app/src/pipe.rs', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'crates/app/src/startup.rs', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'crates/app/src/uia.rs', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'crates/app/src/update/mod.rs', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'crates/app/src/update/tests.rs', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'crates/app/src/update/worker.rs', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'crates/app/src/window.rs', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'crates/core/Cargo.toml', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'crates/core/src/calendar_watch.rs', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'crates/core/src/cleanup.rs', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'crates/core/src/config.rs', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'crates/core/src/google_auth.rs', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'crates/core/src/google_tests.rs', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'crates/core/src/learn.rs', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'crates/core/src/lib.rs', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'crates/core/src/llm.rs', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'crates/core/src/llm_tests.rs', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'crates/core/src/patterns.rs', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'crates/core/src/prompt.txt', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'crates/core/src/screen.rs', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'crates/core/src/settings.rs', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'crates/core/src/storage.rs', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'crates/core/src/vault.rs', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'crates/core/tests/calendar.rs', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'crates/core/tests/cleanup.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'crates/core/tests/compat.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'crates/core/tests/learn.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'crates/core/tests/profile.rs', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'crates/core/tests/screen.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'crates/core/tests/storage.rs', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'crates/core/tests/text.rs', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'crates/stt/Cargo.toml', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'crates/stt/LICENSE-onnx-asr', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'crates/stt/README.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'crates/stt/examples/compare.rs', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'crates/stt/examples/shared_runtime.rs', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'crates/stt/runtime/Cargo.toml', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'crates/stt/runtime/src/lib.rs', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'crates/stt/src/audio.rs', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'crates/stt/src/features.rs', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'crates/stt/src/lib.rs', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'crates/stt/src/model.rs', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'crates/stt/src/vad.rs', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'crates/stt/tests/bench.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'crates/stt/tests/corpus.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'crates/stt/tests/features.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'crates/stt/tests/reference.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'crates/tts/Cargo.toml', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'crates/tts/README.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'crates/tts/examples/read_bench.rs', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'crates/tts/src/lib.rs', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'crates/tts/src/output.rs', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'crates/tts/src/reader.rs', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'crates/tts/src/reader_tests.rs', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'crates/tts/src/speech_text.rs', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'crates/tts/src/text_tests.rs', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'crates/tts/src/voice.rs', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'crates/tts/src/wasapi.rs', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'packaging/README.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'packaging/launcher.rs', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'packaging/native/.gitignore', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'packaging/native/Cargo.lock', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'packaging/native/Cargo.toml', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'packaging/native/assets.rs', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'tools/update_host.rs', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'yappr/assets/skip.svg', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'yappr/web/app.css', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'yappr/web/app.html', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'yappr/web/app.js', LF will be replaced by CRLF the next time Git touches it
+    Finished `release` profile [optimized] target(s) in 20.43s
+   Compiling yappr-update-tools v0.2.0 (C:\Users\<user>\.t3\worktrees\Voice-to-text\t3-218612ea-ad97e79d819683a8\packaging\native)
+    Finished `release` profile [optimized] target(s) in 5.85s
+     Running unittests ..\..\tools\update_host.rs (packaging\native\target\release\build\yappr-update-tools/5292a8c890eb3740\out\update_host-5292a8c890eb3740.exe)
+
+running 1 test
+test update::tests::daily_build has been running for over 60 seconds
+PASS staged cargo build, main advanced 6b33adf7a05e1bb491feb4ed589e8c74f38e529b -> "7d8721e320338288d6fcf784c3b5162f63d82eb5"
+test update::tests::daily_build ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 34 filtered out; finished in 436.36s
+
 PASS checkout and version pointer restored
+exit=0
