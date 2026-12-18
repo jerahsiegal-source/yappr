@@ -42,6 +42,16 @@ struct Inner {
 #[derive(Clone)]
 pub struct Transcriber(Arc<Inner>);
 pub type Segment = (f64, f64, String);
+impl State {
+    fn unload_if_idle(&mut self) {
+        if self.users == 0
+            && self.idle_minutes > 0.
+            && self.last.elapsed().as_secs_f64() > self.idle_minutes * 60.
+        {
+            self.model = None;
+        }
+    }
+}
 impl Transcriber {
     pub fn new(
         model: impl Into<String>,
@@ -65,13 +75,7 @@ impl Transcriber {
             thread::spawn(move || loop {
                 thread::sleep(Duration::from_secs(15));
                 let Some(inner) = weak.upgrade() else { break };
-                let mut state = inner.state.lock();
-                if state.users == 0
-                    && state.idle_minutes > 0.
-                    && state.last.elapsed().as_secs_f64() > state.idle_minutes * 60.
-                {
-                    state.model = None;
-                }
+                inner.state.lock().unload_if_idle();
             });
         }
         Self(inner)
@@ -211,7 +215,22 @@ mod tests {
         t.preload_async().join().unwrap()?;
         assert!(t.loaded());
         assert!(t.transcribe_segments(&[0.; 16000])?.is_empty());
+        let dictation = t.clone();
+        {
+            let mut s = t.0.state.lock();
+            s.idle_minutes = 1.;
+            s.last = Instant::now() - Duration::from_secs(61);
+            s.unload_if_idle();
+        }
+        assert!(dictation.loaded());
+        dictation.ensure_loaded()?;
         t.unpin();
+        {
+            let mut s = t.0.state.lock();
+            s.last = Instant::now() - Duration::from_secs(61);
+            s.unload_if_idle();
+        }
+        assert!(!dictation.loaded());
         t.unpin();
         t.unload();
         assert!(!t.loaded());

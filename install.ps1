@@ -115,6 +115,7 @@ function Enable-Version($root,$id,$channelName,$clone) {
         $shortcut.WorkingDirectory = $root
         $shortcut.Arguments = ''
         $shortcut.IconLocation = "$exe,0"
+        $shortcut.Description = "Yappr - hotkey dictation, read-aloud and meeting notes"
         $shortcut.Save()
         [IO.File]::Delete("$menu\Murmur.lnk")
     }
@@ -133,10 +134,18 @@ if ($MyInvocation.InvocationName -eq '.') { return }
 if (!$InstallDir) { $InstallDir = "$env:LOCALAPPDATA\Programs\Yappr" }
 $InstallDir = [IO.Path]::GetFullPath($InstallDir)
 if (!$Channel) {
-    $Channel = 'releases'
     foreach ($file in "$InstallDir\.yappr-update","$PSScriptRoot\.yappr-update") {
         if (Test-Path $file) { $Channel = (Get-Content $file -Raw).Trim(); break }
     }
+    if (!$Channel -and (Test-Path "$PSScriptRoot\.git") -and (Get-Command git -ErrorAction SilentlyContinue)) {
+        $hooks = git -C $PSScriptRoot config --get core.hooksPath
+        $other = git -C $PSScriptRoot for-each-ref '--format=%(refname)' refs/heads | Where-Object { $_ -ne 'refs/heads/main' }
+        if ($hooks -or $other) {
+            $Channel = 'off'
+            Write-Host 'This looks like a development folder, so automatic updates are off here. -Channel releases turns them on.'
+        }
+    }
+    if (!$Channel) { $Channel = 'releases' }
 }
 $clone = if (($FromSource -or $Channel -eq 'main' -or $ActivateBridge) -and (Test-Path "$PSScriptRoot\.git")) { $PSScriptRoot }
 if ($ActivateBridge) { Enable-Version $InstallDir $ActivateBridge $Channel $clone; return }

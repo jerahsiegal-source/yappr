@@ -75,7 +75,7 @@ pub struct App {
     click: Mutex<Option<Click>>,
     pub(crate) gate: Mutex<()>,
     pub(crate) closing: AtomicBool,
-    updating: AtomicBool,
+    updating: std::sync::OnceLock<Instant>,
     window_open: AtomicBool,
     last_key: Mutex<Instant>,
     updater: std::sync::OnceLock<crate::update::Updater>,
@@ -238,7 +238,7 @@ impl App {
             }
         }
     }
-    fn paste_last(self: &Arc<Self>) {
+    fn paste_last(self: &Arc<Self>, target: Option<usize>) {
         let t = self.last.lock().unwrap().clone();
         if t.is_empty() {
             self.toast("Nothing to paste yet", 2.)
@@ -246,7 +246,7 @@ impl App {
             let a = self.clone();
             a.pending.fetch_add(1, SeqCst);
             thread::spawn(move || {
-                paste::paste_text(&t, None);
+                paste::paste_text(&t, target);
                 a.pending.fetch_sub(1, SeqCst);
                 a.idle();
             });
@@ -259,6 +259,12 @@ impl App {
             self.prepare_context(|| uia::screen_read(target, |t| screen::extract_terms(&t)));
         self.reader.interrupt();
         self.stt.preload_async();
+        if config::getenv("YAPPR_WINDOW_TEST_DIR").is_some() {
+            self.log(format!(
+                "speech preload requested, screen read started={}",
+                terms.is_some()
+            ));
+        }
         let (send, parts) = mpsc::channel();
         let tx = send.clone();
         let level = self.clone();
@@ -416,6 +422,7 @@ impl App {
                 if app.store.settings().show_bar {
                     app.button(msg, 6, "Undo", Click::Undo(session.clone(), id))
                 } else {
+                    app.log("notification: spelling added to dictionary");
                     app.bar.send(Command::Balloon(
                         msg,
                         "To take it back, remove it in My words.".into(),
@@ -481,6 +488,13 @@ impl App {
             raw.chars().count()
         ));
     }
+    fn accept_key(&self, key: &str, recording: bool) -> bool {
+        if self.closing.load(SeqCst) {
+            return false;
+        }
+        *self.last_key.lock().unwrap() = Instant::now();
+        key != "start" || !recording
+    }
     fn calendar_loop(self: Arc<Self>) {
         let mut cal = CalendarWatcher::default();
         loop {
@@ -496,6 +510,9 @@ impl App {
                 s.calendar_prompt_min_before,
             );
             {
+                if let Some(kind) = cal.take_failure() {
+                    self.log(format!("calendar fetch failed: {kind}"));
+                }
                 let mut view = self.calendar.lock().unwrap();
                 view.events.clone_from(&cal.events);
                 view.last_error.clone_from(&cal.last_error)
@@ -518,7 +535,7 @@ impl App {
                     });
                 }
             }
-            for _ in 0..15 {
+            for _ in 0..yappr_core::calendar_watch::CHECK_SECONDS {
                 thread::sleep(Duration::from_secs(1));
                 if self.refresh.load(SeqCst) {
                     break;
@@ -585,7 +602,8 @@ impl crate::update::App for Arc<App> {
     fn finish_for_update(&self) {
         self.log("Updating Yappr");
         self.toast("Updating Yappr\u{2026}", 2.);
-        self.updating.store(true, SeqCst)
+        self.bar.send(Command::RemoveTray);
+        self.updating.get_or_init(Instant::now);
     }
     fn mutex_name(&self) -> String {
         startup::instance_name()
@@ -617,6 +635,16 @@ fn double_click_and_calendar_start() {
     assert!(!reserve_action(&busy, &active, true));
     assert!(reserve_action(&busy, &active, false));
 }
+fn purge_interval(accelerated: bool) -> Duration {
+    Duration::from_secs(if accelerated { 2 } else { 6 * 3600 })
+}
+
+#[test]
+fn housekeeping_interval() {
+    assert_eq!(purge_interval(false).as_secs(), 21600);
+    assert_eq!(purge_interval(true).as_secs(), 2);
+}
+
 pub fn run() -> Result<()> {
     let root = config::data_dir()?;
     let custom = config::getenv("YAPPR_DATA_DIR").is_some();
@@ -628,15 +656,27 @@ pub fn run() -> Result<()> {
     } else {
         Vault::default()
     };
-    if !custom {
-        let migrated = config::migrate_from_murmur(
-            &root,
-            &config::legacy_data_dir(),
-            &config::legacy_meetings_dir(),
-            &vault,
-            &Vault("Murmur".into()),
-        )
-        .unwrap_or_else(|e| vec![format!("migration failed: {e}")]);
+    // A redirected profile never reads the live Murmur folder or service.
+    // The isolated driver may supply a synthetic predecessor inside its own root.
+    let fixture = custom
+        && config::getenv("YAPPR_WINDOW_TEST_DIR").is_some()
+        && config::getenv("YAPPR_TEST_MIGRATION").as_deref() == Some("1");
+    if !custom || fixture {
+        let (old, notes, legacy) = if fixture {
+            (
+                root.join("legacy-fixture"),
+                root.join("legacy-notes"),
+                Vault(format!("{}-legacy", vault.0)),
+            )
+        } else {
+            (
+                config::legacy_data_dir(),
+                config::legacy_meetings_dir(),
+                Vault("Murmur".into()),
+            )
+        };
+        let migrated = config::migrate_from_murmur(&root, &old, &notes, &vault, &legacy)
+            .unwrap_or_else(|e| vec![format!("migration failed: {e}")]);
         if !migrated.is_empty() {
             write_log(
                 &root,
@@ -766,7 +806,10 @@ pub fn run_with(store: Store, stt: Arc<dyn Speech>, reader: Arc<dyn Reader>) -> 
                 Err(error) => a.log(format!("retention purge failed: {error}")),
                 _ => {}
             }
-            thread::sleep(Duration::from_secs(21600))
+            thread::sleep(purge_interval(
+                config::getenv("YAPPR_DATA_DIR").is_some()
+                    && config::getenv("YAPPR_TEST_PURGE").as_deref() == Some("1"),
+            ))
         }
     });
     let a = app.clone();
@@ -805,7 +848,7 @@ pub fn run_with(store: Store, stt: Arc<dyn Speech>, reader: Arc<dyn Reader>) -> 
     let mut rec = None;
     let mut reading = false;
     loop {
-        if app.updating.load(SeqCst) {
+        if app.updating.get().is_some() {
             break;
         }
         if child
@@ -854,7 +897,7 @@ pub fn run_with(store: Store, stt: Arc<dyn Speech>, reader: Arc<dyn Reader>) -> 
                     .into(),
                 ))?,
                 Action::Meeting => app.toggle(None),
-                Action::PasteLast => tx.send(Input::Key("paste_last", 0))?,
+                Action::PasteLast(target) => tx.send(Input::Key("tray_paste_last", target))?,
                 Action::StopDictation => {
                     hook.reset();
                     tx.send(Input::Key("stop", 0))?
@@ -880,17 +923,16 @@ pub fn run_with(store: Store, stt: Arc<dyn Speech>, reader: Arc<dyn Reader>) -> 
             },
             Input::Key(k, target) => {
                 let _gate = app.gate.lock().unwrap();
-                if app.closing.load(SeqCst) {
+                if !app.accept_key(k, rec.is_some()) {
                     continue;
                 }
-                *app.last_key.lock().unwrap() = Instant::now();
                 app.log(format!(
                     "hotkey {k} (recording={}, pending={})",
                     if rec.is_some() { "True" } else { "False" },
                     app.pending.load(SeqCst)
                 ));
                 match k {
-                    "start" if rec.is_none() => rec = app.start_dictation(target, || hook.reset()),
+                    "start" => rec = app.start_dictation(target, || hook.reset()),
                     "handsfree" if rec.is_some() => app.bar.send(Command::State(State::Handsfree)),
                     "stop" | "cancel" => {
                         drop(_gate);
@@ -900,7 +942,8 @@ pub fn run_with(store: Store, stt: Arc<dyn Speech>, reader: Arc<dyn Reader>) -> 
                             }
                         }
                     }
-                    "paste_last" => app.paste_last(),
+                    "paste_last" => app.paste_last(None),
+                    "tray_paste_last" => app.paste_last(Some(target)),
                     "read" => {
                         let a = app.clone();
                         let h = hook.clone();
@@ -945,8 +988,8 @@ pub fn run_with(store: Store, stt: Arc<dyn Speech>, reader: Arc<dyn Reader>) -> 
         let _ = c.kill();
         let _ = c.wait();
     }
-    if app.updating.load(SeqCst) {
-        thread::sleep(Duration::from_millis(1500))
+    if let Some(start) = app.updating.get() {
+        thread::sleep(Duration::from_millis(1500).saturating_sub(start.elapsed()))
     }
     let stop = Instant::now();
     while app.switching.load(SeqCst) && stop.elapsed().as_secs() < 10 {
@@ -992,12 +1035,20 @@ mod integration {
                     "runtime::integration::capture_failures_and_recovery",
                 ])
                 .env("YAPPR_CAPTURE_CHILD", "1")
+                .env("YAPPR_RUN_FILE", d.path().join("run"))
                 .env("YAPPR_DATA_DIR", d.path())
                 .env("YAPPR_FAKE_MIC", d.path().join("mic.wav"))
                 .env("YAPPR_FAKE_MEETING", d.path())
                 .status()?;
             assert!(status.success());
             return Ok(());
+        }
+        for on in [true, false] {
+            assert_eq!(
+                app.dispatch("set_start_with_windows", vec![json!(on)])?,
+                json!(on)
+            );
+            assert_eq!(startup::enabled(), on);
         }
         let toast = |expected: &str, seconds| {
             let end = Instant::now() + Duration::from_secs(5);
@@ -1017,7 +1068,7 @@ mod integration {
             .is_none());
         toast("Couldn't open Yappr. Try again from the tray icon", 4);
         assert!(!app.window_open.load(SeqCst));
-        app.paste_last();
+        app.paste_last(None);
         toast("Nothing to paste yet", 2);
         let mut reset = false;
         assert!(app.start_dictation(0, || reset = true).is_none());
@@ -1066,8 +1117,18 @@ mod integration {
         app.stop(rec, true)?;
         assert!(!app.recording());
         fs::copy(&path, Path::new(&path).with_file_name("sys.wav"))?;
-        app.start_toggle(None).unwrap().join().unwrap();
+        assert_eq!(app.dispatch("toggle_meeting", vec![])?, json!(true));
         assert!(app.in_call());
+        let meeting = State::Meeting(app.call.lock().unwrap().as_ref().unwrap().1);
+        for (pending, expected) in [(1, State::Processing), (0, meeting)] {
+            app.pending.store(pending, SeqCst);
+            let recording = app.start_dictation(0, || panic!()).unwrap();
+            while rx.try_recv().is_ok() {}
+            app.stop(recording, true)?;
+            assert!(
+                matches!(rx.recv_timeout(Duration::from_secs(2))?, Command::State(s) if s==expected)
+            );
+        }
         let folder = fs::read_dir(&calls)?.next().unwrap()?.path();
         let audio = folder.join("audio/mic_0000.flac");
         let deadline = Instant::now() + Duration::from_secs(5);
@@ -1093,6 +1154,33 @@ mod integration {
         Ok(())
     }
     #[test]
+    fn key_activity() {
+        use crate::update::App as _;
+        let (_d, app, _) = setup();
+        for key in [
+            "start",
+            "handsfree",
+            "stop",
+            "cancel",
+            "paste_last",
+            "read",
+            "read_pause",
+            "read_slower",
+            "read_faster",
+        ] {
+            *app.last_key.lock().unwrap() = Instant::now() - Duration::from_secs(3600);
+            assert!(app.accept_key(key, false));
+            assert!(app.idle_for() < Duration::from_secs(1));
+            assert!(!app.reserve_update(false));
+        }
+        assert!(!app.accept_key("start", true));
+        assert!(app.begin_update());
+        assert!(!app.accept_key("start", false));
+        assert!(app.start_toggle(None).is_none());
+        app.read(Instant::now(), || panic!(), || ());
+        assert!(!app.reader.active());
+    }
+    #[test]
     fn update_exclusion() {
         use crate::update::App as _;
         let (_d, a, _) = setup();
@@ -1106,6 +1194,10 @@ mod integration {
             assert!(a.busy() && !a.begin_update());
             count.store(0, SeqCst);
         }
+        *a.last_key.lock().unwrap() = Instant::now() - Duration::from_secs(3600);
+        a.window_open.store(true, SeqCst);
+        assert!(!a.reserve_update(false));
+        a.window_open.store(false, SeqCst);
         let guard = a.read_lock.lock().unwrap();
         assert!(a.busy() && !a.begin_update());
         drop(guard);
@@ -1118,6 +1210,57 @@ mod integration {
         assert!(!a.begin_update());
         a.cancel_update();
         assert!(!a.closing.load(SeqCst));
+    }
+    #[test]
+    fn queued_dictations_and_missing_screen() {
+        let (dir, app, _) = setup();
+        let (tx, rx) = mpsc::channel();
+        let (release, gate) = mpsc::channel();
+        app.finish_worker
+            .send(Box::new(move || gate.recv().unwrap()))
+            .unwrap();
+        for (text, target) in [("first", 12), ("second", 34)] {
+            let a = app.clone();
+            let tx = tx.clone();
+            app.finish_worker
+                .send(Box::new(move || {
+                    let (part, parts) = mpsc::channel();
+                    part.send(Ok(text.to_string())).unwrap();
+                    drop(part);
+                    let (send, terms) = mpsc::channel();
+                    drop(send);
+                    a.finish(
+                        parts,
+                        target,
+                        Some(terms),
+                        Instant::now(),
+                        1.,
+                        (
+                            |s: &str, t| {
+                                tx.send((s.to_owned(), t)).unwrap();
+                                true
+                            },
+                            |_, _| (),
+                        ),
+                    )
+                    .unwrap();
+                }))
+                .unwrap();
+        }
+        release.send(()).unwrap();
+        for (text, target) in [("First", 12), ("Second", 34)] {
+            assert_eq!(
+                rx.recv_timeout(Duration::from_secs(4)).unwrap(),
+                (text.into(), Some(target))
+            );
+        }
+        assert_eq!(
+            fs::read_to_string(dir.path().join("yappr.log"))
+                .unwrap()
+                .matches("screen spellings unavailable")
+                .count(),
+            2
+        );
     }
     #[test]
     fn queued_target() {
@@ -1156,15 +1299,30 @@ mod integration {
             assert_eq!(row["pasted"], current == 12);
             assert_eq!(row["text"], "Words");
             assert_eq!(row["method"], "rules");
-            let Command::Toast(msg, _, _) = rx.recv().unwrap() else {
+            let Command::Toast(msg, duration, _) = rx.recv().unwrap() else {
                 panic!()
             };
-            assert!(msg.contains(if current == 12 {
-                "Pasted 1 word"
+            let (expected, ms) = if current == 12 {
+                ("\u{2713} Pasted 1 word", 1600)
             } else {
-                "Alt+Shift+Z"
-            }));
+                (
+                    "Click where you want the text, then press Alt+Shift+Z",
+                    5000,
+                )
+            };
+            assert_eq!(msg, expected);
+            assert_eq!(duration, Duration::from_millis(ms));
         }
+    }
+    #[test]
+    fn watch_threshold() {
+        let (_d, app, _) = setup();
+        app.store
+            .update_settings(|s| s.learn_from_edits = true)
+            .unwrap();
+        let pasted = "one two three four five";
+        assert!(!app.observer(pasted.into())("one two"));
+        assert!(app.observer(pasted.into())("one two three"));
     }
     #[test]
     fn context_and_announcements() {
@@ -1197,7 +1355,8 @@ mod integration {
                     };
                     session.lock().unwrap().undo(id, &app.store).unwrap();
                 }
-                Command::Balloon(m, _) => {
+                Command::Balloon(m, body) => {
+                    assert_eq!(body, "To take it back, remove it in My words.");
                     assert!(!on);
                     assert_eq!(m, "Added Bryan to dictionary");
                     app.store.save_dictionary(vec![]).unwrap();
@@ -1276,7 +1435,9 @@ mod integration {
         let lock = app.read_lock.lock().unwrap();
         blocked();
         drop(lock);
-        app.read(Instant::now(), || None, || ());
+        let masked = std::cell::Cell::new(false);
+        app.read(Instant::now(), || None, || masked.set(true));
+        assert!(masked.get());
         assert!(
             matches!(rx.recv().unwrap(),Command::Toast(m,_,_) if m=="Highlight some text first")
         );

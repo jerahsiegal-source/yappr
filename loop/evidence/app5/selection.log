@@ -1,0 +1,13 @@
+2026-12-18 03:43:30,174 INFO yappr: Yappr started
+2026-12-18 03:43:31,089 INFO yappr: window opened (welcome)
+2026-12-18 03:43:34,019 INFO yappr: voice model loaded in 0.9s
+2026-12-18 03:43:35,303 INFO yappr: hotkey read (recording=False, pending=0)
+2026-12-18 03:43:35,874 INFO yappr: read: 756 chars selected, copy 0.028s
+2026-12-18 03:43:36,154 INFO yappr: hotkey read_pause (recording=False, pending=0)
+2026-12-18 03:43:36,729 INFO yappr: hotkey read_faster (recording=False, pending=0)
+2026-12-18 03:43:37,737 INFO yappr: hotkey read_pause (recording=False, pending=0)
+2026-12-18 03:43:38,338 INFO yappr: hotkey start (recording=False, pending=0)
+2026-12-18 03:43:38,339 INFO yappr: read stopped at 1.4x: 755 chars, 8 chunks, first audio 0.571s (first synth 0.360s), gaps 0 (0.00s), device underflows 0
+2026-12-18 03:43:38,339 INFO yappr: speech preload requested, screen read started=false
+2026-12-18 03:43:41,500 INFO yappr: hotkey stop (recording=True, pending=0)
+2026-12-18 03:43:41,663 INFO yappr: dictation 3.1s audio -> ready in 0.12s (stt 0.12s, rules)

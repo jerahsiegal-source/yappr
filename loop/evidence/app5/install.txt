@@ -1,0 +1,25 @@
+packaging/build.ps1
+    Finished `release` profile [optimized] target(s) in 52.26s
+    Finished `release` profile [optimized] target(s) in 0.20s
+Created <repo>\dist\yappr-windows-x64.zip
+
+tools/app3_install.ps1 install (ZIP then installed executable SHA-256)
+Yappr installed in <repo>\target\install (off)
+PASS shortcut and Run point at launcher, legacy shortcut gone, Python absent from PATH
+557C8975229300431E98144866EC0D955892B9004275CBF3D44EA2053270B416
+6A168DCD937F4D4BC8026076DE96441550A45CEA08D46B38FEBF31F50CB08313
+tools/app3_install.ps1 tray-install (ZIP then installed executable SHA-256)
+Yappr installed in <repo>\target\install (off)
+PASS shortcut and Run point at launcher, legacy shortcut gone, Python absent from PATH
+083A33542F96634EB9DBC600C93ACBA0BADC0758139AF6FAB54D6D955EBD08D8
+DC4E8282376285CB73D3BB5DBFBD9C529B7210FE2C0319A35D10FD924B7E3B50
+tools/app3_install.ps1 second-install (ZIP then installed executable SHA-256)
+Yappr installed in <repo>\target\install (off)
+PASS shortcut and Run point at launcher, legacy shortcut gone, Python absent from PATH
+B8B83AC26C4694B3A3E223498F82743E8AE4CEE4C2DF62DA3187EF04F4143EF2
+87A94FBBFACCEE746FF4719DEDCA9367F2F194431228AA7BEFF2E508143454C2
+tools/app3_install.ps1 reinstall (ZIP then installed executable SHA-256)
+Yappr installed in <repo>\target\install (off)
+PASS shortcut and Run point at launcher, legacy shortcut gone, Python absent from PATH
+847E92529CFFD252A5969F0CB1C388D8F60F813A18F8D9A107BDBC6CA4044AFE
+2CD1D61AEF17F7D52876389B6511FC995A36403190BEEDD70395575DC94DAB52

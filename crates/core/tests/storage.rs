@@ -228,3 +228,38 @@ fn legacy_provider() {
         ("openai", "gpt-4.1-nano")
     )
 }
+
+#[test]
+fn legacy_unfinished_grace() {
+    let t = tempdir().unwrap();
+    let p = t.path();
+    let d = new_meeting_dir(p, "legacy", None).unwrap();
+    let now = Utc::now();
+    fs::rename(d.join(MEETING_MARKER), d.join(".murmur-meeting")).unwrap();
+    fs::write(d.join(".murmur-meeting"), now.to_rfc3339()).unwrap();
+    fs::write(d.join("state.json"), r#"{"finished":false}"#).unwrap();
+    let cutoff = now + Duration::days(90 + 30);
+    assert_eq!(
+        purge(p, p, 90, Some(cutoff - Duration::seconds(1))).unwrap()["meetings"],
+        0
+    );
+    assert_eq!(unfinished_meetings(p), std::slice::from_ref(&d));
+    assert_eq!(purge(p, p, 90, Some(cutoff)).unwrap()["meetings"], 1);
+    assert!(!d.exists());
+}
+
+#[test]
+fn legacy_broken_settings() {
+    let t = tempdir().unwrap();
+    let p = t.path();
+    let notes = p.join("Meetings");
+    fs::create_dir(&notes).unwrap();
+    let settings = p.join("settings.json");
+    fs::write(&settings, b"{broken").unwrap();
+    let vault = Vault(format!(
+        "YapprFixture-{}",
+        p.file_name().unwrap().to_string_lossy()
+    ));
+    migrate_from_murmur(p, &p.join("old"), &notes, &vault, &vault).unwrap();
+    assert_eq!(fs::read(&settings).unwrap(), b"{broken");
+}

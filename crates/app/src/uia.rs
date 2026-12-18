@@ -33,6 +33,9 @@ fn public(password: Option<bool>, kind: i32) -> bool {
     password == Some(false)
         && !matches!(kind, 50018 | 50019 | 50021 | 50010 | 50011 | 50009 | 50037)
 }
+fn retry_document(chromium: bool, docs: i32) -> Option<Duration> {
+    (chromium && docs == 0).then_some(Duration::from_millis(300))
+}
 fn use_frame(chromium: bool, docs: i32) -> bool {
     !chromium && docs == 0
 }
@@ -100,8 +103,8 @@ impl Automation {
             let find = || root.FindAllBuildCache(TreeScope_Descendants, &doc, &cache);
             let mut docs = find()?;
             let browser = paste::class(hwnd).starts_with("Chrome_WidgetWin");
-            if docs.Length()? == 0 && browser {
-                thread::sleep(Duration::from_millis(300));
+            if let Some(wait) = retry_document(browser, docs.Length()?) {
+                thread::sleep(wait);
                 docs = find()?;
             }
             let n = docs.Length()?;
@@ -240,6 +243,9 @@ mod tests {
     }
     #[test]
     fn document_scope() {
+        assert_eq!(retry_document(true, 0), Some(Duration::from_millis(300)));
+        assert_eq!(retry_document(true, 1), None);
+        assert_eq!(retry_document(false, 0), None);
         assert!(!use_frame(true, 0));
         assert!(!use_frame(false, 1));
         assert!(!use_frame(true, 1));
@@ -291,6 +297,22 @@ impl Settling {
 }
 #[test]
 fn settling_and_focus_loss() {
+    for ms in [2999, 3000] {
+        let start = Instant::now();
+        let mut s = Settling::new("Brian".into(), start);
+        assert!(s.poll(Some("Bryan".into()), start, &mut |_| panic!()));
+        let mut seen = vec![];
+        assert!(!s.poll(None, start + Duration::from_millis(ms), &mut |v| {
+            seen.push(v.to_owned());
+            true
+        }));
+        assert_eq!(seen.len(), usize::from(ms == 3000));
+        assert!(!s.poll(
+            Some("other".into()),
+            start + Duration::from_secs(5),
+            &mut |_| panic!()
+        ));
+    }
     for left in [true, false] {
         let start = Instant::now();
         let mut s = Settling::new("Brian".into(), start);

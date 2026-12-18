@@ -290,3 +290,40 @@ fn connection_test_and_timeout() {
     assert!(now.elapsed() < Duration::from_secs(5));
     assert_eq!(usage_summary(&t.path().join("usage.jsonl"), 30)["calls"], 1)
 }
+
+#[test]
+fn monthly_usage() {
+    let t = tempdir().unwrap();
+    let p = t.path().join("sample");
+    assert_eq!(
+        usage_summary(&p, 30),
+        json!({"calls":0,"tokens_in":0,"tokens_out":0,"usd":0.0,"days_with_use":0,"span_days":1.0,"projected_month_usd":0.0})
+    );
+    let now = Utc::now();
+    for days in [30, 10, 2, 2] {
+        append_record(
+            &p,
+            json!({"ts":now-chrono::TimeDelta::days(days),"in":23,"out":11,"usd":0.123456}),
+        )
+        .unwrap();
+    }
+    assert_eq!(
+        usage_summary(&p, 30),
+        json!({"calls":3,"tokens_in":69,"tokens_out":33,"usd":0.3704,"days_with_use":2,"span_days":10.0,"projected_month_usd":1.11})
+    );
+}
+
+#[test]
+fn refuse_remote_http() {
+    let t = tempdir().unwrap();
+    let store = Store::with_vault(t.path(), Vault("YapprFixture-invalid-url".into())).unwrap();
+    let s = Settings {
+        llm_provider: "openai".into(),
+        llm_base_url: "http://example.com".into(),
+        ..Default::default()
+    };
+    assert_eq!(
+        test_connection(&store, &s, ""),
+        json!({"ok":false,"message":"Base URL must start with https:// (plain http is allowed only for localhost)"})
+    );
+}

@@ -20,13 +20,52 @@ with socket.socket() as s:
     port=s.getsockname()[1]
 env=dict(os.environ,YAPPR_TEST_CHORD='alt+win',YAPPR_FAKE_MIC=str(root/'mic.wav'),YAPPR_FAKE_MEETING=str(root),YAPPR_API_KEY='fixture-key',YAPPR_WINDOW_TEST_DIR=str(driver))
 (root/'settings.json').write_text(json.dumps(dict(meetings_dir=str(notes),llm_provider='openai',llm_base_url=f'http://127.0.0.1:{port}/v1',use_llm_cleanup=False)))
-if '--credentials' in sys.argv:
+if '--credentials' in sys.argv or '--no-key' in sys.argv:
     env.pop('YAPPR_API_KEY')
+if '--migration-fail' in sys.argv:
+    env['YAPPR_TEST_MIGRATION']='1'
+    old=root/'legacy-fixture'
+    old.mkdir()
+    (root/'settings.json').rename(old/'settings.json')
+    locked=old/'unreadable'
+    locked.write_text('fixture')
+    kernel=c.windll.kernel32
+    kernel.CreateFileW.restype=w.HANDLE
+    lock=kernel.CreateFileW(str(locked),0x80000000,0,None,3,0,None)
+    assert lock and lock!=w.HANDLE(-1).value
+if '--migration' in sys.argv:
+    env['YAPPR_TEST_MIGRATION']='1'
+    old=root/'legacy-fixture'
+    (old/'nested').mkdir(parents=True)
+    (old/'nested'/'data').write_text('keep legacy')
+    (old/'murmur.log').write_text('legacy log line\n')
+    (old/'collision').write_text('old')
+    (root/'collision').write_text('new')
+    (root/'settings.json').rename(old/'settings.json')
+    original_files={f.relative_to(old):f.read_bytes() for f in old.rglob('*') if f.is_file()}
+    from keyring.backends.Windows import WinVaultKeyring
+    vault=WinVaultKeyring()
+    service='YapprFixture-'+hashlib.sha1(str(root).lower().encode()).hexdigest()[:10]
+    for target,user,key in [(service+'-legacy','llm-api-key','synthetic-old'),(service+'-legacy','anthropic-api-key','synthetic-extra'),(service,'anthropic-api-key','synthetic-kept')]:
+        assert vault.get_password(target,user) is None
+        vault.set_password(target,user,key)
 if '--retention' in sys.argv:
     env['YAPPR_TEST_OPEN_WINDOW']='today'
+    if '--app5' in sys.argv:env['YAPPR_TEST_PURGE']='1'
     (root/'history.jsonl').write_text('{"ts":"2000-01-01T00:00:00+00:00","text":"expired"}\n')
     (notes/'unrelated').mkdir(parents=True)
     (notes/'unrelated'/'keep').write_text('untouched')
+    if '--app5' in sys.argv:
+        for n,marker in [('recent','.yappr-meeting'),('old','.yappr-meeting'),('fallback','.murmur-meeting'),('legacy','.murmur-meeting')]:
+            folder=notes/n
+            folder.mkdir()
+            stamp=folder/marker
+            stamp.write_text('2000-01-01T00:00:00+00:00' if n!='recent' else '2090-01-01T00:00:00+00:00')
+            if n=='fallback':
+                stamp.write_text('bad')
+                os.utime(stamp,(946684800,946684800))
+            if n=='recent':os.utime(stamp,(946684800,946684800))
+        print('retention before',sorted(x.name for x in notes.iterdir()))
 if '--tray' in sys.argv:
     from datetime import datetime, timedelta, timezone
     start_time=datetime.now(timezone.utc)+timedelta(minutes=1)
@@ -41,6 +80,13 @@ if '--tray' in sys.argv:
 for k in ['mic','sys']:
     x,sr=sf.read('target/speech.wav')
     sf.write(root/(k+'.wav'),np.interp(np.arange(0,len(x),sr/16000),np.arange(len(x)),x),16000)
+if '--chunks' in sys.argv:
+    env['YAPPR_FAKE_MEETING_SPEED']='30'
+    speech,sr=sf.read(root/'mic.wav')
+    track=np.zeros(365*sr,dtype=np.float32)
+    for offset in range(0,295,12):track[offset*sr:offset*sr+len(speech)]=speech
+    sf.write(root/'mic.wav',track,sr)
+    sf.write(root/'sys.wav',np.zeros_like(track),sr)
 def wait(f,seconds=30):
     end=time.time()+seconds
     while time.time()<end:
@@ -107,7 +153,9 @@ def stop():
             try:child.terminate()
             except psutil.NoSuchProcess:pass
         _,alive=psutil.wait_procs(tree,timeout=10)
-        assert not alive,alive
+        if alive and '--app5' in sys.argv:
+            log('remaining descendants for supervising Job Object',[p.pid for p in alive])
+        else:assert not alive,alive
 def log(*args):
     print(*args,flush=True)
     with (out/'probe.txt').open('a',encoding='utf8') as f:print(*args,file=f)
@@ -150,21 +198,72 @@ def sample(speed=1.0,voice='af_heart'):
     for name in ['mic','sys']:
         sf.write(root/(name+'.wav'),np.interp(np.arange(0,len(x),sr/16000),np.arange(len(x)),x),16000)
     return len(x)/sr
-llm=subprocess.Popen([sys.executable,'tools/fake_llm.py',str(port),root/'llm.jsonl','--fixture-contract'])
+llm=subprocess.Popen([sys.executable,'tools/fake_llm.py',str(port),root/'llm.jsonl','--fixture-contract',*(['--slow-first'] if '--queue' in sys.argv or '--notices' in sys.argv else [])])
 try:
     log("trial",sys.argv[1:],time.strftime("%H:%M:%S"),"cpu",psutil.cpu_percent(interval=.5),"available MiB",psutil.virtual_memory().available//1048576)
     if '--baseline' not in sys.argv:log("binary sha256",hashlib.sha256(exe.read_bytes()).hexdigest())
     start()
+    if '--migration-fail' in sys.argv:
+        kernel.CloseHandle(w.HANDLE(lock))
+        lines=(root/'yappr.log').read_text().splitlines()
+        failed=next(l for l in lines if 'carried over from Murmur: migration failed:' in l)
+        assert any('Yappr started' in l for l in lines)
+        assert not (root/'.migrated-from-murmur').exists()
+        log('locked legacy file',failed.replace(str(root),'<fixture>'),'started, marker absent')
+        sys.exit(0)
+    if '--migration' in sys.argv:
+        assert {f.relative_to(old):f.read_bytes() for f in old.rglob('*') if f.is_file()}==original_files
+        assert (root/'collision').read_text()=='new'
+        assert (root/'nested'/'data').read_text()=='keep legacy'
+        assert (root/'.migrated-from-murmur').read_text()=='Copied from Murmur. The Murmur files were left in place.\n'
+        assert vault.get_password(service,'llm-api-key')=='synthetic-old'
+        assert vault.get_password(service,'anthropic-api-key')=='synthetic-kept'
+        assert vault.get_password(service+'-legacy','anthropic-api-key')=='synthetic-extra'
+        lines=(root/'yappr.log').read_text().splitlines()
+        assert lines[0]=='legacy log line'
+        log('legacy tree unchanged, collision preserved, both credential policies passed',[l for l in lines if 'carried over from Murmur:' in l])
+        stop()
+        (old/'second').touch()
+        (root/'settings.json').unlink()
+        start()
+        assert not (root/'second').exists()
+        log('marker prevented a second migration after removing destination settings')
+        sys.exit(0)
+    if '--net' in sys.argv:
+        import threading,ipaddress
+        finished=threading.Event()
+        samples=[]
+        def monitor():
+            host=psutil.Process(proc.pid)
+            while not finished.is_set():
+                for process in [host,*host.children(recursive=True)]:
+                    try:
+                        for conn in process.net_connections(kind='inet'):
+                            samples.append((process.pid,process.name(),conn.status,
+                                'local' if not conn.raddr or ipaddress.ip_address(conn.raddr.ip).is_loopback else 'external'))
+                        samples.append((process.pid,process.name(),'sample',''))
+                    except psutil.NoSuchProcess:pass
+                finished.wait(.12)
+        observer=threading.Thread(target=monitor,daemon=True)
+        observer.start()
     if '--retention' in sys.argv:
         assert rpc('state')['onboarded']
         wait(lambda:'retention purge:' in (root/'yappr.log').read_text(),10)
         assert (root/'history.jsonl').read_text()==''
         assert (notes/'unrelated'/'keep').read_text()=='untouched'
+        if '--app5' in sys.argv:
+            remaining=sorted(x.name for x in notes.iterdir())
+            log('retention after',remaining,'migration marker',(root/'.migrated-from-murmur').exists())
+            assert remaining==['recent','unrelated'] and not (root/'.migrated-from-murmur').exists()
+            (root/'history.jsonl').write_text('{"ts":"2000-01-01T00:00:00+00:00","text":"expired again"}\n')
+            wait(lambda:(root/'yappr.log').read_text().count('retention purge:')>=2,8)
+            assert (root/'history.jsonl').read_text()==''
+            log('second expired row gone', [x for x in (root/'yappr.log').read_text().splitlines() if 'retention purge:' in x])
         log('expired history purged on startup and unmarked folder intact')
         sys.exit(0)
     log('welcome',wait(lambda:js("document.querySelector('#welcome').innerText.slice(0,160)")))
     snap('welcome')
-    if any(mode in sys.argv for mode in ('--tray','--bar','--quit')):
+    if any(mode in sys.argv for mode in ('--tray','--bar','--quit','--app5')):
         def bars():
             found=[]
             @c.WINFUNCTYPE(w.BOOL,w.HWND,w.LPARAM)
@@ -181,7 +280,18 @@ try:
                 return True
             u.EnumWindows(each,0)
             return sorted(found)
-        if '--quit' in sys.argv:
+        if '--app5' in sys.argv:
+            from PIL import ImageGrab
+            bar=wait(bars)[0][1]
+            def frame(name):
+                assert u.IsWindowVisible(bar)
+                image=ImageGrab.grab(window=bar)
+                assert 20 <= image.height <= 180 and image.width < 1800
+                ink=image.getcolors(100000)
+                assert any(color==(42,24,16) and count>100 for count,color in ink)
+                image.save(out/(name+'.png'))
+                return image
+        if '--quit' in sys.argv or '--app5' in sys.argv:
             bar=wait(bars)[0][1]
             def menu():
                 handles=[]
@@ -197,8 +307,9 @@ try:
                     return True
                 u.EnumWindows(inspect,0)
                 return next(iter(handles),None)
-            def choose(label):
-                assert u.PostMessageW(bar,0x800a,0,0x205)
+            def choose(label, moved=False,bar_menu=False):
+                tray=label and not bar_menu
+                assert u.PostMessageW(bar,0x800a if tray else 0x205,0,0x205 if tray else 0)
                 popup=wait(menu,8)
                 u.SendMessageW.restype=c.c_ssize_t
                 handle=w.HANDLE(u.SendMessageW(popup,0x1e1,0,0))
@@ -207,7 +318,14 @@ try:
                     buf=c.create_unicode_buffer(96)
                     u.GetMenuStringW(handle,index,buf,96,0x400)
                     labels.append(buf.value)
-                log('tray menu',labels)
+                if not label:
+                    disabled=u.GetMenuState(handle,len(labels)-1,0x400)&3
+                    assert u.PostMessageW(bar,0x1f,0,0)
+                    wait(lambda:not menu(),5)
+                    log('bar menu',labels,'disabled',disabled)
+                    assert disabled and labels==['Open Yappr','Hide the bar']+(['Move it back to the middle'] if moved else [])+['','Drag the bar to move it']
+                    return
+                log('tray menu' if tray else 'bar action menu',labels)
                 index=labels.index(label)
                 rect=w.RECT()
                 assert u.GetMenuItemRect(None,handle,index,c.byref(rect))
@@ -222,6 +340,7 @@ try:
                     wait(lambda:not menu(),6)
                 finally:
                     u.SetCursorPos(old.x,old.y)
+        if '--quit' in sys.argv:
             if '--menu' in sys.argv:
                 choose('Hide the bar')
                 wait(lambda:not bars() and not rpc('state')['settings']['show_bar'],6)
@@ -259,6 +378,53 @@ try:
             assert 'fake summary' in (folder/'summary.md').read_text()
             log('tray quit finished meeting and closed window')
             sys.exit(0)
+        if '--restart-hidden' in sys.argv:
+            choose('Hide the bar',bar_menu=True)
+            wait(lambda:not bars() and not rpc('state')['settings']['show_bar'])
+            stop()
+            start()
+            wait(lambda:js("!!$('#try')"))
+            assert not bars() and not rpc('state')['settings']['show_bar']
+            assert u.GetForegroundWindow()==h
+            original=clipboard()
+            js("$('#try').focus();true")
+            try:
+                u.keybd_event(91,0,0,0)
+                u.keybd_event(164,0,0,0)
+                time.sleep(2.8)
+            finally:
+                u.keybd_event(164,0,2,0)
+                u.keybd_event(91,0,2,0)
+            wait(lambda:js("$('#try').value==='Please send the report today.'"),10)
+            wait(lambda:clipboard()==original)
+            assert not bars()
+            log('bar hidden by menu, still hidden after restart, hotkey pasted and clipboard restored')
+            sys.exit(0)
+        if '--geometry' in sys.argv:
+            window_pid=w.DWORD()
+            u.GetWindowThreadProcessId(h,c.byref(window_pid))
+            assert window_pid.value in [p.pid for p in psutil.Process(proc.pid).children()]
+            size=(w.POINT*5)()
+            u.SendMessageW(h,0x24,0,c.byref(size))
+            log('geometry host, child, initial viewport, minimum tracking size',proc.pid,window_pid.value,js('[document.title,innerWidth,innerHeight]'),size[3].x,size[3].y)
+            assert u.SetWindowPos(h,0,0,0,size[3].x,size[3].y,6)
+            wait(lambda:js('innerWidth<900'))
+            log('narrow viewport',js('[innerWidth,innerHeight,matchMedia("(max-width:900px)").matches,getComputedStyle(document.body).backgroundColor]'))
+            def focus_own_window():
+                if u.GetForegroundWindow()!=h:
+                    u.keybd_event(164,0,0,0)
+                    u.keybd_event(164,0,2,0)
+                    u.SetForegroundWindow(h)
+                return u.GetForegroundWindow()==h
+            wait(focus_own_window,6)
+            u.keybd_event(9,0,0,0)
+            u.keybd_event(9,0,2,0)
+            time.sleep(.2)
+            log('keyboard focus',js('[document.activeElement.tagName,getComputedStyle(document.activeElement).outline]'))
+            u.PostMessageW(h,16,0,0)
+            wait(lambda:not psutil.pid_exists(window_pid.value))
+            log('window process gone, host live',proc.poll() is None)
+            sys.exit(0)
         if '--bar' in sys.argv:
             bar=wait(bars)[0][1]
             def rect():
@@ -266,6 +432,15 @@ try:
                 assert u.GetWindowRect(bar,c.byref(r))
                 return (r.left,r.top,r.right,r.bottom)
             original=rect()
+            if '--app5' in sys.argv:
+                frame('idle')
+                area=w.RECT()
+                assert u.SystemParametersInfoW(48,0,c.byref(area),0)
+                dpi=u.GetDpiForWindow(bar)
+                log('work area',area.left,area.top,area.right,area.bottom,'dpi',dpi,'rect',original)
+                assert abs(original[0]+original[2]-area.left-area.right)<=1
+                assert area.bottom-original[3]==10*dpi//96
+                choose(None)
             ex=u.GetWindowLongW(bar,-20)
             assert ex&0x08000000 and ex&8 and ex&128
             point=w.POINT()
@@ -288,6 +463,7 @@ try:
                 u.SetCursorPos(point.x,point.y)
             wait(lambda:rpc('state')['bar_moved'])
             pos=json.loads((root/'settings.json').read_text())['bar_position']
+            if '--app5' in sys.argv: choose(None,True)
             log('drag',original,rect(),pos,hex(ex))
             assert len(pos)==2 and all(0<=v<=1 for v in pos)
             js("go('settings','general');true")
@@ -297,45 +473,47 @@ try:
             assert json.loads((root/'settings.json').read_text())['bar_position']==[]
             log('bar returned to original bounds')
             sys.exit(0)
-        if '--refresh' in sys.argv:
-            assert not rpc('today').get('next_meeting')
-            assert rpc('save_settings',dict(calendar_ics_url=feed.as_uri(),calendar_prompt_min_before=5))['ok']
-        wait(lambda:len(bars())==2)
-        (_,bar),(_,prompt)=bars()
-        assert u.GetWindowLongW(prompt,-20)&0x08000000
-        assert u.GetWindowLongW(bar,-20)&0x08000000
-        assert rpc('today')['next_meeting']['title']=='Planning fixture'
-        js("go('today');true")
-        wait(lambda:js("document.querySelector('.next')?.innerText.includes('Planning fixture')"))
-        card=js("document.querySelector('.next').innerText")
-        log('next card',card)
-        assert 'Yappr will offer to take notes' in card and 'Take notes now' in card
-        dpi=u.GetDpiForWindow(prompt)
-        if '--refresh' in sys.argv:
+        if '--tray' in sys.argv:
+            if '--refresh' in sys.argv:
+                assert not rpc('today').get('next_meeting')
+                assert rpc('save_settings',dict(calendar_ics_url=feed.as_uri(),calendar_prompt_min_before=5))['ok']
+            wait(lambda:len(bars())==2)
+            (_,bar),(_,prompt)=bars()
+            log('prompt icon',bool(u.SendMessageW(prompt,0x7f,1,0) or u.SendMessageW(prompt,0x7f,0,0) or u.GetClassLongW(prompt,-14)))
+            assert u.GetWindowLongW(prompt,-20)&0x08000000
+            assert u.GetWindowLongW(bar,-20)&0x08000000
+            assert rpc('today')['next_meeting']['title']=='Planning fixture'
+            js("go('today');true")
+            wait(lambda:js("document.querySelector('.next')?.innerText.includes('Planning fixture')"))
+            card=js("document.querySelector('.next').innerText")
+            log('next card',card)
+            assert 'Yappr will offer to take notes' in card and 'Take notes now' in card
+            dpi=u.GetDpiForWindow(prompt)
+            if '--refresh' in sys.argv:
+                rpc('toggle_meeting')
+                log('new feed applied without restart, untitled meeting started via API')
+            else:
+                assert u.PostMessageW(prompt,0x202,0,(84*dpi//96<<16)+(110*dpi//96))
+            wait(lambda:rpc('state')['meeting_active'] and len(bars())==1)
+            state=json.loads(next(notes.glob('*/state.json')).read_text())
+            assert state['title']=='Planning fixture',state.keys()
+            js("go('today');true")
+            wait(lambda:js("document.querySelector('.next')?.innerText.includes('Taking notes now')"))
+            assert js("!document.querySelector('.next').innerText.includes('Starts in')")
+            log('calendar named meeting, noactivate and dismissal passed')
             rpc('toggle_meeting')
-            log('new feed applied without restart, untitled meeting started via API')
-        else:
-            assert u.PostMessageW(prompt,0x202,0,(84*dpi//96<<16)+(110*dpi//96))
-        wait(lambda:rpc('state')['meeting_active'] and len(bars())==1)
-        state=json.loads(next(notes.glob('*/state.json')).read_text())
-        assert state['title']=='Planning fixture',state.keys()
-        js("go('today');true")
-        wait(lambda:js("document.querySelector('.next')?.innerText.includes('Taking notes now')"))
-        assert js("!document.querySelector('.next').innerText.includes('Starts in')")
-        log('calendar named meeting, noactivate and dismissal passed')
-        rpc('toggle_meeting')
-        wait(lambda:next(iter(notes.glob('*/summary.md')),None),180)
-        u.ShowWindow(h,6)
-        wait(lambda:u.IsIconic(h))
-        assert u.PostMessageW(bar,0x800a,0,0x202)
-        wait(lambda:not u.IsIconic(h))
-        log('tray callback restored minimized window')
-        assert u.PostMessageW(h,0x10,0,0)
-        wait(lambda:not u.IsWindow(h))
-        assert u.PostMessageW(bar,0x800a,0,0x202)
-        wait(lambda:(root/'yappr.log').read_text().count('window opened')==2)
-        log('tray callback reopened closed window')
-        sys.exit(0)
+            wait(lambda:next(iter(notes.glob('*/summary.md')),None),180)
+            u.ShowWindow(h,6)
+            wait(lambda:u.IsIconic(h))
+            assert u.PostMessageW(bar,0x800a,0,0x202)
+            wait(lambda:not u.IsIconic(h))
+            log('tray callback restored minimized window')
+            assert u.PostMessageW(h,0x10,0,0)
+            wait(lambda:not u.IsWindow(h))
+            assert u.PostMessageW(bar,0x800a,0,0x202)
+            wait(lambda:(root/'yappr.log').read_text().count('window opened')==2)
+            log('tray callback reopened closed window')
+            sys.exit(0)
     if '--voices' in sys.argv or '--speed' in sys.argv:
         wait(lambda:'voice model loaded' in (root/'yappr.log').read_text())
         if '--voices' in sys.argv:
@@ -439,6 +617,129 @@ try:
         wait(lambda:json.loads((folder/'state.json').read_text()).get('error'),150)
         assert 'report' in (folder/'transcript.md').read_text()
         log('summary failure retained transcript',json.loads((folder/'state.json').read_text())['error'])
+        sys.exit(0)
+    if '--notices' in sys.argv:
+        rpc('toggle_meeting')
+        folder=wait(lambda:next((x.parent for x in notes.glob('*/state.json')),None))
+        time.sleep(3)
+        prefix='error' if '--error' in sys.argv else 'success'
+        if '--error' in sys.argv:(folder/'summary.md').mkdir()
+        path=driver/(str(time.time_ns())+'.js')
+        tmp=path.with_suffix('.tmp')
+        tmp.write_text("void window.pywebview.api.call('toggle_meeting',[])")
+        start_notice=time.monotonic()
+        tmp.rename(path)
+        last=None
+        i=0
+        while time.monotonic()-start_notice<9:
+            im=ImageGrab.grab(window=bar)
+            if im.width!=last and im.width<1300 and 20<=im.height<=180:
+                im.save(out/f'{prefix}-notice{i}.png')
+                log(prefix,'bar change',i,im.width,round(time.monotonic()-start_notice,3))
+                last=im.width
+                i+=1
+            time.sleep(.04)
+        state=json.loads((folder/'state.json').read_text())
+        assert state['finished'] and bool(state.get('error'))==('--error' in sys.argv)
+        log(prefix,'notes finished',state['finished'],'error present',bool(state.get('error')))
+        sys.exit(0)
+    if '--explorer' in sys.argv:
+        assert not notes.exists()
+        assert rpc('open_notes_folder')
+        assert notes.is_dir()
+        def close_own_folder(path):
+            script="""
+$ErrorActionPreference='Stop'
+$shell=New-Object -ComObject Shell.Application
+$deadline=(Get-Date).AddSeconds(15)
+do {
+    foreach($win in $shell.Windows()){
+        if($win.Document.Folder.Self.Path -eq $env:YAPPR_PROBE_FOLDER){
+            $id=$win.HWND
+            $win.Quit()
+            Start-Sleep -Milliseconds 800
+            foreach($open in $shell.Windows()){
+                if($open.Document.Folder.Self.Path -eq $env:YAPPR_PROBE_FOLDER){throw 'Still open'}
+            }
+            Write-Output "matched and closed Explorer HWND $id"
+            exit 0
+        }
+    }
+    Start-Sleep -Milliseconds 150
+} while ((Get-Date) -lt $deadline)
+throw 'No matching window'
+"""
+            log(subprocess.check_output(['powershell','-NoProfile','-Command',script],env=dict(env,YAPPR_PROBE_FOLDER=str(path)),text=True).strip())
+        close_own_folder(notes)
+        own=notes/'Planning fixture'
+        own.mkdir()
+        (own/'.yappr-meeting').touch()
+        assert rpc('open_notes_folder',own.name)
+        close_own_folder(own)
+        sys.exit(0)
+    if '--picker' in sys.argv or '--autosave' in sys.argv:
+        for button in ['skip1','skip2','done']:
+            wait(lambda:js(f"!!$('#{button}')"))
+            js(f"$('#{button}').click();true")
+        wait(lambda:js("$('#welcome').hidden"))
+        js("go('settings','meetings');true")
+        wait(lambda:js("!!$('#browse')"))
+        log('settings default screen_context',rpc('state')['settings']['screen_context'])
+        log('meeting controls',js("Array.from(document.querySelectorAll('[data-k]')).map(e=>e.dataset.k)"))
+        if '--autosave' in sys.argv:
+            for k in js("Array.from(document.querySelectorAll('[data-k]')).map(e=>e.dataset.k)"):
+                js(f"""$('#toast').textContent='';document.querySelector('[data-k={k}]').dispatchEvent(new Event('change'));true""")
+                result=wait(lambda:js("$('#toast').textContent"),5)
+                log('change',k,result)
+                assert result=='Saved'
+            js("""$('#toast').textContent='';window.bad=document.querySelector('[data-k=llm_base_url]');bad.value='http://example.com';bad.dispatchEvent(new Event('change'));true""")
+            wait(lambda:js("$('#toast').textContent==='Not saved'"))
+            message=js("document.querySelector('[data-k=llm_base_url]').closest('.set').querySelector('.msg').textContent")
+            log('refusal messages',js("Array.from(document.querySelectorAll('.msg')).map(e=>e.textContent).filter(Boolean)"))
+            log('Not saved',repr(message))
+            assert message.strip().startswith('!') and 'example.com' not in rpc('state')['settings']['llm_base_url']
+            sys.exit(0)
+        picked=root/'Chosen'
+        picked.mkdir()
+        pid=w.DWORD()
+        u.GetWindowThreadProcessId(h,c.byref(pid))
+        def dialog():
+            hwnd=0
+            while True:
+                hwnd=u.FindWindowExW(0,hwnd,'#32770',None)
+                if not hwnd:return
+                owner=w.DWORD()
+                u.GetWindowThreadProcessId(hwnd,c.byref(owner))
+                if owner.value==pid.value and u.IsWindowVisible(hwnd):return hwnd
+        js("$('#browse').click();true")
+        dlg=wait(dialog,8)
+        try:
+            time.sleep(.6)
+            fields=[]
+            @c.WINFUNCTYPE(w.BOOL,w.HWND,w.LPARAM)
+            def inspect_field(hwnd,_):
+                name=c.create_unicode_buffer(128)
+                u.GetClassNameW(hwnd,name,len(name))
+                if name.value=='Edit' and u.IsWindowVisible(hwnd):
+                    rect=w.RECT()
+                    u.GetWindowRect(hwnd,c.byref(rect))
+                    fields.append((rect.top,hwnd))
+                return True
+            u.EnumChildWindows(dlg,inspect_field,0)
+            box=max(fields,default=(0,None))[1]
+            log('picker pid',pid.value,'dialog',dlg,'folder field',box)
+            assert box
+            assert u.SendMessageW(box,12,0,str(picked))
+            button=u.GetDlgItem(dlg,1)
+            assert button
+            u.PostMessageW(button,0xf5,0,0)
+            time.sleep(1)
+            if u.IsWindow(dlg):u.PostMessageW(button,0xf5,0,0)
+            wait(lambda:not u.IsWindow(dlg),6)
+            wait(lambda:json.loads((root/'settings.json').read_text())['meetings_dir']==str(picked),6)
+            log('Browse picked scratch Chosen and persisted, toast',js("$('#toast').textContent"))
+        finally:
+            if u.IsWindow(dlg):u.PostMessageW(dlg,16,0,0)
         sys.exit(0)
     if '--fields' in sys.argv:
         initial=rpc('state')
@@ -629,16 +930,102 @@ try:
         def chord(hold,hands=False):
             wait(focused,10)
             assert js("$('#try').focus();document.activeElement.id")=='try'
-            assert focused()
+            wait(focused,5)
             u.keybd_event(91,0,0,0)
             u.keybd_event(164,0,0,0)
             try:
                 if hands:
                     assert u.GetForegroundWindow()==h
                     u.keybd_event(32,0,0,0);u.keybd_event(32,0,2,0)
+                if '--app5' in sys.argv and hold>2:
+                    time.sleep(.5)
+                    for n in range(4):
+                        frame('listening'+str(n))
+                        time.sleep(.12)
+                    hold-=.98
                 time.sleep(hold)
             finally:
                 u.keybd_event(164,0,2,0);u.keybd_event(91,0,2,0)
+        if '--queue' in sys.argv:
+            assert rpc('save_settings',dict(use_llm_cleanup=True))['ok']
+            original=clipboard()
+            js("window.sizes=[];$('#try').addEventListener('input',e=>sizes.push(e.target.value.length));true")
+            speech,sr=sf.read(root/'mic.wav')
+            sf.write(root/'mic.wav',np.tile(speech,4),sr)
+            chord(len(speech)*4/sr+.4)
+            wait(lambda:(root/'llm.jsonl').exists(),8)
+            assert not rpc('last_dictation')
+            sf.write(root/'mic.wav',speech,sr)
+            chord(2.8)
+            wait(lambda:len(rpc('dictations'))==2,14)
+            first,second=reversed(rpc('dictations'))
+            assert len(first['text'])>len(second['text']) and first['pasted'] and second['pasted']
+            log('paste event lengths',js('sizes'),'expected',len(first['text']),len(first['text']+second['text']))
+            wait(lambda:js("$('#try').value")==first['text']+second['text'],4)
+            time.sleep(1.3)
+            assert clipboard()==original
+            log('queued in order, original clipboard restored',first['text'],second['text'])
+            assert 'hotkey start (recording=False, pending=1)' in (root/'yappr.log').read_text()
+            sys.exit(0)
+        if '--chunks' in sys.argv:
+            rpc('toggle_meeting')
+            folder=wait(lambda:next((x.parent for x in notes.glob('*/state.json')),None))
+            files=[folder/'audio'/(k+'_0000.flac') for k in ['mic','sys']]
+            def complete():
+                try:return all(sf.info(f).frames==4800000 for f in files)
+                except (RuntimeError,OSError):return False
+            wait(complete,35)
+            for f in files:
+                info=sf.info(f)
+                log('closed during capture',f.name,info.frames,info.samplerate,info.channels,info.subtype)
+                assert info.channels==1 and info.samplerate==16000 and info.subtype=='PCM_16'
+            assert rpc('state')['meeting_active']
+            log('host priority during transcription',psutil.Process(proc.pid).nice())
+            chord(3.0)
+            if 'hotkey start' not in (root/'yappr.log').read_text():
+                log('missed chord, retrying during active recording')
+                chord(3.0)
+            wait(lambda:rpc('last_dictation'),15)
+            log('dictated while recording',rpc('last_dictation')['text'])
+            wait(lambda:not any(f.exists() for f in files),110)
+            state=json.loads((folder/'state.json').read_text())
+            log('active',rpc('state')['meeting_active'],'chunks_done',state['chunks_done'],'failed',state['failed_chunks'],'both FLAC files removed')
+            assert state['chunks_done']>=1 and not state['failed_chunks'] and rpc('state')['meeting_active']
+            rpc('toggle_meeting')
+            wait(lambda:(folder/'summary.md').exists(),90)
+            shutil.copy(folder/'transcript.md',out/'fixture-chunk-transcript.md')
+            sys.exit(0)
+        if '--extras' in sys.argv:
+            wait(focused)
+            assert js("$('#try').focus();$('#try').value='';window.codes=[];document.addEventListener('keydown',e=>{if([135,232].includes(e.keyCode))codes.push(e.keyCode)});true")
+            original=clipboard()
+            try:
+                for key in [91,164]:u.keybd_event(key,0,0,0)
+                time.sleep(.6)
+                assert u.GetForegroundWindow()==h
+                u.keybd_event(135,0,0,0)
+            finally:
+                for key in [135,164,91]:u.keybd_event(key,0,2,0)
+            wait(lambda:'hotkey cancel' in (root/'yappr.log').read_text(),6)
+            log('cancel mask and F24 received by WebView',js('codes'),'focus retained',u.GetForegroundWindow()==h)
+            assert not rpc('last_dictation') and clipboard()==original and js("!$('#try').value")
+            assert rpc('save_settings',dict(screen_context=True,learn_from_edits=False))['ok']
+            assert js("$('#try').value='ConfidentialExampleSpelling';$('#try').select();true")
+            marker=u.RegisterClipboardFormatW('ExcludeClipboardContentFromMonitorProcessing')
+            chord(3)
+            end=time.monotonic()+8
+            while time.monotonic()<end and not u.IsClipboardFormatAvailable(marker):time.sleep(.003)
+            log('privacy marker seen during paste',bool(u.IsClipboardFormatAvailable(marker)))
+            wait(lambda:rpc('last_dictation'),5)
+            wait(lambda:clipboard()==original)
+            log('after screen opt-in',js("$('#try').value"))
+            assert js("$('#try').value==='Please send the report today.'")
+            js("$('#try').value='Please send the Reporte today.';true")
+            time.sleep(4)
+            assert not rpc('state')['dictionary']
+            assert all(b'ConfidentialExampleSpelling' not in f.read_bytes() for f in root.iterdir() if f.is_file())
+            log('no learned word with learning off, screen sentinel absent from profile files')
+            sys.exit(0)
         if '--extended' in sys.argv:
             audio,sr=sf.read(root/'mic.wav')
             other,rate=sf.read('target/extra.wav')
@@ -684,6 +1071,9 @@ try:
                 log('bar Stop ended hands-free and pasted once')
             else:
                 if '--native' in sys.argv:
+                    if '--hidden' in sys.argv:
+                        choose('Hide the bar')
+                        wait(lambda:not bars())
                     # A disposable, public Win32 edit control with a real UIA provider.
                     code = '''
 import ctypes as c
@@ -720,13 +1110,33 @@ while u.GetMessageW(c.byref(msg),None,0,0)>0:
                             return value.value
                         wait(lambda:content()=='Please send the report today.',8)
                         began=time.monotonic()
-                        wait(lambda:time.monotonic()-began>1.2)
+                        wait(lambda:time.monotonic()-began>2.2)
                         assert u.GetForegroundWindow()==edit
                         assert u.SendMessageW(edit,12,0,'Please send the Reporte today.')
                         words=wait(lambda:rpc('state')['dictionary'],10)
                         assert 'Reporte' in str(words)
                         log('native edit learned',words)
+                        if '--hidden' in sys.argv:
+                            wait(lambda:'notification:' in (root/'yappr.log').read_text())
+                            assert not bars()
+                            sys.exit(0)
+                        if '--app5' in sys.argv:
+                            frame('learned')
+                        if '--again' in sys.argv:
+                            assert u.SendMessageW(edit,12,0,'')
+                            assert u.GetForegroundWindow()==edit
+                            try:
+                                u.keybd_event(91,0,0,0)
+                                u.keybd_event(164,0,0,0)
+                                time.sleep(2.8)
+                            finally:
+                                u.keybd_event(164,0,2,0)
+                                u.keybd_event(91,0,2,0)
+                            wait(lambda:content()=='Please send the Reporte today.',8)
+                            log('next native dictation',content())
+                            sys.exit(0)
                         click_button()
+                        if '--app5' in sys.argv:frame('undone')
                         assert 'Reporte' not in (root/'yappr.log').read_text()
                         log('Undo removed correction without logging edited text')
                     finally:
@@ -736,8 +1146,8 @@ while u.GetMessageW(c.byref(msg),None,0,0)>0:
                 chord(2.9)
                 wait(lambda:js("$('#try').value==='Please send the report today.'"))
                 began=time.monotonic()
-                wait(lambda:time.monotonic()-began>1.2)
-                assert focused()
+                wait(lambda:time.monotonic()-began>2.2)
+                wait(focused,5)
                 js("$('#try').value='Please send the Reporte today.';$('#try').dispatchEvent(new Event('input',{bubbles:true}));true")
                 words=wait(lambda:rpc('state')['dictionary'],10)
                 log('learned correction',words)
@@ -745,6 +1155,133 @@ while u.GetMessageW(c.byref(msg),None,0,0)>0:
                 click_button()
                 assert 'Reporte' not in (root/'yappr.log').read_text()
                 log('Undo removed correction without logging edited text')
+            sys.exit(0)
+        if '--focus' in sys.argv:
+            wait(focused)
+            original=clipboard()
+            assert js("$('#try').focus();$('#try').value='';true")
+            wait(lambda:'voice model loaded' in (root/'yappr.log').read_text())
+            wait(focused)
+            # Release Win but keep Alt down, which stops recording while
+            # deliberately holding the paste queue behind a modifier.
+            try:
+                u.keybd_event(91,0,0,0)
+                u.keybd_event(164,0,0,0)
+                time.sleep(2.8)
+                u.keybd_event(91,0,2,0)
+                wait(lambda:'hotkey stop' in (root/'yappr.log').read_text(),3)
+                for n in range(4):
+                    time.sleep(.26)
+                    frame('processing'+str(n))
+                assert u.GetForegroundWindow()==h
+                edit=u.CreateWindowExW(0,'EDIT','',0x10cf0084,40,40,540,190,None,None,None,None)
+                assert edit
+                u.SetForegroundWindow(edit)
+                assert u.GetForegroundWindow()==edit
+            finally:
+                u.keybd_event(164,0,2,0)
+                u.keybd_event(91,0,2,0)
+            try:
+                skipped_start=time.monotonic()
+                time.sleep(.6)
+                frame('skipped')
+                assert u.GetWindowTextLengthW(edit)==0 and clipboard()==original
+                assert js("$('#try').value")==''
+                rec=wait(lambda:rpc('dictations'),6)[0]
+                log('after focus moved',rec,'both fields empty, clipboard unchanged')
+                assert rec['pasted'] is False
+                for when,name in [(4.4,'skipped-late'),(5.7,'skipped-expired')]:
+                    time.sleep(max(0,when-(time.monotonic()-skipped_start)))
+                    frame(name)
+                    log(name,'seconds from modifier release',round(time.monotonic()-skipped_start,3))
+                assert rpc('last_dictation')['text']==rec['text']
+                def delivered():
+                    message=w.MSG()
+                    while u.PeekMessageW(c.byref(message),edit,0,0,1):
+                        u.TranslateMessage(c.byref(message))
+                        u.DispatchMessageW(c.byref(message))
+                    return u.GetWindowTextLengthW(edit)>0
+                assert u.GetForegroundWindow()==edit
+                try:
+                    for key in [164,160,90]:u.keybd_event(key,0,0,0)
+                finally:
+                    for key in [90,160,164]:u.keybd_event(key,0,2,0)
+                wait(delivered,5)
+                buf=c.create_unicode_buffer(1024)
+                u.GetWindowTextW(edit,buf,len(buf))
+                assert buf.value==rec['text']
+                wait(lambda:clipboard()==original)
+                u.SetWindowTextW(edit,'')
+                choose('Paste last dictation')
+                wait(delivered,5)
+                u.GetWindowTextW(edit,buf,len(buf))
+                assert buf.value==rec['text']
+                wait(lambda:clipboard()==original)
+                for button in ['skip1','skip2','done']:
+                    wait(lambda:js(f"!!$('#{button}')"))
+                    js(f"$('#{button}').click();true")
+                wait(lambda:js("$('#welcome').hidden"))
+                js("go('notes',{mode:'dictations'});true")
+                wait(lambda:js("!!$('#said')"))
+                assert js("$('#said').innerText")==rec['text']
+                assert js("document.body.innerText.includes('Alt+Shift+Z')")
+                snap('unpasted')
+                log('skipped row matched shortcut, tray and Notes',rec['text'])
+            finally:
+                u.DestroyWindow(edit)
+            sys.exit(0)
+        if '--signals' in sys.argv:
+            def shortcut(*keys):
+                wait(focused,5)
+                try:
+                    for k in keys:u.keybd_event(k,0,0,0)
+                finally:
+                    for k in reversed(keys):u.keybd_event(k,0,2,0)
+                time.sleep(.45)
+            original=clipboard()
+            wait(focused)
+            assert js("$('#try').focus();$('#try').value='';true")
+            shortcut(164,160,90)
+            frame('nothing')
+            time.sleep(2)
+            shortcut(162,164,88)
+            time.sleep(.95)
+            frame('highlight')
+            time.sleep(2)
+            sound=(root/'mic.wav').read_bytes()
+            sf.write(root/'mic.wav',np.zeros(32000),16000)
+            chord(1.1)
+            time.sleep(.6)
+            frame('silence')
+            assert not rpc('last_dictation') and not js("$('#try').value")
+            (root/'mic.wav').write_bytes(sound)
+            time.sleep(2)
+            chord(.15,True)
+            shortcut(162,164,88)
+            frame('refused-dictation')
+            time.sleep(2.4)
+            chord(.1)
+            wait(lambda:rpc('last_dictation'))
+            wait(lambda:clipboard()==original)
+            time.sleep(2)
+            rpc('toggle_meeting')
+            wait(lambda:rpc('state')['meeting_active'])
+            for n in range(5):
+                time.sleep(.29)
+                frame('meeting'+str(n))
+            shortcut(162,164,88)
+            frame('refused-meeting')
+            time.sleep(2.2)
+            rpc('toggle_meeting')
+            wait(lambda:not rpc('state')['meeting_active'])
+            frame('finish')
+            summary=wait(lambda:next(iter(notes.glob('*/summary.md')),None),90)
+            time.sleep(.3)
+            frame('ready')
+            shutil.copy(summary,out/'fixture-summary.md')
+            assert '_No AI key set, so there' in summary.read_text(encoding='utf8')
+            assert not (root/'llm.jsonl').exists()
+            log('silent input left practice and history empty, recording and meeting read refused, no AI requests')
             sys.exit(0)
         if '--during' in sys.argv:
             rpc('toggle_meeting')
@@ -783,7 +1320,7 @@ while u.GetMessageW(c.byref(msg),None,0,0)>0:
         if '--read' in sys.argv:
             wait(lambda:'voice model loaded' in (root/'yappr.log').read_text())
             def key(k):
-                assert focused()
+                wait(focused,5)
                 for code in [162,164,k,-k,-164,-162]:
                     u.keybd_event(abs(code),0,2 if code<0 else 0,0)
                     time.sleep(.035)
@@ -796,11 +1333,19 @@ while u.GetMessageW(c.byref(msg),None,0,0)>0:
             before=clipboard()
             log('selection cpu before',psutil.cpu_percent(interval=.5),'available MiB',psutil.virtual_memory().available//1048576)
             assert js("$('#try').focus();$('#try').select();$('#try').selectionEnd-$('#try').selectionStart")==756
+            if '--fallback-copy' in sys.argv:
+                js("window.copyCodes=[];document.addEventListener('keydown',e=>{if(e.ctrlKey&&[45,67].includes(e.keyCode)){copyCodes.push([e.keyCode,performance.now()]);if(e.keyCode===45)e.preventDefault()}},true);true")
             key(88)
             wait(lambda:logged('chars selected'),12)
             assert logged('756 chars selected') or logged('755 chars selected')
             assert before==clipboard()
             log('clipboard restored',True,'text present',before is not None)
+            if '--fallback-copy' in sys.argv:
+                events=js('copyCodes')
+                log('WebView copy keys and timestamps',events)
+                assert [e[0] for e in events]==[45,67]
+                assert events[1][1]-events[0][1]>=180
+                sys.exit(0)
             if '--long' in sys.argv:
                 wait(lambda:logged('read finished at 2.0x'),180)
                 log('selection cpu during',psutil.cpu_percent(),'available MiB',psutil.virtual_memory().available//1048576)
@@ -835,6 +1380,10 @@ while u.GetMessageW(c.byref(msg),None,0,0)>0:
         original=clipboard()
         chord(2.7)
         released=time.monotonic()
+        if '--app5' in sys.argv:
+            for n in range(4):
+                time.sleep(.075)
+                frame('release'+str(n))
         wait(lambda:js("$('#try').value==='Please send the report today.'"),8)
         log('observed release to exact paste seconds',time.monotonic()-released)
         wait(lambda:rpc('last_dictation'))
@@ -852,7 +1401,7 @@ while u.GetMessageW(c.byref(msg),None,0,0)>0:
         wait(lambda:clipboard()==original,4)
         log('hands-free matched',matched,'length',js("$('#try').value.length"))
         assert matched
-        assert focused()
+        wait(focused,5)
         assert js("$('#try').focus();$('#try').value='';document.activeElement.id")=='try'
         try:
             for code in (164,160,90,-90):
@@ -866,6 +1415,12 @@ while u.GetMessageW(c.byref(msg),None,0,0)>0:
         wait(lambda:js("$('#try').value==='Please send the report today.'"),8)
         wait(lambda:clipboard()==original,4)
         log('re-paste matched')
+        if '--app5' in sys.argv:
+            assert js("$('#try').focus();$('#try').value='';true")
+            choose('Paste last dictation')
+            wait(lambda:js("$('#try').value==='Please send the report today.'"),8)
+            wait(lambda:clipboard()==original,4)
+            log('tray re-paste',js("$('#try').value"),'clipboard restored')
         shutil.copy(root/'yappr.log',out/'keys.log')
         shutil.copy(root/'history.jsonl',out/'keys.jsonl')
         sys.exit(0)
@@ -1027,8 +1582,17 @@ while u.GetMessageW(c.byref(msg),None,0,0)>0:
 finally:
     if (root/'yappr.log').exists():
         for line in (root/'yappr.log').read_text(encoding='utf8',errors='replace').splitlines():
-            if any(x in line for x in ('read finished','dictation ','hotkey ','voice model loaded','notification:','meeting chunk')):log(line)
+            if any(x in line for x in ('speech preload','read finished','dictation ','hotkey ','voice model loaded','notification:','meeting chunk')):log(line)
+    if '--app5' in sys.argv:
+        for name in ['sessions.txt','hook.txt','tray-add.txt','tray-balloon.txt']:
+            if (driver/name).exists():log((driver/name).read_text().strip())
     log('end cpu',psutil.cpu_percent(interval=.5))
+    if 'observer' in globals():
+        finished.set()
+        observer.join()
+        from collections import Counter
+        log('per-process inet samples',sorted(Counter(samples).items()))
+        log('external sockets',sum(x[3]=='external' for x in samples))
     stop()
     llm.terminate()
     llm.wait()

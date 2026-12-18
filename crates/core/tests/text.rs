@@ -299,3 +299,85 @@ fn hints() {
         )
     }
 }
+
+#[test]
+fn default_cleanup_budget() {
+    struct Budget(usize);
+    impl Dictation for Budget {
+        fn available(&self) -> bool {
+            true
+        }
+        fn rewrite(
+            &self,
+            _: &[String],
+            input: &str,
+            timeout: f64,
+            limit: usize,
+        ) -> anyhow::Result<String> {
+            assert_eq!(timeout, 4.);
+            assert_eq!(limit, self.0);
+            Ok(input.into())
+        }
+    }
+    for (count, limit) in [(102, 256), (103, 257), (200, 500)] {
+        let raw = (0..count)
+            .map(|i| format!("word{i}"))
+            .collect::<Vec<_>>()
+            .join(" ");
+        let (_, method) = Cleaner {
+            settings: &Settings::default(),
+            entries: &[],
+            llm: Some(&Budget(limit)),
+        }
+        .clean(&raw, None);
+        assert_eq!(method, "llm");
+    }
+}
+
+#[test]
+fn baseline_prompt_and_screen_limit() {
+    use sha2::{Digest, Sha256};
+    // SHA-256 of f8eef60 yappr.cleanup.SYSTEM_PROMPT encoded as UTF-8.
+    let prompt = system_prompt(&dict(), &["Bryan".into()]);
+    assert_eq!(
+        format!("{:x}", Sha256::digest(prompt[0].as_bytes())),
+        "257b51d48c3a2a132c1fc0e7298c8275402a5eb44648418ee7fef66d41ab8072"
+    );
+    assert_eq!(prompt[1],"Use these exact spellings when the words occur: Acme, Siobhan\nSpelled this way on the speaker's screen: Bryan. If the speaker said one of these (the transcript may spell it differently, or spell out an email address), write it exactly as shown. Never add one they didn't say.");
+    assert_eq!(
+        user_message("Ask Bryan."),
+        "<transcript>Ask Bryan.</transcript>"
+    );
+    let words: Vec<_> = "abdefgijlmnop"
+        .chars()
+        .map(|c| format!("Bryan{c}x"))
+        .collect();
+    let raw = format!("ask {}", words.join(" ").replace('y', "i"));
+    let terms = Terms {
+        words: words.clone(),
+        emails: vec!["unrelated@example.com".into()],
+    };
+    let (_, _, calls) = clean(&raw, None, Some(&terms));
+    assert_eq!(calls[0].0, system_prompt(&dict(), &words[..12]));
+    assert_eq!(
+        calls[0].1,
+        user_message(&format!("Ask {}", words.join(" ")))
+    );
+    let terms = Terms {
+        words: vec!["Bryan".into()],
+        emails: vec![],
+    };
+    let (out, method, calls) = clean(
+        "um please tell Brian to send it today",
+        Some("Please tell Brian to send it today."),
+        Some(&terms),
+    );
+    assert_eq!(
+        calls[0].1,
+        "<transcript>Please tell Bryan to send it today</transcript>"
+    );
+    assert_eq!(
+        (out.as_str(), method),
+        ("Please tell Bryan to send it today.", "llm")
+    );
+}

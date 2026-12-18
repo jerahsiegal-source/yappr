@@ -37,7 +37,7 @@ pub enum State {
 pub enum Action {
     Open,
     Meeting,
-    PasteLast,
+    PasteLast(usize),
     Visible(bool),
     StopReading,
     Notes,
@@ -57,6 +57,7 @@ pub enum Command {
     Next(Option<(String, std::time::SystemTime)>),
     Toast(String, Duration, Option<String>),
     Balloon(String, String),
+    RemoveTray,
     Close,
 }
 pub struct Bar {
@@ -143,7 +144,17 @@ unsafe fn area() -> RECT {
     r
 }
 unsafe fn icon(png: &[u8], size: i32) -> HICON {
-    CreateIconFromResourceEx(png.as_ptr(), png.len() as _, 1, 0x30000, size, size, 0)
+    let image = if png.is_empty() {
+        null_mut()
+    } else {
+        CreateIconFromResourceEx(png.as_ptr(), png.len() as _, 1, 0x30000, size, size, 0)
+    };
+    if !image.is_null() {
+        return image;
+    }
+    let mask = vec![0u8; ((size as usize).div_ceil(16) * 2) * size as usize];
+    let color = [0xa8, 0xe9, 0xff, 0xff].repeat((size * size) as usize);
+    CreateIcon(null_mut(), size, size, 1, 32, mask.as_ptr(), color.as_ptr())
 }
 unsafe fn pill(dc: HDC, x: i32, y: i32, w: i32, h: i32, color: u32) {
     let brush = CreateSolidBrush(color);
@@ -153,7 +164,37 @@ unsafe fn pill(dc: HDC, x: i32, y: i32, w: i32, h: i32, color: u32) {
     SelectObject(dc, old);
     DeleteObject(brush);
 }
+fn family(variable: bool, bold: bool) -> &'static str {
+    match (variable, bold) {
+        (true, true) => "Segoe UI Variable Text Semibold",
+        (true, false) => "Segoe UI Variable Text",
+        (false, true) => "Segoe UI Semibold",
+        (false, false) => "Segoe UI",
+    }
+}
 unsafe fn font(height: i32, bold: bool) -> HFONT {
+    static VARIABLE: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
+    let variable = *VARIABLE.get_or_init(|| {
+        unsafe extern "system" fn found(
+            _: *const LOGFONTW,
+            _: *const TEXTMETRICW,
+            _: u32,
+            out: LPARAM,
+        ) -> i32 {
+            *(out as *mut bool) = true;
+            0
+        }
+        let dc = GetDC(null_mut());
+        let mut available = false;
+        EnumFontFamiliesW(
+            dc,
+            wide(family(true, false)).as_ptr(),
+            Some(found),
+            (&mut available as *mut bool) as LPARAM,
+        );
+        ReleaseDC(null_mut(), dc);
+        available
+    });
     CreateFontW(
         -height,
         0,
@@ -168,12 +209,7 @@ unsafe fn font(height: i32, bold: bool) -> HFONT {
         0,
         5,
         0,
-        wide(if bold {
-            "Segoe UI Variable Text Semibold"
-        } else {
-            "Segoe UI Variable Text"
-        })
-        .as_ptr(),
+        wide(family(variable, bold)).as_ptr(),
     )
 }
 unsafe fn label(dc: HDC, font: HFONT, s: &str, x: i32, cy: i32, color: u32, paint: bool) -> i32 {
@@ -442,7 +478,7 @@ impl Model {
                 },
                 Action::Meeting,
             );
-            item("Paste last dictation", Action::PasteLast);
+            item("Paste last dictation", Action::PasteLast(0));
         }
         item(
             if self.visible {
@@ -489,6 +525,7 @@ impl Model {
         }
         let mut p = POINT::default();
         GetCursorPos(&mut p);
+        let previous = GetForegroundWindow();
         SetForegroundWindow(h);
         let selected = TrackPopupMenu(
             menu,
@@ -501,7 +538,19 @@ impl Model {
         );
         DestroyMenu(menu);
         PostMessageW(h, WM_NULL, 0, 0);
-        actions.get((selected as usize).wrapping_sub(1)).copied()
+        let action = actions.get((selected as usize).wrapping_sub(1)).copied()?;
+        if let Action::PasteLast(_) = action {
+            // TrackPopupMenu requires a foreground owner. Restore only when
+            // the bar still owns focus and recheck the target at delivery.
+            if previous.is_null() || previous == h || IsWindow(previous) == 0 {
+                return None;
+            }
+            if GetForegroundWindow() == h {
+                SetForegroundWindow(previous);
+            }
+            return Some(Action::PasteLast(previous as usize));
+        }
+        Some(action)
     }
 }
 fn put<const N: usize>(buf: &mut [u16; N], s: &str) {
@@ -572,7 +621,16 @@ unsafe fn run(
         ..Default::default()
     };
     put(&mut tray.szTip, "Yappr: hold Ctrl+Win to talk");
-    let tray_ready = Shell_NotifyIconW(NIM_ADD, &tray) != 0;
+    let mut tray_ready = Shell_NotifyIconW(NIM_ADD, &tray) != 0;
+    let trace_tray = |operation: &str, ok: bool| {
+        if let Some(dir) = std::env::var_os("YAPPR_WINDOW_TEST_DIR") {
+            let _ = std::fs::write(
+                std::path::PathBuf::from(dir).join(format!("tray-{operation}.txt")),
+                format!("Shell_NotifyIconW {operation} success={ok}"),
+            );
+        }
+    };
+    trace_tray("add", tray_ready);
     let mut model = Model::new(visible, pos);
     let _ = ready.send(Ok(h as usize));
     let mut msg = MSG::default();
@@ -587,6 +645,12 @@ unsafe fn run(
                 while let Ok(cmd) = rx.try_recv() {
                     match cmd {
                         Command::Close => break 'pump,
+                        Command::RemoveTray => {
+                            if tray_ready {
+                                trace_tray("delete", Shell_NotifyIconW(NIM_DELETE, &tray) != 0);
+                                tray_ready = false;
+                            }
+                        }
                         Command::State(s) => model.state = s,
                         Command::Reading(b) => model.reading = b,
                         Command::Recording(b) => model.recording = b,
@@ -602,7 +666,9 @@ unsafe fn run(
                             n.uFlags = NIF_INFO;
                             put(&mut n.szInfoTitle, &title);
                             put(&mut n.szInfo, &body);
-                            if !tray_ready || Shell_NotifyIconW(NIM_MODIFY, &n) == 0 {
+                            let sent = tray_ready && Shell_NotifyIconW(NIM_MODIFY, &n) != 0;
+                            trace_tray("balloon", sent);
+                            if !sent {
                                 model.toast =
                                     Some((title, Instant::now() + Duration::from_secs(4), None));
                                 SetTimer(h, 2, 4000, None);
@@ -706,7 +772,9 @@ unsafe fn run(
         }
         model.draw(h)
     }
-    Shell_NotifyIconW(NIM_DELETE, &tray);
+    if tray_ready {
+        Shell_NotifyIconW(NIM_DELETE, &tray);
+    }
     DestroyIcon(tray.hIcon);
     DestroyWindow(h);
 }
@@ -778,6 +846,9 @@ pub fn meeting_prompt(title: &str, dismiss: impl Fn() -> bool) -> bool {
         if h.is_null() {
             return false;
         }
+        let prompt_icon = icon(include_bytes!("../../../yappr/assets/yappr-64.png"), 32);
+        SendMessageW(h, WM_SETICON, ICON_BIG as usize, prompt_icon as isize);
+        SendMessageW(h, WM_SETICON, ICON_SMALL as usize, prompt_icon as isize);
         let scale = |n: i32| n * GetDpiForWindow(h) as i32 / 96;
         let normal = font(scale(14), false);
         let bold = font(scale(16), true);
@@ -851,6 +922,7 @@ pub fn meeting_prompt(title: &str, dismiss: impl Fn() -> bool) -> bool {
             }
         }
         DestroyWindow(h);
+        DestroyIcon(prompt_icon);
         DeleteObject(normal);
         DeleteObject(bold);
         take
@@ -858,12 +930,21 @@ pub fn meeting_prompt(title: &str, dismiss: impl Fn() -> bool) -> bool {
 }
 impl Badge {
     fn new(png: &[u8]) -> Self {
-        let mut decoder = png::Decoder::new(png)
-            .read_info()
-            .expect("embedded Skip PNG");
+        Self::decode(png).unwrap_or(Self {
+            data: vec![],
+            side: 0,
+        })
+    }
+    fn decode(png: &[u8]) -> Option<Self> {
+        let mut decoder = png::Decoder::new(png).read_info().ok()?;
         let mut data = vec![0; decoder.output_buffer_size()];
-        let info = decoder.next_frame(&mut data).expect("embedded Skip pixels");
-        assert_eq!(info.color_type, png::ColorType::Rgba);
+        let info = decoder.next_frame(&mut data).ok()?;
+        if info.color_type != png::ColorType::Rgba
+            || info.bit_depth != png::BitDepth::Eight
+            || info.width != info.height
+        {
+            return None;
+        }
         for pixel in data.chunks_exact_mut(4) {
             let a = u32::from(pixel[3]);
             for (v, bg) in pixel.iter_mut().zip([42u32, 24, 16]) {
@@ -871,12 +952,16 @@ impl Badge {
             }
             pixel.swap(0, 2);
         }
-        Self {
+        Some(Self {
             data,
             side: info.width as i32,
-        }
+        })
     }
     unsafe fn paint(&self, dc: HDC, x: i32, y: i32, width: i32) {
+        if self.side == 0 {
+            pill(dc, x, y, width, width, BUTTER);
+            return;
+        }
         let bitmap = BITMAPINFO {
             bmiHeader: BITMAPINFOHEADER {
                 biSize: size_of::<BITMAPINFOHEADER>() as _,
@@ -965,7 +1050,7 @@ fn bar_states_and_tray() {
         [
             Action::Open,
             Action::Meeting,
-            Action::PasteLast,
+            Action::PasteLast(0),
             Action::Visible(false),
             Action::Notes,
             Action::Settings,
@@ -986,4 +1071,33 @@ fn bar_states_and_tray() {
         collect(&m, false).iter().map(|v| v.1).collect::<Vec<_>>(),
         [Action::Open, Action::Visible(false), Action::Moved(None)]
     );
+}
+
+#[test]
+fn bar_fallbacks() {
+    assert_eq!(family(false, false), "Segoe UI");
+    assert_eq!(family(true, false), "Segoe UI Variable Text");
+    assert_eq!(family(false, true), "Segoe UI Semibold");
+    let missing = Badge::new(&[]);
+    assert_eq!(missing.side, 0);
+    unsafe {
+        let dc = CreateCompatibleDC(null_mut());
+        let screen = GetDC(null_mut());
+        let bmp = CreateCompatibleBitmap(screen, 32, 32);
+        ReleaseDC(null_mut(), screen);
+        let old = SelectObject(dc, bmp);
+        let pen = SelectObject(dc, GetStockObject(NULL_PEN));
+        missing.paint(dc, 0, 0, 30);
+        let center = GetPixel(dc, 15, 15);
+        let corner = GetPixel(dc, 0, 0);
+        SelectObject(dc, pen);
+        SelectObject(dc, old);
+        DeleteObject(bmp);
+        DeleteDC(dc);
+        assert_eq!(center, BUTTER);
+        assert_ne!(corner, BUTTER);
+        let fallback = icon(&[], 32);
+        assert!(!fallback.is_null());
+        DestroyIcon(fallback);
+    }
 }

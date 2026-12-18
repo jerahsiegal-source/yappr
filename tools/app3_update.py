@@ -120,6 +120,28 @@ try:
     subprocess.run([app/'yappr.exe'],env=env,check=True)
     running('window opened')
     wait(lambda:any((data/'update').glob('*/plan-*.json')),'automatic check')
+    if '--app5' in sys.argv:
+        import ctypes as c
+        from ctypes import wintypes as w
+        from PIL import ImageGrab
+        u=c.windll.user32
+        u.SetProcessDPIAware()
+        plan=next((data/'update').glob('*/plan-*.json'))
+        host=psutil.Process(int(plan.stem.split('-')[1]))
+        assert Path(host.exe())==app/'versions'/old/'yappr.exe'
+        print('old host',host.pid,'plan fields',sorted(json.loads(plan.read_text())),flush=True)
+        bars=[]
+        @c.WINFUNCTYPE(w.BOOL,w.HWND,w.LPARAM)
+        def each(hwnd,_):
+            pid=w.DWORD()
+            u.GetWindowThreadProcessId(hwnd,c.byref(pid))
+            if pid.value==host.pid:
+                name=c.create_unicode_buffer(128)
+                u.GetClassNameW(hwnd,name,128)
+                if name.value=='YapprBar' and u.IsWindowVisible(hwnd):bars.append(hwnd)
+            return True
+        u.EnumWindows(each,0)
+        assert len(bars)==1
     time.sleep(2)
     assert pointer.read_text()==old and 'Updating Yappr' not in log()
     print('PASS open window deferred automatic install')
@@ -132,6 +154,22 @@ try:
     assert pointer.read_text()==old and 'Updating Yappr' not in log()
     print('PASS manual check deferred during meeting')
     js("void window.pywebview.api.call('toggle_meeting',[])")
+    if '--app5' in sys.argv:
+        wait(lambda:'Updating Yappr' in log(),'update started')
+        start=time.monotonic()
+        time.sleep(.15)
+        frame=ImageGrab.grab(window=bars[0])
+        assert frame.width<1800 and frame.height<180
+        frame.save(Path(env['YAPPR_EVIDENCE'])/'updating.png')
+        for child in host.children():
+            try:
+                if '--update-helper' in child.cmdline():
+                    assert Path(child.exe())==app/'versions'/old/'yappr.exe'
+                    print('PASS retained original helper',child.pid,flush=True)
+            except psutil.NoSuchProcess:pass
+        host.wait(timeout=12)
+        if (data/'tray-delete.txt').exists():print((data/'tray-delete.txt').read_text())
+        print('old host exited seconds from log observation',round(time.monotonic()-start,3),'bar still open',bool(u.IsWindow(bars[0])),flush=True)
     wait(lambda:'Yappr updated to 0.3.0' in log() or "couldn't update to 0.3.0" in log(),'post-update restart')
     assert 'Yappr updated to 0.3.0' in log()
     current=pointer.read_text()
@@ -139,6 +177,7 @@ try:
     assert (app/'versions'/current/'tag').read_text()=='v0.3.0'
     assert not list((data/'update').glob('*/last-update.json'))
     print('PASS healthy nonce, launcher pointer, result consumed')
+    if '--app5' in sys.argv:sys.exit(0)
     js("void window.pywebview.api.call('save_settings',[{auto_update:false}])")
     wait(lambda:json.loads((data/'settings.json').read_text()).get('auto_update')==False,'disabled automatic updates')
     for tag,mode in [('v0.4.0','badcheck'),('v0.5.0','crash'),('v0.6.0','hang')]:

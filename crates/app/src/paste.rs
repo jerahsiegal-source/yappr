@@ -10,9 +10,8 @@ use windows_sys::Win32::{
     System::{DataExchange::*, Memory::*},
     UI::{Input::KeyboardAndMouse::*, WindowsAndMessaging::*},
 };
-pub fn send_keys(keys: &[(u8, bool)]) -> bool {
-    let inputs: Vec<_> = keys
-        .iter()
+fn key_inputs(keys: &[(u8, bool)]) -> Vec<INPUT> {
+    keys.iter()
         .map(|&(k, up)| INPUT {
             r#type: INPUT_KEYBOARD,
             Anonymous: INPUT_0 {
@@ -24,7 +23,16 @@ pub fn send_keys(keys: &[(u8, bool)]) -> bool {
                 },
             },
         })
-        .collect();
+        .collect()
+}
+#[test]
+fn injected_tag() {
+    for input in key_inputs(&[(162, false), (86, false), (86, true), (162, true)]) {
+        assert_eq!(unsafe { input.Anonymous.ki.dwExtraInfo }, 0x59415052);
+    }
+}
+pub fn send_keys(keys: &[(u8, bool)]) -> bool {
+    let inputs = key_inputs(keys);
     unsafe {
         SendInput(inputs.len() as _, inputs.as_ptr(), size_of::<INPUT>() as _)
             == inputs.len() as u32
@@ -547,7 +555,9 @@ mod tests {
         assert!(c.write(&all));
         assert_eq!(c.text().unwrap(), "keep me");
         assert!(c.read(f, MAX).unwrap().starts_with(&data));
-        assert!(c.read(PRIVACY[0], MAX).is_some());
+        for format in *PRIVACY {
+            assert!(c.read(format, MAX).unwrap().starts_with(&[0; 4]));
+        }
         assert!(c.write(&old));
         drop(c);
         assert!(set_text("original"));

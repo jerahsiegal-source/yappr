@@ -38,6 +38,9 @@ class H(BaseHTTPRequestHandler):
         rec["binary_bytes"] = sum(1 for b in raw if b < 9 or 13 < b < 32)
         with open(log_path, "a", encoding="utf-8") as f:
             f.write(json.dumps(rec) + "\n")
+        if "--slow-first" in sys.argv:
+            import time
+            time.sleep(3.7)
         user = rec.get("user_text", "")
         m = re.search(r"<(dictation|transcript)>(.*)</\1>", user, re.S)
         reply = m.group(2).strip() if m else "## Summary\n- (fake summary)\n## Next steps\n- [ ] (fake)"

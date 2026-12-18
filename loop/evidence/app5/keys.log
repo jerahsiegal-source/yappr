@@ -1,0 +1,19 @@
+2026-12-18 03:54:22,015 INFO yappr: Yappr started
+2026-12-18 03:54:22,868 INFO yappr: window opened (welcome)
+2026-12-18 03:54:25,971 INFO yappr: voice model loaded in 1.0s
+2026-12-18 03:54:26,471 INFO yappr: hotkey start (recording=False, pending=0)
+2026-12-18 03:54:26,472 INFO yappr: speech preload requested, screen read started=false
+2026-12-18 03:54:26,548 INFO yappr: hotkey cancel (recording=True, pending=0)
+2026-12-18 03:54:27,202 INFO yappr: hotkey start (recording=False, pending=0)
+2026-12-18 03:54:27,202 INFO yappr: speech preload requested, screen read started=false
+2026-12-18 03:54:29,965 INFO yappr: hotkey stop (recording=True, pending=0)
+2026-12-18 03:54:30,164 INFO yappr: dictation 2.7s audio -> ready in 0.15s (stt 0.14s, rules)
+2026-12-18 03:54:30,578 INFO yappr: can't see the pasted text in this app
+2026-12-18 03:54:31,686 INFO yappr: hotkey start (recording=False, pending=0)
+2026-12-18 03:54:31,686 INFO yappr: speech preload requested, screen read started=false
+2026-12-18 03:54:31,687 INFO yappr: hotkey handsfree (recording=True, pending=0)
+2026-12-18 03:54:34,673 INFO yappr: hotkey stop (recording=True, pending=0)
+2026-12-18 03:54:34,858 INFO yappr: dictation 2.9s audio -> ready in 0.15s (stt 0.15s, rules)
+2026-12-18 03:54:35,986 INFO yappr: hotkey paste_last (recording=False, pending=0)
+2026-12-18 03:54:37,458 INFO yappr: missed keyboard transition; hook reinstalled
+2026-12-18 03:54:38,220 INFO yappr: hotkey tray_paste_last (recording=False, pending=0)

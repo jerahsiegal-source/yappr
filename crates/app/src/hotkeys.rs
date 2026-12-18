@@ -16,6 +16,8 @@ use windows_sys::Win32::{
 };
 pub const TAG: usize = 0x59415052;
 const MASK: u8 = 232;
+const TICK_MS: u32 = 100;
+const HEAL_MS: u64 = 150;
 const MODS: [u8; 11] = [16, 17, 18, 91, 92, 160, 161, 162, 163, 164, 165];
 fn group(k: u8) -> u8 {
     match k {
@@ -212,30 +214,36 @@ impl State {
 }
 thread_local! {static STATE:RefCell<Option<State>>=const{RefCell::new(None)};}
 static CALLBACK_ERROR: AtomicBool = AtomicBool::new(false);
+fn suppress_key(tag: usize, feed: impl FnOnce() -> bool + std::panic::UnwindSafe) -> bool {
+    tag != TAG
+        && std::panic::catch_unwind(feed).unwrap_or_else(|_| {
+            CALLBACK_ERROR.store(true, Release);
+            false
+        })
+}
+fn report_callback_error(log: impl FnOnce(&str)) {
+    if CALLBACK_ERROR.swap(false, Acquire) {
+        log("keyboard hook callback failed; key passed through");
+    }
+}
 unsafe extern "system" fn callback(code: i32, w: WPARAM, l: LPARAM) -> LRESULT {
     if code == 0 {
         let kb = &*(l as *const KBDLLHOOKSTRUCT);
-        if kb.dwExtraInfo != TAG
-            && std::panic::catch_unwind(|| {
-                STATE.with(|s| {
-                    s.try_borrow_mut()
-                        .ok()
-                        .and_then(|mut s| {
-                            s.as_mut().map(|s| {
-                                s.feed(
-                                    kb.vkCode as u8,
-                                    matches!(w as u32, WM_KEYDOWN | WM_SYSKEYDOWN),
-                                )
-                            })
+        if suppress_key(kb.dwExtraInfo, || {
+            STATE.with(|s| {
+                s.try_borrow_mut()
+                    .ok()
+                    .and_then(|mut s| {
+                        s.as_mut().map(|s| {
+                            s.feed(
+                                kb.vkCode as u8,
+                                matches!(w as u32, WM_KEYDOWN | WM_SYSKEYDOWN),
+                            )
                         })
-                        .unwrap_or(false)
-                })
+                    })
+                    .unwrap_or(false)
             })
-            .unwrap_or_else(|_| {
-                CALLBACK_ERROR.store(true, Release);
-                false
-            })
-        {
+        }) {
             return 1;
         }
     }
@@ -310,6 +318,16 @@ impl Hook {
                 let machine = Machine::new(&chord).unwrap();
                 let worker = thread::spawn(move || unsafe {
                     SetThreadPriority(GetCurrentThread(), THREAD_PRIORITY_HIGHEST);
+                    if let Some(dir) = std::env::var_os("YAPPR_WINDOW_TEST_DIR") {
+                        let _ = std::fs::write(
+                            std::path::PathBuf::from(dir).join("hook.txt"),
+                            format!(
+                                "hook thread {} priority {}",
+                                GetCurrentThreadId(),
+                                GetThreadPriority(GetCurrentThread())
+                            ),
+                        );
+                    }
                     let mut msg = MSG::default();
                     PeekMessageW(&mut msg, null_mut(), 0, 0, PM_NOREMOVE);
                     #[cfg(test)]
@@ -343,7 +361,7 @@ impl Hook {
                         let _ = ready.send(Err(std::io::Error::last_os_error()));
                         return;
                     }
-                    let timer = SetTimer(null_mut(), 0, 100, None);
+                    let timer = SetTimer(null_mut(), 0, TICK_MS, None);
                     let physical = || modifier_bits(|k| GetAsyncKeyState(k.into()) < 0);
                     let mut watch = Watch {
                         previous: physical(),
@@ -360,9 +378,7 @@ impl Hook {
                                 let _ = events_for_test.send("removed");
                             }
                             if msg.message == WM_TIMER {
-                                if CALLBACK_ERROR.swap(false, Acquire) {
-                                    hook_log("keyboard hook callback failed; key passed through");
-                                }
+                                report_callback_error(hook_log);
                                 let actual = physical();
                                 let known = STATE.with(|s| {
                                     let state = s.borrow();
@@ -404,7 +420,7 @@ impl Hook {
                                     WM_APP => s.machine.reset(),
                                     x if x == WM_APP + 1 => {
                                         s.heal[msg.wParam & 255] =
-                                            Some(s.clock.elapsed().as_millis() as u64 + 150)
+                                            Some(s.clock.elapsed().as_millis() as u64 + HEAL_MS)
                                     }
                                     _ => {}
                                 }
@@ -449,18 +465,28 @@ impl Hook {
         let (seq, release) = copy_keys(key, down);
         send_keys(&seq);
         thread::sleep(Duration::from_millis(20));
-        let mut restore = vec![];
-        for k in still_down(release, down) {
-            unsafe {
-                PostThreadMessageW(self.tid.load(Acquire), WM_APP + 1, k.into(), 0);
-            }
-            restore.push((k, false));
-        }
+        let restore = restore_keys(release, down, |k| unsafe {
+            PostThreadMessageW(self.tid.load(Acquire), WM_APP + 1, k.into(), 0);
+        });
         if !restore.is_empty() {
-            restore.extend([(MASK, false), (MASK, true)]);
             send_keys(&restore);
         }
     }
+}
+fn restore_keys(
+    release: Vec<u8>,
+    down: impl Fn(u8) -> bool,
+    mut heal: impl FnMut(u8),
+) -> Vec<(u8, bool)> {
+    let mut restore = vec![];
+    for k in still_down(release, down) {
+        heal(k);
+        restore.push((k, false));
+    }
+    if !restore.is_empty() {
+        restore.extend([(MASK, false), (MASK, true)]);
+    }
+    restore
 }
 fn still_down(keys: Vec<u8>, down: impl Fn(u8) -> bool) -> impl Iterator<Item = u8> {
     keys.into_iter().filter(move |&k| down(k))
@@ -605,20 +631,50 @@ mod tests {
     #[test]
     fn repeats() {
         for win in [91, 92] {
-            for first in [162, win] {
-                for up in [162, win] {
-                    let mut m = Machine::new("ctrl+win").unwrap();
-                    let other = |k| if k == win { 162 } else { win };
-                    assert_eq!(m.key(first, true, 0), (false, &[][..]));
-                    assert_eq!(m.key(other(first), true, 100).1, ["mask", "start"]);
-                    assert!(m.key(win, true, 500).0);
-                    assert_eq!(m.key(up, false, 1000).1, ["stop"]);
-                    if up == 162 {
-                        assert!(m.key(win, true, 1100).0)
+            for ctrl in [162, 163] {
+                for first in [ctrl, win] {
+                    for up in [ctrl, win] {
+                        let mut m = Machine::new("ctrl+win").unwrap();
+                        let other = |k| if k == win { ctrl } else { win };
+                        assert_eq!(m.key(first, true, 0), (false, &[][..]));
+                        assert_eq!(m.key(other(first), true, 100).1, ["mask", "start"]);
+                        assert!(m.key(win, true, 500).0);
+                        assert_eq!(m.key(up, false, 1000).1, ["stop"]);
+                        if up == ctrl {
+                            assert!(m.key(win, true, 1100).0)
+                        }
+                        m.key(other(up), false, 1200);
+                        assert!(!m.key(win, true, 1300).0);
                     }
-                    m.key(other(up), false, 1200);
-                    assert!(!m.key(win, true, 1300).0);
                 }
+            }
+        }
+    }
+    #[test]
+    fn modifier_passthrough() {
+        for extra in [160, 161, 164, 165] {
+            let mut m = Machine::new("ctrl+win").unwrap();
+            for k in [extra, 162, 91] {
+                assert_eq!(m.key(k, true, 0), (false, &[][..]));
+            }
+            for k in [91, 162, extra] {
+                assert_eq!(m.key(k, false, 400), (false, &[][..]));
+            }
+        }
+        for mods in [
+            &[162][..],
+            &[164],
+            &[162, 164, 160],
+            &[162, 164, 91],
+            &[162, 165],
+        ] {
+            for key in [88, 80, 219, 221] {
+                let mut m = Machine::new("ctrl+win").unwrap();
+                for &k in mods {
+                    assert!(!m.key(k, true, 0).0);
+                }
+                assert_eq!(m.key(key, true, 100), (false, &[][..]));
+                assert_eq!(m.key(key, false, 200), (false, &[][..]));
             }
         }
     }
@@ -687,6 +743,67 @@ mod tests {
         assert!(!m.key(91, false, 700).0);
     }
     #[test]
+    fn callback_fail_open() {
+        assert!(!suppress_key(0x59415052, || panic!(
+            "tagged key reached callback"
+        )));
+        report_callback_error(|_| panic!("tagged callback failed"));
+        assert!(!suppress_key(0, || panic!("fault")));
+        let mut logged = false;
+        report_callback_error(|msg| {
+            assert!(msg.contains("key passed through"));
+            logged = true
+        });
+        assert!(logged);
+        report_callback_error(|_| panic!("duplicate log"));
+    }
+    #[test]
+    fn copy_sequence() {
+        let (seq, release) = copy_keys(45, |k| [163, 164, 160, 91].contains(&k));
+        assert_eq!(
+            seq,
+            [
+                (162, false),
+                (91, true),
+                (160, true),
+                (164, true),
+                (45, false),
+                (45, true),
+                (162, true)
+            ]
+        );
+        let mut heal = vec![];
+        assert_eq!(
+            restore_keys(release, |k| k != 160, |k| heal.push(k)),
+            [(91, false), (164, false), (232, false), (232, true)]
+        );
+        assert_eq!(heal, [91, 164]);
+    }
+    #[test]
+    fn consumed_chord() {
+        for handsfree in [true, false] {
+            let mut m = Machine::new("ctrl+win").unwrap();
+            m.key(162, true, 0);
+            assert_eq!(m.key(91, true, 1).1, ["mask", "start"]);
+            if handsfree {
+                m.key(32, true, 10);
+                m.key(32, false, 20);
+                m.key(91, false, 30);
+                assert_eq!(m.key(91, true, 40).1, ["mask", "stop"]);
+            } else {
+                assert_eq!(m.key(68, true, 10).1, ["cancel"]);
+            }
+            for key in [162, 91, 163, 92] {
+                assert!(m.key(key, true, 50).1.is_empty());
+            }
+            for key in [162, 91, 163, 92] {
+                assert!(m.key(key, false, 60).1.is_empty());
+            }
+            m.key(162, true, 70);
+            assert_eq!(m.key(91, true, 80).1, ["mask", "start"]);
+        }
+    }
+    #[test]
     fn heals_and_resyncs() {
         let (tx, rx) = mpsc::channel();
         let mut s = State {
@@ -698,14 +815,17 @@ mod tests {
             stale: [false; 256],
             heal: [None; 256],
         };
-        s.heal[164] = Some(150);
+        assert_eq!(TICK_MS, 100);
+        s.heal[164] = Some(HEAL_MS);
         s.feed(162, true);
-        s.resync(100, |_| true, |_| panic!());
+        s.resync(149, |_| true, |_| panic!());
         let mut keys = vec![];
-        s.resync(310, |k| k == 164, |seq| keys.extend_from_slice(seq));
+        s.resync(150, |k| k == 164, |seq| keys.extend_from_slice(seq));
+        s.resync(299, |_| false, |_| panic!());
+        s.resync(300, |_| false, |_| panic!());
         assert_eq!(keys, [(MASK, false), (MASK, true), (164, true)]);
         assert!(s.machine.down[162]);
-        s.resync(410, |_| false, |_| panic!());
+        s.resync(400, |_| false, |_| panic!());
         assert!(!s.machine.down[162]);
         assert!(rx.try_recv().is_err());
     }

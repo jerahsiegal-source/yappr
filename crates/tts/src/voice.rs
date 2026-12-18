@@ -199,6 +199,11 @@ pub struct Voice {
     model: Mutex<Option<Model>>,
     cancel: Mutex<(u64, Option<Arc<RunOptions>>)>,
 }
+const WARM_AFTER: Duration = Duration::from_secs(600);
+#[test]
+fn warm_interval() {
+    assert_eq!(WARM_AFTER, Duration::from_secs(10 * 60));
+}
 impl Voice {
     pub fn new(snapshot: impl Into<PathBuf>, espeak: impl Into<PathBuf>) -> Self {
         Self {
@@ -239,10 +244,14 @@ impl Voice {
                     .collect(),
             );
         }
+        let arena = true;
         let session = Session::builder(yappr_ort::environment()?)?
+            .with_execution_providers([ort::ep::CPU::default().with_arena_allocator(arena).build()])
+            .map_err(ort::Error::<()>::from)?
             .with_intra_threads(self.threads)
             .map_err(ort::Error::<()>::from)?
             .commit_from_file(path)?;
+        yappr_ort::trace_session("Kokoro", self.threads, arena, "default");
         Ok(Model {
             session,
             styles,
@@ -271,7 +280,7 @@ impl Voice {
             .lock()
             .unwrap()
             .as_ref()
-            .is_some_and(|m| m.last.elapsed() > Duration::from_secs(600))
+            .is_some_and(|m| m.last.elapsed() > WARM_AFTER)
         {
             self.synth("Hi.", DEFAULT_VOICE, 1.)?;
         }

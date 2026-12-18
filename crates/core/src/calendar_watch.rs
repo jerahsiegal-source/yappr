@@ -215,33 +215,68 @@ fn duration(s: &str) -> Option<Delta> {
     }
     Delta::try_seconds(n)
 }
+fn ignored(p: &[Property]) -> bool {
+    val(p, "TRANSP").is_some_and(|s| s.eq_ignore_ascii_case("TRANSPARENT"))
+        || val(p, "STATUS").is_some_and(|s| s.eq_ignore_ascii_case("CANCELLED"))
+}
+fn event_length(p: &[Property], first: DateTime<Tz>) -> Result<Delta> {
+    Ok(date(p, "DTEND")?
+        .map(|t| t - first)
+        .or_else(|| val(p, "DURATION").and_then(duration))
+        .unwrap_or_default())
+}
 pub fn upcoming_events(ics: &[u8], start: Time, end: Time) -> Result<Vec<Event>> {
     let mut out = vec![];
     let mut parser = ical::IcalParser::new(ics);
     let cal = parser.next().ok_or_else(|| anyhow!("Invalid calendar"))??;
+    let mut ranges = Vec::new();
     let mut replaced = HashSet::new();
     for ev in &cal.events {
         let p = &ev.properties;
         if let Some(id) = date(p, "RECURRENCE-ID")? {
-            replaced.insert((val(p, "UID").unwrap_or(""), id.timestamp()));
+            let uid = val(p, "UID").unwrap_or("");
+            replaced.insert((uid, id.timestamp()));
+            if prop(p, "RECURRENCE-ID")
+                .unwrap()
+                .params
+                .iter()
+                .flatten()
+                .any(|(key, values)| {
+                    key.eq_ignore_ascii_case("RANGE")
+                        && values
+                            .iter()
+                            .any(|v| v.eq_ignore_ascii_case("THISANDFUTURE"))
+                })
+            {
+                let moved = date(p, "DTSTART")?.unwrap_or(id);
+                ranges.push((uid, id, moved - id, event_length(p, moved)?, p));
+            }
         }
     }
     for ev in &cal.events {
         let p = &ev.properties;
         let uid = val(p, "UID").unwrap_or("");
         let override_event = prop(p, "RECURRENCE-ID").is_some();
-        if val(p, "TRANSP").is_some_and(|s| s.eq_ignore_ascii_case("TRANSPARENT"))
-            || val(p, "STATUS").is_some_and(|s| s.eq_ignore_ascii_case("CANCELLED"))
-        {
+        if ignored(p) {
             continue;
         }
         let Some(first) = date(p, "DTSTART")? else {
             continue;
         };
-        let length = date(p, "DTEND")?
-            .map(|t| t - first)
-            .or_else(|| val(p, "DURATION").and_then(duration))
-            .unwrap_or_default();
+        let length = event_length(p, first)?;
+        // A moved occurrence can overlap the query even when its original time
+        // was outside it. Expand only this series, then filter after shifting.
+        let changes = ranges.iter().filter(|r| !override_event && r.0 == uid);
+        let mut lookback = length;
+        let mut advance = Delta::zero();
+        for (_, _, shift, span, _) in changes.clone() {
+            lookback = lookback.max(
+                shift
+                    .checked_add(span)
+                    .ok_or_else(|| anyhow!("Invalid calendar shift"))?,
+            );
+            advance = advance.min(*shift);
+        }
         let mut set = RRuleSet::new(first).rdate(first);
         for x in p {
             let Some(s) = x.value.as_deref() else {
@@ -263,21 +298,41 @@ pub fn upcoming_events(ics: &[u8], start: Time, end: Time) -> Result<Vec<Event>>
             }
         }
         let from = start
-            .checked_sub_signed(length)
+            .checked_sub_signed(lookback)
             .ok_or_else(|| anyhow!("Invalid event duration"))?;
         let dates = set
             .after(from.with_timezone(&Tz::UTC))
-            .before(end.with_timezone(&Tz::UTC))
+            .before(
+                end.checked_sub_signed(advance)
+                    .ok_or_else(|| anyhow!("Invalid calendar shift"))?
+                    .with_timezone(&Tz::UTC),
+            )
             .all(u16::MAX);
         ensure!(!dates.limited, "Too many calendar recurrences");
         let mut seen = HashSet::new();
         for d in dates.dates {
+            if !seen.insert(d) || !override_event && replaced.contains(&(uid, d.timestamp())) {
+                continue;
+            }
+            let (d, length, p) = match changes.clone().filter(|r| r.1 < d).max_by_key(|r| r.1) {
+                Some((_, _, shift, span, props)) => {
+                    if ignored(props) {
+                        continue;
+                    }
+                    (
+                        d.checked_add_signed(*shift)
+                            .ok_or_else(|| anyhow!("Invalid calendar shift"))?,
+                        *span,
+                        *props,
+                    )
+                }
+                None => (d, length, p),
+            };
             let at = d.to_utc();
-            if at >= end
-                || at < start && at + length <= start
-                || !seen.insert(at)
-                || !override_event && replaced.contains(&(uid, at.timestamp()))
-            {
+            let until = at
+                .checked_add_signed(length)
+                .ok_or_else(|| anyhow!("Invalid event duration"))?;
+            if at >= end || at < start && until <= start {
                 continue;
             }
             let title = val(p, "SUMMARY")
@@ -290,7 +345,7 @@ pub fn upcoming_events(ics: &[u8], start: Time, end: Time) -> Result<Vec<Event>>
                 uid: format!("{uid}{}", d.to_rfc3339()),
                 title,
                 start: at,
-                end: Some(at + length),
+                end: Some(until),
                 ..Default::default()
             })
         }
@@ -298,12 +353,15 @@ pub fn upcoming_events(ics: &[u8], start: Time, end: Time) -> Result<Vec<Event>>
     out.sort_by_key(|e| e.start);
     Ok(out)
 }
+pub const CHECK_SECONDS: u64 = 15;
+const FETCH_INTERVAL: Duration = Duration::from_secs(300);
 #[derive(Default)]
 pub struct CalendarWatcher {
     pub events: Vec<Event>,
     pub last_error: String,
     prompted: HashSet<String>,
     last_fetch: Option<Instant>,
+    failure: Option<&'static str>,
 }
 impl CalendarWatcher {
     pub fn next_event(&self, now: Time) -> Option<&Event> {
@@ -317,10 +375,14 @@ impl CalendarWatcher {
                 && now <= e.end.unwrap_or(e.start + Delta::minutes(30))
         })
     }
+    pub fn take_failure(&mut self) -> Option<&'static str> {
+        self.failure.take()
+    }
     pub fn refresh_now(&mut self) {
         self.last_fetch = None
     }
     pub fn fetch(&mut self, now: Time, google: Option<&GoogleAccount>, url: &str) {
+        self.failure = None;
         let (a, b) = (now - Delta::minutes(10), now + Delta::hours(12));
         let result = if let Some(g) = google.filter(|g| g.connected()) {
             google_events(g, a, b)
@@ -336,7 +398,14 @@ impl CalendarWatcher {
                 self.events = events;
                 self.last_error.clear()
             }
-            Err(e) => self.last_error = e.to_string(),
+            Err(e) => {
+                self.failure = Some(if e.is::<std::io::Error>() {
+                    "io::Error"
+                } else {
+                    "calendar error"
+                });
+                self.last_error = e.to_string();
+            }
         }
         self.last_fetch = Some(Instant::now())
     }
@@ -352,10 +421,7 @@ impl CalendarWatcher {
             self.events.clear();
             return vec![];
         }
-        if self
-            .last_fetch
-            .is_none_or(|t| t.elapsed() > Duration::from_secs(300))
-        {
+        if self.last_fetch.is_none_or(|t| t.elapsed() > FETCH_INTERVAL) {
             self.fetch(now, google, url)
         }
         self.due(now, lead_min)
@@ -372,4 +438,27 @@ impl CalendarWatcher {
             .cloned()
             .collect()
     }
+}
+
+#[test]
+fn calendar_fetch_schedule() {
+    assert_eq!(CHECK_SECONDS, 15);
+    assert_eq!(FETCH_INTERVAL, Duration::from_secs(300));
+    let mut watcher = CalendarWatcher::default();
+    let temp = tempfile::tempdir().unwrap();
+    let file = temp.path().join("sensitive.ics");
+    let path = file.to_str().unwrap();
+    let now = "2026-03-09T14:30:00Z".parse().unwrap();
+    watcher.tick(now, None, path, 1.);
+    assert!(!watcher.last_error.is_empty());
+    assert_eq!(watcher.take_failure(), Some("io::Error"));
+    assert_eq!(watcher.take_failure(), None);
+    std::fs::write(&file, include_bytes!("../tests/outlook.ics")).unwrap();
+    watcher.last_fetch = Some(Instant::now() - Duration::from_secs(299));
+    assert!(watcher.tick(now, None, path, 1.).is_empty());
+    watcher.last_fetch = Some(Instant::now() - Duration::from_secs(301));
+    assert_eq!(watcher.tick(now, None, path, 1.).len(), 1);
+    assert!(watcher.last_error.is_empty());
+    watcher.tick(now, None, "", 1.);
+    assert!(watcher.events.is_empty());
 }

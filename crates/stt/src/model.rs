@@ -23,16 +23,20 @@ fn session(
     threads: usize,
 ) -> Result<Session> {
     let path = file(model, name)?;
+    let arena = false;
+    let spinning = "0";
     let mut builder = Session::builder(env)?
         .with_intra_threads(threads)
         .map_err(ort::Error::<()>::from)?
-        .with_execution_providers([ort::ep::CPU::default().with_arena_allocator(false).build()])
+        .with_execution_providers([ort::ep::CPU::default().with_arena_allocator(arena).build()])
         .map_err(ort::Error::<()>::from)?
-        .with_config_entry("session.intra_op.allow_spinning", "0")
+        .with_config_entry("session.intra_op.allow_spinning", spinning)
         .map_err(ort::Error::<()>::from)?
         .with_log_level(ort::logging::LogLevel::Error)
         .map_err(ort::Error::<()>::from)?;
-    Ok(builder.commit_from_file(path)?)
+    let session = builder.commit_from_file(path)?;
+    yappr_ort::trace_session(name, threads, arena, spinning);
+    Ok(session)
 }
 
 pub struct Model {
