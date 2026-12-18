@@ -10,10 +10,10 @@ Exact user-facing strings are quoted; parity means the same words unless a row i
 
 | ID | Area | Behaviour | Source | How to prove in the Rust app | Status |
 |---|---|---|---|---|---|
-| P001 | Dictation | Holding Ctrl+Win opens the mic and records; releasing the chord transcribes, cleans and pastes into the text box that had focus. | app.py:288-289,399-418; hotkeys.py:96-112; README "Hotkeys" | J: hold Ctrl+Win in Notepad, speak, release; text appears | pending |
+| P001 | Dictation | Holding Ctrl+Win opens the mic and records; releasing the chord transcribes, cleans and pastes into the text box that had focus. | app.py:288-289,399-418; hotkeys.py:96-112; README "Hotkeys" | J: hold Ctrl+Win in Notepad, speak, release; text appears | app/probe.txt (fixture, Ctrl+Shift) |
 | P002 | Dictation | A chord held for less than 0.30 s is treated as an accidental tap and cancelled (nothing transcribed or pasted). | hotkeys.py:52,111 | U: state machine tap 0.1 s → cancel; J: quick tap pastes nothing | pending |
-| P003 | Dictation | While holding the chord, pressing Space switches to hands-free: recording continues after the keys are released and the bar shows the hands-free state. | hotkeys.py:124-129; app.py:290-292; ui.py:307-308 | U: machine emits handsfree; J: Ctrl+Win, Space, release, keep talking | pending |
-| P004 | Dictation | In hands-free mode, pressing Ctrl+Win again stops recording and pastes. | hotkeys.py:102-105 | U; J | pending |
+| P003 | Dictation | While holding the chord, pressing Space switches to hands-free: recording continues after the keys are released and the bar shows the hands-free state. | hotkeys.py:124-129; app.py:290-292; ui.py:307-308 | U: machine emits handsfree; J: Ctrl+Win, Space, release, keep talking | app/probe.txt (fixture, Ctrl+Shift) |
+| P004 | Dictation | In hands-free mode, pressing Ctrl+Win again stops recording and pastes. | hotkeys.py:102-105 | U; J | app/probe.txt (fixture, Ctrl+Shift) |
 | P005 | Dictation | The bar's "■ Stop" button in hands-free mode stops the dictation and pastes, and resets the hotkey state machine. | app.py:395-397; ui.py:308 | J: click ■ Stop on bar | pending |
 | P006 | Dictation | Pressing any other key while holding Ctrl+Win cancels the dictation (no paste) so Windows shortcuts like Ctrl+Win+→ / Ctrl+Win+D still work; the key reaches Windows. | hotkeys.py:130-135; README "Hotkeys" | U; J: Ctrl+Win+→ switches desktop, nothing pasted | pending |
 | P007 | Dictation | After a cancel the bar goes to "processing" if earlier dictations are still finishing, otherwise to idle (or the meeting state if a meeting is recording). | app.py:420-427,363-364 | U | pending |
@@ -26,7 +26,7 @@ Exact user-facing strings are quoted; parity means the same words unless a row i
 | P014 | Dictation | A segment cut is placed in the middle of the longest quiet run (≥0.6 s of 50 ms windows below max(0.004, 0.12×p95 level)) within the last 2.5 s, never before the minimum length. | audio.py:29-58 | U (port test_audio cases) | pending |
 | P015 | Dictation | If more than 4× the segment minimum passes with no pause, the pending audio is cut anyway. | audio.py:159-160 | U | pending |
 | P016 | Dictation | Leading/trailing silence is trimmed (0.25 s pad kept); audio whose 95th-percentile level is below 0.01 counts as empty. | audio.py:61-75 | U | pending |
-| P017 | Dictation | Audio shorter than 0.25 s after trimming returns empty text without loading the speech model. | stt.py:285-287 | U | pending |
+| P017 | Dictation | Audio shorter than 0.25 s after trimming returns empty text without loading the speech model. | stt.py:285-287 | U | pending-engine |
 | P018 | Dictation | When nothing was recognised (or cleanup leaves nothing) the bar toasts "Didn't catch that" and nothing is pasted or saved. | app.py:436-438,447-449 | J: hold Ctrl+Win silently 1 s | pending |
 | P019 | Dictation | A new dictation may start while the previous one is still being cleaned/pasted; results are pasted strictly in order by a single finish worker. | app.py:88-89,366-368 | U; J: two quick dictations paste in order | pending |
 | P020 | Dictation | A start event while already recording, or while Yappr is closing for an update, is ignored. | app.py:369-371 | U | pending |
@@ -36,14 +36,14 @@ Exact user-facing strings are quoted; parity means the same words unless a row i
 | P024 | Dictation | Any unexpected error in transcription/cleanup/paste toasts "Something went wrong. Please try again" and leaves the app usable. | app.py:463-465 | U (inject failure) | pending |
 | P025 | Dictation | Every completed dictation (pasted or not) is appended to history.jsonl with raw, text, method, audio_s, stt_s, ready_s, pasted. | app.py:452-455 | F: history.jsonl line after dictation | pending |
 | P026 | Dictation | The last cleaned text is kept for Alt+Shift+Z even if its paste failed, and is initialised at startup from the newest history line. | app.py:95-97,450 | J: restart app, Alt+Shift+Z pastes previous dictation | pending |
-| P027 | Dictation | Starting a dictation stops any read-aloud in progress (so the mic doesn't hear it). | app.py:378-379; README "Read aloud" | J | pending |
-| P028 | Dictation | Starting a dictation preloads the speech model in the background so it loads while the user talks. | app.py:380; stt.py:250-251 | J: first dictation after unload still pastes | pending |
+| P027 | Dictation | Starting a dictation stops any read-aloud in progress (so the mic doesn't hear it). | app.py:378-379; README "Read aloud" | J | pending-engine |
+| P028 | Dictation | Starting a dictation preloads the speech model in the background so it loads while the user talks. | app.py:380; stt.py:250-251 | J: first dictation after unload still pastes | pending-engine |
 | P029 | Dictation | Starting a dictation stops the learn-from-fixes watcher of the previous paste (before screen reading starts). | app.py:375; test_the_window_is_read_only_when_screen_context_is_on | U | pending |
 | P030 | Dictation | When the last pending dictation finishes and nothing is recording, the bar returns to idle, or to the meeting state if a meeting is recording. | app.py:466-471,363-364 | U | pending |
-| P031 | Dictation | Speech-engine output gets a space inserted between a letter and a currency sign ("on$42" → "on $42"). | stt.py:205-207 | U | pending |
-| P032 | Dictation | Speech-to-text is NVIDIA Parakeet TDT 0.6B v2 (int8) run locally on the CPU via ONNX, 4 threads; warmed up with 0.5 s of silence on load. | config.py:143-145; stt.py:236-248 | J; F: no network during transcription | pending |
-| P033 | Dictation | The log records dictation timings and method only, never the dictated text. | app.py:456 | F: grep yappr.log after dictation | pending |
-| P034 | Dictation | YAPPR_FAKE_MIC=<16 kHz WAV> plays that file in real time as the mic (then silence) for end-to-end tests; a non-16 kHz file raises an error. | audio.py:107-111,166-185 | J (test harness) | pending |
+| P031 | Dictation | Speech-engine output gets a space inserted between a letter and a currency sign ("on$42" → "on $42"). | stt.py:205-207 | U | pending-engine |
+| P032 | Dictation | Speech-to-text is NVIDIA Parakeet TDT 0.6B v2 (int8) run locally on the CPU via ONNX, 4 threads; warmed up with 0.5 s of silence on load. | config.py:143-145; stt.py:236-248 | J; F: no network during transcription | pending-engine |
+| P033 | Dictation | The log records dictation timings and method only, never the dictated text. | app.py:456 | F: grep yappr.log after dictation | app/hold.log |
+| P034 | Dictation | YAPPR_FAKE_MIC=<16 kHz WAV> plays that file in real time as the mic (then silence) for end-to-end tests; a non-16 kHz file raises an error. | audio.py:107-111,166-185 | J (test harness) | app/probe.txt (fixture, Ctrl+Shift) |
 
 ## Hotkeys
 
@@ -57,7 +57,7 @@ Exact user-facing strings are quoted; parity means the same words unless a row i
 | P040 | Hotkeys | After a Ctrl+Win+key cancel or a hands-free stop, the chord must be fully released before it can start another dictation. | hotkeys.py:65-66,98,103-104,112,132-133 | U | pending |
 | P041 | Hotkeys | Space pressed inside the chord is swallowed (down and up) and never types a space. | hotkeys.py:123-129 | U; J | pending |
 | P042 | Hotkeys | Space without the chord passes through untouched. | hotkeys.py:116-121 | U | pending |
-| P043 | Hotkeys | Alt+Shift+Z (without Ctrl or Win) triggers "paste last"; Z is swallowed and a mask tap stops Windows switching keyboard layout. | hotkeys.py:152-156 | U; J | pending |
+| P043 | Hotkeys | Alt+Shift+Z (without Ctrl or Win) triggers "paste last"; Z is swallowed and a mask tap stops Windows switching keyboard layout. | hotkeys.py:152-156 | U; J | app/probe.txt (fixture, Ctrl+Shift) |
 | P044 | Hotkeys | Z without Alt+Shift types normally. | hotkeys.py:152 | U | pending |
 | P045 | Hotkeys | Ctrl+Alt+X triggers read-aloud (or stop); X is swallowed; the hook sends no mask for X (the app's copy keys do that job). | hotkeys.py:139-150 | U; J | pending |
 | P046 | Hotkeys | Ctrl+Alt+P toggles pause; P is swallowed and a mask tap is sent so Office doesn't show key tips. | hotkeys.py:34,139-150 | U | pending |
@@ -88,12 +88,12 @@ Exact user-facing strings are quoted; parity means the same words unless a row i
 | P066 | Paste & clipboard | If the remembered window is 0 (focus was changing at start) the automatic paste is skipped. | paste.py:285; test_no_paste_if_target_missing_or_changed | U | pending |
 | P067 | Paste & clipboard | If a different window has focus when the text is ready, the paste is skipped and the clipboard is not touched. | paste.py:291-292; README "Hotkeys" | U; J | pending |
 | P068 | Paste & clipboard | If focus moves while the clipboard is being prepared, the user's clipboard is restored and no keys are sent. | paste.py:307-310 | U | pending |
-| P069 | Paste & clipboard | Alt+Shift+Z (or tray "Paste last dictation") pastes the last result into whatever window now has focus (no original-window check). | app.py:297-299; paste.py:277-292 | J | pending |
+| P069 | Paste & clipboard | Alt+Shift+Z (or tray "Paste last dictation") pastes the last result into whatever window now has focus (no original-window check). | app.py:297-299; paste.py:277-292 | J | app/probe.txt (fixture, Ctrl+Shift) |
 | P070 | Paste & clipboard | Alt+Shift+Z with no dictation yet toasts "Nothing to paste yet". | app.py:300-301 | J: fresh data dir | pending |
 | P071 | Paste & clipboard | The paste is an injected Left Ctrl down, V down, V up, Left Ctrl up. | paste.py:311 | U | pending |
 | P072 | Paste & clipboard | Before pasting, the whole clipboard is snapshotted (Unicode text first, privacy markers, then other memory formats such as rich text, HTML, images, files); GDI-handle and synthesized formats are skipped. | paste.py:171-244 | U (port test_clipboard); J: copy an image, dictate, image back | pending |
 | P073 | Paste & clipboard | The snapshot stops after 0.15 s or 32 MB; text is always kept and a partial snapshot is logged. | paste.py:176-179,225-243 | U | pending |
-| P074 | Paste & clipboard | 1 s after pasting, the previous clipboard is put back, but only if the clipboard still holds the dictation (anything the user copied meanwhile is kept). | paste.py:265-269,313-321; README "Hotkeys" | U; J | pending |
+| P074 | Paste & clipboard | 1 s after pasting, the previous clipboard is put back, but only if the clipboard still holds the dictation (anything the user copied meanwhile is kept). | paste.py:265-269,313-321; README "Hotkeys" | U; J | app/probe.txt (fixture, Ctrl+Shift) |
 | P075 | Paste & clipboard | Back-to-back pastes keep the user's original clipboard (not the previous dictation); only the newest paste restores it. | paste.py:293-296,316-317 | U; J | pending |
 | P076 | Paste & clipboard | If the clipboard can't be opened to snapshot, nothing is pasted and the clipboard is left alone. | paste.py:296-298 | U | pending |
 | P077 | Paste & clipboard | If putting the text on the clipboard fails, the original clipboard is restored and the paste reports failure. | paste.py:299-304 | U | pending |
@@ -157,12 +157,12 @@ Exact user-facing strings are quoted; parity means the same words unless a row i
 | P125 | Dictionary & learning | An edit counts only once the text has sat still for 3 s; leaving the box judges only text that had already settled; each settled state is judged once. | learn.py:214,269-274 | U (scripted box) | pending |
 | P126 | Dictionary & learning | Only true respellings of names/terms are learned: 1-3 said words replaced by 1-2 typed words, at most two edits, all inside the pasted text; the new spelling must look like a name (capital not just at sentence start for an everyday word, inner capitals, digit); plurals, tenses, possessives, contractions, regional spellings, numbers, email addresses, everyday-word swaps, emphasis capitals and different names (similarity <0.65 for names) teach nothing. | learn.py:106-165 | U (port LEARN / NO_LEARN tables) | pending |
 | P127 | Dictionary & learning | Everyday words that are also names (mark, will, may, rose, bill…) and common words are never stored as a "sounds like", so they can't rewrite ordinary text. | learn.py:56-59,185-187 | U | pending |
-| P128 | Dictionary & learning | A learned spelling adds the typed word with the heard word (lowercased) as a "sounds like"; if the old spelling is a word of its own with the new one as alias, that alias is removed. | learn.py:168-205 | U | pending |
+| P128 | Dictionary & learning | A learned spelling adds the typed word with the heard word (lowercased) as a "sounds like"; if the old spelling is a word of its own with the new one as alias, that alias is removed. | learn.py:168-205 | U | watcher_rebases_and_undoes |
 | P129 | Dictionary & learning | A learned spelling shows "Added <word> to dictionary" with an Undo button on the bar for 6 s; if the bar is hidden, a Windows notification "Added <word> to dictionary" / "To take it back, remove it in My words." appears instead. | app.py:260-265; learn.py:306 | J both bar states | pending |
 | P130 | Dictionary & learning | Undo removes a newly created entry completely, or just the added alias from an existing entry, and puts back any alias taken off the old spelling; pressing Undo twice does nothing more. | learn.py:191-205,295-301 | U; J | pending |
-| P131 | Dictionary & learning | Re-editing a just-learned spelling ("Brain" → "Bryan") undoes the earlier one and learns the new spelling against the originally heard word. | learn.py:279-291 | U | pending |
-| P132 | Dictionary & learning | A shorter word with the same first letter left sitting ("Bry") is not learned; it is judged against the original once finished. | learn.py:310-311,315-327 | U | pending |
-| P133 | Dictionary & learning | After an edit that teaches nothing, watching continues with the pasted words as they now read. | learn.py:312,330-334 | U | pending |
+| P131 | Dictionary & learning | Re-editing a just-learned spelling ("Brain" → "Bryan") undoes the earlier one and learns the new spelling against the originally heard word. | learn.py:279-291 | U | watcher_rebases_and_undoes |
+| P132 | Dictionary & learning | A shorter word with the same first letter left sitting ("Bry") is not learned; it is judged against the original once finished. | learn.py:310-311,315-327 | U | watcher_rebases_and_undoes |
+| P133 | Dictionary & learning | After an edit that teaches nothing, watching continues with the pasted words as they now read. | learn.py:312,330-334 | U | watcher_rebases_and_undoes |
 | P134 | Dictionary & learning | With "Learn from my fixes" off, no box is watched. | learn.py:230-231 | U; J | pending |
 | P135 | Dictionary & learning | Moving focus out of the box ends the watch. | learn.py:264-274 | U | pending |
 | P136 | Dictionary & learning | Nothing from the watched box is stored except the learned dictionary entry; the log says only "learned a spelling from an edit". | learn.py:1-10,305 | F: log + data folder | pending |
@@ -188,74 +188,74 @@ Exact user-facing strings are quoted; parity means the same words unless a row i
 
 | ID | Area | Behaviour | Source | How to prove in the Rust app | Status |
 |---|---|---|---|---|---|
-| P149 | Read-aloud | Ctrl+Alt+X copies the highlighted text in any app, cleans it for listening and starts speaking; pressing it again while reading stops. | app.py:302-303,311-352 | J: highlight in browser, Ctrl+Alt+X | pending |
+| P149 | Read-aloud | Ctrl+Alt+X copies the highlighted text in any app, cleans it for listening and starts speaking; pressing it again while reading stops. | app.py:302-303,311-352 | J: highlight in browser, Ctrl+Alt+X | pending-engine |
 | P150 | Read-aloud | Read-aloud is refused while dictating ("Not while recording") or while taking meeting notes ("Not during meeting notes"), 2 s toast. | app.py:325-329 | J | pending |
 | P151 | Read-aloud | Read-aloud does nothing while Yappr is closing for an update. | app.py:322-324 | U | pending |
 | P152 | Read-aloud | A second Ctrl+Alt+X while the previous selection is still being copied is ignored. | app.py:313-315 | U | pending |
 | P153 | Read-aloud | Whenever Yappr does not press the copy keys (stop, refused, busy, nothing copied, error before copy) it taps the mask key so the app doesn't see a bare Ctrl+Alt tap. | app.py:314-349 | U | pending |
 | P154 | Read-aloud | Nothing highlighted (or only unreadable symbols) → toast "Highlight some text first". | app.py:337-339 | J | pending |
-| P155 | Read-aloud | If the voice isn't loaded yet, the bar toasts "Loading voice…" and reading starts once it is. | app.py:340-341 | J: Ctrl+Alt+X in first 3 s | pending |
+| P155 | Read-aloud | If the voice isn't loaded yet, the bar toasts "Loading voice…" and reading starts once it is. | app.py:340-341 | J: Ctrl+Alt+X in first 3 s | pending-engine |
 | P156 | Read-aloud | If a dictation or meeting starts while the selection is being copied, the read is dropped. | app.py:342-343 | U | pending |
 | P157 | Read-aloud | An unexpected error toasts "Couldn't read that". | app.py:346-350 | U | pending |
-| P158 | Read-aloud | File paths (Windows, UNC, Unix, relative, quoted with spaces, with :line[:col]) are read as just the file name; a bare drive as "C drive"; dates/fractions and slash word lists are left alone. | speech_text.py:17-92 | U (port test_speech_text) | pending |
-| P159 | Read-aloud | URLs (http, https, ftp, www., markdown autolinks) are read as the site name without www. or port. | speech_text.py:19,60-80 | U | pending |
-| P160 | Read-aloud | Markdown isn't read out: headings, quotes, bullets, task boxes, bold/italic, backticks, images (alt text), links (link text; file links without :line), HTML tags, table separators and rules; table rows read as comma-separated cells; every line ends with a full stop. | speech_text.py:126-165 | U | pending |
-| P161 | Read-aloud | Fenced code blocks inside prose become "Code block."; if the whole selection is code it is read. | speech_text.py:104-132 | U | pending |
-| P162 | Read-aloud | Symbols are spoken: arrows "to"/"from", " & " "and", C#/F# "sharp", 2×3 "times", ~5 "about", ≈ "about", ≥ "at least", ≤ "at most", numpy<2 "below", > "above", " / $15" "per", " / " "or"; emoji removed; snake_case spaced; other markup symbols dropped. | speech_text.py:105-123,196-205 | U | pending |
-| P163 | Read-aloud | Selections are cut to 100 000 chars and lines longer than 2 000 chars are wrapped at sentence ends so cleanup stays instant. | speech_text.py:168-191,186-187 | U (port huge-selection timing test) | pending |
-| P164 | Read-aloud | Speech is split into chunks: first ≤30 spoken chars (at least ~20), later chunks grow to 1.2× the audio already queued (min 60, max 150); digits count 4×; whole sentences packed, cut at clause marks then spaces; abbreviations (e.g., Mr., Dr., No.) don't end sentences; pauses 0.22 s sentence, 0.06 s clause, 0.32 s line; symbol-only pieces dropped. | speech_text.py:208-326 | U | pending |
-| P165 | Read-aloud | The voice is Kokoro-82M (quantized ONNX, onnx-community/Kokoro-82M-v1.0-ONNX) on the CPU, 6 threads, downloaded once from Hugging Face (cached copy used first); voice styles cached in tts_voices.npz in the data folder. | tts.py:25-27,107-113,137-180 | F: tts_voices.npz; J offline after install | pending |
-| P166 | Read-aloud | Eight voices: af_heart "Heart (US, female)" (default), af_bella, af_nicole (soft), am_michael, am_fenrir, am_puck, bf_emma (UK), bm_george (UK); unknown voice falls back to af_heart. | tts.py:28-38,194 | U; J Settings voice list | pending |
+| P158 | Read-aloud | File paths (Windows, UNC, Unix, relative, quoted with spaces, with :line[:col]) are read as just the file name; a bare drive as "C drive"; dates/fractions and slash word lists are left alone. | speech_text.py:17-92 | U (port test_speech_text) | pending-engine |
+| P159 | Read-aloud | URLs (http, https, ftp, www., markdown autolinks) are read as the site name without www. or port. | speech_text.py:19,60-80 | U | pending-engine |
+| P160 | Read-aloud | Markdown isn't read out: headings, quotes, bullets, task boxes, bold/italic, backticks, images (alt text), links (link text; file links without :line), HTML tags, table separators and rules; table rows read as comma-separated cells; every line ends with a full stop. | speech_text.py:126-165 | U | pending-engine |
+| P161 | Read-aloud | Fenced code blocks inside prose become "Code block."; if the whole selection is code it is read. | speech_text.py:104-132 | U | pending-engine |
+| P162 | Read-aloud | Symbols are spoken: arrows "to"/"from", " & " "and", C#/F# "sharp", 2×3 "times", ~5 "about", ≈ "about", ≥ "at least", ≤ "at most", numpy<2 "below", > "above", " / $15" "per", " / " "or"; emoji removed; snake_case spaced; other markup symbols dropped. | speech_text.py:105-123,196-205 | U | pending-engine |
+| P163 | Read-aloud | Selections are cut to 100 000 chars and lines longer than 2 000 chars are wrapped at sentence ends so cleanup stays instant. | speech_text.py:168-191,186-187 | U (port huge-selection timing test) | pending-engine |
+| P164 | Read-aloud | Speech is split into chunks: first ≤30 spoken chars (at least ~20), later chunks grow to 1.2× the audio already queued (min 60, max 150); digits count 4×; whole sentences packed, cut at clause marks then spaces; abbreviations (e.g., Mr., Dr., No.) don't end sentences; pauses 0.22 s sentence, 0.06 s clause, 0.32 s line; symbol-only pieces dropped. | speech_text.py:208-326 | U | pending-engine |
+| P165 | Read-aloud | The voice is Kokoro-82M (quantized ONNX, onnx-community/Kokoro-82M-v1.0-ONNX) on the CPU, 6 threads, downloaded once from Hugging Face (cached copy used first); voice styles cached in tts_voices.npz in the data folder. | tts.py:25-27,107-113,137-180 | F: tts_voices.npz; J offline after install | pending-engine |
+| P166 | Read-aloud | Eight voices: af_heart "Heart (US, female)" (default), af_bella, af_nicole (soft), am_michael, am_fenrir, am_puck, bf_emma (UK), bm_george (UK); unknown voice falls back to af_heart. | tts.py:28-38,194 | U; J Settings voice list | pending-engine |
 | P167 | Read-aloud | Reading speed is clamped to 0.8–2.0 (2 dp); default 1.3. | tts.py:39,103-104; config.py:160 | U | pending |
 | P168 | Read-aloud | Ctrl+Alt+] / Ctrl+Alt+[ change speed by ±0.1 (clamped), save it to settings, apply it to the current read and toast "Speed 1.4×" for 1.2 s, even when nothing is being read. | app.py:307-308,354-361 | J; F settings.json | pending |
-| P169 | Read-aloud | A speed change applies from the next chunk: queued audio is dropped and re-synthesised at the new speed. | tts.py:338-352 | U | pending |
-| P170 | Read-aloud | Ctrl+Alt+P pauses/resumes only while reading, toasting "Paused" or "Reading" (1.2 s); paused output is silence and resumes where it stopped. | app.py:304-306; tts.py:330-336,449-455 | U; J | pending |
-| P171 | Read-aloud | Synthesis runs at most 20 s of audio ahead of playback. | tts.py:40,360-373 | U | pending |
-| P172 | Read-aloud | Stopping (or a new read) cancels the synthesis in flight, so the next read starts fast; a cancel landing on a newer chunk redoes it. | tts.py:191-215,300-320,382-386 | U | pending |
-| P173 | Read-aloud | Audio plays on the default speakers through WASAPI (matched by name, 31-char prefix) with low latency, falling back to MME; if neither opens, reading stops with toast "Couldn't play sound — check your speakers". | tts.py:44-68,412-447,284-290 | U; J unplug speakers | pending |
-| P174 | Read-aloud | If the voice model can't load, reading stops with toast "Couldn't load the voice — see the log" (no silent hang). | tts.py:387-395 | U | pending |
-| P175 | Read-aloud | When all chunks have played the reader becomes inactive and closes its stream. | tts.py:469-472,493-506 | U | pending |
-| P176 | Read-aloud | The tray menu shows "Stop reading aloud" only while reading; it stops reading. | app.py:588 | J | pending |
-| P177 | Read-aloud | Settings "Hear sample" saves the chosen voice and speed, then reads "This is how I'll sound when I read to you. Highlight any text, press Control Alt X, and I'll read it aloud." | api.py:412-416; app.js:345 | J | pending |
-| P178 | Read-aloud | The log records read stats (chars, chunks, first-audio time, gaps, underflows) but never the text read. | app.py:345; tts.py:508-514 | F | pending |
-| P179 | Read-aloud | Highlighted text is held only in memory, never written to disk or sent anywhere. | README "Storage" | F + network monitor | pending |
+| P169 | Read-aloud | A speed change applies from the next chunk: queued audio is dropped and re-synthesised at the new speed. | tts.py:338-352 | U | pending-engine |
+| P170 | Read-aloud | Ctrl+Alt+P pauses/resumes only while reading, toasting "Paused" or "Reading" (1.2 s); paused output is silence and resumes where it stopped. | app.py:304-306; tts.py:330-336,449-455 | U; J | pending-engine |
+| P171 | Read-aloud | Synthesis runs at most 20 s of audio ahead of playback. | tts.py:40,360-373 | U | pending-engine |
+| P172 | Read-aloud | Stopping (or a new read) cancels the synthesis in flight, so the next read starts fast; a cancel landing on a newer chunk redoes it. | tts.py:191-215,300-320,382-386 | U | pending-engine |
+| P173 | Read-aloud | Audio plays on the default speakers through WASAPI (matched by name, 31-char prefix) with low latency, falling back to MME; if neither opens, reading stops with toast "Couldn't play sound — check your speakers". | tts.py:44-68,412-447,284-290 | U; J unplug speakers | pending-engine |
+| P174 | Read-aloud | If the voice model can't load, reading stops with toast "Couldn't load the voice — see the log" (no silent hang). | tts.py:387-395 | U | pending-engine |
+| P175 | Read-aloud | When all chunks have played the reader becomes inactive and closes its stream. | tts.py:469-472,493-506 | U | pending-engine |
+| P176 | Read-aloud | The tray menu shows "Stop reading aloud" only while reading; it stops reading. | app.py:588 | J | pending-engine |
+| P177 | Read-aloud | Settings "Hear sample" saves the chosen voice and speed, then reads "This is how I'll sound when I read to you. Highlight any text, press Control Alt X, and I'll read it aloud." | api.py:412-416; app.js:345 | J | pending-engine |
+| P178 | Read-aloud | The log records read stats (chars, chunks, first-audio time, gaps, underflows) but never the text read. | app.py:345; tts.py:508-514 | F | pending-engine |
+| P179 | Read-aloud | Highlighted text is held only in memory, never written to disk or sent anywhere. | README "Storage" | F + network monitor | pending-engine |
 
 ## Meetings
 
 | ID | Area | Behaviour | Source | How to prove in the Rust app | Status |
 |---|---|---|---|---|---|
 | P180 | Meetings | The bar's Notes / ■ Stop button, the tray "Take meeting notes"/"Stop meeting notes" item and the window's Take notes / Stop notes buttons toggle meeting recording. | app.py:474-476,584; ui.py:315,318; api.py:257-259 | J | pending |
-| P181 | Meetings | Only one start/stop runs at a time; a double-click creates one session. | app.py:485-496 | U (port test_app_meeting) | pending |
-| P182 | Meetings | Starting from a calendar prompt never stops a meeting that is already recording. | app.py:478-480,489-490 | U | pending |
+| P181 | Meetings | Only one start/stop runs at a time; a double-click creates one session. | app.py:485-496 | U (port test_app_meeting) | double_click_and_calendar_start |
+| P182 | Meetings | Starting from a calendar prompt never stops a meeting that is already recording. | app.py:478-480,489-490 | U | double_click_and_calendar_start |
 | P183 | Meetings | "Take notes" with no title during a calendar meeting (from 5 min before start until its end, or 30 min if no end) names the notes after that event and keeps its details. | app.py:505-507; calendar_watch.py:132-139 | U; J | pending |
 | P184 | Meetings | Each meeting gets a folder "<YYYY-MM-DD HHMM> <title>" in the notes folder, " (2)", " (3)"… if taken; title strips <>:"/\|?* and control chars, trailing dots, collapses spaces, ≤60 chars, default "Meeting"; a ".yappr-meeting" marker file holds the ISO start time. | storage.py:101-115 | U; F | pending |
 | P185 | Meetings | Two tracks are recorded: "Me" from the mic (the Settings microphone, matched by name prefix, else Windows default) and "Others" from the default speakers via WASAPI loopback; both resampled to 16 kHz mono. | meeting.py:196-254,33-65 | J: Meet call in browser | pending |
 | P186 | Meetings | Audio is written to audio/mic_NNNN.flac and audio/sys_NNNN.flac in 5-minute 16-bit FLAC chunks; silence is padded while the loopback is silent so tracks stay aligned; a full chunk is closed and readable immediately. | meeting.py:28-29,69-125,427-429 | U; F during call | pending |
-| P187 | Meetings | Each finished chunk is transcribed during the call (Silero VAD segments ≤25 s, 500 ms silence) at below-normal priority, progress is saved, then its audio is deleted. | meeting.py:477-549; stt.py:294-327 | J: 6-min call, first chunk's flac gone; F | pending |
+| P187 | Meetings | Each finished chunk is transcribed during the call (Silero VAD segments ≤25 s, 500 ms silence) at below-normal priority, progress is saved, then its audio is deleted. | meeting.py:477-549; stt.py:294-327 | J: 6-min call, first chunk's flac gone; F | pending-engine |
 | P188 | Meetings | Speech running into a chunk boundary is carried into the next chunk instead of being cut. | meeting.py:519-535,551-558 | U | pending |
 | P189 | Meetings | A chunk whose peak is below 0.003 is not transcribed. | meeting.py:526 | U | pending |
-| P190 | Meetings | Mic segments overlapping (±1 s) a speaker segment with >0.6 text similarity are dropped as echo. | meeting.py:282-298 | U | pending |
-| P191 | Meetings | Consecutive segments from the same speaker within 1.5 s are joined into paragraphs of at most 45 s; a speaker change breaks the paragraph. | meeting.py:299-307 | U | pending |
-| P192 | Meetings | transcript.md starts "# <title>", a blank line, "<Weekday>, <Month> <DD>, <YYYY> at <HH:MM>", then lines "[h:mm:ss] **Me:**/**Others:**/**Note:** text" separated by blank lines; the dictionary is applied to speech lines, not notes. | meeting.py:368-370,566-575,277-279 | F | pending |
+| P190 | Meetings | Mic segments overlapping (±1 s) a speaker segment with >0.6 text similarity are dropped as echo. | meeting.py:282-298 | U | speaker_echo_and_paragraphs |
+| P191 | Meetings | Consecutive segments from the same speaker within 1.5 s are joined into paragraphs of at most 45 s; a speaker change breaks the paragraph. | meeting.py:299-307 | U | speaker_echo_and_paragraphs |
+| P192 | Meetings | transcript.md starts "# <title>", a blank line, "<Weekday>, <Month> <DD>, <YYYY> at <HH:MM>", then lines "[h:mm:ss] **Me:**/**Others:**/**Note:** text" separated by blank lines; the dictionary is applied to speech lines, not notes. | meeting.py:368-370,566-575,277-279 | F | app/meeting/transcript.md |
 | P193 | Meetings | state.json holds title, started, chunk_s, failed_chunks, finished, chunks_done, error, event (attendees, meet_link, calendar_link) and recovered. | meeting.py:414-420,716-730 | F | pending |
 | P194 | Meetings | A chunk that fails to transcribe adds the note "_(this part could not be transcribed: <error>; its audio is kept and Yappr retries it next time it starts)_" and the call continues. | meeting.py:485-490 | U | pending |
 | P195 | Meetings | Every 3 s the default playback/recording devices are checked; on a change or a dead stream capture reopens on the current devices and the transcript gets "_(audio device changed: now recording <mic> and <speakers>)_". | meeting.py:128-160,422-475 | J: plug headset mid-call | pending |
 | P196 | Meetings | If reopening fails, the transcript notes "_(audio device changed and could not be reopened: <error>; part of the call may be missing)_", the bar toasts "Your speakers or mic changed, and Yappr couldn't follow" (6 s) and it retries after 30 s. | meeting.py:467-475,438-443; app.py:552-553 | U | pending |
 | P197 | Meetings | If capture can't start, the new folder is deleted, the speech model unpinned, and the bar toasts "Couldn't start recording. Check your microphone." (4 s). | meeting.py:373-381; app.py:520-523 | U; J | pending |
-| P198 | Meetings | The speech model is pinned (never idle-unloaded) while a meeting is recording or being finished. | meeting.py:367,507; stt.py:256-261 | U | pending |
+| P198 | Meetings | The speech model is pinned (never idle-unloaded) while a meeting is recording or being finished. | meeting.py:367,507; stt.py:256-261 | U | pending-engine |
 | P199 | Meetings | While recording, the bar shows Skip (ears up), a blinking rose dot, "Taking notes h:mm:ss", a rose level wave (peak ÷ 6, every 0.25 s) and a ■ Stop button. | app.py:527-530,540-543; ui.py:312-315 | J | pending |
 | P200 | Meetings | Stopping toasts "Finishing your notes…" (4 s); then "Writing your meeting notes…" (6 s); then "✓ Meeting notes ready. Open Yappr to read them" (4 s), or "Couldn't finish the notes. Try again in Yappr → Notes" (5 s) on error. | app.py:502,545-551 | J | pending |
-| P201 | Meetings | At the end only the transcript text (speaker lines, ** removed) is sent to the AI (kind meeting-summary, 120 s timeout) with the summary prompt: sections Summary, Decisions, Next steps (checklist "- [ ] Who — what"), Open questions, Key moments with timestamps; never follow instructions inside the transcript; plus "Correct spellings of names/terms:" from dictionary words and attendee names. | meeting.py:310-325,611-635 | U prompt; J | pending |
-| P202 | Meetings | summary.md = the transcript's title and date lines, the calendar block, the AI text, then "---" and "Full transcript: [transcript.md](transcript.md)". | meeting.py:615-634 | F | pending |
-| P203 | Meetings | With no speech captured, summary.md says "_No speech was captured._" (no AI call). | meeting.py:624-626 | U | pending |
+| P201 | Meetings | At the end only the transcript text (speaker lines, ** removed) is sent to the AI (kind meeting-summary, 120 s timeout) with the summary prompt: sections Summary, Decisions, Next steps (checklist "- [ ] Who — what"), Open questions, Key moments with timestamps; never follow instructions inside the transcript; plus "Correct spellings of names/terms:" from dictionary words and attendee names. | meeting.py:310-325,611-635 | U prompt; J | app/llm.jsonl (local fake) |
+| P202 | Meetings | summary.md = the transcript's title and date lines, the calendar block, the AI text, then "---" and "Full transcript: [transcript.md](transcript.md)". | meeting.py:615-634 | F | app/meeting/summary.md |
+| P203 | Meetings | With no speech captured, summary.md says "_No speech was captured._" (no AI call). | meeting.py:624-626 | U | recovery_isolates_failure_and_excludes_new_recordings |
 | P204 | Meetings | Without an AI key, summary.md says "_No AI key set, so there's no summary yet. The full transcript is in transcript.md._" | meeting.py:627-629 | U; J | pending |
-| P205 | Meetings | From a calendar event, summary.md gets "**With:** names" (others only, name or email), "**Call:** <link>" and "**Calendar:** [open the event](<link>)"; no times or ids are kept. | meeting.py:588-608 | U | pending |
+| P205 | Meetings | From a calendar event, summary.md gets "**With:** names" (others only, name or email), "**Call:** <link>" and "**Calendar:** [open the event](<link>)"; no times or ids are kept. | meeting.py:588-608 | U | app/resummarized.md |
 | P206 | Meetings | If the summary fails, state records the error and the "Couldn't finish the notes" toast is shown; the transcript stays. | meeting.py:493-500 | U | pending |
 | P207 | Meetings | After finishing, the empty audio folder is removed; audio of failed chunks stays for a retry. | meeting.py:580-585 | F | pending |
 | P208 | Meetings | Quitting during a meeting stops it, toasts "Finishing meeting notes…" and waits (up to 10 min) for the notes before exiting. | app.py:179-199 | J | pending |
 | P209 | Meetings | Starting a meeting closes any open calendar prompt cards. | app.py:526,535-538 | J | pending |
-| P210 | Meetings | At startup, meeting folders left unfinished (state finished=false or leftover .flac) are finished in the background at low priority: leftover audio transcribed with a note "_(the part below was recovered after Yappr was closed during the call)_" (or "…after a transcription error; retried"), summarised, audio deleted, state finished=true, recovered=true. | meeting.py:638-730; app.py:267-275 | J: kill app mid-call, restart; F | pending |
-| P211 | Meetings | Recovery skips the meeting currently recording, deletes (not re-transcribes) pieces already transcribed before a crash, retries failed pieces, treats unreadable pieces as empty, and one broken folder never blocks the others (retried next start). | meeting.py:663-707 | U (port test_recovery) | pending |
+| P210 | Meetings | At startup, meeting folders left unfinished (state finished=false or leftover .flac) are finished in the background at low priority: leftover audio transcribed with a note "_(the part below was recovered after Yappr was closed during the call)_" (or "…after a transcription error; retried"), summarised, audio deleted, state finished=true, recovered=true. | meeting.py:638-730; app.py:267-275 | J: kill app mid-call, restart; F | app/recovered + failed_and_completed_chunks_after_crash |
+| P211 | Meetings | Recovery skips the meeting currently recording, deletes (not re-transcribes) pieces already transcribed before a crash, retries failed pieces, treats unreadable pieces as empty, and one broken folder never blocks the others (retried next start). | meeting.py:663-707 | U (port test_recovery) | failed_and_completed_chunks_after_crash + recovery_isolates_failure_and_excludes_new_recordings |
 | P212 | Meetings | YAPPR_FAKE_MEETING=<folder with mic.wav and sys.wav> (and YAPPR_FAKE_MEETING_SPEED) plays recorded tracks instead of devices for tests. | meeting.py:163-193; app.py:509-515 | J (harness) | pending |
 
 ## Calendar & Google
@@ -284,9 +284,9 @@ Exact user-facing strings are quoted; parity means the same words unless a row i
 | P232 | Calendar & Google | Calendar API calls retry once after a 401 with a fresh token; 403 → "Google says Yappr can't read this calendar…"; other HTTP → "Google Calendar answered with an error (HTTP n)."; offline → "Couldn't reach Google…". Redirects refused. | google_auth.py:245-250,454-471 | U | pending |
 | P233 | Calendar & Google | Disconnect (after confirm "Disconnect Google Calendar? Yappr will stop seeing your meetings, and Google will forget it gave Yappr access.") revokes the token at Google (best effort offline), deletes it, clears google_email, toasts "Google Calendar disconnected". | google_auth.py:473-490; api.py:304-310; app.js:381-385 | J; F | pending |
 | P234 | Calendar & Google | While sign-in is pending the row shows "Finish signing in in your browser…" with Cancel; the page polls every 1 s and toasts "Google Calendar connected" when done. | app.js:358-386; api.py:275-302 | J | pending |
-| P235 | Calendar & Google | The window may open only https links on calendar.google.com, www.google.com or meet.google.com in the browser; anything else is refused. | api.py:246-255 | U | pending |
+| P235 | Calendar & Google | The window may open only https links on calendar.google.com, www.google.com or meet.google.com in the browser; anything else is refused. | api.py:246-255 | U | calendar_metadata_is_local_and_links_are_restricted (unit) |
 | P236 | Calendar & Google | "Calendar connected" (checklist, Today text) is true when an iCal link is set or Google is connected. | api.py:146 | U | pending |
-| P237 | Calendar & Google | Attendee names (not email addresses) go to the AI with the transcript for spelling. | meeting.py:621-623; SECURITY.md "Google" | U | pending |
+| P237 | Calendar & Google | Attendee names (not email addresses) go to the AI with the transcript for spelling. | meeting.py:621-623; SECURITY.md "Google" | U | calendar_metadata_is_local_and_links_are_restricted (unit) |
 
 ## History, retention & usage
 
@@ -316,20 +316,20 @@ Exact user-facing strings are quoted; parity means the same words unless a row i
 | P254 | Settings | price_out_per_m: default 0.50 USD per 1M output tokens; editable; ≥0. | config.py:136 | U | pending |
 | P255 | Settings | llm_timeout_s: default 4.0 s for dictation cleanup; not editable in the window (settings.json only). | config.py:137; api.py:27-33 | U | pending |
 | P256 | Settings | use_llm_cleanup: default true; editable ("Tidy up my dictation with AI"). | config.py:138 | U | pending |
-| P257 | Settings | learn_from_edits: default true; editable ("Learn from my fixes"). | config.py:139 | U | pending |
-| P258 | Settings | screen_context: default false; editable ("Use spellings from my screen"). | config.py:140 | U | pending |
+| P257 | Settings | learn_from_edits: default true; editable ("Learn from my fixes"). | config.py:139 | U | settings_are_atomic_and_restrict_editable_fields |
+| P258 | Settings | screen_context: default false; editable ("Use spellings from my screen"). | config.py:140 | U | settings_are_atomic_and_restrict_editable_fields |
 | P259 | Settings | stt_model: default "nemo-parakeet-tdt-0.6b-v2"; not editable in the window. | config.py:143 | U | pending |
 | P260 | Settings | stt_quantization: default "int8" (empty = none); not editable in the window. | config.py:144; stt.py:213 | U | pending |
 | P261 | Settings | stt_threads: default 4; not editable in the window. | config.py:145 | U | pending |
 | P262 | Settings | stt_idle_unload_min: default 10.0; 0 keeps the model loaded forever; editable ("Free up memory after … min idle"); applied immediately. | config.py:146; app.py:129 | U; J | pending |
 | P263 | Settings | mic_device: default "" (Windows default); otherwise "<name>, MME"; editable; applied to the next dictation and meetings. | config.py:147; app.py:130; meeting.py:344 | J | pending |
 | P264 | Settings | meetings_dir: default ~/Documents/Yappr/Meetings; editable (text box or Browse…). | config.py:64-65,150 | J; F | pending |
-| P265 | Settings | retention_days: default 90; editable; below 1 is refused with "Keep things for at least 1 day. Nothing was saved." | config.py:151; api.py:341-343 | U | pending |
+| P265 | Settings | retention_days: default 90; editable; below 1 is refused with "Keep things for at least 1 day. Nothing was saved." | config.py:151; api.py:341-343 | U | settings_are_atomic_and_restrict_editable_fields |
 | P266 | Settings | calendar_ics_url: default ""; editable; shown as a password-style field. | config.py:154; app.js:263-264 | U | pending |
 | P267 | Settings | calendar_prompt_min_before: default 1.0 minutes; editable ("Ask me … min before"); 0 allowed. | config.py:155 | U | pending |
 | P268 | Settings | google_email: default ""; set by Connect, cleared by Disconnect; not editable directly; returned to the window only while connected. | config.py:156; api.py:269 | U | pending |
 | P269 | Settings | read_voice: default "af_heart"; editable; an unknown voice is saved as "af_heart". | config.py:159; api.py:346-347 | U | pending |
-| P270 | Settings | read_speed: default 1.3; editable; clamped to 0.8–2.0 on save. | config.py:160; api.py:344-345 | U | pending |
+| P270 | Settings | read_speed: default 1.3; editable; clamped to 0.8–2.0 on save. | config.py:160; api.py:344-345 | U | settings_are_atomic_and_restrict_editable_fields |
 | P271 | Settings | show_bar: default true; editable; saving shows/hides the bar at once. | config.py:163; api.py:352 | J | pending |
 | P272 | Settings | bar_position: default [] (bottom centre), else [centre x, bottom y] as work-area fractions; set by dragging, cleared by "Move it back"; not editable in the window. | config.py:164; app.py:604-606 | F | pending |
 | P273 | Settings | auto_update: default true; editable ("Update Yappr automatically"). | config.py:167 | U | pending |
@@ -345,20 +345,20 @@ Exact user-facing strings are quoted; parity means the same words unless a row i
 | P278 | Window | The Yappr window runs as its own process only while open (title "Yappr", 1040×700, min 760×540, background #fbf8f3, selectable text, Yappr icon, grouped with Yappr on the taskbar) and is closed when Yappr quits or updates. | window.py:497-632; app.py:625-650 | J; F process list | pending |
 | P279 | Window | Opening Yappr while the window is open brings it to the front (restoring if minimised); only a specific page request (Settings, Meeting notes, welcome) switches its page, picked up within ~0.8 s. | app.py:625-631,652-670; api.py:443-446; app.js:489-493 | J | pending |
 | P280 | Window | If the window can't start, the bar toasts "Couldn't open Yappr. Try again from the tray icon". | app.py:642-644 | U | pending |
-| P281 | Window | The page is one self-contained document (CSS, JS, images inlined); nothing is loaded from the internet; WebView2 background networking, SmartScreen, sync, pings and crash reports are switched off; private mode. | window.py:518-525,582-598,628; DESIGN "Never" | U (no URLs in page); F network monitor | pending |
-| P282 | Window | The start page argument is used only if it is purely letters, else "today". | window.py:525 | U | pending |
-| P283 | Window | The window talks to the app over a named pipe \\.\pipe\yappr-window-<random> with a random 32-byte key passed only in its environment; a wrong key is refused; methods starting with "_" are refused; errors come back as messages. | api.py:457-496; window.py:528-541,613 | U | pending |
+| P281 | Window | The page is one self-contained document (CSS, JS, images inlined); nothing is loaded from the internet; WebView2 background networking, SmartScreen, sync, pings and crash reports are switched off; private mode. | window.py:518-525,582-598,628; DESIGN "Never" | U (no URLs in page); F network monitor | window::page |
+| P282 | Window | The start page argument is used only if it is purely letters, else "today". | window.py:525 | U | window::page |
+| P283 | Window | The window talks to the app over a named pipe \\.\pipe\yappr-window-<random> with a random 32-byte key passed only in its environment; a wrong key is refused; methods starting with "_" are refused; errors come back as messages. | api.py:457-496; window.py:528-541,613 | U | pipe::tests::roundtrip + app/probe.txt |
 | P284 | Window | Every API answer is plain JSON data. | test_every_answer_the_page_reads_is_json | U | pending |
 | P285 | Window | Script errors and unhandled rejections in the page are written to yappr.log (≤500 chars). | app.js:11-13; api.py:122-125 | F | pending |
 | P286 | Window | A page that fails to render shows "Something went wrong showing this page." with the error and a "Try again" button. | app.js:44-55 | U | pending |
-| P287 | Window | A left rail with Skip's logo and buttons Today, Notes, My words and (at the bottom) Settings; the current page is marked. | app.html:11-17; app.js:44-47 | J | pending |
+| P287 | Window | A left rail with Skip's logo and buttons Today, Notes, My words and (at the bottom) Settings; the current page is marked. | app.html:11-17; app.js:44-47 | J | app/today.png |
 | P288 | Window | In-window confirmations appear as a toast for 2.2 s. | app.js:18-24 | J | pending |
 | P289 | Window | Dark mode follows Windows; reduced-motion respected; visible focus outlines; layout adapts below 900 px; status always pairs a symbol with a word. | app.css:10,20,175,180; DESIGN "Never" | J | pending |
 | P290 | Window | API methods available to the window: log, state, today, meetings, meeting, transcript, dictations, resummarize, open_notes_folder, open_link, toggle_meeting, google_status, google_connect, google_cancel, google_disconnect, save_settings, set_api_key, check_updates, reset_bar_position, set_start_with_windows, test_connection, usage, microphones, hear_sample, add_word, remove_word, finish_onboarding, take_page, dismiss_checklist, last_dictation; plus browse_folder (window-side folder picker). | api.py:110-454; window.py:543-548 | U: each method round-trips | pending |
 | P291 | Window | state() returns editable settings, provider defaults, providers, has_key per provider, voices, start_with_windows, version, onboarded, checklist_hidden, dictated_once, calendar_connected, google status, meeting_active, dictionary, bar_moved. | api.py:128-151 | U | pending |
 | P292 | Window | The version shown is `git describe --tags --always` of the install folder, else 0.1.0. | api.py:37-45; __init__.py:12 | J | pending |
-| P293 | Window | YAPPR_WINDOW_TEST_DIR lets end-to-end tests run scripts in the page (<n>.js → <n>.out); YAPPR_TEST_OPEN_WINDOW opens a page at startup. | window.py:567-579,626-627; app.py:145-146 | J (harness) | pending |
-| P294 | Window: Today | Today shows "Today" and the long local date. | app.js:87 | J | pending |
+| P293 | Window | YAPPR_WINDOW_TEST_DIR lets end-to-end tests run scripts in the page (<n>.js → <n>.out); YAPPR_TEST_OPEN_WINDOW opens a page at startup. | window.py:567-579,626-627; app.py:145-146 | J (harness) | app/probe.txt + app_probe.py |
+| P294 | Window: Today | Today shows "Today" and the long local date. | app.js:87 | J | app/today.png |
 | P295 | Window: Today | While a meeting is recording the top card says "Taking notes now / Yappr is recording this call on your PC." with "■ Stop notes". | app.js:71-72 | J | pending |
 | P296 | Window: Today | With a next meeting the card shows its start time, title, "Starts in N min · " or "Starting now · ", "Yappr will offer to take notes" and "Take notes now". | app.js:73-75; api.py:163-170 | J | pending |
 | P297 | Window: Today | With none it says "No meetings coming up" and "Nothing on your calendar for the next few hours." (calendar connected) or "Connect your calendar and Yappr will offer to take notes when one starts.", with "Take notes now". | app.js:76-78 | J | pending |
@@ -369,14 +369,14 @@ Exact user-facing strings are quoted; parity means the same words unless a row i
 | P302 | Window: Today | A "Get set up · n of 3" checklist with progress bar shows until all done or hidden: "Try a dictation" (Show me → welcome step 1), "Add an AI helper" (Set up → Settings AI helper), "Connect your calendar" (Connect → Settings Meetings); done items marked "✓ … · done". | app.js:58-65,82-104 | J | pending |
 | P303 | Window: Today | "Hide this list" writes .checklist-hidden ("Hidden from Today.") and the list stays hidden. | app.js:100,106-107; api.py:448-450 | F | pending |
 | P304 | Window: Notes | Notes has a Meetings / Dictations switch; items are grouped by day headed TODAY, YESTERDAY or e.g. "MON, 3 NOV"; the first item is selected. | app.js:111-134,26-42 | J | pending |
-| P305 | Window: Notes | Meetings are the notes-folder subfolders named "YYYY-MM-DD HHMM title" (newest first, ≤200), each showing title, time, "· N min" (from the last transcript timestamp, min 1), "· N next step(s)" (checkbox count) and "· writing notes…" if summary.md is missing. | api.py:174-201; app.js:118 | U; J | pending |
+| P305 | Window: Notes | Meetings are the notes-folder subfolders named "YYYY-MM-DD HHMM title" (newest first, ≤200), each showing title, time, "· N min" (from the last transcript timestamp, min 1), "· N next step(s)" (checkbox count) and "· writing notes…" if summary.md is missing. | api.py:174-201; app.js:118 | U; J | notes_list_and_reader |
 | P306 | Window: Notes | A meeting shows its date line, title, "With …", each section (Next steps as ✓/empty boxes labelled done/to do; "None"/"None recorded" as "None."), and buttons "Write the summary again", "Open folder", and "Open in Google Calendar" when a calendar link exists. | app.js:144-164; api.py:59-89,210-217 | J | pending |
-| P307 | Window: Notes | summary.md is parsed into title (first # line, else "Meeting"), when (first plain line), With/Call/Calendar extras (link target extracted), "## " sections with checkbox items and plain items; "---" and "Full transcript:" lines ignored. | api.py:59-89 | U | pending |
+| P307 | Window: Notes | summary.md is parsed into title (first # line, else "Meeting"), when (first plain line), With/Call/Calendar extras (link target extracted), "## " sections with checkbox items and plain items; "---" and "Full transcript:" lines ignored. | api.py:59-89 | U | notes_list_and_reader |
 | P308 | Window: Notes | A meeting without summary.md shows "Notes are still being written…" titled from the folder name. | api.py:213-214 | U | pending |
 | P309 | Window: Notes | "Full transcript" is a collapsed section loaded on first open ("Loading…", or "No transcript."). | app.js:154,157-158; api.py:219-221 | J | pending |
 | P310 | Window: Notes | "Write the summary again" shows "Writing…", re-runs the summary with the current AI and dictionary, then toasts "Summary updated" or "Couldn't write the summary: <error>". | app.js:159-163; api.py:233-238 | J | pending |
 | P311 | Window: Notes | "Open folder" opens that meeting's folder in Explorer (the notes folder is created if missing). | api.py:240-244; app.js:164 | J | pending |
-| P312 | Window: Notes | Meeting ids must name a folder directly inside the notes folder; "..", absolute paths and nested paths raise "No such meeting". | api.py:203-208 | U | pending |
+| P312 | Window: Notes | Meeting ids must name a folder directly inside the notes folder; "..", absolute paths and nested paths raise "No such meeting". | api.py:203-208 | U | notes_list_and_reader |
 | P313 | Window: Notes | With no meetings: "Your meeting notes will appear here. Click Notes on the bar…" and a "Take notes now" button (toast "Taking notes"). | app.js:139-142 | J | pending |
 | P314 | Window: Notes | Dictations (≤200) show text (or "(empty)") and time; the reader shows "<Today> · HH:MM · tidied up by your AI helper / tidied up on this PC", plus " · didn't paste (Alt+Shift+Z pastes it again)" when it didn't paste, the text, "What you actually said" (raw) when different, and "Copy text" (toast "Copied"). | api.py:223-231; app.js:165-173 | J | pending |
 | P315 | Window: Notes | With no dictations: "Your dictations will appear here. Hold Ctrl + Win in any text box and talk." | app.js:166 | J | pending |
@@ -460,7 +460,7 @@ Exact user-facing strings are quoted; parity means the same words unless a row i
 | ID | Area | Behaviour | Source | How to prove in the Rust app | Status |
 |---|---|---|---|---|---|
 | P375 | Startup/logging | Data folder is %LOCALAPPDATA%\Yappr (created if missing), or YAPPR_DATA_DIR (MURMUR_DATA_DIR) when set. | config.py:51-57 | F | pending |
-| P376 | Startup/logging | Only one Yappr runs per user: a named mutex Local\YapprDictation (plus "-<10 hex of sha1(data dir)>" when YAPPR_DATA_DIR is set, so test copies run alongside); a second start logs "already running" and exits silently. | app.py:50-65,708-710 | J: start twice | pending |
+| P376 | Startup/logging | Only one Yappr runs per user: a named mutex Local\YapprDictation (plus "-<10 hex of sha1(data dir)>" when YAPPR_DATA_DIR is set, so test copies run alongside); a second start logs "already running" and exits silently. | app.py:50-65,708-710 | J: start twice | app/yappr.log |
 | P377 | Startup/logging | Startup: per-monitor DPI awareness, AppUserModelID "Yappr.Dictation", Murmur migration, settings load, logging, single-instance check, start-with-Windows migration, then window API server, hotkey helper, calendar watcher, housekeeping, tray, bar (hidden if show_bar false), voice preload after 3 s, welcome after 0.6 s if needed, updater, update-result check after 3 s; logs "Yappr started". | app.py:134-149,685-726 | F log order; J | pending |
 | P378 | Startup/logging | yappr.log in the data folder, rotating at 1 MB with 2 backups, format "time LEVEL logger: message", INFO level; phonemizer warnings silenced; YAPPR_DEBUG also logs to stderr. | app.py:39-47 | F | pending |
 | P379 | Startup/logging | `--selfcheck` loads every module, prints "selfcheck ok" and exits 0 (used by the update helper). | app.py:673-687 | U: run binary --selfcheck | pending |
@@ -516,9 +516,9 @@ Exact user-facing strings are quoted; parity means the same words unless a row i
 | P419 | Migration | API keys in Credential Manager under "Murmur" (llm-api-key, anthropic-api-key) are copied to "Yappr" unless Yappr already has one; with no keyring the step is noted and skipped. | config.py:112-122 | U; F | pending |
 | P420 | Migration | What was migrated (or a failure) is logged as "carried over from Murmur: …"; a failure never stops startup. | app.py:700-707 | F | pending |
 | P421 | Migration | Every YAPPR_* environment variable falls back to its old MURMUR_* name. | config.py:35-42 | U | pending |
-| P422 | Migration | If Murmur started with Windows (Run value "Murmur" or a Startup-folder Murmur.lnk running "-m murmur"), Yappr's Run value is set and the Murmur entry removed (Yappr's set before the shortcut is deleted); unrelated shortcuts untouched. | settings_ui.py:214-243; app.py:711-717 | U; F registry | pending |
+| P422 | Migration | If Murmur started with Windows (Run value "Murmur" or a Startup-folder Murmur.lnk running "-m murmur"), Yappr's Run value is set and the Murmur entry removed (Yappr's set before the shortcut is deleted); unrelated shortcuts untouched. | settings_ui.py:214-243; app.py:711-717 | U; F registry | startup_run_value_and_migration |
 | P423 | Migration | Murmur meeting folders (.murmur-meeting marker) are recognised for listing, retention and recovery. | storage.py:69-78 | U | pending |
-| P424 | Migration | Existing users (history.jsonl present) skip the welcome. | config.py:242-244 | U | pending |
+| P424 | Migration | Existing users (history.jsonl present) skip the welcome. | config.py:242-244 | U | today_counts_only_today |
 | P425 | Migration | The OpenAI-compatible key keeps its original Credential Manager user name "llm-api-key" so existing installs keep working. | config.py:25 | F | pending |
 | P426 | Migration | Re-running install.ps1 swaps the Murmur Start Menu shortcut for Yappr and removes the old Python package. | install.ps1:34-35,88-89 | J | pending |
 
@@ -550,12 +550,12 @@ Exact user-facing strings are quoted; parity means the same words unless a row i
 | P443 | Performance | The speech model unloads after stt_idle_unload_min idle minutes (checked every 15 s) unless pinned by a meeting; 0 keeps it loaded. | stt.py:263-279 | U; F memory after idle | pending |
 | P444 | Performance | Speech ONNX sessions run without the CPU memory arena and without busy-waiting (allow_spinning 0) to keep memory and stolen CPU low. | stt.py:225-234 | F memory/CPU | pending |
 | P445 | Performance | Meeting VAD uses batch size 1 and 1 thread, and the run lock is taken per segment so a dictation can slip in between meeting segments. | stt.py:299-325 | J: dictate during meeting transcription | pending |
-| P446 | Performance | Meeting transcription and recovery run at below-normal process priority (nested uses counted), restored to normal after. | stt.py:330-372 | F priority during chunk | pending |
+| P446 | Performance | Meeting transcription and recovery run at below-normal process priority (nested uses counted), restored to normal after. | stt.py:330-372 | F priority during chunk | pending-engine |
 | P447 | Performance | The hotkey helper process runs at above-normal priority. | hotkeys.py:373 | F | pending |
 | P448 | Performance | The voice model loads in the background 3 s after startup (startup isn't slowed) and stays loaded (~200-300 MB) so reading starts in under a second. | app.py:142; tts.py:182-189; README "Resource use" | F timing log | pending |
 | P449 | Performance | While idle, a tiny synthesis runs every 10 min (checked every 60 s) to keep the voice warm, skipped while reading, dictating or in a meeting. | tts.py:41,217-219,516-525; app.py:110 | U | pending |
 | P450 | Performance | The voice session keeps its memory arena on (synthesis ~2× faster) and uses 6 threads. | tts.py:137,170-173 | F | pending |
-| P451 | Performance | First words are heard ~0.4-0.8 s after Ctrl+Alt+X; no gaps up to 2.0×. | README "Resource use"; speech_text.py:740-789 | J measure | pending |
+| P451 | Performance | First words are heard ~0.4-0.8 s after Ctrl+Alt+X; no gaps up to 2.0×. | README "Resource use"; speech_text.py:740-789 | J measure | pending-engine |
 | P452 | Performance | Text is pasted ~0.2-0.7 s after release with local rules (plus AI time). | README "Resource use" | J measure | pending |
 | P453 | Performance | Idle footprint ~90 MB plus the voice; the window is a separate process only while open. | README "Resource use"; window.py:499-500 | F | pending |
 | P454 | Performance | Meeting memory stays flat however long the call (audio on disk in 5-min pieces); ~6-15 s CPU per 5 min of call. | meeting.py:1-8; README "Resource use" | F 30-min call | pending |

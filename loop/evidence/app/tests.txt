@@ -1,0 +1,37 @@
+﻿running 28 tests
+test hotkeys::tests::copy ... ok
+test hotkeys::tests::exact_modifiers ... ok
+test hotkeys::tests::heals_and_resyncs ... ok
+test paste::tests::targets ... ok
+test hotkeys::tests::repeats ... ok
+test hotkeys::tests::shortcuts ... ok
+test regression::calendar_metadata_is_local_and_links_are_restricted ... ok
+test audio::tests::pauses ... ok
+test bar::positions ... ok
+test audio::tests::trim ... ok
+test hotkeys::tests::alternate_and_reset ... ok
+test startup::shortcut ... ok
+test runtime::double_click_and_calendar_start ... ok
+test uia::tests::document_scope ... ok
+test uia::tests::privacy ... ok
+test window::page ... ok
+test regression::settings_are_atomic_and_restrict_editable_fields ... ok
+test regression::speaker_echo_and_paragraphs ... ok
+test pipe::tests::roundtrip ... ok
+test audio::tests::rates ... ok
+test regression::notes_list_and_reader ... ok
+test regression::today_counts_only_today ... ok
+test startup::startup_run_value_and_migration ... ok
+test regression::watcher_rebases_and_undoes ... ok
+test audio::track::rotation ... ok
+test meeting::recovery_isolates_failure_and_excludes_new_recordings ... ok
+running 1 test
+test paste::tests::roundtrip ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 27 filtered out; finished in 0.01s
+test paste::tests::roundtrip ... ok
+test regression::failed_and_completed_chunks_after_crash ... ok
+test result: ok. 28 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 7.45s
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

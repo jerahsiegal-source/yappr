@@ -1,0 +1,215 @@
+welcome
+today {'dictations': 0, 'meetings': 0, 'next_meeting': None, 'timeline': [], 'words': 0}
+meetings []
+dictations []
+usage {'calls': 0, 'days_with_use': 0, 'projected_month_usd': 0.0, 'span_days': 1.0, 'tokens_in': 0, 'tokens_out': 0, 'usd': 0.0}
+google_status {'available': False, 'busy': False, 'connected': False, 'email': '', 'error': ''}
+last_dictation None
+notes {'has_transcript': True, 'id': '2026-12-17 2156 Meeting', 'sections': [{'heading': 'Summary', 'items': [{'text': '(fake summary)'}]}, {'heading': 'Next steps', 'items': [{'done': False, 'text': '(fake)'}]}], 'title': 'Meeting', 'when': 'Thursday, December 17, 2026 at 21:56'}
+recovered 2026-12-17 2156 Meeting (2) # Meeting
+
+Thursday, December 17, 2026 at 21:56
+
+[0:00:00] **Others:** This is a test.
+
+[0:00:00] **Note:** _(the part below was recovered after Yappr was closed during the call)_
+
+
+Notepad '' history [{'ai': False, 'date': '2026-12-17', 'i': 0, 'pasted': False, 'raw': 'This is a test.', 'text': 'This is a test.', 'time': '21:57'}, {'ai': False, 'date': '2026-12-17', 'i': 1, 'pasted': False, 'raw': 'This is a test.', 'text': 'This is a test.', 'time': '21:57'}] clipboard sequence changed True
+welcome Step 1 of 3
+Hi, I'm Yappr. Let's try it.
+
+Click in the box below, then hold Ctrl + Win and say something, like what you had for breakfast. Let go, and your word
+today {'dictations': 0, 'meetings': 0, 'next_meeting': None, 'timeline': [], 'words': 0}
+meetings []
+dictations []
+welcome Step 1 of 3
+Hi, I'm Yappr. Let's try it.
+
+Click in the box below, then hold Ctrl + Win and say something, like what you had for breakfast. Let go, and your word
+today {'dictations': 0, 'meetings': 0, 'next_meeting': None, 'timeline': [], 'words': 0}
+meetings []
+dictations []
+usage {'calls': 0, 'days_with_use': 0, 'projected_month_usd': 0, 'span_days': 1, 'tokens_in': 0, 'tokens_out': 0, 'usd': 0}
+google_status {'available': False, 'busy': False, 'connected': False, 'email': '', 'error': ''}
+last_dictation None
+notes {'has_transcript': True, 'id': '2026-12-17 2202 Meeting', 'sections': [{'heading': 'Summary', 'items': [{'text': '(fake summary)'}]}, {'heading': 'Next steps', 'items': [{'done': False, 'text': '(fake)'}]}], 'title': 'Meeting', 'when': 'Thursday, December 17, 2026 at 22:02'}
+recovered 2026-12-17 2202 Meeting (2) # Meeting
+
+Thursday, December 17, 2026 at 22:02
+
+[0:00:00] **Note:** _(the part below was recovered after Yappr was closed during the call)_
+
+[0:00:00] **Others:** This is a test.
+
+
+today Today
+Notes
+My words
+Settings
+Today
+Thursday, December 17
+No meetings coming up
+Connect your calendar and Yappr will offer to take notes when one starts.
+Take n
+words Today
+Notes
+My words
+Settings
+My words
+
+Names and words Yappr should always spell your way. If it keeps writing something else instead, add that under “Sounds l
+settings Today
+Notes
+My words
+Settings
+My words
+
+Names and words Yappr should always spell your way. If it keeps writing something else instead, add that under “Sounds l
+notes Today
+Notes
+My words
+Settings
+Meetings
+Dictations
+TODAY
+Meeting (2)
+22:02 · 1 min · 1 next step
+Meeting
+22:02 · 1 min · 1 next step
+Thursday, December 17, 2026
+hold clipboard restored True
+hands-free clipboard restored True
+Notepad 'This is a test.This is a test.This is a test.' history [{'ai': False, 'date': '2026-12-17', 'i': 0, 'pasted': True, 'raw': 'This is a test.', 'text': 'This is a test.', 'time': '22:02'}, {'ai': False, 'date': '2026-12-17', 'i': 1, 'pasted': True, 'raw': 'This is a test.', 'text': 'This is a test.', 'time': '22:02'}] re-paste clipboard restored True
+welcome Step 1 of 3
+Hi, I'm Yappr. Let's try it.
+
+Click in the box below, then hold Ctrl + Win and say something, like what you had for breakfast. Let go, and your word
+today {'dictations': 0, 'meetings': 0, 'next_meeting': None, 'timeline': [], 'words': 0}
+meetings []
+dictations []
+usage {'calls': 0, 'days_with_use': 0, 'projected_month_usd': 0, 'span_days': 1, 'tokens_in': 0, 'tokens_out': 0, 'usd': 0}
+google_status {'available': False, 'busy': False, 'connected': False, 'email': '', 'error': ''}
+last_dictation None
+notes {'has_transcript': True, 'id': '2026-12-17 2208 Meeting', 'sections': [{'heading': 'Summary', 'items': [{'text': '(fake summary)'}]}, {'heading': 'Next steps', 'items': [{'done': False, 'text': '(fake)'}]}], 'title': 'Meeting', 'when': 'Thursday, December 17, 2026 at 22:08'}
+recovered 2026-12-17 2208 Meeting (2) # Meeting
+
+Thursday, December 17, 2026 at 22:08
+
+[0:00:00] **Note:** _(the part below was recovered after Yappr was closed during the call)_
+
+[0:00:00] **Others:** This is a test.
+
+
+today Today
+Notes
+My words
+Settings
+Today
+Thursday, December 17
+No meetings coming up
+Connect your calendar and Yappr will offer to take notes when one starts.
+Take n
+words Today
+Notes
+My words
+Settings
+My words
+
+Names and words Yappr should always spell your way. If it keeps writing something else instead, add that under “Sounds l
+settings Today
+Notes
+My words
+Settings
+Settings
+AI helper
+Spelling
+Meetings
+Read aloud
+General
+Shortcuts
+AI helper
+Tidy up my dictation with AI
+Fixes punctuation, “um”s
+notes Today
+Notes
+My words
+Settings
+Meetings
+Dictations
+TODAY
+Meeting (2)
+22:08 · 1 min · 1 next step
+Meeting
+22:08 · 1 min · 1 next step
+Thursday, December 17, 2026
+binary sha256 3d4bf11c2fa8c4ee27e73b2c04c79d71523b60824956bdb6a400d0b0abf04e3b
+welcome Step 1 of 3
+Hi, I'm Yappr. Let's try it.
+
+Click in the box below, then hold Ctrl + Win and say something, like what you had for breakfast. Let go, and your word
+second instance exited True
+today {'dictations': 0, 'meetings': 0, 'next_meeting': None, 'timeline': [], 'words': 0}
+meetings []
+dictations []
+usage {'calls': 0, 'days_with_use': 0, 'projected_month_usd': 0, 'span_days': 1, 'tokens_in': 0, 'tokens_out': 0, 'usd': 0}
+google_status {'available': False, 'busy': False, 'connected': False, 'email': '', 'error': ''}
+last_dictation None
+notes {'has_transcript': True, 'id': '2026-12-17 2212 Meeting', 'sections': [{'heading': 'Summary', 'items': [{'text': '(fake summary)'}]}, {'heading': 'Next steps', 'items': [{'done': False, 'text': '(fake)'}]}], 'title': 'Meeting', 'when': 'Thursday, December 17, 2026 at 22:12'}
+recovered 2026-12-17 2212 Meeting (2) # Meeting
+
+Thursday, December 17, 2026 at 22:12
+
+[0:00:00] **Note:** _(the part below was recovered after Yappr was closed during the call)_
+
+[0:00:00] **Others:** This is a test.
+
+
+today Today
+Notes
+My words
+Settings
+Today
+Thursday, December 17
+No meetings coming up
+Connect your calendar and Yappr will offer to take notes when one starts.
+Take n
+words Today
+Notes
+My words
+Settings
+My words
+
+Names and words Yappr should always spell your way. If it keeps writing something else instead, add that under “Sounds l
+settings Today
+Notes
+My words
+Settings
+Settings
+AI helper
+Spelling
+Meetings
+Read aloud
+General
+Shortcuts
+AI helper
+Tidy up my dictation with AI
+Fixes punctuation, “um”s
+notes Today
+Notes
+My words
+Settings
+Meetings
+Dictations
+TODAY
+Meeting (2)
+22:12 · 1 min · 1 next step
+Meeting
+22:12 · 1 min · 1 next step
+Thursday, December 17, 2026
+binary sha256 3d4bf11c2fa8c4ee27e73b2c04c79d71523b60824956bdb6a400d0b0abf04e3b
+hold clipboard restored True
+binary sha256 3d4bf11c2fa8c4ee27e73b2c04c79d71523b60824956bdb6a400d0b0abf04e3b
+hold clipboard restored True
+hands-free clipboard restored True
+Notepad [three copies plus unrelated keystrokes redacted] history [{'ai': False, 'date': '2026-12-17', 'i': 0, 'pasted': True, 'raw': 'This is a test.', 'text': 'This is a test.', 'time': '22:15'}, {'ai': False, 'date': '2026-12-17', 'i': 1, 'pasted': True, 'raw': 'This is a test.', 'text': 'This is a test.', 'time': '22:15'}] re-paste clipboard restored True

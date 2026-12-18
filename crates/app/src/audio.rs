@@ -332,7 +332,7 @@ impl MicRecorder {
         Ok(self.all.lock().unwrap()[*self.offset.lock().unwrap()..].to_vec())
     }
 }
-mod track;
+pub(crate) mod track;
 use track::Track;
 #[derive(Debug)]
 pub enum MeetingEvent {
@@ -386,6 +386,12 @@ impl Meeting {
             }
             let start = Instant::now();
             let mut next = start;
+            let speed = std::env::var("YAPPR_FAKE_MEETING_SPEED")
+                .ok()
+                .and_then(|s| s.parse::<f64>().ok())
+                .filter(|v| v.is_finite() && *v > 0.)
+                .unwrap_or(1.);
+            let block_time = Duration::from_secs_f64((0.1 / speed).clamp(0.000001, 3600.));
             let mut monitor = start + Duration::from_millis(500);
             let mut check = start;
             let mut retry = start;
@@ -409,7 +415,7 @@ impl Meeting {
                         for (track, wav) in tracks.iter_mut().zip(files) {
                             track.write(&wav.block()?)?
                         }
-                        next += Duration::from_millis(100)
+                        next += block_time
                     }
                 }
                 if Instant::now() >= monitor {

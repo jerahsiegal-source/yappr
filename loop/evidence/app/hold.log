@@ -1,0 +1,13 @@
+2026-12-17 22:02:04,100 INFO yappr: Yappr started
+2026-12-17 22:02:05,208 INFO yappr: window opened (welcome)
+2026-12-17 22:02:21,604 INFO yappr: meeting chunk 0 transcribed
+2026-12-17 22:02:29,066 INFO yappr: Yappr started
+2026-12-17 22:02:30,235 INFO yappr: window opened (notes)
+2026-12-17 22:02:54,231 INFO yappr: hotkey start (recording=False, pending=0)
+2026-12-17 22:02:55,359 INFO yappr: hotkey stop (recording=True, pending=0)
+2026-12-17 22:02:55,468 INFO yappr: dictation 1.1s audio -> ready in 0.01s (stt 0.00s, rules)
+2026-12-17 22:02:57,941 INFO yappr: hotkey start (recording=False, pending=0)
+2026-12-17 22:02:57,991 INFO yappr: hotkey handsfree (recording=True, pending=0)
+2026-12-17 22:02:59,304 INFO yappr: hotkey stop (recording=True, pending=0)
+2026-12-17 22:02:59,459 INFO yappr: dictation 1.4s audio -> ready in 0.00s (stt 0.00s, rules)
+2026-12-17 22:03:01,836 INFO yappr: hotkey paste_last (recording=False, pending=0)

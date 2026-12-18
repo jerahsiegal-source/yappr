@@ -61,7 +61,9 @@ fn key() -> io::Result<RegKey> {
     RegKey::predef(HKEY_CURRENT_USER).open_subkey_with_flags(RUN, KEY_QUERY_VALUE | KEY_SET_VALUE)
 }
 pub fn set(on: bool) -> io::Result<()> {
-    let k = key()?;
+    set_in(&key()?, on)
+}
+fn set_in(k: &RegKey, on: bool) -> io::Result<()> {
     if on {
         k.set_value("Yappr", &format!("\"{}\"", env::current_exe()?.display()))
     } else {
@@ -79,19 +81,21 @@ fn legacy(bytes: &[u8]) -> bool {
     bytes.windows(9).any(|s| s == b"-m murmur") || bytes.windows(wide.len()).any(|s| s == wide)
 }
 pub fn migrate() -> io::Result<bool> {
-    let k = key()?;
-    let old = k.get_raw_value("Murmur").is_ok();
     let shortcut = env::var_os("APPDATA")
         .map(PathBuf::from)
-        .map(|d| d.join("Microsoft/Windows/Start Menu/Programs/Startup/Murmur.lnk"))
-        .filter(|p| fs::read(p).is_ok_and(|v| legacy(&v)));
+        .map(|d| d.join("Microsoft/Windows/Start Menu/Programs/Startup/Murmur.lnk"));
+    migrate_in(&key()?, shortcut)
+}
+fn migrate_in(k: &RegKey, shortcut: Option<PathBuf>) -> io::Result<bool> {
+    let old = k.get_raw_value("Murmur").is_ok();
+    let shortcut = shortcut.filter(|p| fs::read(p).is_ok_and(|v| legacy(&v)));
     let python = k
         .get_value::<String, _>("Yappr")
         .is_ok_and(|s| s.ends_with("\" -m yappr"));
     if !old && shortcut.is_none() && !python {
         return Ok(false);
     }
-    set(true)?;
+    set_in(k, true)?;
     if old {
         k.delete_value("Murmur")?
     }
@@ -99,6 +103,41 @@ pub fn migrate() -> io::Result<bool> {
         fs::remove_file(p)?
     }
     Ok(true)
+}
+#[test]
+fn startup_run_value_and_migration() -> io::Result<()> {
+    let hkcu = RegKey::predef(HKEY_CURRENT_USER);
+    let name = format!(r"Software\YapprFixture-{}", rand::random::<u64>());
+    let (k, _) = hkcu.create_subkey(&name)?;
+    let command = format!("\"{}\"", env::current_exe()?.display());
+    set_in(&k, true)?;
+    assert_eq!(k.get_value::<String, _>("Yappr")?, command);
+    set_in(&k, false)?;
+    set_in(&k, false)?;
+    assert!(k.get_raw_value("Yappr").is_err());
+    k.set_value("Murmur", &"\"pythonw.exe\" -m murmur")?;
+    assert!(migrate_in(&k, None)?);
+    assert!(k.get_raw_value("Murmur").is_err());
+    assert_eq!(k.get_value::<String, _>("Yappr")?, command);
+    set_in(&k, false)?;
+    let dir = tempfile::tempdir()?;
+    let path = dir.path().join("Murmur.lnk");
+    fs::write(&path, b"notepad.exe")?;
+    assert!(!migrate_in(&k, Some(path.clone()))?);
+    assert!(path.exists() && k.get_raw_value("Yappr").is_err());
+    fs::write(
+        &path,
+        "pythonw.exe -m murmur"
+            .encode_utf16()
+            .flat_map(u16::to_le_bytes)
+            .collect::<Vec<_>>(),
+    )?;
+    assert!(migrate_in(&k, Some(path.clone()))?);
+    assert!(!path.exists());
+    assert!(!migrate_in(&k, Some(path))?);
+    assert_eq!(k.get_value::<String, _>("Yappr")?, command);
+    drop(k);
+    hkcu.delete_subkey(name)
 }
 #[test]
 fn shortcut() {
