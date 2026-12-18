@@ -1,0 +1,14 @@
+a_hold_dictate: PASS
+CPU load: 85%
+pasted 139 chars (~79s after release); history pasted=True; log line=yes
+
+TARGET TEXT: Hi Jonathan, the meeting with Preyurum on moved to March 14 at 3:30 p.m. The budget is $42,500, up 12% from last year. Call me at 555-0137-
+
+HISTORY LAST: {"ts": "2026-12-18T04:25:51+00:00", "raw": "Hi Jonathan, the meeting with Preyurum on moved to March 14 at 3:30 p.m. The budget is $42,500, up 12% from last year. Call me at 555-0137-", "text": "Hi Jonathan, the meeting with Preyurum on moved to March 14 at 3:30 p.m. The budget is $42,500, up 12% from last year. Call me at 555-0137-", "method": "llm", "audio_s": 31.5, "stt_s": 3.43, "ready_s": 15.49, "pasted": true}
+
+LOG:
+2026-12-17 23:24:14 INFO hotkey start (recording=False, pending=0)
+2026-12-17 23:24:34 INFO hotkey stop (recording=True, pending=0)
+2026-12-17 23:24:34 WARN missed key-up for vk 0xa2; resyncing
+2026-12-17 23:25:08 INFO STT model loaded in 54.1s
+2026-12-17 23:25:51 INFO dictation 31.5s audio -> ready in 15.49s (stt 3.43s, llm)

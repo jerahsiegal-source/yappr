@@ -1,0 +1,24 @@
+d_back_to_back: FAIL
+CPU load: 62%
+dictations pasted 1/2; non-text clipboard item restored=False; history rows=2 pasted=[True, True]
+
+TARGET TEXT: 'Please send the report to Maria by Friday.'
+clipboard formats after: []
+
+LOG:
+2026-12-18 00:11:23 INFO hotkey start (recording=False, pending=0)
+2026-12-18 00:11:28 INFO hotkey stop (recording=True, pending=0)
+2026-12-18 00:11:29 INFO hotkey start (recording=False, pending=1)
+2026-12-18 00:11:35 INFO hotkey stop (recording=True, pending=1)
+2026-12-18 00:11:36 INFO clipboard snapshot: 0 formats, 0.0 MB, 830 ms (partial: kept text and what fit)
+2026-12-18 00:11:38 INFO dictation 4.6s audio -> ready in 2.48s (stt 2.38s, rules)
+2026-12-18 00:11:38 INFO dictation 6.1s audio -> ready in 2.90s (stt 2.90s, rules)
+2026-12-18 00:11:39 INFO learn: can't see the pasted text in this app; not watching
+2026-12-18 00:11:39 INFO learn: can't see the pasted text in this app; not watching
+
+=== NOTE (added by hand) ===
+Run at 23:31 PASSED (2/2 pasted, custom clipboard item restored). Runs at 23:54 and 00:11 lost the second paste
+('...Friday.Please' then '...Friday.' once). At 00:11 the snapshot took 830 ms ("0 formats ... partial") and the clipboard
+held no formats afterwards. The clipboard is machine-wide, and other experiments' Yappr instances were pasting and copying
+at the same time, so these runs are unreliable. crates/yappr-win/src/clipboard.rs paste_text matches baseline
+yappr/paste.py:277-324 line for line.

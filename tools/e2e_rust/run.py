@@ -1,0 +1,995 @@
+"""End-to-end journeys against the real yappr.exe (the Rust port), driven by real keys, the real window and files.
+
+    python tools/e2e_rust/run.py [journey ...]      # default: all
+    journeys: dictation (a,b,c,i)  cancel_b2b (c-cancel,d)  read (e)  window_meeting (f,g,j)  first_run (h)  recovery (k)
+
+Every instance gets a fresh data folder under E2E_ROOT, a test chord (never Ctrl+Win), a test credential prefix,
+dead update URLs and tools/fake_llm.py as its AI service. Only processes this script started are ever killed.
+Writes PASS/FAIL lines to loop/evidence/e2e/results.md and excerpts to loop/evidence/e2e/<journey>.txt.
+"""
+from __future__ import annotations
+
+import ctypes
+import json
+import os
+import re
+import shutil
+import tempfile
+import subprocess
+import sys
+import time
+from ctypes import wintypes
+from pathlib import Path
+
+import numpy as np
+import psutil
+import soundfile as sf
+
+HERE = Path(__file__).resolve().parent
+TOOLS = HERE.parent
+REPO = TOOLS.parent
+sys.path.insert(0, str(TOOLS))
+import winkeys  # noqa: E402
+
+EXE = Path(os.environ.get("YAPPR_E2E_EXE", REPO / "target" / "app" / "release" / "yappr.exe"))
+DATA = REPO / "crates" / "yappr-asr" / "tests" / "data"
+E2E_ROOT = Path(os.environ.get("YAPPR_E2E_ROOT") or Path(tempfile.gettempdir()) / "yappr-e2e")
+EVID = REPO / "loop" / "evidence" / "e2e"
+# espeak-ng: YAPPR_ESPEAK_DIR, else where yappr.exe --download-models puts it
+ESPEAK = os.environ.get("YAPPR_ESPEAK_DIR") or str(Path(os.environ.get("LOCALAPPDATA", "")) / "Yappr" / "espeak-ng")
+LLM_PORT = 18741
+PY = sys.executable
+
+user32 = ctypes.WinDLL("user32", use_last_error=True)
+user32.GetForegroundWindow.restype = wintypes.HWND
+user32.FindWindowW.restype = wintypes.HWND
+shell32 = ctypes.WinDLL("shell32")
+
+VK = dict(LCTRL=0xA2, LALT=0xA4, LSHIFT=0xA0, SPACE=0x20, X=0x58, P=0x50, Z=0x5A, K=0x4B, OEM6=0xDD, OEM4=0xDB,
+          MASK=0xE8)
+CHORD_KEYS = {"ctrl": VK["LCTRL"], "alt": VK["LALT"], "shift": VK["LSHIFT"]}
+
+RESULTS: list[tuple[str, str, str]] = []
+MY_PIDS: set[int] = set()
+
+
+# ----------------------------------------------------------------------------- small helpers
+def key(vk: int, up: bool = False) -> None:
+    i = winkeys.INPUT(type=winkeys.INPUT_KEYBOARD)
+    i.u.ki = winkeys.KEYBDINPUT(wVk=vk, wScan=0, dwFlags=winkeys.KEYEVENTF_KEYUP if up else 0, time=0, dwExtraInfo=0)
+    user32.SendInput(1, ctypes.byref(i), ctypes.sizeof(winkeys.INPUT))
+
+
+def chord(*vks: int, hold: float = 0.06) -> None:
+    for v in vks:
+        key(v); time.sleep(0.03)
+    time.sleep(hold)
+    for v in reversed(vks):
+        key(v, True); time.sleep(0.02)
+
+
+def cpu_load() -> str:
+    try:
+        r = subprocess.run(["powershell", "-NoProfile", "-Command",
+                            "(Get-CimInstance Win32_Processor | Measure-Object LoadPercentage -Average).Average"],
+                           capture_output=True, text=True, timeout=30)
+        return r.stdout.strip() + "%"
+    except Exception as e:  # noqa: BLE001
+        return f"? ({e})"
+
+
+def windows_of(pids: set[int]) -> list[tuple[int, str, tuple[int, int, int, int], bool]]:
+    out = []
+
+    @ctypes.WINFUNCTYPE(wintypes.BOOL, wintypes.HWND, wintypes.LPARAM)
+    def cb(h, _):
+        pid = wintypes.DWORD()
+        user32.GetWindowThreadProcessId(h, ctypes.byref(pid))
+        if pid.value in pids:
+            buf = ctypes.create_unicode_buffer(256)
+            user32.GetWindowTextW(h, buf, 256)
+            r = wintypes.RECT()
+            user32.GetWindowRect(h, ctypes.byref(r))
+            out.append((h, buf.value, (r.left, r.top, r.right, r.bottom), bool(user32.IsWindowVisible(h))))
+        return True
+
+    user32.EnumWindows(cb, 0)
+    return out
+
+
+def tree(pid: int) -> set[int]:
+    try:
+        pr = psutil.Process(pid)
+        return {pid} | {c.pid for c in pr.children(recursive=True)}
+    except psutil.Error:
+        return set()
+
+
+def kill_tree(pid: int) -> None:
+    try:
+        pr = psutil.Process(pid)
+        procs = [pr] + pr.children(recursive=True)
+    except psutil.Error:
+        return
+    for q in procs:
+        try:
+            q.kill()
+        except psutil.Error:
+            pass
+    psutil.wait_procs(procs, timeout=10)
+
+
+def focus(hwnd: int, tries: int = 30) -> bool:
+    for _ in range(tries):
+        if user32.GetForegroundWindow() == hwnd:
+            return True
+        key(VK["MASK"]); key(VK["MASK"], True)  # unassigned key: lets this process hand focus over
+        user32.ShowWindow(hwnd, 9)
+        user32.SetForegroundWindow(hwnd)
+        time.sleep(0.1)
+    return user32.GetForegroundWindow() == hwnd
+
+
+class Target:
+    """tools/paste_target.py: a focused text box that records what lands in it."""
+
+    def __init__(self, tag: str):
+        self.out = E2E_ROOT / f"target_{tag}_{os.getpid()}.json"
+        self.out.unlink(missing_ok=True)
+        self.p = subprocess.Popen([PY, str(TOOLS / "paste_target.py"), str(self.out)])
+        MY_PIDS.add(self.p.pid)
+        self.hwnd = 0
+        for _ in range(200):
+            time.sleep(0.05)
+            for h, t, _, vis in windows_of(tree(self.p.pid)):
+                if t == "Yappr paste target" and vis:
+                    self.hwnd = h
+            if self.hwnd:
+                break
+        time.sleep(0.4)
+        self.focused = bool(self.hwnd) and focus(self.hwnd)
+
+    def text(self) -> str:
+        try:
+            return json.loads(self.out.read_text())["text"]
+        except Exception:  # noqa: BLE001
+            return ""
+
+    def wait_text(self, pred, timeout: float) -> str:
+        end = time.time() + timeout
+        while time.time() < end:
+            t = self.text()
+            if pred(t):
+                time.sleep(0.4)
+                return self.text()
+            time.sleep(0.1)
+        return self.text()
+
+    def close(self):
+        kill_tree(self.p.pid)
+        self.out.unlink(missing_ok=True)
+
+
+# ----------------------------------------------------------------------------- the app under test
+class Instance:
+    def __init__(self, name: str, *, mic: str = "dictation.wav", onboarded: bool = True, chord_name: str = "ctrl+alt",
+                 extra_env: dict | None = None, settings: dict | None = None, data: Path | None = None):
+        self.name = name
+        self.chord_name = chord_name
+        self.data = data or (E2E_ROOT / f"{name}-{time.strftime('%H%M%S')}")
+        self.new_profile = data is None
+        self.drive = Path(str(self.data) + "-drive")
+        self.data.mkdir(parents=True, exist_ok=True)
+        self.drive.mkdir(exist_ok=True)
+        self.meetings = self.data / "Meetings"
+        if self.new_profile:
+            s = {"llm_provider": "openai", "llm_base_url": f"http://127.0.0.1:{LLM_PORT}/v1", "llm_model": "fake",
+                 "llm_timeout_s": 20.0, "meetings_dir": str(self.meetings), "auto_update": False}
+            s.update(settings or {})
+            (self.data / "settings.json").write_text(json.dumps(s, indent=2), encoding="utf-8")
+            if onboarded:
+                (self.data / ".onboarded").write_text("Welcome finished.\n", encoding="utf-8")
+        self.env = dict(os.environ, YAPPR_DATA_DIR=str(self.data), YAPPR_TEST_CHORD=chord_name,
+                        YAPPR_TEST_CREDENTIALS="ClaudeWLe2e", YAPPR_ESPEAK_DIR=ESPEAK,
+                        YAPPR_UPDATE_RELEASES_URL="http://127.0.0.1:9/none", YAPPR_UPDATE_EDGE_URL="http://127.0.0.1:9/none",
+                        YAPPR_API_KEY="e2e-fake", YAPPR_FAKE_MIC=str(DATA / mic), YAPPR_WINDOW_TEST_DIR=str(self.drive))
+        self.env.update(extra_env or {})
+        self.p: subprocess.Popen | None = None
+        self.chord_vks = [CHORD_KEYS[n] for n in chord_name.split("+")]
+
+    @property
+    def log_path(self) -> Path:
+        return self.data / "yappr.log"
+
+    def log(self) -> str:
+        try:
+            return self.log_path.read_text(encoding="utf-8", errors="replace")
+        except OSError:
+            return ""
+
+    def launch(self, wait_started: float = 120) -> bool:
+        self.p = subprocess.Popen([str(EXE)], env=self.env, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+                                  stderr=subprocess.DEVNULL, creationflags=0x00000008 | 0x00000200)
+        MY_PIDS.add(self.p.pid)
+        self.t_launch = time.time()
+        return self.wait_log(r"Yappr started", wait_started, since=self.log_len_before_launch()) is not None
+
+    def log_len_before_launch(self) -> int:
+        return getattr(self, "_mark", 0)
+
+    def mark(self) -> int:
+        self._mark = len(self.log())
+        return self._mark
+
+    def wait_log(self, pattern: str, timeout: float, since: int = 0):
+        end = time.time() + timeout
+        while time.time() < end:
+            m = re.search(pattern, self.log()[since:])
+            if m:
+                return m
+            if self.p and self.p.poll() is not None and not re.search(pattern, self.log()[since:]):
+                time.sleep(0.5)
+                return re.search(pattern, self.log()[since:])
+            time.sleep(0.25)
+        return None
+
+    def alive(self) -> bool:
+        return bool(self.p) and self.p.poll() is None
+
+    def pids(self) -> set[int]:
+        if not self.alive():
+            return set()
+        try:
+            pr = psutil.Process(self.p.pid)
+            return {pr.pid} | {c.pid for c in pr.children(recursive=True)}
+        except psutil.Error:
+            return set()
+
+    def kill(self):
+        if not self.p:
+            return
+        try:
+            pr = psutil.Process(self.p.pid)
+            procs = [pr] + pr.children(recursive=True)
+        except psutil.Error:
+            procs = []
+        for q in procs:
+            try:
+                q.kill()
+            except psutil.Error:
+                pass
+        psutil.wait_procs(procs, timeout=15)
+        self.p = None
+
+    def history(self) -> list[dict]:
+        try:
+            return [json.loads(l) for l in (self.data / "history.jsonl").read_text(encoding="utf-8").splitlines() if l.strip()]
+        except OSError:
+            return []
+
+    def press_chord_down(self):
+        for v in self.chord_vks:
+            key(v); time.sleep(0.04)
+
+    def press_chord_up(self):
+        for v in reversed(self.chord_vks):
+            key(v, True); time.sleep(0.02)
+
+    def bar(self):
+        for h, t, r, vis in windows_of(self.pids()):
+            if t == "Yappr bar":
+                return h, r, vis
+        return None
+
+    # --- window test driver: <n>.js in the drive folder -> <n>.out
+    def js(self, code: str, timeout: float = 30):
+        name = f"{time.time_ns()}"
+        (self.drive / f"{name}.js").write_text(code, encoding="utf-8")
+        out = self.drive / f"{name}.out"
+        end = time.time() + timeout
+        while time.time() < end:
+            if out.exists():
+                time.sleep(0.05)
+                r = json.loads(out.read_text(encoding="utf-8"))
+                out.unlink()
+                return r["value"]
+            time.sleep(0.1)
+        raise TimeoutError(code[:80])
+
+    def ajs(self, body: str, timeout: float = 60):
+        """Run an async JS body (may `await`, should `return`); returns its JSON value."""
+        tid = f"t{time.time_ns()}"
+        self.js(f"(window.__t=window.__t||{{}}); window.__t.{tid}=undefined; (async()=>{{ {body} }})()"
+                f".then(v=>window.__t.{tid}={{ok:true,v:v===undefined?null:v}}, e=>window.__t.{tid}={{ok:false,v:String(e&&e.stack||e)}}); 1")
+        end = time.time() + timeout
+        while time.time() < end:
+            r = self.js(f"window.__t.{tid}===undefined ? '__pending' : JSON.stringify(window.__t.{tid})")
+            if r is None:  # the evaluation itself came back empty (page busy); ask again
+                self.null_polls = getattr(self, "null_polls", 0) + 1
+            elif r != "__pending":
+                r = json.loads(r)
+                if not r["ok"]:
+                    raise RuntimeError(r["v"])
+                return r["v"]
+            time.sleep(0.3)
+        raise TimeoutError(body[:80])
+
+    def cleanup(self, keep: bool = False):
+        self.kill()
+        if not keep:
+            shutil.rmtree(self.data, ignore_errors=True)
+            shutil.rmtree(self.drive, ignore_errors=True)
+
+
+def record(journey: str, ok: bool | None, summary: str, excerpt: str, load: str):
+    status = "PASS" if ok else ("SKIP" if ok is None else "FAIL")
+    RESULTS.append((journey, status, f"{summary} (CPU load {load})"))
+    (EVID / f"{journey}.txt").write_text(f"{journey}: {status}\nCPU load: {load}\n{summary}\n\n{excerpt}\n", encoding="utf-8")
+    print(f"{status} {journey}: {summary}", flush=True)
+
+
+def log_lines(inst: Instance, pattern: str, since: int = 0, n: int = 40) -> str:
+    lines = [l for l in inst.log()[since:].splitlines() if re.search(pattern, l)]
+    return "\n".join(lines[-n:])
+
+
+def tray_icon_exists(inst: Instance) -> bool:
+    class NII(ctypes.Structure):
+        _fields_ = [("cbSize", wintypes.DWORD), ("hWnd", wintypes.HWND), ("uID", wintypes.UINT),
+                    ("guidItem", ctypes.c_byte * 16)]
+    for h, t, _, _ in windows_of(inst.pids()):
+        if t == "Yappr":
+            cls = ctypes.create_unicode_buffer(64)
+            user32.GetClassNameW(h, cls, 64)
+            if cls.value != "YapprUi":
+                continue
+            n = NII(cbSize=ctypes.sizeof(NII), hWnd=h, uID=1)
+            r = wintypes.RECT()
+            hr = shell32.Shell_NotifyIconGetRect(ctypes.byref(n), ctypes.byref(r))
+            if hr == 0:
+                return True
+    return False
+
+
+def bar_pixels(inst: Instance):
+    from PIL import ImageGrab
+    b = inst.bar()
+    if not b:
+        return None
+    _, r, _ = b
+    img = ImageGrab.grab(bbox=r, all_screens=True)
+    return np.asarray(img.convert("L"), dtype=np.int16)
+
+
+def differs(a, b) -> float:
+    if a is None or b is None:
+        return -1
+    if a.shape != b.shape:
+        return 99.0  # the bar changed size
+    return float(np.mean(np.abs(a - b)))
+
+
+# ----------------------------------------------------------------------------- journeys
+def j_dictation():
+    """a hold-to-dictate, b hands-free, c paste last (live and after restart), i bar + tray."""
+    load = cpu_load()
+    inst = Instance("dictation", mic="dictation.wav")
+    if not inst.launch():
+        record("a_hold_dictate", False, "app never logged 'Yappr started'", inst.log()[-3000:], load)
+        inst.cleanup(keep=True)
+        return
+    time.sleep(3)
+    # --- i: bar + tray at idle
+    bar = inst.bar()
+    tray = tray_icon_exists(inst)
+    idle_px = bar_pixels(inst)
+    # --- a: hold
+    m0 = inst.mark()
+    t = Target("hold")
+    if not t.focused:
+        record("a_hold_dictate", None, "test target never got focus (not a product failure)", "", load)
+    else:
+        inst.press_chord_down()
+        time.sleep(2.0)
+        listen_px = bar_pixels(inst)
+        time.sleep(17.705 + 0.5 - 2.0)
+        inst.press_chord_up()
+        t_stop = time.time()
+        time.sleep(0.4)
+        proc_px = bar_pixels(inst)
+        txt = t.wait_text(lambda s: len(s) > 20, 240)
+        lat = time.time() - t_stop
+        m = inst.wait_log(r"dictation [\d.]+s audio -> ready in", 30, since=m0)
+        time.sleep(1.5)
+        h = inst.history()
+        ok = bool(txt) and "Jonathan" in txt and bool(h) and h[-1].get("pasted") is True and m is not None
+        record("a_hold_dictate", ok,
+               f"pasted {len(txt)} chars (~{lat:.0f}s after release); history pasted={h[-1].get('pasted') if h else None}; log line={'yes' if m else 'no'}",
+               f"TARGET TEXT: {txt}\n\nHISTORY LAST: {json.dumps(h[-1]) if h else None}\n\nLOG:\n" +
+               log_lines(inst, r"hotkey|dictation|STT model|error|ERROR|WARN", m0), load)
+        time.sleep(2)
+        idle2_px = bar_pixels(inst)
+        bar_ok = bar is not None and bar[2] and tray and differs(idle_px, listen_px) > 0.5 and differs(listen_px, idle2_px) > 0.5
+        record("i_bar_tray", bar_ok,
+               f"bar window={'visible' if bar and bar[2] else bar}; tray icon={tray}; mean pixel change idle->listening "
+               f"{differs(idle_px, listen_px):.2f}, listening->processing {differs(listen_px, proc_px):.2f}, listening->idle-after {differs(listen_px, idle2_px):.2f}, idle->idle-after {differs(idle_px, idle2_px):.2f}",
+               f"bar: {bar}\nwindows of app: {windows_of(inst.pids())}", load)
+    t.close()
+
+    # --- b: hands-free
+    load = cpu_load()
+    m0 = inst.mark()
+    n_hist = len(inst.history())
+    t = Target("hf")
+    if not t.focused:
+        record("b_handsfree", None, "test target never got focus", "", load)
+    else:
+        inst.press_chord_down()
+        time.sleep(0.4)
+        key(VK["SPACE"]); key(VK["SPACE"], True)
+        time.sleep(0.1)
+        inst.press_chord_up()
+        time.sleep(17.705 + 0.6)
+        inst.press_chord_down(); t_stop = time.time(); time.sleep(0.1); inst.press_chord_up()
+        txt = t.wait_text(lambda s: len(s) > 20, 240)
+        m = inst.wait_log(r"dictation [\d.]+s audio -> ready in", 30, since=m0)
+        time.sleep(1.5)
+        h = inst.history()
+        ok = "Jonathan" in txt and len(h) == n_hist + 1 and h[-1].get("pasted") is True and " " not in txt[:1]
+        record("b_handsfree", ok,
+               f"pasted {len(txt)} chars ~{time.time() - t_stop:.0f}s after stop; new history rows={len(h) - n_hist}; "
+               f"space leaked into target={txt.startswith(' ')}",
+               f"TARGET TEXT: {txt!r}\n\nLOG:\n" + log_lines(inst, r"hotkey|dictation|error|ERROR|WARN", m0), load)
+    t.close()
+
+    # --- c: paste last (live)
+    load = cpu_load()
+    last = (inst.history() or [{}])[-1].get("text", "")
+    m0 = inst.mark()
+    t = Target("pl")
+    txt = ""
+    if t.focused:
+        chord(VK["LALT"], VK["LSHIFT"], VK["Z"])
+        txt = t.wait_text(lambda s: bool(s), 30)
+    t.close()
+    live_ok = bool(last) and txt.strip() == last.strip()
+    # after a restart (last text comes from history.jsonl)
+    inst.kill()
+    time.sleep(2)
+    inst.mark()
+    relaunched = inst.launch()
+    time.sleep(3)
+    t = Target("pl2")
+    txt2 = ""
+    if t.focused and relaunched:
+        chord(VK["LALT"], VK["LSHIFT"], VK["Z"])
+        txt2 = t.wait_text(lambda s: bool(s), 30)
+    t.close()
+    restart_ok = bool(last) and txt2.strip() == last.strip()
+    record("c_paste_last", live_ok and restart_ok,
+           f"live paste-last matches last dictation={live_ok}; after restart={restart_ok}; literal Z typed={txt.lower().startswith('z') or txt2.lower().startswith('z')}",
+           f"LAST: {last!r}\nLIVE: {txt!r}\nAFTER RESTART: {txt2!r}\n\nLOG:\n" + log_lines(inst, r"hotkey|error|ERROR|WARN|started"), load)
+    keep = os.environ.get("YAPPR_E2E_KEEP") == "1"
+    shutil.copy(inst.data / "history.jsonl", E2E_ROOT / "seed-history.jsonl") if (inst.data / "history.jsonl").exists() else None
+    inst.cleanup(keep=keep)
+
+
+def j_cancel_b2b():
+    """c cancel (short tap, chord+other key) and d back-to-back with a non-text clipboard item."""
+    load = cpu_load()
+    inst = Instance("b2b", mic="short.wav")
+    if not inst.launch():
+        record("c_cancel", False, "no 'Yappr started'", inst.log()[-2000:], load)
+        inst.cleanup(keep=True)
+        return
+    time.sleep(4)
+    # --- cancel
+    m0 = inst.mark()
+    t = Target("cancel")
+    if t.focused:
+        # 1. a short tap (< 0.3 s) cancels
+        taps = []
+        for _ in range(3):
+            a, b = inst.chord_vks
+            key(a); key(b); t1 = time.perf_counter(); time.sleep(0.05); key(b, True); t2 = time.perf_counter(); key(a, True)
+            taps.append(round(t2 - t1, 3))
+            time.sleep(1.5)
+        # 2. chord held + another key: a Windows shortcut, not dictation
+        inst.press_chord_down(); time.sleep(1.5)
+        key(VK["K"]); key(VK["K"], True); time.sleep(1.0)
+        inst.press_chord_up()
+        time.sleep(25)
+        txt = t.text()
+        cancels = len(re.findall(r"hotkey cancel", inst.log()[m0:]))
+        ok = not inst.history() and cancels >= 4 and not re.search(r"dictation [\d.]+s audio", inst.log()[m0:]) and "Maria" not in txt
+        record("c_cancel", ok, f"3 taps held {taps}s (sender side) + 1 chord+K; cancel events={cancels} (want 4); history rows={len(inst.history())}; target text={txt!r}",
+               "Python has no Esc-to-cancel (baseline yappr/hotkeys.py has no VK_ESCAPE); cancel = tap <0.3 s or chord+other key.\n\nLOG:\n"
+               + log_lines(inst, r"hotkey|dictation|error|ERROR|WARN", m0), load)
+    else:
+        record("c_cancel", None, "test target never got focus", "", load)
+    t.close()
+
+    # --- back to back + non-text clipboard item
+    load = cpu_load()
+    saved = winkeys.snapshot_clipboard(budget_s=2.0)  # put the machine's clipboard back afterwards
+    fmt = winkeys.user32.RegisterClipboardFormatW("Yappr Test Binary")
+    marker = b"not text, should survive" * 4
+    assert winkeys._open_clipboard()
+    winkeys.user32.EmptyClipboard()
+    hmem = winkeys.kernel32.GlobalAlloc(winkeys.GMEM_MOVEABLE, len(marker))
+    p = winkeys.kernel32.GlobalLock(hmem)
+    ctypes.memmove(p, marker, len(marker))
+    winkeys.kernel32.GlobalUnlock(hmem)
+    winkeys.user32.SetClipboardData(fmt, hmem)
+    winkeys.user32.CloseClipboard()
+    m0 = inst.mark()
+    t = Target("b2b")
+    if t.focused:
+        for _ in range(2):
+            inst.press_chord_down()
+            time.sleep(4.5 + 0.4)
+            inst.press_chord_up()
+            time.sleep(0.15)
+        txt = t.wait_text(lambda s: s.count("Maria") >= 2, 240)
+        time.sleep(3)
+        snap = dict(winkeys.snapshot_clipboard(budget_s=2.0) or [])
+        restored = snap.get(fmt, b"")[:len(marker)] == marker
+        h = inst.history()
+        ok = txt.count("Maria") == 2 and restored and len(h) == 2 and all(x.get("pasted") for x in h)
+        record("d_back_to_back", ok,
+               f"dictations pasted {txt.count('Maria')}/2; non-text clipboard item restored={restored}; history rows={len(h)} pasted={[x.get('pasted') for x in h]}",
+               f"TARGET TEXT: {txt!r}\nclipboard formats after: {sorted(snap)}\n\nLOG:\n" + log_lines(inst, r"hotkey|dictation|clipboard|paste|error|ERROR|WARN", m0), load)
+    else:
+        record("d_back_to_back", None, "test target never got focus", "", load)
+    t.close()
+    if saved:
+        winkeys.restore_clipboard(saved)
+    inst.cleanup(keep=os.environ.get("YAPPR_E2E_KEEP") == "1")
+
+
+class Loopback:
+    def __init__(self):
+        import threading
+
+        import pyaudiowpatch as pa
+        self.pa = pa.PyAudio()
+        wasapi = self.pa.get_host_api_info_by_type(pa.paWASAPI)
+        spk = self.pa.get_device_info_by_index(wasapi["defaultOutputDevice"])
+        if not spk.get("isLoopbackDevice"):
+            spk = next(lb for lb in self.pa.get_loopback_device_info_generator() if spk["name"] in lb["name"])
+        self.rate, ch = int(spk["defaultSampleRate"]), int(spk["maxInputChannels"])
+        self.blocks: list[tuple[float, float]] = []
+        self.lock = threading.Lock()
+
+        def cb(data, frames, t, status):
+            x = np.frombuffer(data, dtype=np.float32)
+            with self.lock:
+                self.blocks.append((time.time(), float(np.sqrt(np.mean(x * x))) if len(x) else 0.0))
+            return (None, pa.paContinue)
+        self.s = self.pa.open(format=pa.paFloat32, channels=ch, rate=self.rate, input=True, input_device_index=spk["index"],
+                              frames_per_buffer=int(self.rate * 0.01), stream_callback=cb)
+        self.s.start_stream()
+
+    def loud(self, t0: float, t1: float, th: float = 0.002) -> float:
+        with self.lock:
+            b = [r for t, r in self.blocks if t0 <= t <= t1]
+        return sum(1 for r in b if r > th) / max(1, len(b))
+
+    def close(self):
+        self.s.stop_stream(); self.s.close(); self.pa.terminate()
+
+
+READ_TEXT = ("Yappr read-aloud test. The quick brown fox jumps over the lazy dog near the river bank. "
+             "Every morning the baker opens the shop at six and sells fresh bread to the neighbours. "
+             "The library on Elm Street has a new reading room with tall windows and quiet corners. "
+             "On weekends the market fills with farmers selling apples, pears, honey and cheese. "
+             "This paragraph is long on purpose, so there is time to pause, resume, change speed and stop. "
+             "The train to the coast leaves at nine and arrives a little after noon, if the weather holds. ") * 2
+
+
+def j_read():
+    """e: read aloud, pause/resume, faster/slower, stop, clipboard restore, dictation interrupts playback.
+    Uses chord alt+shift: with ctrl+alt as the dictation chord, Ctrl+Alt+X would start a dictation instead."""
+    load = cpu_load()
+    inst = Instance("read", mic="short.wav", chord_name="alt+shift")
+    if not inst.launch():
+        record("e_read_aloud", False, "no 'Yappr started'", inst.log()[-2000:], load)
+        inst.cleanup(keep=True)
+        return
+    inst.wait_log(r"voice model loaded in", 240)
+    txtfile = E2E_ROOT / "read_text.txt"
+    txtfile.write_text(READ_TEXT, encoding="utf-8")
+    tp = subprocess.Popen([PY, str(HERE / "read_target.py"), "Yappr read target", str(txtfile)])
+    MY_PIDS.add(tp.pid)
+    hwnd = 0
+    for _ in range(200):
+        time.sleep(0.05)
+        for h, t, _, vis in windows_of(tree(tp.pid)):
+            if t == "Yappr read target" and vis:
+                hwnd = h
+        if hwnd:
+            break
+    time.sleep(0.5)
+    saved = winkeys.snapshot_clipboard(budget_s=2.0)
+    sentinel = f"clipboard sentinel {time.time():.0f}"
+    winkeys.set_clipboard_text(sentinel, private=False)
+    lb = None
+    try:
+        lb = Loopback()
+    except Exception as e:  # noqa: BLE001
+        print("no loopback:", e)
+    res = {}
+    m0 = inst.mark()
+    speed0 = json.loads((inst.data / "settings.json").read_text()).get("read_speed", 1.3)  # default 1.3
+    if not focus(hwnd):
+        record("e_read_aloud", None, "read target never got focus", "", load)
+    else:
+        t0 = time.time()
+        chord(VK["LCTRL"], VK["LALT"], VK["X"])
+        sel = inst.wait_log(r"read: (\d+) chars selected", 30, since=m0)
+        res["selected_chars"] = int(sel.group(1)) if sel else None
+        time.sleep(1.5)
+        res["clipboard_restored_after_capture"] = winkeys.get_clipboard_text() == sentinel
+        time.sleep(8)
+        res["sound_while_reading"] = lb.loud(t0, time.time()) if lb else None
+        # pause / resume
+        chord(VK["LCTRL"], VK["LALT"], VK["P"])
+        tpz = time.time(); time.sleep(3)
+        res["sound_while_paused"] = lb.loud(tpz + 0.5, time.time()) if lb else None
+        chord(VK["LCTRL"], VK["LALT"], VK["P"])
+        tr = time.time(); time.sleep(3)
+        res["sound_after_resume"] = lb.loud(tr, time.time()) if lb else None
+        # faster x3, slower x1
+        for _ in range(3):
+            chord(VK["LCTRL"], VK["LALT"], VK["OEM6"], hold=0.04); time.sleep(0.3)
+        chord(VK["LCTRL"], VK["LALT"], VK["OEM4"], hold=0.04); time.sleep(1.0)
+        res["read_speed_saved"] = json.loads((inst.data / "settings.json").read_text()).get("read_speed")
+        res["read_speed_before"] = speed0
+        ts = time.time(); time.sleep(5)
+        res["sound_after_speed_change"] = lb.loud(ts, time.time()) if lb else None
+        # stop with X again
+        chord(VK["LCTRL"], VK["LALT"], VK["X"])
+        tst = time.time(); time.sleep(3)
+        res["sound_after_stop"] = lb.loud(tst + 0.8, time.time()) if lb else None
+        res["read_stats_line"] = bool(inst.wait_log(r"read \S+ at [\d.]+x: \d+ chars, \d+ chunks, first audio", 20, since=m0))
+        res["clipboard_after_stop"] = winkeys.get_clipboard_text() == sentinel
+        res["typed_into_target"] = False  # checked below via dictation paste only
+        # dictation interrupts playback
+        m1 = inst.mark()
+        (Path(str(txtfile) + ".cmd")).write_text("select")
+        time.sleep(0.5)
+        focus(hwnd)
+        chord(VK["LCTRL"], VK["LALT"], VK["X"])
+        inst.wait_log(r"read: \d+ chars selected", 30, since=m1)
+        time.sleep(5)
+        playing = lb.loud(time.time() - 3, time.time()) if lb else None
+        inst.press_chord_down(); tdi = time.time(); time.sleep(1.0)
+        res["sound_during_dictation"] = lb.loud(tdi + 0.6, time.time()) if lb else None
+        time.sleep(1.5)
+        inst.press_chord_up()
+        time.sleep(3)
+        res["playing_before_dictation"] = playing
+        res["sound_after_dictation_start_and_release"] = lb.loud(tdi + 0.6, time.time()) if lb else None
+        res["read_stats_after_interrupt"] = bool(inst.wait_log(r"read \S+ at [\d.]+x", 20, since=m1))
+        time.sleep(15)  # let the short dictation finish before teardown
+        L = res
+        ok = (bool(L["selected_chars"]) and L["clipboard_restored_after_capture"] and L["clipboard_after_stop"] and L["read_stats_line"]
+              and L["read_speed_saved"] is not None and speed0 is not None and abs(L["read_speed_saved"] - (speed0 if speed0 else 1.3) - 0.2) < 1e-6
+              and L["read_stats_after_interrupt"])
+        if lb:
+            ok = ok and L["sound_while_reading"] > 0.2 and L["sound_while_paused"] < 0.05 and L["sound_after_resume"] > 0.2 \
+                and L["sound_after_stop"] < 0.05 and (L["sound_after_dictation_start_and_release"] or 0) < 0.1
+        record("e_read_aloud", ok, json.dumps(res),
+               "fractions are the share of 10 ms speaker-loopback blocks above RMS 0.002 (other apps can add sound)\n"
+               "chord for dictation here: alt+shift (Ctrl+Alt+X is the read key, so ctrl+alt can't be the dictation chord)\n\nLOG:\n"
+               + log_lines(inst, r"hotkey|read|voice|Speed|error|ERROR|WARN", m0), load)
+    if lb:
+        lb.close()
+    kill_tree(tp.pid)
+    if saved:
+        winkeys.restore_clipboard(saved)
+    txtfile.unlink(missing_ok=True)
+    inst.cleanup(keep=os.environ.get("YAPPR_E2E_KEEP") == "1")
+
+
+def make_fake_meeting() -> Path:
+    d = E2E_ROOT / "fake-meeting"
+    if (d / "mic.wav").exists() and (d / "sys.wav").exists():
+        return d
+    d.mkdir(parents=True, exist_ok=True)
+    x, sr = sf.read(str(DATA / "meeting.wav"), dtype="float32")
+    half = len(x) // 2
+    mic = np.concatenate([x[:half], np.zeros(len(x) - half, np.float32)])
+    sysa = np.concatenate([np.zeros(half, np.float32), x[half:]])
+    sf.write(str(d / "mic.wav"), mic, sr, subtype="PCM_16")
+    sf.write(str(d / "sys.wav"), sysa, sr, subtype="PCM_16")
+    return d
+
+
+def meeting_dirs(inst: Instance) -> list[Path]:
+    return sorted(p for p in inst.meetings.glob("*") if p.is_dir()) if inst.meetings.exists() else []
+
+
+def j_window_meeting():
+    """f window pages + settings + dictionary, g meeting from the window, j single instance."""
+    load = cpu_load()
+    fake = make_fake_meeting()
+    inst = Instance("window", mic="short.wav", extra_env={"YAPPR_TEST_OPEN_WINDOW": "today", "YAPPR_FAKE_MEETING": str(fake),
+                                                           "YAPPR_FAKE_MEETING_SPEED": "4"})
+    seed = E2E_ROOT / "seed-history.jsonl"
+    if seed.exists():
+        shutil.copy(seed, inst.data / "history.jsonl")
+    if not inst.launch():
+        record("f_window", False, "no 'Yappr started'", inst.log()[-2000:], load)
+        inst.cleanup(keep=True)
+        return
+    opened = inst.wait_log(r"window opened \(today\)", 60)
+    notes = []
+    try:
+        for _ in range(60):
+            try:
+                if inst.js("document.readyState + '|' + (document.querySelector('#main h1')||{}).textContent", 10).startswith("complete|"):
+                    break
+            except TimeoutError:
+                pass
+            time.sleep(1)
+
+        # ---- j: single instance (while the first one runs)
+        m0 = inst.mark()
+        second = subprocess.Popen([str(EXE)], env=inst.env, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+                                  stderr=subprocess.DEVNULL, creationflags=0x00000008 | 0x00000200)
+        MY_PIDS.add(second.pid)
+        try:
+            rc = second.wait(60)
+        except subprocess.TimeoutExpired:
+            rc = None
+            second.kill()
+        time.sleep(1)
+        ok_j = rc == 0 and inst.alive() and "already running" in inst.log()[m0:]
+        record("j_single_instance", ok_j, f"second launch exit code={rc}; first still alive={inst.alive()}; "
+               f"'already running' logged={'already running' in inst.log()[m0:]}",
+               "LOG:\n" + log_lines(inst, r"already running|Yappr started|error|ERROR", m0), load)
+
+        # ---- f: every page
+        load = cpu_load()
+        pages = {}
+
+        async_page = lambda call: inst.ajs(f"await {call}; await new Promise(r=>setTimeout(r,800)); "
+                                           "const m=document.querySelector('#main'); return m.innerText.slice(0,300);")
+        pages["today"] = async_page("go('today')")
+        pages["meetings"] = async_page("go('notes',{mode:'meetings'})")
+        pages["dictations"] = async_page("go('notes',{mode:'dictations'})")
+        pages["dictionary(words)"] = async_page("go('words')")
+        pages["settings"] = async_page("go('settings')")
+        pages["usage"] = inst.ajs("await go('settings'); await new Promise(r=>setTimeout(r,500)); "
+                                  "return [...document.querySelectorAll('.set')].map(s=>s.textContent).find(t=>/What it's cost/.test(t))||'(no usage row)';")
+        pages["welcome"] = inst.ajs("await showWelcome(1); await new Promise(r=>setTimeout(r,500)); const t=document.querySelector('#welcome').innerText.slice(0,200); hideWelcome(); return t;")
+        bad_pages = [k for k, v in pages.items() if not v or "Something went wrong" in v]
+
+        # settings: save good values
+        before = json.loads((inst.data / "settings.json").read_text(encoding="utf-8"))
+        r_good = inst.ajs("await go('settings'); await new Promise(r=>setTimeout(r,500));"
+                          "const set=(k,v)=>{const el=document.querySelector(`[data-k=\"${k}\"]`); el.value=v; el.dispatchEvent(new Event('change'));};"
+                          "set('retention_days','120'); await new Promise(r=>setTimeout(r,1200)); set('llm_summary_model','fake-summary');"
+                          "await new Promise(r=>setTimeout(r,1200)); return document.querySelector('#toast').textContent;")
+        after = json.loads((inst.data / "settings.json").read_text(encoding="utf-8"))
+        good_ok = after.get("retention_days") == 120 and after.get("llm_summary_model") == "fake-summary"
+        # bad values: a non-local http URL (server rejects) and a negative number (page rejects)
+        r_bad = inst.ajs("const set=(k,v)=>{const el=document.querySelector(`[data-k=\"${k}\"]`); el.value=v; el.dispatchEvent(new Event('change')); return el;};"
+                         "const a=set('llm_base_url','http://evil.example.com/v1'); await new Promise(r=>setTimeout(r,1500));"
+                         "const m1=a.closest('.set').querySelector('.msg').textContent;"
+                         "const b=set('retention_days','-5'); await new Promise(r=>setTimeout(r,800));"
+                         "const m2=b.closest('.set').querySelector('.msg').textContent; return [m1,m2];")
+        after_bad = json.loads((inst.data / "settings.json").read_text(encoding="utf-8"))
+        # direct API call with a bad value, to see the server's own message
+        r_api = inst.ajs("return await api('save_settings', {retention_days: 'abc'});")
+        after_api = json.loads((inst.data / "settings.json").read_text(encoding="utf-8"))
+        bad_ok = ("Nothing was saved" in (r_bad[0] or "")) and bool(r_bad[1]) and after_bad.get("llm_base_url") == before.get("llm_base_url") \
+            and after_bad.get("retention_days") == 120 and isinstance(r_api, dict) and not r_api.get("ok") and after_api == after_bad
+
+        # dictionary: add then remove through the form and the Remove button
+        r_add = inst.ajs("await go('words'); await new Promise(r=>setTimeout(r,500));"
+                         "document.querySelector('#ww').value='Zorblax'; document.querySelector('#wa').value='zor blacks, sore blax';"
+                         "document.querySelector('#wf').requestSubmit(); await new Promise(r=>setTimeout(r,1500));"
+                         "return document.querySelector('#wl').innerText;")
+        dict_after_add = (inst.data / "dictionary.json").read_text(encoding="utf-8") if (inst.data / "dictionary.json").exists() else ""
+        r_rm = inst.ajs("const b=document.querySelector('[data-del=\"Zorblax\"]'); if(!b) return 'no remove button'; b.click();"
+                        "await new Promise(r=>setTimeout(r,1500)); return document.querySelector('#wl').innerText;")
+        dict_after_rm = (inst.data / "dictionary.json").read_text(encoding="utf-8") if (inst.data / "dictionary.json").exists() else ""
+        dict_ok = "Zorblax" in dict_after_add and "zor blacks" in dict_after_add and "Zorblax" not in dict_after_rm
+
+        page_errors = log_lines(inst, r"window page:")
+        f_ok = opened is not None and not bad_pages and good_ok and bad_ok and dict_ok and not page_errors
+        record("f_window", f_ok,
+               f"opened={'yes' if opened else 'no'}; pages failing={bad_pages}; settings saved={good_ok}; bad setting rejected={bad_ok}; "
+               f"dictionary add/remove={dict_ok}; page JS errors={'yes' if page_errors else 'none'}",
+               "PAGES:\n" + "\n".join(f"--- {k}: {v!r}" for k, v in pages.items())
+               + f"\n\nGOOD SAVE toast={r_good!r}; settings.json retention_days={after.get('retention_days')} llm_summary_model={after.get('llm_summary_model')!r}"
+               + f"\nBAD SAVE messages={r_bad!r}; base_url after={after_bad.get('llm_base_url')!r}; retention after={after_bad.get('retention_days')}"
+               + f"\nAPI save_settings(retention_days='abc') -> {r_api!r}"
+               + f"\nDICT after add: {dict_after_add}\nlist: {r_add!r}\nDICT after remove: {dict_after_rm}\nlist: {r_rm!r}"
+               + "\n\nLOG:\n" + log_lines(inst, r"window|error|ERROR|WARN"), load)
+
+        # ---- g: meeting started and stopped from the window
+        load = cpu_load()
+        m0 = inst.mark()
+        llm_log = E2E_ROOT / "fake_llm.jsonl"
+        n_llm = len(llm_log.read_text(encoding="utf-8").splitlines()) if llm_log.exists() else 0
+        inst.ajs("await go('today'); await new Promise(r=>setTimeout(r,500)); document.querySelector('#mt').click(); return 1;")
+        time.sleep(4)
+        dirs = meeting_dirs(inst)
+        state_mid = (dirs[-1] / "state.json").read_text(encoding="utf-8") if dirs and (dirs[-1] / "state.json").exists() else ""
+        active_mid = inst.ajs("return (await api('state')).meeting_active;")
+        time.sleep(76.1 / 4 + 4)  # the whole clip at 4x
+        inst.ajs("await go('today'); await new Promise(r=>setTimeout(r,500)); document.querySelector('#mt').click(); return 1;")
+        md = None
+        end = time.time() + 600
+        while time.time() < end:
+            dirs = meeting_dirs(inst)
+            if dirs:
+                try:
+                    st = json.loads((dirs[-1] / "state.json").read_text(encoding="utf-8"))
+                    if st.get("finished") is True:
+                        md = dirs[-1]
+                        break
+                except Exception:  # noqa: BLE001
+                    pass
+            time.sleep(2)
+        files = sorted(p.name for p in md.iterdir()) if md else []
+        tr = (md / "transcript.md").read_text(encoding="utf-8") if md and (md / "transcript.md").exists() else ""
+        sm = (md / "summary.md").read_text(encoding="utf-8") if md and (md / "summary.md").exists() else ""
+        stj = (md / "state.json").read_text(encoding="utf-8") if md else (dirs[-1] / "state.json").read_text(encoding="utf-8") if dirs else ""
+        llm_new = llm_log.read_text(encoding="utf-8").splitlines()[n_llm:] if llm_log.exists() else []
+        g_ok = bool(md) and "Henderson" in tr and "Others" in tr and bool(sm) and "fake summary" in sm and active_mid is True
+        record("g_meeting", g_ok,
+               f"meeting folder finished={bool(md)}; files={files}; transcript has speech={'Henderson' in tr}; both speakers={('Me' in tr) and ('Others' in tr)}; "
+               f"summary.md from fake LLM={'fake summary' in sm}; meeting_active while recording={active_mid}; LLM calls={len(llm_new)}",
+               f"STATE mid: {state_mid}\nSTATE end: {stj}\n\nTRANSCRIPT (first 1500):\n{tr[:1500]}\n\nSUMMARY:\n{sm[:800]}\n\nLLM requests: {[json.loads(l).get('path') for l in llm_new]}\n\nLOG:\n"
+               + log_lines(inst, r"meeting|summary|chunk|error|ERROR|WARN", m0), load)
+        if md:
+            # a meeting page now that one exists
+            r = inst.ajs(f"await go('notes',{{mode:'meetings', id:{json.dumps(md.name)}}}); await new Promise(r=>setTimeout(r,1000)); return document.querySelector('#reader').innerText.slice(0,400);")
+            notes.append(f"meeting page: {r!r}")
+            with open(EVID / "f_window.txt", "a", encoding="utf-8") as f:
+                f.write(f"\n--- a meeting (after g): {r!r}\n")
+            if "Something went wrong" in r or not r:
+                RESULTS.append(("f_window(meeting page)", "FAIL", f"meeting page: {r[:200]!r}"))
+    except Exception as e:  # noqa: BLE001
+        import traceback
+        record("f_window_or_g_meeting_harness", False, f"harness error: {e}", traceback.format_exc() + "\n\nLOG:\n" + inst.log()[-3000:], load)
+    inst.cleanup(keep=os.environ.get("YAPPR_E2E_KEEP") == "1")
+
+
+def j_first_run():
+    """h: no .onboarded -> welcome opens; finishing the welcome writes .onboarded."""
+    load = cpu_load()
+    inst = Instance("firstrun", mic="short.wav", onboarded=False)
+    if not inst.launch():
+        record("h_first_run", False, "no 'Yappr started'", inst.log()[-2000:], load)
+        inst.cleanup(keep=True)
+        return
+    opened = inst.wait_log(r"window opened \(welcome\)", 60)
+    res = {}
+    try:
+        for _ in range(60):
+            try:
+                if inst.js("document.readyState") == "complete":
+                    break
+            except TimeoutError:
+                pass
+            time.sleep(1)
+        time.sleep(2)
+        res["step1"] = inst.js("(document.querySelector('#welcome')||{}).hidden === false ? document.querySelector('#welcome').innerText.slice(0,160) : 'welcome hidden'")
+        res["onboarded_before"] = (inst.data / ".onboarded").exists()
+        res["step2"] = inst.ajs("document.querySelector('#skip1').click(); await new Promise(r=>setTimeout(r,1500)); return document.querySelector('#welcome').innerText.slice(0,120);")
+        res["step3"] = inst.ajs("document.querySelector('#skip2').click(); await new Promise(r=>setTimeout(r,1500)); return document.querySelector('#welcome').innerText.slice(0,120);")
+        res["after_done"] = inst.ajs("document.querySelector('#done').click(); await new Promise(r=>setTimeout(r,2000)); return [document.querySelector('#welcome').hidden, document.querySelector('#main').innerText.slice(0,100)];")
+        res["onboarded_after"] = (inst.data / ".onboarded").exists()
+        ok = opened is not None and "Step 1" in res["step1"] and not res["onboarded_before"] and res["onboarded_after"] and res["after_done"][0] is True
+        record("h_first_run", ok, f"welcome opened={'yes' if opened else 'no'}; .onboarded before={res['onboarded_before']} after={res['onboarded_after']}",
+               json.dumps(res, indent=1) + "\n\nLOG:\n" + log_lines(inst, r"window|onboard|error|ERROR|WARN"), load)
+    except Exception as e:  # noqa: BLE001
+        import traceback
+        record("h_first_run", False, f"harness error: {e}", traceback.format_exc() + json.dumps(res) + "\nLOG:\n" + inst.log()[-2000:], load)
+    inst.cleanup(keep=os.environ.get("YAPPR_E2E_KEEP") == "1")
+
+
+def j_recovery():
+    """k: kill the exe mid-meeting, relaunch the same profile, check housekeeping finishes the meeting."""
+    load = cpu_load()
+    fake = make_fake_meeting()
+    inst = Instance("recovery", mic="short.wav", extra_env={"YAPPR_TEST_OPEN_WINDOW": "today", "YAPPR_FAKE_MEETING": str(fake),
+                                                             "YAPPR_FAKE_MEETING_SPEED": "2"})
+    if not inst.launch():
+        record("k_recovery", False, "no 'Yappr started'", inst.log()[-2000:], load)
+        inst.cleanup(keep=True)
+        return
+    inst.wait_log(r"window opened \(today\)", 60)
+    try:
+        for _ in range(60):
+            try:
+                if inst.js("document.readyState") == "complete":
+                    break
+            except TimeoutError:
+                pass
+            time.sleep(1)
+        time.sleep(2)
+        inst.ajs("await api('toggle_meeting'); return 1;")
+        time.sleep(20)  # ~40 s of the call at 2x
+        dirs = meeting_dirs(inst)
+        md = dirs[-1] if dirs else None
+        before = {"files": sorted(str(p.relative_to(md)) for p in md.rglob("*")) if md else [],
+                  "state": (md / "state.json").read_text(encoding="utf-8") if md and (md / "state.json").exists() else None}
+        inst.kill()  # the crash
+        time.sleep(2)
+        m0 = inst.mark()
+        env = dict(inst.env)
+        env.pop("YAPPR_TEST_OPEN_WINDOW", None)
+        inst.env = env
+        inst.launch()
+        rec = inst.wait_log(r"recovering meeting", 60, since=m0)
+        st = {}
+        end = time.time() + 600
+        while md and time.time() < end:
+            try:
+                st = json.loads((md / "state.json").read_text(encoding="utf-8"))
+                if st.get("finished") is True:
+                    break
+            except Exception:  # noqa: BLE001
+                pass
+            time.sleep(2)
+        time.sleep(2)
+        tr = (md / "transcript.md").read_text(encoding="utf-8") if md and (md / "transcript.md").exists() else ""
+        sm = (md / "summary.md").read_text(encoding="utf-8") if md and (md / "summary.md").exists() else ""
+        after_files = sorted(str(p.relative_to(md)) for p in md.rglob("*")) if md else []
+        ok = bool(md) and rec is not None and st.get("finished") is True and "recovered" in tr and bool(sm)
+        record("k_recovery", ok,
+               f"meeting folder={'yes' if md else 'no'}; 'recovering meeting' logged={rec is not None}; finished after relaunch={st.get('finished')}; "
+               f"recovered note in transcript={'recovered' in tr}; summary.md={bool(sm)}",
+               f"BEFORE KILL: {json.dumps(before)}\nAFTER: files={after_files}\nstate={json.dumps(st)}\n\nTRANSCRIPT:\n{tr[:1500]}\n\nSUMMARY:\n{sm[:500]}\n\nLOG:\n"
+               + log_lines(inst, r"meeting|recover|summary|error|ERROR|WARN"), load)
+    except Exception as e:  # noqa: BLE001
+        import traceback
+        record("k_recovery", False, f"harness error: {e}", traceback.format_exc() + "\nLOG:\n" + inst.log()[-2000:], load)
+    inst.cleanup(keep=os.environ.get("YAPPR_E2E_KEEP") == "1")
+
+
+JOURNEYS = {"dictation": j_dictation, "cancel_b2b": j_cancel_b2b, "read": j_read, "window_meeting": j_window_meeting,
+            "first_run": j_first_run, "recovery": j_recovery}
+
+
+def write_results():
+    path = EVID / "results.md"
+    old = path.read_text(encoding="utf-8").splitlines() if path.exists() else []
+    names = {r[0] for r in RESULTS}
+    keep = [l for l in old if l.startswith("- ") and l.split(" ", 2)[2].split(":", 1)[0] not in names]
+    lines = keep + [f"- {s} {j}: {d}" for j, s, d in RESULTS]
+    lines.sort(key=lambda l: l.split(" ", 2)[2])
+    path.write_text(f"# yappr.exe end-to-end journeys\n\nexe: {EXE} ({time.ctime(EXE.stat().st_mtime)})\nlast run: {time.ctime()}\n\n"
+                    + "\n".join(lines) + "\n", encoding="utf-8")
+
+
+def main():
+    EVID.mkdir(parents=True, exist_ok=True)
+    E2E_ROOT.mkdir(parents=True, exist_ok=True)
+    llm_log = E2E_ROOT / "fake_llm.jsonl"
+    llm = subprocess.Popen([PY, str(TOOLS / "fake_llm.py"), str(LLM_PORT), str(llm_log)])
+    MY_PIDS.add(llm.pid)
+    names = sys.argv[1:] or list(JOURNEYS)
+    try:
+        for n in names:
+            print(f"=== {n} ({time.strftime('%H:%M:%S')})", flush=True)
+            try:
+                JOURNEYS[n]()
+            except Exception as e:  # noqa: BLE001
+                import traceback
+                traceback.print_exc()
+                RESULTS.append((n, "FAIL", f"harness error: {e}"))
+            write_results()
+    finally:
+        kill_tree(llm.pid)
+        write_results()
+
+
+if __name__ == "__main__":
+    main()

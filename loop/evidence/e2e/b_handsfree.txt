@@ -1,0 +1,11 @@
+b_handsfree: PASS
+CPU load: 73%
+pasted 139 chars ~2s after stop; new history rows=1; space leaked into target=False
+
+TARGET TEXT: 'Hi Jonathan, the meeting with Preyurum on moved to March 14 at 3:30 p.m. The budget is $42,500, up 12% from last year. Call me at 555-0137-'
+
+LOG:
+2026-12-17 23:26:09 INFO hotkey start (recording=False, pending=0)
+2026-12-17 23:26:09 INFO hotkey handsfree (recording=True, pending=0)
+2026-12-17 23:26:28 INFO hotkey stop (recording=True, pending=0)
+2026-12-17 23:26:28 INFO dictation 18.4s audio -> ready in 0.04s (stt 0.00s, llm)

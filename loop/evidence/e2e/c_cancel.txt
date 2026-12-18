@@ -1,0 +1,16 @@
+c_cancel: PASS
+CPU load: 47%
+3 taps held [0.12, 0.253, 0.116]s (sender side) + 1 chord+K; cancel events=4 (want 4); history rows=0; target text=''
+
+Python has no Esc-to-cancel (baseline yappr/hotkeys.py has no VK_ESCAPE); cancel = tap <0.3 s or chord+other key.
+
+LOG:
+2026-12-18 00:10:26 INFO hotkey start (recording=False, pending=0)
+2026-12-18 00:10:26 INFO hotkey cancel (recording=True, pending=0)
+2026-12-18 00:10:28 INFO hotkey start (recording=False, pending=0)
+2026-12-18 00:10:28 INFO hotkey cancel (recording=True, pending=0)
+2026-12-18 00:10:31 INFO hotkey start (recording=False, pending=0)
+2026-12-18 00:10:31 INFO hotkey cancel (recording=True, pending=0)
+2026-12-18 00:10:33 INFO hotkey start (recording=False, pending=0)
+2026-12-18 00:10:34 INFO hotkey cancel (recording=True, pending=0)
+2026-12-18 00:10:36 WARN missed key-up for vk 0xa4; resyncing

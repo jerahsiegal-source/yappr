@@ -1,0 +1,49 @@
+k_recovery: PASS
+CPU load: 67%
+meeting folder=yes; 'recovering meeting' logged=True; finished after relaunch=True; recovered note in transcript=True; summary.md=True
+
+BEFORE KILL: {"files": [".yappr-meeting", "audio", "audio\\mic_0000.wav", "audio\\sys_0000.wav", "state.json", "transcript.md"], "state": "{\"title\": \"Meeting\", \"started\": \"2026-12-17T23:51:49\", \"chunk_s\": 300, \"failed_chunks\": [], \"finished\": false}"}
+AFTER: files=['.yappr-meeting', 'state.json', 'summary.md', 'transcript.md']
+state={"title": "Meeting", "started": "2026-12-17T23:51:49", "chunk_s": 300, "failed_chunks": [], "finished": true, "chunks_done": 1, "recovered": true}
+
+TRANSCRIPT:
+# Meeting
+
+Thursday, December 17, 2026 at 23:51
+
+[0:00:00] **Note:** _(the part below was recovered after Yappr was closed during the call)_
+
+[0:00:01] **Me:** Good morning everyone, thanks for joining the weekly planning call. Thanks, Daniel. Before we start, I want to flag that the Henderson contract is due on the 23rd.
+
+[0:00:15] **Me:** Right. Where are we with the legal review?
+
+[0:00:19] **Me:** Sophie sent her comments yesterday. There are two open questions about the liability cap and the payment schedule.
+
+[0:00:29] **Me:** Okay. Can you set up a call with their team for Thursday afternoon, maybe around 2 o'clock?
+
+[0:00:37] **Me:** Sure.
+
+[0:00:38] **Others:** Okay. I'll also loop in Marcus from Finance.
+
+
+
+SUMMARY:
+# Meeting
+
+Thursday, December 17, 2026 at 23:51
+
+## Summary
+- (fake summary)
+## Next steps
+- [ ] (fake)
+
+---
+Full transcript: [transcript.md](transcript.md)
+
+
+LOG:
+2026-12-17 23:51:39 WARN updates come from YAPPR_UPDATE_RELEASES_URL=http://127.0.0.1:9/none, not GitHub
+2026-12-17 23:51:39 WARN updates come from YAPPR_UPDATE_EDGE_URL=http://127.0.0.1:9/none, not GitHub
+2026-12-17 23:52:16 INFO recovering meeting %USERPROFILE%\AppData\Local\Temp\claude\48bf43ee6d78f00c\19a4cd32-40b4-45ac-9947-94626051dc62\scratchpad\e2e\recovery-235132\Meetings\2026-12-17 2351 Meeting (1 audio pieces)
+2026-12-17 23:52:16 WARN updates come from YAPPR_UPDATE_RELEASES_URL=http://127.0.0.1:9/none, not GitHub
+2026-12-17 23:52:16 WARN updates come from YAPPR_UPDATE_EDGE_URL=http://127.0.0.1:9/none, not GitHub
