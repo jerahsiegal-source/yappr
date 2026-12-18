@@ -113,6 +113,29 @@ impl Meetings {
     fn may_start_or_stop(&self) -> bool {
         !self.busy
     }
+
+    /// Claim the one start/stop that may run at a time, so double-clicks can't create two sessions. `only_start`:
+    /// a calendar prompt never stops notes that are already running.
+    fn begin_action(&mut self, only_start: bool) -> MeetingAction {
+        if !self.may_start_or_stop() || (only_start && self.current.is_some()) {
+            return MeetingAction::Nothing;
+        }
+        self.busy = true;
+        match self.current.take() {
+            Some(m) => {
+                self.finishing.retain(|f| !f.wait(Some(Duration::ZERO)));
+                self.finishing.push(m.clone()); // notes still to write
+                MeetingAction::Stop(m)
+            }
+            None => MeetingAction::Start,
+        }
+    }
+}
+
+enum MeetingAction {
+    Nothing,
+    Start,
+    Stop(Arc<MeetingSession>),
 }
 
 /// Whether an update may begin, and stopping anything new from starting once it does. Free functions over the
@@ -579,7 +602,7 @@ impl App {
             "read" => {
                 let me = self.arc();
                 let t0 = Instant::now();
-                std::thread::Builder::new().name("read".into()).spawn(move || me.read_selection(Some(t0))).ok();
+                std::thread::Builder::new().name("read".into()).spawn(move || me.read_selection_or_say_so(t0)).ok();
             }
             "read_pause" => {
                 if self.reader.active() {
@@ -594,6 +617,14 @@ impl App {
     }
 
     // ------------------------------------------------------------ read aloud
+    /// Never leave Ctrl+Alt+X looking dead: an unexpected failure says so (the panic hook logs the details).
+    fn read_selection_or_say_so(&self, t0: Instant) {
+        if std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| self.read_selection(Some(t0)))).is_err() {
+            tap_key(VK_MASK); // the copy keys may not have been sent: don't leave the app a bare Ctrl+Alt tap
+            self.ui.toast("Couldn't read that", 2.0, None);
+        }
+    }
+
     /// Ctrl+Alt+X: read the highlighted text, or stop if already reading.
     pub fn read_selection(&self, t0: Option<Instant>) {
         let Some(_guard) = self.read_lock.try_lock() else {
@@ -846,25 +877,10 @@ impl App {
     }
 
     fn meeting_action(&self, only_start: bool, mut title: String, mut event: Option<Value>) {
-        let stopping = {
-            let mut ms = self.meetings.lock(); // one start/stop at a time; double-clicks can't create two sessions
-            if !ms.may_start_or_stop() {
-                return;
-            }
-            let stopping = match ms.current.take() {
-                Some(m) if !only_start => {
-                    ms.finishing.retain(|f| !f.wait(Some(Duration::ZERO)));
-                    ms.finishing.push(m.clone()); // notes still to write
-                    Some(m)
-                }
-                Some(m) => {
-                    ms.current = Some(m);
-                    return;
-                }
-                None => None,
-            };
-            ms.busy = true;
-            stopping
+        let stopping = match self.meetings.lock().begin_action(only_start) {
+            MeetingAction::Nothing => return,
+            MeetingAction::Start => None,
+            MeetingAction::Stop(m) => Some(m),
         };
         let done = |me: &App| me.meetings.lock().busy = false;
         if let Some(m) = stopping {
@@ -1266,6 +1282,26 @@ mod update_gate_tests {
         fn begin(&self) -> bool {
             update_gate::begin(&self.dict, &self.meetings, &|| self.reading.load(Ordering::SeqCst), &self.read_lock)
         }
+    }
+
+    #[test]
+    fn double_click_creates_one_session() {
+        let mut ms = Meetings::default();
+        assert!(matches!(ms.begin_action(false), MeetingAction::Start));
+        assert!(matches!(ms.begin_action(false), MeetingAction::Nothing)); // the first is still opening the devices
+    }
+
+    #[test]
+    fn calendar_start_never_stops_a_running_meeting() {
+        let d = std::env::temp_dir().join(format!("yappr-calstart-{}", std::process::id()));
+        std::fs::create_dir_all(&d).unwrap();
+        let m = unfinished_meeting(&d);
+        let mut ms = Meetings { current: Some(m.clone()), ..Default::default() };
+        assert!(matches!(ms.begin_action(true), MeetingAction::Nothing)); // the prompt's "Start notes"
+        assert!(ms.current.as_ref().is_some_and(|c| Arc::ptr_eq(c, &m)) && ms.may_start_or_stop());
+        assert!(matches!(ms.begin_action(false), MeetingAction::Stop(s) if Arc::ptr_eq(&s, &m))); // the bar's Stop
+        assert!(ms.current.is_none() && ms.finishing.len() == 1);
+        let _ = std::fs::remove_dir_all(&d);
     }
 
     #[test]

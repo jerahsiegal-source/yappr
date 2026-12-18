@@ -649,10 +649,12 @@ impl Ui {
         });
     }
 
-    /// A Windows notification from the tray icon. Returns false without a tray icon.
+    /// A Windows notification from the tray icon, or on the bar if there is no tray icon (or it can't show one).
     pub fn notify(&self, title: &str, text: &str) {
         let (title, text) = (title.to_string(), text.to_string());
+        let me = self.clone();
         self.post(move || {
+            let mut shown = false;
             with_ui(|s| {
                 if !s.tray_added {
                     return;
@@ -663,9 +665,12 @@ impl Ui {
                 copy_w(&mut nid.szInfo, if text.is_empty() { &title } else { &text });
                 nid.dwInfoFlags = NIIF_USER;
                 unsafe {
-                    let _ = Shell_NotifyIconW(NIM_MODIFY, &nid);
+                    shown = Shell_NotifyIconW(NIM_MODIFY, &nid).as_bool();
                 }
             });
+            if !shown {
+                me.toast(&title, 4.0, None);
+            }
         });
     }
 

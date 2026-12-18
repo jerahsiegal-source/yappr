@@ -66,8 +66,12 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write
+    concurrency:
+      group: publish-${{ github.ref }}  # two runs never publish at the same time
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 50  # for the notes
       - uses: actions/download-artifact@v4
         with:
           name: yappr-windows-x64
@@ -84,7 +88,11 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          printf 'commit: %s\n\n%s\n' "$GITHUB_SHA" "$(git log -1 --format=%s)" > notes.md
+          # an older run finishing late (or run again) must not move main-channel copies backwards
+          if [ "$(git ls-remote origin refs/heads/main | cut -f1)" != "$GITHUB_SHA" ]; then
+            echo "main has moved on; its own run publishes"; exit 0
+          fi
+          printf 'commit: %s\n\n%s\n' "$GITHUB_SHA" "$(git log --no-merges --format='- %s' -n 3)" > notes.md
           gh release delete edge --yes --cleanup-tag || true
           gh release create edge yappr-windows-x64.zip yappr-windows-x64.zip.sha256 --prerelease \
             --title "Yappr main $(echo $GITHUB_SHA | cut -c1-7)" --notes-file notes.md --target "$GITHUB_SHA"

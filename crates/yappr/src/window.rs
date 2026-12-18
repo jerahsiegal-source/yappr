@@ -128,6 +128,10 @@ pub fn run(page: &str) -> Result<()> {
         .with_incognito(true)
         .with_background_color((251, 248, 243, 255))
         .with_additional_browser_args(BROWSER_ARGS)
+        // an app window, not a browser: no F5 or Ctrl+P, no right-click menu, but Ctrl+wheel still zooms
+        .with_browser_accelerator_keys(false)
+        .with_default_context_menus(false)
+        .with_hotkeys_zoom(true)
         .with_navigation_handler(|url| url.starts_with("about:") || url.starts_with("data:") || url.is_empty())
         .with_new_window_req_handler(|_url, _features| wry::NewWindowResponse::Deny)
         .build(&window)?;

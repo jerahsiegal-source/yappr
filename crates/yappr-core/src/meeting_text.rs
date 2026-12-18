@@ -3,15 +3,11 @@
 //! Audio capture and transcription stay in yappr-win / yappr-asr; recovery reaches them through
 //! `RecoveryEngine`.
 
-use crate::cleanup::apply_dictionary;
-use crate::config::Entry;
 use crate::llm::{Chat, System};
 use crate::pyfmt;
 use crate::pyre;
-use crate::storage::meeting_marker;
 use fancy_regex::Regex;
 use serde_json::{json, Map, Value};
-use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
 
@@ -216,169 +212,6 @@ pub fn summarize_folder(folder: &Path, llm: Option<&dyn Chat>, summary_model: &s
     Ok(out)
 }
 
-fn path_sort_key(p: &Path) -> String {
-    let s = p.to_string_lossy().into_owned();
-    if cfg!(windows) { s.replace('/', "\\").to_lowercase() } else { s }
-}
-
-fn is_flac(p: &Path) -> bool {
-    let name = p.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
-    if cfg!(windows) { name.to_lowercase().ends_with(".flac") } else { name.ends_with(".flac") }
-}
-
-fn flac_files(audio: &Path) -> Vec<PathBuf> {
-    std::fs::read_dir(audio).map(|rd| rd.flatten().map(|e| e.path()).filter(|p| is_flac(p)).collect()).unwrap_or_default()
-}
-
-/// Meeting folders left mid-way (app closed/crashed during a call) or with leftover audio.
-pub fn unfinished_meetings(meetings_dir: &Path) -> Vec<PathBuf> {
-    let mut out = Vec::new();
-    let Ok(rd) = std::fs::read_dir(meetings_dir) else { return out };
-    let mut dirs: Vec<PathBuf> = rd.flatten().map(|e| e.path()).collect();
-    dirs.sort_by_key(|p| path_sort_key(p));
-    for d in dirs {
-        if !d.is_dir() || meeting_marker(&d).is_none() {
-            continue;
-        }
-        let st = read_state(&d).unwrap_or_default();
-        if st.get("finished") == Some(&Value::Bool(false)) || !flac_files(&d.join("audio")).is_empty() {
-            out.push(d);
-        }
-    }
-    out
-}
-
-/// What crash recovery needs from the speech side.
-pub trait RecoveryEngine {
-    /// Keep the speech model loaded while recovering.
-    fn pin(&self);
-    fn unpin(&self);
-    /// Decode one saved audio piece (16 kHz mono). An error counts as an unreadable piece.
-    fn read_audio(&self, path: &Path) -> anyhow::Result<Vec<f32>>;
-    fn transcribe_segments(&self, audio: &[f32]) -> anyhow::Result<Vec<Segment>>;
-    /// A guard that keeps the process at background priority while it lives (runs at logon: stay out
-    /// of the way).
-    fn background_priority(&self) -> Option<Box<dyn std::any::Any>> {
-        None
-    }
-}
-
-/// Finish notes for calls that were cut off: transcribe leftover audio, summarize, delete audio.
-/// Returns the folders recovered; a folder that fails is kept for the next start.
-pub fn recover_unfinished(
-    meetings_dir: &Path,
-    engine: &dyn RecoveryEngine,
-    llm: Option<&dyn Chat>,
-    summary_model: &str,
-    dictionary: &dyn Fn() -> Vec<Entry>,
-    active: &dyn Fn() -> Option<PathBuf>,
-) -> Vec<PathBuf> {
-    let mut done = Vec::new();
-    for d in unfinished_meetings(meetings_dir) {
-        if active().as_deref() == Some(d.as_path()) {
-            continue;
-        }
-        engine.pin();
-        let r = {
-            let _bg = engine.background_priority();
-            recover_folder(&d, engine, llm, summary_model, &dictionary())
-        };
-        match r {
-            Ok(()) => done.push(d),
-            Err(e) => log::error!("recovering {} failed; will retry next start: {e:#}", d.file_name().unwrap_or_default().to_string_lossy()),
-        }
-        engine.unpin();
-    }
-    done
-}
-
-fn as_int(v: Option<&Value>, default: i64) -> anyhow::Result<i64> {
-    match v {
-        None => Ok(default),
-        Some(Value::Number(n)) => n.as_i64().or_else(|| n.as_f64().map(|f| f.trunc() as i64)).ok_or_else(|| anyhow::anyhow!("bad number")),
-        Some(Value::String(s)) => Ok(s.trim().parse()?),
-        Some(Value::Bool(b)) => Ok(*b as i64),
-        Some(other) => anyhow::bail!("int() argument must be a string or a number, not {other}"),
-    }
-}
-
-fn recover_folder(d: &Path, engine: &dyn RecoveryEngine, llm: Option<&dyn Chat>, summary_model: &str, entries: &[Entry]) -> anyhow::Result<()> {
-    let mut st = read_state(d).unwrap_or_default();
-    let chunk_s = as_int(st.get("chunk_s"), CHUNK_S)?;
-    let already = as_int(st.get("chunks_done"), 0)?; // pieces whose text is already in the transcript...
-    let mut failed: BTreeSet<i64> = BTreeSet::new(); // ...except these, which failed and still need transcribing
-    if let Some(v) = st.get("failed_chunks") {
-        for x in v.as_array().ok_or_else(|| anyhow::anyhow!("failed_chunks is not a list"))? {
-            failed.insert(as_int(Some(x), 0)?);
-        }
-    }
-    let crashed = st.get("finished") == Some(&Value::Bool(false));
-    let audio = d.join("audio");
-    let mut idx: BTreeSet<i64> = BTreeSet::new();
-    if audio.exists() {
-        for p in flac_files(&audio) {
-            let stem = p.file_stem().unwrap_or_default().to_string_lossy().into_owned();
-            if !stem.contains('_') {
-                continue; // glob "*_*.flac"
-            }
-            idx.insert(stem.split('_').nth(1).unwrap_or("").trim().parse::<i64>()?);
-        }
-    }
-    log::info!("recovering meeting {} ({} audio pieces)", d.file_name().unwrap_or_default().to_string_lossy(), idx.len());
-    let piece = |name: &str, i: i64| audio.join(format!("{name}_{i:04}.flac"));
-    let mut first = true;
-    for &i in &idx {
-        if crashed && i < already && !failed.contains(&i) {
-            // transcribed before the crash; only the delete was missed
-            for name in ["mic", "sys"] {
-                let _ = std::fs::remove_file(piece(name, i));
-            }
-            continue;
-        }
-        let mut tracks: Vec<Vec<Segment>> = Vec::new();
-        for name in ["mic", "sys"] {
-            let p = piece(name, i);
-            let a = if p.exists() {
-                engine.read_audio(&p).unwrap_or_else(|_| {
-                    // file cut off mid-write by the crash
-                    log::warn!("unreadable audio piece {}", p.file_name().unwrap_or_default().to_string_lossy());
-                    Vec::new()
-                })
-            } else {
-                Vec::new()
-            };
-            let base = (i * chunk_s) as f64;
-            tracks.push(engine.transcribe_segments(&a)?.into_iter().map(|(s, e, t)| (base + s, base + e, t)).collect());
-        }
-        let rows = merge_segments(&tracks[0], &tracks[1]);
-        let mut text = String::new();
-        if first {
-            let why = if crashed { "Yappr was closed during the call" } else { "a transcription error; retried" };
-            text.push_str(&format!("[{}] **Note:** _(the part below was recovered after {why})_\n\n", fmt_ts((i * chunk_s) as f64)));
-            first = false;
-        }
-        for (s, who, t) in rows {
-            text.push_str(&format!("[{}] **{who}:** {}\n\n", fmt_ts(s), apply_dictionary(&t, entries)));
-        }
-        pyfmt::append_text(&d.join("transcript.md"), &text)?;
-        st.insert("chunks_done".into(), json!(already.max(i + 1)));
-        failed.remove(&i);
-        st.insert("failed_chunks".into(), json!(failed.iter().collect::<Vec<_>>()));
-        pyfmt::write_text(&d.join("state.json"), &pyfmt::dumps(&Value::Object(st.clone()), true))?;
-        for name in ["mic", "sys"] {
-            let _ = std::fs::remove_file(piece(name, i));
-        }
-    }
-    let words: Vec<String> = entries.iter().map(|e| e.word.clone()).collect();
-    if let Err(e) = summarize_folder(d, llm, summary_model, &words) {
-        log::error!("summary during recovery failed: {e:#}");
-    }
-    let _ = std::fs::remove_dir(&audio);
-    st.insert("finished".into(), Value::Bool(true));
-    st.insert("recovered".into(), Value::Bool(true));
-    pyfmt::write_text(&d.join("state.json"), &pyfmt::dumps(&Value::Object(st), true))?;
-    Ok(())
-}
 
 static DETAIL: LazyLock<Regex> = LazyLock::new(|| pyre::re(r"^\*\*(With|Call|Calendar):\*\*\s*(.*)"));
 static LINK: LazyLock<Regex> = LazyLock::new(|| pyre::re(r"^\[.*?\]\((.*)\)"));

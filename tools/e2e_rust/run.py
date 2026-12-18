@@ -1,7 +1,7 @@
 """End-to-end journeys against the real yappr.exe (the Rust port), driven by real keys, the real window and files.
 
     python tools/e2e_rust/run.py [journey ...]      # default: all
-    journeys: dictation (a,b,c,i)  cancel_b2b (c-cancel,d)  read (e)  window_meeting (f,g,j)  first_run (h)  recovery (k)
+    journeys: dictation (a,b,c,i)  cancel_b2b (c-cancel,d)  read (e)  window_meeting (f,g,j)  first_run (h)  recovery (k)  actions (l)
 
 Every instance gets a fresh data folder under E2E_ROOT, a test chord (never Ctrl+Win), a test credential prefix,
 dead update URLs and tools/fake_llm.py as its AI service. Only processes this script started are ever killed.
@@ -954,8 +954,140 @@ def j_recovery():
     inst.cleanup(keep=os.environ.get("YAPPR_E2E_KEEP") == "1")
 
 
+def explorer_folders() -> list[tuple[int, str]]:
+    """(window handle, folder) of each open Explorer window."""
+    ps = ("$s=New-Object -ComObject Shell.Application; foreach($w in $s.Windows()){ try { $p=$w.Document.Folder.Self.Path; "
+          "if($p){ '{0}|{1}' -f $w.HWND,$p } } catch {} }")
+    r = subprocess.run(["powershell", "-NoProfile", "-Command", ps], capture_output=True, text=True, timeout=60)
+    return [(int(a), b) for a, _, b in (l.partition("|") for l in r.stdout.splitlines() if "|" in l)]
+
+
+def j_actions():
+    """l: buttons and switches in the window that no other journey presses, each checked by its result."""
+    load = cpu_load()
+    inst = Instance("actions", mic="short.wav", extra_env={"YAPPR_TEST_OPEN_WINDOW": "today"}, settings={"retention_days": 400})
+    now = time.strftime("%Y-%m-%dT%H:%M:%S")
+    rows = [{"ts": "2026-01-05T09:00:00", "raw": "old one", "text": "Old one.", "method": "rules", "pasted": True},
+            {"ts": now, "raw": "um hello there", "text": "Hello there.", "method": "llm", "pasted": True}]
+    (inst.data / "history.jsonl").write_text("".join(json.dumps(r) + "\n" for r in rows), encoding="utf-8")
+    md = inst.meetings / f"{time.strftime('%Y-%m-%d_%H%M')}_Roadmap call"
+    md.mkdir(parents=True)
+    (md / ".yappr-meeting").write_text(now, encoding="utf-8")
+    (md / "transcript.md").write_text("# Roadmap call\n\nToday\n\n[0:00:01] **Me:** we ship on Friday\n\n[0:07:10] **Others:** agreed\n\n", encoding="utf-8")
+    (md / "summary.md").write_text("# Roadmap call\n\nToday\n\n## Next steps\n\n- [ ] Ship it\n- [x] Agree a date\n", encoding="utf-8")
+    (md / "state.json").write_text('{"finished": true}', encoding="utf-8")
+    checks: dict[str, bool] = {}
+    seen: list[str] = []
+
+    def check(name: str, ok: bool, got=""):
+        checks[name] = bool(ok)
+        seen.append(f"{'ok  ' if ok else 'FAIL'} {name}: {got!r}"[:600])
+
+    settings = lambda: json.loads((inst.data / "settings.json").read_text(encoding="utf-8"))
+    wait = "const wait=(ms)=>new Promise(r=>setTimeout(r,ms));"
+    try:
+        if not inst.launch():
+            raise RuntimeError("no 'Yappr started'")
+        inst.wait_log(r"window opened", 60)
+        for _ in range(60):
+            try:
+                if inst.js("document.readyState + '|' + (document.querySelector('#main h1')||{}).textContent", 10).startswith("complete|"):
+                    break
+            except TimeoutError:
+                pass
+            time.sleep(1)
+
+        # today: only today's dictation counts; the meeting shows its minutes and steps
+        t = inst.ajs(wait + "await go('today'); await wait(500); return document.querySelector('#main').innerText;")
+        check("today counts only today", re.search(r"2\s*\nwords dictated", t) and re.search(r"1\s*\ndictation\b", t), t[:400])
+        check("today lists the meeting", "Roadmap call" in t and "2 next steps" in t, t[-300:])
+        check("set-up list shown", "Get set up" in t)
+        t = inst.ajs(wait + "document.querySelector('#hide-setup').click(); await wait(900); return document.querySelector('#main').innerText;")
+        check("set-up list hidden for good", "Get set up" not in t and (inst.data / ".checklist-hidden").exists())
+
+        # meetings: list, transcript, summary again, open folder
+        t = inst.ajs(wait + "await go('notes',{mode:'meetings'}); await wait(600); const tr=document.querySelector('#tr'); tr.open=true; await wait(900);"
+                     "return [document.querySelector('.list').innerText, document.querySelector('#reader h1').textContent, tr.querySelector('pre').textContent, document.querySelector('#reader').innerText];")
+        check("meetings list and reader", "Roadmap call" in t[0] and "7 min" in t[0] and t[1] == "Roadmap call" and "Ship it" in t[3], t[0])
+        check("full transcript opens", "we ship on Friday" in t[2], t[2])
+        t = inst.ajs(wait + "document.querySelector('#resum').click(); for(let i=0;i<60;i++){await wait(500); const x=document.querySelector('#toast').textContent; if(/Summary updated|Couldn/.test(x)) return x;} return 'no toast';")
+        check("write the summary again", t == "Summary updated" and "fake summary" in (md / "summary.md").read_text(encoding="utf-8"), t)
+        before = {h for h, _ in explorer_folders()}
+        inst.ajs("document.querySelector('#openf').click(); return 1;")
+        opened = []
+        for _ in range(20):
+            time.sleep(1)
+            opened = [(h, f) for h, f in explorer_folders() if h not in before and Path(f) == md]
+            if opened:
+                break
+        for h, _ in opened:
+            user32.PostMessageW(wintypes.HWND(h), 0x0010, 0, 0)  # close the Explorer window this test opened
+        check("Open folder opens the meeting's folder", bool(opened), [Path(f).name for _, f in opened])
+
+        # dictations: newest first, copy
+        mine = winkeys.snapshot_clipboard()  # put back afterwards: the clipboard is the desktop user's
+        t = inst.ajs(wait + "await go('notes',{mode:'dictations'}); await wait(600); const r=document.querySelector('#reader').innerText; document.querySelector('#copy').click(); await wait(300); return [r, document.querySelector('#toast').textContent];")
+        copied = winkeys.get_clipboard_text()
+        if mine:
+            winkeys.restore_clipboard(mine)
+        check("dictation reader, and Copy text copies", "Hello there." in t[0] and "tidied up by your AI helper" in t[0] and t[1] == "Copied" and copied == "Hello there.", t)
+
+        # settings
+        t = inst.ajs(wait + "await go('settings'); await wait(600); window.__asked=[]; const el=()=>document.querySelector('[data-k=\"retention_days\"]');"
+                     "window.confirm=(m)=>{window.__asked.push(m); return false}; el().value='30'; el().dispatchEvent(new Event('change')); await wait(900); const kept=el().value;"
+                     "window.confirm=(m)=>{window.__asked.push(m); return true}; el().value='300'; el().dispatchEvent(new Event('change')); await wait(1200); return [window.__asked, kept];")
+        check("lowering retention asks first; Cancel restores", len(t[0]) == 2 and t[1] == "400" and settings()["retention_days"] == 300, t)
+        t = inst.ajs(wait + "document.querySelector('#test').click(); for(let i=0;i<60;i++){await wait(500); const m=document.querySelector('#testrow .msg').innerText; if(/[✓!]/.test(m)) return m;} return 'no answer';", 60)
+        check("Test connection", t.startswith("✓") and "It tidied the test to" in t, t)
+        t = inst.ajs(wait + "const p=document.querySelector('#prov'); p.value='claude'; p.dispatchEvent(new Event('change')); await wait(1500); return document.querySelector('[data-k=\"llm_model\"]').value;")
+        check("switching AI keeps a model the user chose", settings()["llm_provider"] == "claude" and settings()["llm_model"] == "fake" and t == "fake", t)
+        m0 = inst.mark()
+        inst.ajs("document.querySelector('#checkupd').click(); return 1;")
+        a = inst.wait_log(r"notify: [^\n]*", 90, since=m0)
+        check("Check now answers", a is not None, a.group(0) if a else "")
+        m0 = inst.mark()
+        inst.ajs("const v=document.querySelector('[data-k=\"read_voice\"]'); v.value='bf_emma'; document.querySelector('[data-k=\"read_speed\"]').value='1.6'; document.querySelector('#sample').click(); return 1;")
+        a = inst.wait_log(r"read finished[^\n]*", 120, since=m0)
+        check("Hear sample plays, and keeps the voice and speed", a is not None and "at 1.6x" in a.group(0) and settings()["read_voice"] == "bf_emma" and settings()["read_speed"] == 1.6,
+              a.group(0) if a else "")
+        vis = lambda: (inst.bar() or (0, 0, False))[2]
+        v0 = vis()
+        tog = wait + "const b=document.querySelector('[data-k=\"show_bar\"]'); b.checked=%s; b.dispatchEvent(new Event('change')); await wait(1200); return 1;"
+        inst.ajs(tog % "false"); v1 = vis()
+        inst.ajs(tog % "true"); v2 = vis()
+        check("Show the bar acts at once", (v0, v1, v2) == (True, False, True), (v0, v1, v2))
+        t = inst.ajs(wait + "document.querySelector('#rewelcome').click(); await wait(800); const w=document.querySelector('#welcome').innerText; hideWelcome(); return w;")
+        check("Show the welcome again", bool(t.strip()), t[:120])
+
+        # the window: one at a time; no browser keys; closing it leaves Yappr running
+        wins = [h for h, title, r, vis_ in windows_of(inst.pids()) if title == "Yappr" and vis_]
+        check("one window", len(wins) == 1, len(wins))
+        inst.js("window.__same='yes'")
+        if wins and focus(wins[0]):
+            key(0x74); key(0x74, True)  # F5
+            time.sleep(2)
+        check("F5 doesn't reload the page", inst.js("window.__same||'reloaded'") == "yes")
+        n_procs = len(inst.pids())
+        for h in wins:
+            user32.PostMessageW(wintypes.HWND(h), 0x0010, 0, 0)
+        for _ in range(20):
+            time.sleep(0.5)
+            if len(inst.pids()) == 1:
+                break
+        check("closing the window ends its processes, Yappr stays", inst.alive() and len(inst.pids()) == 1, (n_procs, len(inst.pids())))
+        errs = log_lines(inst, r"window page:|crash in thread")
+        check("no page errors or crashes", not errs, errs[:300])
+    except Exception as e:  # noqa: BLE001
+        import traceback
+        check("harness", False, traceback.format_exc()[-500:])
+    bad = [k for k, v in checks.items() if not v]
+    record("l_actions", not bad, f"{len(checks) - len(bad)}/{len(checks)} window actions work; failing={bad}",
+           "\n".join(seen) + "\n\nLOG:\n" + log_lines(inst, r"window|notify|read |error|ERROR|WARN|crash"), load)
+    inst.cleanup(keep=os.environ.get("YAPPR_E2E_KEEP") == "1")
+
+
 JOURNEYS = {"dictation": j_dictation, "cancel_b2b": j_cancel_b2b, "read": j_read, "window_meeting": j_window_meeting,
-            "first_run": j_first_run, "recovery": j_recovery}
+            "first_run": j_first_run, "recovery": j_recovery, "actions": j_actions}
 
 
 def write_results():

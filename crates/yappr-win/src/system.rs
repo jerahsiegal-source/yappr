@@ -72,7 +72,7 @@ fn resolve(p: &Path) -> PathBuf {
     }
 }
 
-fn strip_verbatim(p: &Path) -> PathBuf {
+pub fn strip_verbatim(p: &Path) -> PathBuf {
     let s = p.to_string_lossy();
     if let Some(rest) = s.strip_prefix(r"\\?\UNC\") {
         PathBuf::from(format!(r"\\{rest}"))

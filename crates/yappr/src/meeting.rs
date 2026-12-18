@@ -528,10 +528,12 @@ impl Shared {
     }
 
     fn transcribe_track(&self, k: usize, audio: Vec<f32>, chunk_start_s: f64, last: bool) -> Result<Vec<(f64, f64, String)>> {
-        let (carry, carry_start) = std::mem::take(&mut self.carry.lock()[k]);
+        // copied, not taken: if transcribing fails, this speech stays for the next piece (its own audio is gone)
+        let (carry, carry_start) = self.carry.lock()[k].clone();
         let (audio, base) = if carry.is_empty() { (audio, chunk_start_s) } else { ([carry, audio].concat(), carry_start) };
         let peak = audio.iter().fold(0.0f32, |a, v| a.max(v.abs()));
         let mut segs = if peak > 0.003 { self.stt.transcribe_segments(&audio)? } else { Vec::new() };
+        self.carry.lock()[k] = Default::default();
         let total = audio.len() as f64 / SR as f64;
         if !last && segs.last().is_some_and(|s| s.1 > total - 0.6) {
             // speech runs into the chunk boundary: carry it into the next chunk instead of cutting a word
@@ -779,5 +781,216 @@ mod tests {
         assert_eq!(read_wav_chunk(&t.path(0)).unwrap().len(), 16_000);
         assert_eq!(read_wav_chunk(&t.path(2)).unwrap().len(), 8_000);
         let _ = std::fs::remove_dir_all(&d);
+    }
+
+    // ---------------------------------------------------------- recovery (port of tests/test_recovery.py)
+    use yappr_core::storage::new_meeting_dir;
+
+    struct Tmp(PathBuf);
+    impl Tmp {
+        fn new(name: &str) -> Tmp {
+            let d = std::env::temp_dir().join(format!("yappr-meeting-{name}-{}", std::process::id()));
+            let _ = std::fs::remove_dir_all(&d);
+            std::fs::create_dir_all(&d).unwrap();
+            Tmp(d)
+        }
+    }
+    impl Drop for Tmp {
+        fn drop(&mut self) {
+            let _ = std::fs::remove_dir_all(&self.0);
+        }
+    }
+
+    /// Hears "hello from akifer" at 1-2 s in anything louder than silence.
+    #[derive(Default)]
+    struct FakeStt {
+        pins: Mutex<i64>,
+        fail: AtomicBool,
+        /// Report speech as running up to the very end of the audio.
+        to_the_end: AtomicBool,
+        heard: Mutex<Vec<usize>>,
+    }
+    impl Stt for FakeStt {
+        fn pin(&self) {
+            *self.pins.lock() += 1;
+        }
+        fn unpin(&self) {
+            *self.pins.lock() -= 1;
+        }
+        fn transcribe_segments(&self, audio: &[f32]) -> Result<Vec<(f64, f64, String)>> {
+            anyhow::ensure!(!self.fail.load(Ordering::SeqCst), "engine failed");
+            self.heard.lock().push(audio.len());
+            let peak = audio.iter().fold(0.0f32, |m, x| m.max(x.abs()));
+            if peak <= 0.01 {
+                return Ok(Vec::new());
+            }
+            let total = audio.len() as f64 / SR as f64;
+            Ok(if self.to_the_end.load(Ordering::SeqCst) { vec![(0.5, total, "held back".into())] } else { vec![(1.0, 2.0, "hello from akifer".into())] })
+        }
+    }
+
+    fn piece(p: PathBuf, v: f32) {
+        let mut w = WavWriter::create(&p).unwrap();
+        w.write(&vec![v; SR]).unwrap();
+        w.close().unwrap();
+    }
+
+    fn state(d: &Path) -> Value {
+        serde_json::from_str(&std::fs::read_to_string(d.join("state.json")).unwrap()).unwrap()
+    }
+
+    fn text(d: &Path) -> String {
+        yappr_core::pyfmt::read_text(&d.join("transcript.md")).unwrap()
+    }
+
+    /// A summary that only records that it was asked for.
+    fn summary() -> Summarizer {
+        Arc::new(|d: &Path, _: &[String]| Ok(std::fs::write(d.join("summary.md"), "# s")?))
+    }
+
+    fn recover(dir: &Path, stt: &FakeStt, words: Vec<Entry>, active: Option<PathBuf>) -> Vec<PathBuf> {
+        let words = Arc::new(words);
+        recover_unfinished(dir, stt, &summary(), &move || words.clone(), &move || active.clone())
+    }
+
+    fn cut_off(t: &Path, title: &str, state: &str) -> (PathBuf, PathBuf) {
+        let d = new_meeting_dir(t, title).unwrap();
+        std::fs::write(d.join("transcript.md"), "# t\n\nMonday\n\n[0:00:01] **Me:** first part\n\n").unwrap();
+        std::fs::write(d.join("state.json"), state).unwrap();
+        let audio = d.join("audio");
+        std::fs::create_dir(&audio).unwrap();
+        (d, audio)
+    }
+
+    #[test]
+    fn interrupted_call_is_finished_and_its_audio_deleted() {
+        let t = Tmp::new("rec1");
+        let (d, audio) = cut_off(&t.0, "Client call", r#"{"finished": false, "chunk_s": 300}"#);
+        piece(audio.join("mic_0001.wav"), 0.2);
+        piece(audio.join("sys_0001.wav"), 0.0);
+        std::fs::write(audio.join("sys_0002.wav"), b"truncated by a crash").unwrap(); // must not stop recovery
+        let other = new_meeting_dir(&t.0, "Done call").unwrap();
+        std::fs::write(other.join("state.json"), r#"{"finished": true}"#).unwrap();
+        assert_eq!(unfinished_meetings(&t.0), vec![d.clone()]);
+
+        let stt = FakeStt::default();
+        let done = recover(&t.0, &stt, vec![Entry { word: "Okafor".into(), sounds_like: vec!["akifer".into()] }], None);
+        assert_eq!(done, vec![d.clone()]);
+        assert_eq!(*stt.pins.lock(), 0);
+        let x = text(&d);
+        assert!(x.contains("first part") && x.contains("recovered after Yappr was closed"), "{x}");
+        assert!(x.contains("[0:05:01] **Me:** hello from Okafor"), "{x}");
+        assert!(!audio.exists());
+        assert_eq!(state(&d)["finished"], true);
+        assert!(d.join("summary.md").exists());
+        assert!(unfinished_meetings(&t.0).is_empty());
+    }
+
+    #[test]
+    fn a_call_cut_off_under_the_python_app_is_finished_from_its_flac_audio() {
+        let t = Tmp::new("recflac");
+        let (d, audio) = cut_off(&t.0, "Before the upgrade", r#"{"finished": false, "chunk_s": 300}"#);
+        let flac = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/piece_0.2.flac"); // written by soundfile
+        std::fs::copy(flac, audio.join("sys_0000.flac")).unwrap();
+        recover(&t.0, &FakeStt::default(), vec![], None);
+        assert!(text(&d).contains("[0:00:01] **Others:** hello from akifer"), "{}", text(&d));
+        assert!(!audio.exists());
+    }
+
+    #[test]
+    fn active_meeting_is_not_recovered() {
+        let t = Tmp::new("rec2");
+        let (d, _) = cut_off(&t.0, "Live", r#"{"finished": false}"#);
+        assert!(recover(&t.0, &FakeStt::default(), vec![], Some(d)).is_empty());
+    }
+
+    #[test]
+    fn piece_transcribed_before_crash_is_not_duplicated() {
+        let t = Tmp::new("rec3");
+        let (d, audio) = cut_off(&t.0, "Crash after append", r#"{"finished": false, "chunk_s": 300, "chunks_done": 1}"#);
+        piece(audio.join("mic_0000.wav"), 0.2); // already in the transcript
+        piece(audio.join("mic_0001.wav"), 0.2);
+        recover(&t.0, &FakeStt::default(), vec![], None);
+        let x = text(&d);
+        assert!(x.matches("hello from akifer").count() == 1 && x.contains("[0:05:01]") && !audio.exists(), "{x}");
+    }
+
+    #[test]
+    fn one_broken_folder_does_not_block_the_others() {
+        let t = Tmp::new("rec4");
+        let (_, bad) = cut_off(&t.0, "A bad", r#"{"finished": false}"#);
+        let (good, _) = cut_off(&t.0, "B good", r#"{"finished": false}"#);
+        piece(bad.join("mic_0000.wav"), 0.2);
+        let stt = FakeStt::default();
+        stt.fail.store(true, Ordering::SeqCst);
+        assert_eq!(recover(&t.0, &stt, vec![], None), vec![good]);
+        assert_eq!(*stt.pins.lock(), 0);
+        assert!(bad.join("mic_0000.wav").exists()); // kept for the next try
+    }
+
+    #[test]
+    fn failed_piece_is_retried_not_deleted_after_a_crash() {
+        let t = Tmp::new("rec5");
+        let (d, audio) = cut_off(&t.0, "Failed then crash", r#"{"finished": false, "chunk_s": 300, "chunks_done": 2, "failed_chunks": [0]}"#);
+        piece(audio.join("mic_0000.wav"), 0.2); // failed: must be transcribed
+        recover(&t.0, &FakeStt::default(), vec![], None);
+        assert!(text(&d).contains("[0:00:01] **Me:** hello from akifer"));
+        assert!(!audio.exists());
+        assert_eq!(
+            std::fs::read_to_string(d.join("state.json")).unwrap(), // key order and layout as Python's json.dumps(st)
+            r#"{"finished": true, "chunk_s": 300, "chunks_done": 2, "failed_chunks": [], "recovered": true}"#
+        );
+    }
+
+    // ---------------------------------------------------------- speech across a piece boundary
+    struct NoCapture;
+    impl MeetingSource for NoCapture {
+        fn start(&mut self) -> anyhow::Result<()> {
+            Ok(())
+        }
+        fn stop(&mut self) {}
+        fn healthy(&self) -> bool {
+            true
+        }
+        fn devices(&self) -> std::collections::HashMap<String, String> {
+            Default::default()
+        }
+    }
+
+    #[test]
+    fn speech_held_over_a_boundary_survives_a_piece_that_fails() {
+        let t = Tmp::new("carry");
+        let stt = Arc::new(FakeStt::default());
+        let m = MeetingSession::new(MeetingOptions {
+            meetings_dir: t.0.clone(),
+            title: "Call".into(),
+            stt: stt.clone(),
+            summarize: summary(),
+            dictionary: Arc::new(|| Arc::new(Vec::new())),
+            on_status: Arc::new(|_| {}),
+            chunk_s: 1,
+            capture: Some(Box::new(|_, _| Ok(Box::new(NoCapture) as Box<dyn MeetingSource>))),
+            mic_device: String::new(),
+            event: None,
+        })
+        .unwrap();
+        let sh = &m.sh;
+        for i in 0..2 {
+            piece(sh.tracks[0].path(i), 0.2);
+        }
+        stt.to_the_end.store(true, Ordering::SeqCst);
+        sh.process_chunk(0, false).unwrap(); // the sentence runs into the boundary: held back, its audio deleted
+        assert!(!sh.tracks[0].path(0).exists());
+        assert!(!text_or_empty(m.dir()).contains("held back"));
+        stt.fail.store(true, Ordering::SeqCst);
+        assert!(sh.process_chunk(1, false).is_err());
+        stt.fail.store(false, Ordering::SeqCst);
+        yappr_core::pyfmt::write_text(&m.dir().join("transcript.md"), "").unwrap();
+        sh.flush_carry().unwrap();
+        assert!(text(m.dir()).contains("**Me:** held back"), "{:?}", text(m.dir()));
+    }
+
+    fn text_or_empty(d: &Path) -> String {
+        yappr_core::pyfmt::read_text(&d.join("transcript.md")).unwrap_or_default()
     }
 }

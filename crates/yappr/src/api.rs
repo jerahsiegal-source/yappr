@@ -215,14 +215,8 @@ impl Api {
         out
     }
 
-    /// Only folders directly in the notes folder.
     fn dir(&self, mid: &str) -> Result<PathBuf> {
-        let base = std::fs::canonicalize(self.store().settings().meetings_dir).map_err(|_| anyhow!("No such meeting"))?;
-        let d = std::fs::canonicalize(base.join(mid)).map_err(|_| anyhow!("No such meeting"))?;
-        if mid.is_empty() || d.parent() != Some(base.as_path()) || !d.is_dir() {
-            bail!("No such meeting");
-        }
-        Ok(d)
+        meeting_dir(Path::new(&self.store().settings().meetings_dir), mid)
     }
 
     fn meeting(&self, mid: &str) -> Result<Value> {
@@ -355,9 +349,9 @@ impl Api {
                     cur
                 };
                 let next = yappr_core::config::Settings::from_json(merged.as_object().unwrap());
-                self.store().update_settings(|s| *s = next);
-                if let Err(e) = self.store().save_settings() {
+                if let Err(e) = apply_settings(self.store(), next) {
                     log::error!("saving settings: {e:#}");
+                    return json!({"ok": false, "error": "Couldn't save your settings. Is the disk full?"});
                 }
                 let s = self.store().settings();
                 self.app.reader.set_speed(s.read_speed);
@@ -426,6 +420,16 @@ impl Api {
         })?;
         Ok(serde_json::to_value(new)?)
     }
+}
+
+/// A meeting's folder. Only folders directly in the notes folder: an id can't point anywhere else.
+fn meeting_dir(meetings_dir: &Path, mid: &str) -> Result<PathBuf> {
+    let base = std::fs::canonicalize(meetings_dir).map_err(|_| anyhow!("No such meeting"))?;
+    let d = std::fs::canonicalize(base.join(mid)).map_err(|_| anyhow!("No such meeting"))?;
+    if mid.is_empty() || d.parent() != Some(base.as_path()) || !d.is_dir() {
+        bail!("No such meeting");
+    }
+    Ok(yappr_win::system::strip_verbatim(&d)) // Explorer can't open \\?\ paths
 }
 
 fn minutes(d: &Path) -> Value {
@@ -516,6 +520,17 @@ pub fn validate_settings(cur: &Value, changes: Map<String, Value>) -> Result<Map
     Ok(new)
 }
 
+/// Use and write new settings. If they can't be written, the old ones stay, so the page never says "Saved" wrongly.
+fn apply_settings(store: &Store, next: yappr_core::config::Settings) -> Result<()> {
+    let old = store.settings();
+    store.update_settings(|s| *s = next);
+    if let Err(e) = store.save_settings() {
+        store.update_settings(|s| *s = old);
+        return Err(e);
+    }
+    Ok(())
+}
+
 fn truthy(v: &Value) -> bool {
     match v {
         Value::Bool(b) => *b,
@@ -537,6 +552,46 @@ mod tests {
 
     fn ch(v: Value) -> Map<String, Value> {
         v.as_object().unwrap().clone()
+    }
+
+    fn tmp(name: &str) -> PathBuf {
+        let d = std::env::temp_dir().join(format!("yappr-api-{name}-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&d);
+        std::fs::create_dir_all(&d).unwrap();
+        d
+    }
+
+    #[test]
+    fn meeting_ids_cannot_escape_the_notes_folder() {
+        let t = tmp("ids");
+        let notes = t.join("notes");
+        std::fs::create_dir_all(notes.join("2026-12-01_0900_Call").join("inner")).unwrap();
+        std::fs::create_dir_all(t.join("secret")).unwrap();
+        std::fs::write(notes.join("file.md"), "x").unwrap();
+        let d = meeting_dir(&notes, "2026-12-01_0900_Call").unwrap();
+        assert!(d.is_dir());
+        assert!(!d.to_string_lossy().starts_with(r"\\?\"), "{}", d.display()); // Explorer can't open those
+        let outside = t.join("secret").to_string_lossy().into_owned();
+        for bad in ["", ".", "..", r"..\secret", "../secret", r"2026-12-01_0900_Call\inner", "2026-12-01_0900_Call/..", "file.md", "missing", r"C:\Windows", &outside] {
+            assert!(meeting_dir(&notes, bad).is_err(), "{bad}");
+        }
+        let _ = std::fs::remove_dir_all(&t);
+    }
+
+    #[test]
+    fn settings_that_cannot_be_written_are_not_used() {
+        let t = tmp("unwritable");
+        let store = Store::new(Some(t.clone()));
+        let mut next = store.settings();
+        next.show_bar = !next.show_bar;
+        let before = store.settings().show_bar;
+        std::fs::create_dir(store.settings_path()).unwrap(); // a folder in the way: the write must fail
+        assert!(apply_settings(&store, next.clone()).is_err());
+        assert_eq!(store.settings().show_bar, before);
+        std::fs::remove_dir(store.settings_path()).unwrap();
+        apply_settings(&store, next).unwrap();
+        assert_eq!(store.settings().show_bar, !before);
+        let _ = std::fs::remove_dir_all(&t);
     }
 
     #[test]

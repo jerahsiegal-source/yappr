@@ -35,6 +35,8 @@ struct Helper {
     staged: PathBuf,
     backup: PathBuf,
     files: Vec<String>,
+    /// What `switch` has done so far: (file, whether an old one was moved into `backup`).
+    touched: Vec<(String, bool)>,
     logf: Option<std::fs::File>,
     /// How long a started Yappr has to say it is running (tests shorten it).
     healthy_wait_s: f64,
@@ -47,7 +49,7 @@ impl Helper {
         let _ = std::fs::create_dir_all(&state);
         let logf = std::fs::OpenOptions::new().create(true).append(true).open(state.join("helper.log")).ok();
         let files = p["files"].as_array().map(|a| a.iter().filter_map(|v| v.as_str().map(String::from)).collect()).unwrap_or_default();
-        Helper { backup: state.join("backup"), p, root, state, staged, files, logf, healthy_wait_s: healthy_wait_s() }
+        Helper { backup: state.join("backup"), p, root, state, staged, files, touched: Vec::new(), logf, healthy_wait_s: healthy_wait_s() }
     }
 
     fn s(&self, k: &str) -> String {
@@ -82,31 +84,70 @@ impl Helper {
         false
     }
 
-    /// Old files aside (into backup/), new ones in. Undone by `restore`.
+    /// A folder the old files can be moved into: backup/ in the state folder, or one inside the install folder when
+    /// that can't be used (the install is on another drive, and a move can't cross drives).
+    fn make_backup(&mut self) -> Result<(), Step> {
+        let inside = self.root.join(".yappr-old");
+        let probe = self.root.join(".yappr-move-test");
+        let mut last = String::new();
+        for dir in [self.backup.clone(), inside] {
+            let _ = std::fs::remove_dir_all(&dir);
+            let moved = std::fs::create_dir_all(&dir)
+                .and_then(|_| std::fs::write(&probe, b"x"))
+                .and_then(|_| std::fs::rename(&probe, dir.join("move-test")));
+            let _ = std::fs::remove_file(&probe);
+            match moved {
+                Ok(()) => {
+                    let _ = std::fs::remove_file(dir.join("move-test"));
+                    self.backup = dir;
+                    return Ok(());
+                }
+                Err(e) => last = e.to_string(),
+            }
+        }
+        Err(Step(format!("couldn't prepare the update ({last})")))
+    }
+
+    /// Old files aside (into the backup folder), new ones in. Undone by `restore`.
     fn switch(&mut self) -> Result<(), Step> {
-        let _ = std::fs::remove_dir_all(&self.backup);
-        std::fs::create_dir_all(&self.backup).map_err(|e| Step(format!("couldn't prepare the update ({e})")))?;
+        self.touched.clear();
+        self.make_backup()?;
         for name in self.files.clone() {
             let (cur, new) = (self.root.join(&name), self.staged.join(&name));
-            if cur.exists() {
+            let had_old = cur.exists();
+            if had_old {
                 // a running exe can't be overwritten but can be renamed; the app has exited anyway
                 std::fs::rename(&cur, self.backup.join(&name)).map_err(|e| Step(format!("couldn't move {name} aside ({e})")))?;
             }
+            self.touched.push((name.clone(), had_old)); // from here on, `restore` has something to undo
             copy_any(&new, &cur).map_err(|e| Step(format!("couldn't put the new {name} in place ({e})")))?;
         }
         Ok(())
     }
 
+    /// Undo exactly what `switch` did. A file it never moved is left alone. False if any old file isn't back.
     fn restore(&mut self) -> bool {
         let mut ok = true;
-        for name in self.files.clone() {
+        for (name, had_old) in std::mem::take(&mut self.touched).into_iter().rev() {
             let (cur, old) = (self.root.join(&name), self.backup.join(&name));
-            let _ = remove_any(&cur);
-            if old.exists() && std::fs::rename(&old, &cur).is_err() {
+            // a program that was just ended can keep its exe locked for a moment
+            let done = (0..50).any(|i| {
+                if i > 0 {
+                    std::thread::sleep(Duration::from_millis(100));
+                }
+                remove_any(&cur).is_ok() && (!had_old || std::fs::rename(&old, &cur).is_ok())
+            });
+            if !done {
+                self.log(&format!("could not put the old {name} back"));
                 ok = false;
             }
         }
         ok
+    }
+
+    /// Every old file went back (so none is still waiting in the backup folder).
+    fn backup_is_empty(&self) -> bool {
+        std::fs::read_dir(&self.backup).map(|mut d| d.next().is_none()).unwrap_or(true)
     }
 
     fn selfcheck(&self) -> Result<(), Step> {
@@ -205,6 +246,10 @@ impl Helper {
         }
         if let Err(Step(reason)) = self.switch() {
             self.log(&format!("switch failed: {reason}"));
+            if self.restore() {
+                // a file was in use or the disk is full: nothing wrong with the new version
+                return self.leave_alone(&old, &new, &label, &reason);
+            }
             return self.roll_back(&old, &new, &label, &reason);
         }
         let r = self.selfcheck().and_then(|_| self.launch_and_wait());
@@ -231,10 +276,7 @@ impl Helper {
     /// The new version itself failed (self-check or start): go back to the old files.
     fn roll_back(&mut self, old: &str, new: &str, label: &str, reason: &str) -> i32 {
         self.remember_bad(new);
-        let back = self.restore();
-        if !back {
-            self.log("could not put every old file back");
-        }
+        let back = self.restore() && self.backup_is_empty();
         self.write_result(json!({"ok": false, "old": old, "new": new, "label": label, "reason": reason, "rolled_back": back}));
         match self.launch_and_wait() {
             Ok(()) => self.log("old version running again"),
@@ -458,6 +500,60 @@ mod tests {
         assert_eq!(snapshot(&w.root), before); // untouched
         assert_eq!(ran, ["good"]); // what was there is started again
         assert_eq!(bad_versions(&w), None); // a good release: tried again later
+    }
+
+    /// Hold a file open so it can be read but not moved or deleted, like a virus scanner or an editor can.
+    fn lock(p: &Path) -> std::fs::File {
+        use std::os::windows::fs::OpenOptionsExt;
+        std::fs::OpenOptions::new().read(true).share_mode(1).open(p).unwrap()
+    }
+
+    #[test]
+    fn helper_keeps_every_file_when_the_first_one_cannot_be_moved() {
+        let w = world("lockedfirst", "new");
+        let mut p = plan(&w, &unique_mutex());
+        p["files"] = json!(["mode.txt", "yappr.exe"]); // mode.txt is held open; yappr.exe comes after it
+        let held = lock(&w.root.join("mode.txt"));
+        let before = snapshot(&w.root);
+        let (rc, result, ran) = run(p, 30.0);
+        drop(held);
+        assert_eq!(snapshot(&w.root), before, "{result}"); // yappr.exe above all is still there
+        assert_eq!(rc, 1, "{result}");
+        assert_eq!(result["skipped"], true);
+        assert_eq!(ran, ["good"]);
+        assert_eq!(bad_versions(&w), None); // nothing wrong with the new version: tried again later
+    }
+
+    #[test]
+    fn helper_puts_moved_files_back_when_a_later_one_cannot_be_moved() {
+        let w = world("lockedlater", "new");
+        std::fs::write(w.staged.join("yappr.exe"), b"new build").unwrap();
+        let p = plan(&w, &unique_mutex()); // yappr.exe, then mode.txt
+        let held = lock(&w.root.join("mode.txt"));
+        let before = snapshot(&w.root);
+        let (rc, result, ran) = run(p, 30.0);
+        drop(held);
+        assert_eq!(snapshot(&w.root), before, "{result}");
+        assert_eq!(rc, 1, "{result}");
+        assert_eq!(result["skipped"], true);
+        assert_eq!(ran, ["good"]);
+        assert_eq!(bad_versions(&w), None);
+    }
+
+    #[test]
+    fn helper_updates_when_old_files_cannot_be_moved_to_the_data_folder() {
+        // as when the install is on another drive than %LOCALAPPDATA%: a move there always fails
+        let w = world("otherdrive", "new");
+        std::fs::create_dir_all(&w.state).unwrap();
+        std::fs::write(w.state.join("backup"), b"in the way").unwrap();
+        let held = lock(&w.state.join("backup"));
+        let (rc, result, ran) = run(plan(&w, &unique_mutex()), 30.0);
+        drop(held);
+        assert_eq!(rc, 0, "{result}");
+        assert_eq!(result["ok"], true);
+        assert_eq!(ran, ["new"]);
+        assert_eq!(mode(&w), "new");
+        assert!(w.root.join("yappr.exe").is_file());
     }
 
     #[test]

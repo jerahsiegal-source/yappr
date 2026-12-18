@@ -172,6 +172,8 @@ pub struct Check {
     pub link: String,
     pub asset_url: String,
     pub sha256: String,
+    /// The yappr.exe this check saw in the folder (the helper won't touch a folder that changed since).
+    pub exe_sha256: String,
 }
 
 impl Check {
@@ -293,6 +295,7 @@ pub fn check_with(root: &Path, data: &Path, channel: Option<&str>, build: &Build
         found.reason = "this copy isn't in its install folder".into();
     } else {
         let (url, sha) = asset_of(&rel)?;
+        found.exe_sha256 = file_sha256(&root.join("yappr.exe"))?;
         found.asset_url = url;
         found.sha256 = sha;
         found.status = "update".into();
@@ -335,15 +338,19 @@ pub fn start_helper(root: &Path, data: &Path, found: &Check, staged: &Path) -> R
         .flatten()
         .map(|e| e.file_name().to_string_lossy().into_owned())
         .collect();
-    let plan = json!({
-        "root": root, "state_dir": st, "staged": staged, "files": files,
-        "old": my_ids().last().cloned().unwrap_or_default(), "old_sha256": file_sha256(&root.join("yappr.exe"))?,
-        "new": found.target, "label": found.label, "notes": found.notes,
-        "wait_pid": std::process::id(), "mutex": yappr_win::system::instance_name(),
-    });
+    let plan = make_plan(root, &st, found, staged, files);
     std::fs::write(st.join("plan.json"), serde_json::to_string_pretty(&plan)?)?;
     crate::platform::spawn_detached(&helper, &["--update-helper".into(), st.join("plan.json").to_string_lossy().into_owned()], &st, &[])?;
     Ok(())
+}
+
+fn make_plan(root: &Path, st: &Path, found: &Check, staged: &Path, files: Vec<String>) -> Value {
+    json!({
+        "root": root, "state_dir": st, "staged": staged, "files": files,
+        "old": my_ids().last().cloned().unwrap_or_default(), "old_sha256": found.exe_sha256,
+        "new": found.target, "label": found.label, "notes": found.notes,
+        "wait_pid": std::process::id(), "mutex": yappr_win::system::instance_name(),
+    })
 }
 
 /// The outcome of the update that just ran (once), for the tray message.
@@ -781,6 +788,17 @@ mod tests {
         assert!(found.asset_url.ends_with(ASSET) && found.sha256.len() == 64);
         assert_eq!(w.srv.hits("/latest"), 0); // the main channel doesn't wait for releases
         assert_eq!(std::fs::read_to_string(w.root.join("yappr.exe")).unwrap(), "old"); // checking changes nothing
+    }
+
+    #[test]
+    fn the_plan_names_the_exe_the_check_saw_not_the_one_there_hours_later() {
+        let w = world("planned", Some("releases"));
+        w.srv.release("/latest", "v0.3.0", "- x");
+        let seen = file_sha256(&w.root.join("yappr.exe")).unwrap();
+        let found = w.check(RELEASED);
+        std::fs::write(w.root.join("yappr.exe"), "another build, put here while the update waited").unwrap();
+        let plan = make_plan(&w.root, &w.data, &found, &w.tmp, vec![]);
+        assert_eq!(plan["old_sha256"], seen); // so the helper sees the folder changed and leaves it alone
     }
 
     #[test]

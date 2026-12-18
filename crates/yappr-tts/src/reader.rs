@@ -39,7 +39,6 @@ pub struct ReadStats {
     pub first_synth_s: Option<f64>,
     pub underruns: u32,
     pub underrun_s: f64,
-    pub device_underflows: u32,
 }
 
 #[derive(Default)]
@@ -456,16 +455,16 @@ impl Reader {
         };
         if s.t0.is_some() {
             log::info!(
-                "read {} at {:.1}x: {} chars, {} chunks, first audio {:.3}s (first synth {:?}s), gaps {} ({:.2}s), device underflows {}",
+                "read {} at {:.1}x: {} chars, {} chunks, first audio {:.3}s (first synth {:.3}s), gaps {} ({:.2}s), device underflows {}",
                 how,
                 speed,
                 s.chars,
                 s.chunks,
                 s.first_audio_s.unwrap_or(-1.0),
-                s.first_synth_s,
+                s.first_synth_s.unwrap_or(-1.0),
                 s.underruns,
                 s.underrun_s,
-                s.device_underflows
+                crate::output::UNDERFLOWS.load(std::sync::atomic::Ordering::Relaxed)
             );
         }
     }

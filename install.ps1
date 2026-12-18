@@ -50,12 +50,18 @@ function Install-Zip($zip) {
   Get-ChildItem $tmp | ForEach-Object { Copy-Item $_.FullName -Destination $root -Recurse -Force }
   Remove-Item $tmp -Recurse -Force
 }
+# Does this yappr.exe run? (Running install.ps1 again repairs a broken copy.)
+function Test-Works($path) {
+  if (-not (Test-Path $path)) { return $false }
+  try { (Start-Process -FilePath $path -ArgumentList "--selfcheck" -WindowStyle Hidden -Wait -PassThru).ExitCode -eq 0 } catch { $false }
+}
 if ($FromZip) {
   Install-Zip (Resolve-Path $FromZip)
   Ok "Installed from $FromZip"
-} elseif (Test-Path $exe) {
+} elseif (Test-Works $exe) {
   Ok "Yappr is here already"
 } else {
+  if (Test-Path $exe) { Write-Host "        The Yappr here doesn't start, so it's being replaced." }
   $api = if ($chosen -eq "main") {
     if ($env:YAPPR_UPDATE_EDGE_URL) { $env:YAPPR_UPDATE_EDGE_URL } else { "https://api.github.com/repos/jerahsiegal-source/yappr/releases/tags/edge" }
   } else {

@@ -38,8 +38,12 @@ impl Drop for WasapiStream {
     }
 }
 
+/// Times the sound device ran out of samples since the current reading started (for the log).
+pub static UNDERFLOWS: std::sync::atomic::AtomicU32 = std::sync::atomic::AtomicU32::new(0);
+
 /// Opens a stream and blocks until it is playing (or failed), like `sd.OutputStream(...).start()`.
 pub fn open_wasapi(fill: FillFn, finished: FinishedFn) -> Result<Box<dyn OutputStream>> {
+    UNDERFLOWS.store(0, Ordering::Relaxed);
     let stop = Arc::new(AtomicBool::new(false));
     let (tx, rx) = std::sync::mpsc::channel::<Result<()>>();
     let stop2 = stop.clone();
@@ -276,6 +280,9 @@ mod imp {
                         break;
                     }
                     continue;
+                }
+                if padding == 0 {
+                    super::UNDERFLOWS.fetch_add(1, Ordering::Relaxed); // ran dry: a click or gap the user may hear
                 }
                 match write(&o, &mut src, o.frames - padding) {
                     Ok(more) => draining = !more,
