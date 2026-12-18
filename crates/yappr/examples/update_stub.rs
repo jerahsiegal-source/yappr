@@ -16,6 +16,8 @@ extern "system" {
     fn CreateMutexW(attributes: *const std::ffi::c_void, initial_owner: i32, name: *const u16) -> *mut std::ffi::c_void;
 }
 
+// the mutex holder must outlive this process, so nothing waits for it
+#[allow(clippy::zombie_processes)]
 fn main() {
     let exe = std::env::current_exe().expect("exe path");
     let dir = exe.parent().expect("exe folder").to_path_buf();

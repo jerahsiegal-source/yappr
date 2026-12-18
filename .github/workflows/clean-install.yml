@@ -1,0 +1,63 @@
+name: Clean install
+
+# A new user's PC: no Python, no models, nothing of Yappr's. Packages yappr.exe as a release would, installs it with
+# install.ps1, and drives the installed app with real keys (tools/e2e_rust/run.py): dictation, meetings, crash
+# recovery, settings, notes, start-with-Windows, self-update and rollback. The runner has no sound devices, so
+# read-aloud through speakers is checked on a real PC instead (see loop/ or the pull request).
+on:
+  pull_request:
+    paths: ["crates/**", "yappr/web/**", "yappr/assets/**", "tools/**", "install.ps1", "Cargo.*", ".github/workflows/clean-install.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: clean-install-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  clean-install:
+    runs-on: windows-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Build two official builds (the update test goes from one to the other)
+        shell: pwsh
+        run: |
+          foreach ($c in "a", "b") {
+            $env:YAPPR_COMMIT = $c * 40
+            cargo build --release --locked -p yappr
+            if ($LASTEXITCODE) { exit 1 }
+            New-Item -ItemType Directory -Force "built/$c" | Out-Null
+            Copy-Item target/release/yappr.exe "built/$c/"
+          }
+      - name: Package
+        shell: pwsh
+        run: ./tools/package.ps1 -Exe built/b/yappr.exe -Out dist
+      - name: Test driver (a private copy of Python, only to press keys and read results)
+        shell: pwsh
+        run: |
+          Copy-Item -Recurse $env:pythonLocation C:\harness
+          C:\harness\python.exe -m pip install --quiet numpy psutil soundfile pillow
+      - name: Install with no Python on the PC
+        shell: pwsh
+        run: ./tools/clean_install.ps1 -Zip dist/yappr-windows-x64.zip -Folder C:\Yappr -Harness C:\harness
+      - name: Use the installed app
+        shell: pwsh
+        env:
+          YAPPR_E2E_EXE: C:\Yappr\yappr.exe
+          YAPPR_E2E_OLD_EXE: ${{ github.workspace }}\built\a\yappr.exe
+          YAPPR_E2E_CLEAN_PC: "1"
+          PYTHONIOENCODING: utf-8
+        run: C:\harness\python.exe -u tools/e2e_rust/run.py clean_pc dictation cancel_b2b window_meeting first_run recovery actions app context states update
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: clean-install-evidence
+          path: loop/evidence/e2e

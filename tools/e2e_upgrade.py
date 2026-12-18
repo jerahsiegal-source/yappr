@@ -218,7 +218,6 @@ def main() -> int:
                YAPPR_UPDATE_FIRST_CHECK_S="5", YAPPR_UPDATE_EVERY_S="30", YAPPR_UPDATE_IDLE_S="10",
                YAPPR_UPDATE_POLL_S="2", YAPPR_UPDATE_HEALTHY_WAIT_S="240", YAPPR_API_KEY="e2e-fake",
                YAPPR_ESPEAK_DIR=str(DEV_VENV / "Lib" / "site-packages" / "espeakng_loader"))
-    env.pop("YAPPR_FAKE_MIC", None)
     say("4. starting the old Python Yappr")
     t0 = time.monotonic()
     subprocess.Popen([str(install / ".venv" / "Scripts" / "pythonw.exe"), "-m", "yappr"], cwd=str(install), env=env,

@@ -2,6 +2,8 @@
 
     python tools/e2e_rust/run.py [journey ...]      # default: all
     journeys: dictation (a,b,c,i)  cancel_b2b (c-cancel,d)  read (e)  window_meeting (f,g,j)  first_run (h)  recovery (k)  actions (l)  app (m)  context (n)  states (o)
+    update (p): needs YAPPR_E2E_OLD_EXE, an official build of another commit (see j_update)
+    clean_pc (q): only on a throwaway PC (YAPPR_E2E_CLEAN_PC=1): it turns "Start Yappr when Windows starts" on and off
 
 Every instance gets a fresh data folder under E2E_ROOT, a test chord (never Ctrl+Win), a test credential prefix,
 dead update URLs and tools/fake_llm.py as its AI service. Only processes this script started are ever killed.
@@ -30,6 +32,7 @@ HERE = Path(__file__).resolve().parent
 TOOLS = HERE.parent
 REPO = TOOLS.parent
 sys.path.insert(0, str(TOOLS))
+sys.path.append(str(TOOLS / "bench"))
 import alone  # noqa: E402
 import winkeys  # noqa: E402
 
@@ -1683,8 +1686,241 @@ def j_states():
     record("o_states", not bad_, f"{len(checks) - len(bad_)}/{len(checks)} behaviours work; failing={bad_}", "\n".join(seen) + "\n\nLOG:\n" + logs[-12000:], load)
 
 
+class FakeReleases:
+    """A stand-in for GitHub's `edge` release: publish(commit, zip bytes) is what a merge to main does."""
+
+    def __init__(self):
+        import http.server
+        import threading
+        self.files: dict[str, bytes] = {}
+        files = self.files
+
+        class H(http.server.BaseHTTPRequestHandler):
+            def log_message(self, *a):
+                pass
+
+            def do_GET(self):
+                body = files.get(self.path)
+                self.send_response(200 if body is not None else 404)
+                self.send_header("Content-Length", str(len(body or b"")))
+                self.end_headers()
+                self.wfile.write(body or b"")
+
+        self.srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), H)
+        self.base = f"http://127.0.0.1:{self.srv.server_address[1]}"
+        threading.Thread(target=self.srv.serve_forever, daemon=True).start()
+
+    def publish(self, commit: str, zip_bytes: bytes) -> None:
+        path = f"/dl/{commit[:7]}.zip"
+        self.files[path] = zip_bytes
+        self.files["/edge"] = json.dumps({
+            "tag_name": "edge", "body": f"commit: {commit}\n\n- Test build.", "html_url": "https://example.invalid",
+            "assets": [{"name": "yappr-windows-x64.zip", "browser_download_url": self.base + path,
+                        "digest": "sha256:" + hashlib.sha256(zip_bytes).hexdigest()}]}).encode()
+
+
+def j_update():
+    """p: yappr.exe updates itself on the main channel: not while busy, then when idle; a broken version is rolled back
+    and not tried again; with automatic updates off only "Check now" installs; the "off" channel never does.
+
+    YAPPR_E2E_OLD_EXE and the exe under test must be built with different YAPPR_COMMIT values."""
+    import threading
+
+    import winsys
+    from e2e_upgrade import make_zip
+    old_exe = os.environ.get("YAPPR_E2E_OLD_EXE")
+    load = cpu_load()
+    if not old_exe:
+        record("p_update", None, "YAPPR_E2E_OLD_EXE not set", "", load)
+        return
+    root = E2E_ROOT / f"update-install-{time.strftime('%H%M%S')}"
+    root.mkdir(parents=True)
+    shutil.copy2(old_exe, root / "yappr.exe")
+    lex = EXE.parent / "lexicons"
+    if not lex.is_dir():
+        lex = REPO / "crates" / "yappr-tts" / "data" / "lexicon"
+    shutil.copytree(lex, root / "lexicons")
+    (root / ".yappr-update").write_text("main\n")
+    sha = lambda p: hashlib.sha256(Path(p).read_bytes()).hexdigest()  # noqa: E731
+    old_sha, new_sha = sha(old_exe), sha(EXE)
+    gh = FakeReleases()
+    inst = Instance("update", mic="short.wav", settings={"auto_update": True, "read_speed": 1.3}, extra_env={
+        "YAPPR_UPDATE_EDGE_URL": gh.base + "/edge", "YAPPR_UPDATE_RELEASES_URL": gh.base + "/none",
+        "YAPPR_UPDATE_FIRST_CHECK_S": "8", "YAPPR_UPDATE_EVERY_S": "15", "YAPPR_UPDATE_IDLE_S": "6",
+        "YAPPR_UPDATE_POLL_S": "1", "YAPPR_UPDATE_HEALTHY_WAIT_S": "240"})
+    (inst.data / "dictionary.json").write_text(json.dumps([{"word": "Acme", "sounds_like": ["ack me"]}]))
+
+    def ours() -> dict[int, str]:
+        """Yappr processes running from the install or its update folder (a restarted one isn't our child)."""
+        out = {}
+        for pid, pr in winsys.snapshot().items():
+            if pr.name.lower() in ("yappr.exe", "helper.exe"):
+                try:
+                    exe = psutil.Process(pid).exe()
+                except psutil.Error:
+                    continue
+                if exe.lower().startswith((str(root).lower(), str(inst.data).lower())):
+                    out[pid] = exe
+        return out
+
+    done = threading.Event()
+
+    def adopt():
+        while not done.wait(0.5):
+            MY_PIDS.update(ours())
+    threading.Thread(target=adopt, daemon=True).start()
+
+    def start():
+        inst._mark = len(inst.log())
+        inst.p = subprocess.Popen([str(root / "yappr.exe")], cwd=root, env=inst.env, stdin=subprocess.DEVNULL,
+                                  stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, creationflags=0x208)
+        MY_PIDS.add(inst.p.pid)
+        return wait(r"Yappr started", inst._mark, 120)
+
+    def wait(pattern: str, since: int, timeout: float) -> bool:
+        end = time.time() + timeout  # not inst.wait_log: that gives up when the first process exits, which an update does
+        while time.time() < end:
+            if re.search(pattern, inst.log()[since:]):
+                return True
+            time.sleep(0.25)
+        return False
+
+    def running() -> str:
+        for _ in range(40):
+            if any(Path(e).name.lower() == "yappr.exe" and Path(e).parent == root for e in ours().values()):
+                return sha(root / "yappr.exe")
+            time.sleep(0.5)
+        return ""
+
+    def stop_all():
+        for _ in range(5):
+            for pid in ours():
+                kill_tree(pid)
+            time.sleep(0.5)
+
+    checks: dict[str, bool] = {}
+    kept = ("settings.json", "dictionary.json", ".onboarded")
+    before = {n: (inst.data / n).read_bytes() for n in kept}
+    try:
+        good = make_zip(EXE, False)
+        checks["old version starts"] = start()
+        # 1. busy: the update is found while a dictation is being held, and waits for it
+        t = Target("update")
+        inst.press_chord_down()
+        m = inst.mark()
+        gh.publish("b" * 40, good)
+        checks["update found during a dictation"] = wait(r"update check: update main bbbbbbb", m, 60)
+        time.sleep(12)
+        checks["not installed during the dictation"] = "updating to" not in inst.log()[m:] and running() == old_sha
+        inst.press_chord_up()
+        checks["the dictation still pastes"] = "Maria" in t.wait_text(lambda s: "Maria" in s, 60)
+        checks["installs itself once idle"] = wait(r"updating to main bbbbbbb", m, 60) and wait(r"notify: Yappr updated to", m, 180)
+        checks["new version running"] = running() == new_sha
+        t.close()
+        # 2. a version that can't run: back to the working one, said so, and not tried again
+        m = inst.mark()
+        gh.publish("c" * 40, make_zip(EXE, True))
+        checks["broken version: says so"] = wait(r"notify: Yappr couldn't update to", m, 240)
+        checks["broken version: rolled back and running"] = running() == new_sha
+        m = inst.mark()
+        checks["broken version: not tried again"] = wait(r"update check: up-to-date.*didn't work here before", m, 60)
+        checks["settings and dictionary unchanged"] = all((inst.data / n).read_bytes() == b for n, b in before.items())
+        stop_all()
+        # 3. automatic updates off: nothing happens until "Check now"
+        st = json.loads((inst.data / "settings.json").read_text(encoding="utf-8"))
+        (inst.data / "settings.json").write_text(json.dumps({**st, "auto_update": False}), encoding="utf-8")
+        gh.publish("d" * 40, good)
+        inst.env["YAPPR_TEST_OPEN_WINDOW"] = "settings"
+        checks["starts again"] = start()
+        m = inst._mark
+        wait(r"window opened", m, 60)
+        time.sleep(25)
+        checks["automatic updates off: no check"] = "update check" not in inst.log()[m:]
+        inst.js("document.readyState")
+        inst.js("api('check_updates'); 1")
+        checks["Check now installs it"] = wait(r"updating to main ddddddd", m, 90) and wait(r"Yappr started(?s:.*)Yappr started", m, 180)
+        # 4. the off channel: Check now says so
+        (root / ".yappr-update").write_text("off\n")
+        time.sleep(8)
+        m = inst.mark()
+        inst.js("api('check_updates'); 1", timeout=90)
+        checks["channel off: Check now says updates are off"] = wait(r"notify: Updates are off", m, 60)
+    except Exception as e:  # noqa: BLE001
+        checks[f"harness error: {type(e).__name__}: {e}"] = False
+    inst.press_chord_up()
+    helper = next((inst.data / "update").rglob("helper.log"), None)
+    failing = [k for k, v in checks.items() if not v]
+    record("p_update", not failing, f"{sum(checks.values())}/{len(checks)} update behaviours work; failing={failing}",
+           "\n".join(f"{'ok  ' if v else 'FAIL'} {k}" for k, v in checks.items()) + "\n\nHELPER LOG:\n"
+           + (helper.read_text(encoding="utf-8") if helper else "none") + "\nAPP LOG:\n"
+           + log_lines(inst, r"started|updat|notify|dictation|error|ERROR|WARN"), load)
+    stop_all()
+    done.set()
+    if os.environ.get("YAPPR_E2E_KEEP") != "1":
+        shutil.rmtree(root, ignore_errors=True)
+    inst.cleanup(keep=bool(failing))
+
+
+def j_clean_pc():
+    """q: what must never be tried on a PC someone uses: the start-with-Windows switch, through Yappr's own window.
+    Also proves no Python is loaded by the app."""
+    import winreg
+    load = cpu_load()
+    if os.environ.get("YAPPR_E2E_CLEAN_PC") != "1":
+        record("q_clean_pc", None, "only runs on a throwaway PC (YAPPR_E2E_CLEAN_PC=1)", "", load)
+        return
+    run_key = r"Software\Microsoft\Windows\CurrentVersion\Run"
+
+    def run_value():
+        try:
+            with winreg.OpenKey(winreg.HKEY_CURRENT_USER, run_key) as k:
+                return winreg.QueryValueEx(k, "Yappr")[0]
+        except OSError:
+            return None
+
+    inst = Instance("cleanpc", mic="short.wav", extra_env={"YAPPR_TEST_OPEN_WINDOW": "settings"})
+    checks: dict[str, bool] = {"starts": inst.launch()}
+    inst.wait_log(r"window opened", 60)
+    time.sleep(3)
+    modules = []
+    for pid in inst.pids():
+        try:
+            modules += [Path(m.path).name.lower() for m in psutil.Process(pid).memory_maps()]
+        except psutil.Error:
+            pass
+    checks["modules could be listed"] = "yappr.exe" in modules
+    checks["no Python library loaded"] = not [m for m in modules if "python" in m or m.endswith(".pyd")]
+    checks["no python program running from it"] = not [p for p in inst.pids() if "python" in psutil.Process(p).name().lower()]
+    checks["off at first"] = run_value() is None
+    click = "const b=document.querySelector('#startup'); b.click(); await new Promise(r=>setTimeout(r,1500)); return b.checked;"
+    checks["switch turns on"] = inst.ajs(click) is True
+    value = run_value() or ""
+    checks["Windows starts this yappr.exe"] = value.strip('"').lower() == str(EXE).lower()
+    inst.kill()
+    time.sleep(1)
+    m = inst.mark()
+    inst.env.pop("YAPPR_TEST_OPEN_WINDOW")
+    p = subprocess.Popen(value, env=inst.env)  # what Windows does at sign-in
+    MY_PIDS.add(p.pid)
+    inst.p = p
+    checks["that command starts Yappr"] = inst.wait_log(r"Yappr started", 120, since=m) is not None
+    inst.kill()
+    inst.env["YAPPR_TEST_OPEN_WINDOW"] = "settings"
+    inst.mark()
+    inst.launch()
+    inst.wait_log(r"window opened", 60, since=inst._mark)
+    time.sleep(3)
+    checks["still on after a restart"] = inst.js("document.querySelector('#startup').checked") is True
+    checks["switch turns off"] = inst.ajs(click) is False and run_value() is None
+    failing = [k for k, v in checks.items() if not v]
+    record("q_clean_pc", not failing, f"{sum(checks.values())}/{len(checks)}; failing={failing}",
+           "\n".join(f"{'ok  ' if v else 'FAIL'} {k}" for k, v in checks.items()) + f"\n\nRun value: {value}\nmodules: {len(modules)}", load)
+    inst.cleanup()
+
+
 JOURNEYS = {"dictation": j_dictation, "cancel_b2b": j_cancel_b2b, "read": j_read, "window_meeting": j_window_meeting,
-            "first_run": j_first_run, "recovery": j_recovery, "actions": j_actions, "app": j_app, "context": j_context, "states": j_states}
+            "first_run": j_first_run, "recovery": j_recovery, "actions": j_actions, "app": j_app, "context": j_context, "states": j_states,
+            "update": j_update, "clean_pc": j_clean_pc}
 
 
 def write_results():
@@ -1736,3 +1972,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+    sys.exit(1 if any(r[1] == "FAIL" for r in RESULTS) else 0)
