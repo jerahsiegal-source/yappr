@@ -16,3 +16,5 @@
 ## Log
 - 2026-12-17T20:51-05:00 Run start (setup).
 - Baseline pytest at f8eef60 (venv Python 3.12.10, PYTHONPATH=worktree): 349 passed, 1 failed (tests/test_updater.py::test_helper_ends_a_new_version_that_hangs_and_goes_back). Re-run of test_updater.py alone: a different updater test failed (test_helper_moves_a_detached_release_checkout), 36 passed → updater helper tests are timing-flaky under the current machine load (other arms running). Evidence: loop/evidence/baseline-pytest.txt.
+- 2026-12-17 ~21:15 Workspace skeleton committed (91466e6), builder rules (8c4e0b2). Phase 1 started: 4 Astra builders in parallel worktrees — stt (Parakeet, exact onnx-asr parity), tts (Kokoro + naturalness + samples), core (config/creds/storage/cleanup/llm/google/calendar), platform (hotkeys/paste/uia/audio capture/bar/tray/window/pipe). Size guesses: stt ~1.2k lines, tts ~2k, core ~4k, platform ~5k.
+- Decision: tts crate owns speech_text (read-aloud-only logic) so parallel builders never share files.
