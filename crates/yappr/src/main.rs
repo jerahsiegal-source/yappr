@@ -5,9 +5,13 @@
 //!     yappr.exe --window <page>         the Yappr window (started by the app, only while open)
 //!     yappr.exe --update-helper <plan>  installs an update after the app quits (see update_helper.rs)
 //!     yappr.exe --selfcheck             can this version start? (run by the update helper)
+//!     yappr.exe --version               prints the version (used by the Python-to-Rust bridge)
 
+mod api;
+mod app;
 mod assets;
 mod logging;
+mod meeting;
 mod models;
 mod pipe;
 mod platform;
@@ -45,6 +49,40 @@ fn selfcheck() -> i32 {
     0
 }
 
+/// `--download-models` (install.ps1): fetch whatever model files are missing, with progress.
+fn download_models() -> i32 {
+    let data = yappr_core::config::Store::new(None).root.clone();
+    let root = updater::install_root();
+    let bar = |what: &'static str| {
+        let last = std::cell::Cell::new(-1i64);
+        move |done: u64, total: u64| {
+            let pct = if total == 0 { 100 } else { (done * 100 / total) as i64 };
+            if pct / 10 != last.get() / 10 {
+                last.set(pct);
+                println!("        {what}: {pct}%");
+            }
+        }
+    };
+    let steps: [(&str, Box<dyn Fn() -> anyhow::Result<()>>); 3] = [
+        ("speech engine", Box::new(|| models::ensure(models::SPEECH_FILES, &bar("speech engine")))),
+        ("voice", Box::new(|| models::ensure(models::VOICE_FILES, &bar("voice")))),
+        ("pronunciation (espeak-ng)", Box::new(|| {
+            if models::espeak_dir(&data, &root).is_none() {
+                models::ensure_espeak(&data, &bar("pronunciation"))?;
+            }
+            Ok(())
+        })),
+    ];
+    for (what, step) in steps {
+        if let Err(e) = step() {
+            eprintln!("        {what} download failed: {e:#}");
+            return 1;
+        }
+    }
+    println!("        all models ready");
+    0
+}
+
 fn main() {
     let args: Vec<String> = std::env::args().skip(1).collect();
     match args.first().map(String::as_str) {
@@ -57,6 +95,14 @@ fn main() {
         }
         Some("--update-helper") => std::process::exit(update_helper::main(args.get(1).map(String::as_str).unwrap_or(""))),
         Some("--selfcheck") => std::process::exit(selfcheck()),
-        _ => {}
+        Some("--version") => {
+            platform::attach_console();
+            println!("{}", updater::VERSION)
+        }
+        Some("--download-models") => {
+            platform::attach_console();
+            std::process::exit(download_models())
+        }
+        _ => std::process::exit(app::run()),
     }
 }

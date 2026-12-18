@@ -171,7 +171,7 @@ pub fn migrate_from_murmur(
             if !raw.contains_key("meetings_dir") {
                 raw.insert("meetings_dir".into(), Value::String(old_meetings.to_string_lossy().into_owned()));
                 if let Ok(s) = serde_json::to_string_pretty(&Value::Object(raw)) {
-                    let _ = fs::write(&settings_path, s);
+                    let _ = crate::pyfmt::write_text(&settings_path, &s);
                 }
                 done.push(format!("meeting notes stay in {}", old_meetings.display()));
             }
@@ -198,7 +198,7 @@ pub fn migrate_from_murmur(
         }
         None => done.push("API keys not copied (no credential store)".into()),
     }
-    let _ = fs::write(&marker, "Copied from Murmur. The Murmur files were left in place.\n");
+    let _ = crate::pyfmt::write_text(&marker, "Copied from Murmur. The Murmur files were left in place.\n");
     done
 }
 
@@ -420,7 +420,7 @@ impl Store {
         let _w = self.write_lock.lock();
         let json = serde_json::to_string_pretty(&self.settings().to_json())?;
         let tmp = self.root.join("settings.tmp");
-        fs::write(&tmp, json)?;
+        crate::pyfmt::write_text(&tmp, &json)?;
         fs::rename(&tmp, self.settings_path())?;
         Ok(())
     }
@@ -449,7 +449,7 @@ impl Store {
         let json = serde_json::to_string_pretty(&entries)?;
         self.inner.lock().dictionary = Arc::new(entries);
         let tmp = self.root.join("dictionary.tmp");
-        fs::write(&tmp, json)?;
+        crate::pyfmt::write_text(&tmp, &json)?;
         fs::rename(&tmp, self.dictionary_path())?;
         Ok(())
     }
@@ -460,7 +460,7 @@ impl Store {
     }
 
     pub fn set_onboarded(&self) -> anyhow::Result<()> {
-        fs::write(self.root.join(".onboarded"), "Welcome finished.\n")?;
+        crate::pyfmt::write_text(&self.root.join(".onboarded"), "Welcome finished.\n")?;
         Ok(())
     }
 

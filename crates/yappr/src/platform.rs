@@ -79,3 +79,11 @@ pub fn mutex_exists(name: &str) -> bool {
         }
     }
 }
+
+/// For command-line modes of this windowed exe: print into the console that started it, if any.
+pub fn attach_console() {
+    use windows::Win32::System::Console::{AttachConsole, ATTACH_PARENT_PROCESS};
+    unsafe {
+        let _ = AttachConsole(ATTACH_PARENT_PROCESS);
+    }
+}

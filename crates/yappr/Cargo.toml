@@ -16,8 +16,8 @@ serde.workspace = true
 serde_json.workspace = true
 parking_lot.workspace = true
 yappr-core.workspace = true
-# yappr-asr.workspace = true  # re-enabled at integration
-# yappr-tts.workspace = true
+yappr-asr.workspace = true
+yappr-tts.workspace = true
 yappr-win.workspace = true
 chrono.workspace = true
 regex.workspace = true
@@ -31,6 +31,7 @@ crossbeam-channel.workspace = true
 wry = "0.58"
 tao = "0.38"
 
+claxon = "0.4"
 zip = { version = "2", default-features = false, features = ["deflate"] }
 image = { version = "0.25", default-features = false, features = ["png"] }
 tiny-skia = "0.11"
@@ -43,7 +44,7 @@ features = [
   "Win32_Foundation", "Win32_Security", "Win32_System_Pipes", "Win32_Storage_FileSystem", "Win32_System_IO",
   "Win32_System_Threading", "Win32_UI_WindowsAndMessaging", "Win32_Graphics_Gdi", "Win32_UI_Shell",
   "Win32_UI_HiDpi", "Win32_System_LibraryLoader", "Win32_UI_Input_KeyboardAndMouse", "Win32_System_Com",
-  "Win32_System_ProcessStatus", "Win32_System_Diagnostics_ToolHelp",
+  "Win32_System_ProcessStatus", "Win32_System_Diagnostics_ToolHelp", "Win32_System_Console",
 ]
 
 [build-dependencies]
