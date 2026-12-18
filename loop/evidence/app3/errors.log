@@ -1,0 +1,8 @@
+2026-12-18 00:33:11,512 INFO yappr: Yappr started
+2026-12-18 00:33:11,513 INFO yappr: WARNING: update URL override configured
+2026-12-18 00:33:12,796 INFO yappr: window opened (welcome)
+2026-12-18 00:33:26,308 INFO yappr: voice model loaded in 11.8s
+2026-12-18 00:33:56,908 INFO yappr: hotkey start (recording=False, pending=0)
+2026-12-18 00:34:06,296 INFO yappr: hotkey stop (recording=True, pending=0)
+2026-12-18 00:34:11,024 INFO yappr: window page: probe-failurexxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+2026-12-18 00:34:11,033 INFO yappr: window page: probe-rejection

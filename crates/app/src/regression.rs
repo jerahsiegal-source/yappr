@@ -403,6 +403,40 @@ fn calendar_summary_keeps_links_local() {
 }
 
 #[test]
+fn python_settings_roundtrip() {
+    let (dir, store) = profile();
+    let file = dir.path().join("settings.json");
+    let from_python = include_str!("python-settings.fixture");
+    let load = |raw: &str| {
+        fs::write(&file, raw).unwrap();
+        Store::with_vault(dir.path(), store.vault.clone())
+            .unwrap()
+            .settings()
+    };
+    let actual = json!(load(from_python));
+    let expected: serde_json::Value = serde_json::from_str(from_python).unwrap();
+    assert_eq!(
+        actual.as_object().unwrap().len(),
+        expected.as_object().unwrap().len()
+    );
+    for (key, value) in expected.as_object().unwrap() {
+        if value.is_number() {
+            assert_eq!(actual[key].as_f64(), value.as_f64(), "{key}")
+        } else {
+            assert_eq!(&actual[key], value, "{key}")
+        }
+    }
+    let legacy = load(
+        r#"{"llm_model":"legacy","unknown":true,"bar_position":[0,1],"read_speed":2,"retention_days":"bad"}"#,
+    );
+    assert_eq!(legacy.llm_provider, "openai");
+    assert_eq!(legacy.llm_model, "legacy");
+    assert_eq!(legacy.bar_position, vec![0., 1.]);
+    assert_eq!(legacy.read_speed, 2.);
+    assert_eq!(legacy.retention_days, Settings::default().retention_days);
+    assert_eq!(json!(load("{")), json!(Settings::default()));
+}
+#[test]
 fn field_contract() {
     let s = Settings::default();
     let defaults = json!({"llm_provider":"claude","llm_base_url":"https://api.openai.com/v1","llm_model":"claude-haiku-5-5","llm_summary_model":"","price_in_per_m":0.1,"price_out_per_m":0.5,"llm_timeout_s":4.0,"use_llm_cleanup":true,"learn_from_edits":true,"screen_context":false,"stt_model":yappr_stt::MODEL,"stt_quantization":"int8","stt_threads":4,"stt_idle_unload_min":10.0,"mic_device":"","meetings_dir":s.meetings_dir,"retention_days":90,"calendar_ics_url":"","calendar_prompt_min_before":1.0,"google_email":"","read_voice":"af_heart","read_speed":1.3,"show_bar":true,"bar_position":[],"auto_update":true});

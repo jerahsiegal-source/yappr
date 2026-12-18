@@ -53,6 +53,11 @@ static PRIVACY: LazyLock<[u32; 3]> = LazyLock::new(|| {
     .map(register)
 });
 pub type Snapshot = Vec<(u32, Vec<u8>)>;
+fn partial_snapshot() {
+    if let Ok(root) = yappr_core::config::data_dir() {
+        crate::runtime::write_log(&root, "partial clipboard snapshot: time or size limit");
+    }
+}
 const MAX: usize = 32 * 1024 * 1024;
 struct Clipboard;
 impl Drop for Clipboard {
@@ -108,7 +113,11 @@ impl Clipboard {
         let mut f = 0;
         loop {
             f = unsafe { EnumClipboardFormats(f) };
-            if f == 0 || start.elapsed() > Duration::from_millis(150) {
+            if f == 0 {
+                break;
+            }
+            if start.elapsed() > Duration::from_millis(150) {
+                partial_snapshot();
                 break;
             }
             if matches!(f, 1 | 2 | 3 | 7 | 9 | 13 | 14 | 128 | 130 | 131 | 142)
@@ -120,6 +129,7 @@ impl Clipboard {
                 left -= b.len();
                 out.push((f, b))
             } else if unsafe { GlobalSize(GetClipboardData(f)) } > left {
+                partial_snapshot();
                 break;
             }
         }

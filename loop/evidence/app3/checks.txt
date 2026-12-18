@@ -1,0 +1,291 @@
+red
+test audio::python_mme_capture ... FAILED
+test regression::python_settings_roundtrip ... FAILED
+test runtime::integration::update_exclusion ... FAILED
+assertion failed: matches_mic(saved, endpoint)
+assertion `left == right` failed: read_speed
+assertion failed: a.busy() && !a.begin_update()
+test result: FAILED. 0 passed; 3 failed; 0 ignored; 0 measured; 80 filtered out; finished in 1.12s
+test hotkeys::watchdog_recovery ... FAILED
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 82 filtered out; finished in 5.87s
+
+watchdog
+running 1 test
+message 32770 recovered, Alt+Win start/stop received
+message 18 recovered, Alt+Win start/stop received
+test hotkeys::watchdog_recovery ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 82 filtered out; finished in 3.41s
+
+finaltest
+test bar::positions ... ok
+test audio::python_mme_capture ... ok
+test hotkeys::tests::copy ... ok
+test api::browser_dispatch ... ok
+test hotkeys::tests::alternate_and_reset ... ok
+test hotkeys::copy_does_not_restore_released_alt ... ok
+test hotkeys::tests::exact_modifiers ... ok
+test hotkeys::tests::heals_and_resyncs ... ok
+test hotkeys::tests::repeats ... ok
+test hotkeys::tests::shortcuts ... ok
+test paste::tests::targets ... ok
+test regression::calendar_metadata_is_local_and_links_are_restricted ... ok
+test regression::plain_connection_errors ... ok
+test regression::settings_are_atomic_and_restrict_editable_fields ... ok
+test pipe::tests::roundtrip ... ok
+test regression::speaker_echo_and_paragraphs ... ok
+test audio::tests::trim ... ok
+test regression::field_contract ... ok
+test bar::bar_states_and_tray ... ok
+test runtime::double_click_and_calendar_start ... ok
+test regression::python_settings_roundtrip ... ok
+test regression::calendar_summary_keeps_links_local ... ok
+test regression::window_settings_persist_atomically ... ok
+test regression::today_counts_only_today ... ok
+test regression::profile_files_and_usage ... ok
+test audio::track::rotation ... ok
+test startup::shortcut ... ok
+test regression::notes_list_and_reader ... ok
+test uia::settling_and_focus_loss ... ok
+test uia::tests::document_scope ... ok
+test uia::tests::privacy ... ok
+test startup::startup_run_value_and_migration ... ok
+test runtime::integration::update_exclusion ... ok
+test update::tests::busy_always_defers ... ok
+test runtime::integration::selection_gates ... ok
+test meeting::recovery_isolates_failure_and_excludes_new_recordings ... ok
+test runtime::integration::rotation_and_redaction ... ok
+test runtime::integration::empty_and_idle ... ok
+test audio::tests::pauses ... ok
+test meeting::incremental_carry_and_silence ... ok
+test runtime::integration::context_and_announcements ... ok
+test regression::window_roundtrip ... ok
+test runtime::integration::queued_target ... ok
+test audio::tests::rates ... ok
+test update::tests::handoff_exclusion ... ok
+test regression::watcher_rebases_and_undoes ... ok
+test update::tests::initial_check ... ok
+test regression::failed_and_completed_chunks_after_crash ... ok
+test paste::tests::roundtrip ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 82 filtered out; finished in 1.82s
+test paste::tests::roundtrip ... ok
+test update::tests::ahead ... ok
+test update::tests::already_running ... ok
+test update::tests::manual_during_background ... ok
+test update::tests::manual_ignores_idle_and_preference ... ok
+test update::tests::notes_format ... ok
+test update::tests::off ... ok
+test update::tests::fork ... ok
+test update::tests::result_consumed_once ... ok
+test update::tests::commit_before_staging ... ok
+test update::tests::changed_pointer ... ok
+test update::tests::late_edit ... ok
+test update::tests::edited ... ok
+test update::tests::late_branch ... ok
+test update::tests::feature ... ok
+test update::tests::versions ... ok
+test update::tests::diverged ... ok
+test update::tests::fast_forward_only ... ok
+test update::tests::zip_link ... ok
+test window::page ... ok
+test update::tests::changed_channel ... ok
+test update::tests::late_commit ... ok
+test update::tests::detached ... ok
+test update::tests::crash ... ok
+test update::tests::releases_only ... ok
+test update::tests::unconfigured ... ok
+test update::tests::started_during_install ... ok
+test update::tests::selfcheck_failure ... ok
+test update::tests::starts_new ... ok
+test update::tests::rollback_keeps_later_commit ... ok
+test update::tests::hang ... ok
+test update::tests::main_changes ... ok
+test update::tests::skip_bad ... ok
+test result: ok. 81 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out; finished in 188.99s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test google_auth::tests::client_discovery ... ok
+test llm::tests::messages ... ok
+test llm::tests::connection_test_and_timeout ... ok
+test google_auth::tests::refresh_revocation_and_source_preference ... ok
+test google_auth::tests::cancelled ... ok
+test google_auth::tests::partial_grant ... ok
+test llm::tests::openai ... ok
+test google_auth::tests::connect_pkce_wrong_state ... ok
+test result: ok. 8 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.24s
+test timing ... ok
+test google_filter_and_metadata ... ok
+test recurrence ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test concurrent_updates_and_onboarding ... ok
+test settled_edit_sequences ... ok
+test isolated_provider_keys ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.89s
+test history_roundtrip ... ok
+test legacy_provider ... ok
+test safe_unique ... ok
+test retention ... ok
+test zero_retention_and_recovery ... ok
+test migration ... ok
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.42s
+test screen_cases ... ok
+test edits ... ok
+test guard ... ok
+test dictionary_reapplied ... ok
+test fallback ... ok
+test rules ... ok
+test undo ... ok
+test hints ... ok
+test fast_path ... ok
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.48s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test tests::numpy_features ... ok
+test tests::spacing ... ok
+test tests::skips_short_and_silent_audio ... ok
+test vad::tests::merge_pads_and_clips ... ok
+test vad::tests::continuous_speech_splits_at_limit ... ok
+test nested_priority ... ok
+test audio::tests::quiet ... ok
+test audio::tests::too_early ... ok
+test audio::tests::trim ... ok
+test audio::tests::middle ... ok
+test audio::tests::short_gap ... ok
+test audio::tests::longest ... ok
+test tests::model_lifecycle ... ok
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 7.13s
+test reader_tests::bounds ... ok
+test reader_tests::fallback ... ok
+test reader_tests::early_cancel ... ok
+test text_tests::symbols ... ok
+test text_tests::joined ... ok
+test text_tests::long ... ok
+test reader_tests::broken_device ... ok
+test text_tests::growth ... ok
+test reader_tests::missing_model ... ok
+test text_tests::test_file_name_helper ... ok
+test reader_tests::pause ... ok
+test reader_tests::ordered ... ok
+test reader_tests::speed ... ok
+test reader_tests::normalization ... ok
+test reader_tests::bounded_queue ... ok
+test reader_tests::interrupt ... ok
+test text_tests::test_markdown_symbols_not_read ... ok
+test text_tests::test_real_ai_reply ... ok
+test text_tests::short_first ... ok
+test text_tests::test_markdown_links_to_files_read_link_text ... ok
+test text_tests::digits ... ok
+test text_tests::test_quoted_paths_with_spaces ... ok
+test text_tests::test_programming_symbols_read_sensibly ... ok
+test text_tests::test_relative_windows_paths_and_dotfiles ... ok
+test text_tests::test_comparisons_and_spaced_slashes ... ok
+test text_tests::test_arrows_emoji_and_snake_case ... ok
+test text_tests::test_code_blocks_skipped_inside_prose_but_read_when_alone ... ok
+test text_tests::test_words_with_slashes_are_left_alone ... ok
+test text_tests::test_unix_and_relative_paths ... ok
+test text_tests::test_slash_lists_in_prose_are_kept ... ok
+test text_tests::test_urls_become_site_names ... ok
+test text_tests::test_windows_paths_become_file_names ... ok
+test text_tests::huge ... ok
+test reader_tests::stop ... ok
+test voice::native_tests::baseline_phonemes ... ok
+test result: ok. 35 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.68s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+lint3
+Finished `dev` profile [unoptimized] target(s) in 10.40s
+
+package3
+Finished `release` profile [optimized] target(s) in 2m 53s
+Finished `release` profile [optimized] target(s) in 2.03s
+Created <scratch>
+
+install3
+PASS shortcut and Run point at launcher, legacy shortcut gone, Python absent from PATH
+38848A7B32C25804F91E71DF6D243B99292AC4E77AFDD6E937A775EFE227A963
+3A007F9648DD1DEF3934382B2DDFD6294019E2A8667975AF4B2AFF14E1A47800
+
+package4
+Finished `release` profile [optimized] target(s) in 2m 59s
+Finished `release` profile [optimized] target(s) in 2.45s
+Created <scratch>
+
+install4
+PASS shortcut and Run point at launcher, legacy shortcut gone, Python absent from PATH
+ADCCBB8DDC361F46DE05750F6A59A0FF0A0C9CCF8795EABE09BF547254D708DC
+B13DB13B4CDF69AB3CED669438CC625CC510C4654514272D757119E74F11C0FD
+
+suite5
+test paste::tests::roundtrip ... FAILED
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 82 filtered out; finished in 3.57s
+test paste::tests::roundtrip ... FAILED
+test result: FAILED. 80 passed; 1 failed; 2 ignored; 0 measured; 0 filtered out; finished in 301.15s
+
+package5
+Finished `release` profile [optimized] target(s) in 3m 07s
+Finished `release` profile [optimized] target(s) in 2.99s
+Created <scratch>
+
+install5
+PASS shortcut and Run point at launcher, legacy shortcut gone, Python absent from PATH
+BDB4F6FD7FF81792A9F5C469492ADA8182FF058397AA5891AA985DD00A83DCA6
+60B92ED1A42DE614E927F0C721D836B9FC9860AEC74933298C328A9859770996
+
+package6
+Finished `release` profile [optimized] target(s) in 2m 11s
+Finished `release` profile [optimized] target(s) in 0.26s
+Created <scratch>
+
+install6
+PASS shortcut and Run point at launcher, legacy shortcut gone, Python absent from PATH
+3E9B4AE898EC05AF93E48F66A21447AEEEC72EDF65157034EEC2535307C7A649
+39CD715FD03C90FE75DD5B61F5AC9809DB6C8C9C4D5F9895C5EDD035552932EC
+
+suite6
+= note: LINK : fatal error LNK1104: cannot open file '<scratch>
+
+lint6
+Finished `dev` profile [unoptimized] target(s) in 6m 30s
+
+suite7
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 82 filtered out; finished in 3.22s
+test result: ok. 81 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out; finished in 362.15s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 8 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.39s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.12s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.02s
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.56s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 6.91s
+test result: ok. 35 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.39s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+2026-12-17 23:40:19,809 INFO yappr: keyboard hook removed; reinstalled
+2026-12-17 23:40:20,863 INFO yappr: keyboard hook thread exited; restarting
+
+Rejected desktop retries
+trial ['--read'] 01:00:39 cpu 59.4 available MiB 280
+line 126, in <module> start()
+TimeoutError
+trial ['--during'] 01:02:24 cpu 66.3 available MiB 196
+line 309, in <module> rpc('toggle_meeting')
+TimeoutError
+trial ['--fixture'] 01:09:25 cpu 55.3 available MiB 846
+line 455, in <module> rpc('toggle_meeting')
+TimeoutError
+trial ['--during'] 01:12:05 cpu 90.1 available MiB 127
+line 126, in <module> start()
+psutil.NoSuchProcess
+trial ['--read'] 01:12:11 cpu 62.5 available MiB 0
+line 126, in <module> start()
+psutil.NoSuchProcess
+2026-12-18 01:01:21,733 INFO yappr: keyboard hook renewal failed; retrying
+2026-12-18 01:06:04,684 INFO yappr: hotkey start (recording=False, pending=0)
+2026-12-18 01:06:13,547 INFO yappr: hotkey stop (recording=True, pending=0)
+2026-12-18 01:06:44,691 INFO yappr: hotkey start (recording=False, pending=0)
+2026-12-18 01:06:50,216 INFO yappr: hotkey stop (recording=True, pending=0)

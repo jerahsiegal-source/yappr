@@ -423,6 +423,17 @@ impl Worker {
         skipped: bool,
         back: bool,
     ) -> Result<()> {
+        use std::io::Write;
+        if let Ok(mut log) = fs::OpenOptions::new()
+            .create(true)
+            .append(true)
+            .open(self.state().join("helper.log"))
+        {
+            let _ = writeln!(
+                log,
+                "install complete: ok={ok} skipped={skipped} rolled_back={back}"
+            );
+        }
         atomic(&self.state().join("last-update.json"),&json!({"ok":ok,"reason":reason,"skipped":skipped,"rolled_back":back,"old":p["old"],"new":p["target"],"label":p["label"],"notes":p["notes"],"at":std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH)?.as_secs()}).to_string())
     }
     pub(super) fn result(&self, app: &impl App) {
@@ -430,12 +441,15 @@ impl Worker {
         if let Ok(r) = serde_json::from_str::<Value>(&read(&file)) {
             if fs::remove_file(file).is_ok() {
                 if r["ok"] == true {
+                    let notes = field(&r, "notes");
                     app.notify(
-                        &format!("Updated to Yappr {}", field(&r, "label")),
-                        field(&r, "notes"),
+                        &format!("Yappr updated to {}", field(&r, "label")),
+                        if notes.is_empty() { "Enjoy!" } else { notes },
                     )
+                } else if r["skipped"] == true {
+                    app.log_update(&format!("update skipped: {}", field(&r, "reason")))
                 } else {
-                    app.notify("Yappr update failed", field(&r, "reason"))
+                    app.notify(&format!("Yappr couldn't update to {}",field(&r,"label")), if r["rolled_back"]==true {"So it went back to the version you had, which is running now. It will try the next one."}else{"Please run install.ps1 again to repair it."})
                 }
             }
         }
@@ -453,11 +467,37 @@ impl Worker {
                 Err(e) => self.rollback(&p, &e.to_string())?,
             },
         }
-        if !self.running() {
-            Command::new(self.root.join("yappr.exe"))
+        // The stable launcher exits immediately after spawning the versioned
+        // process. A successful spawn alone does not establish that the old
+        // app survived startup under the same resource pressure as the new one.
+        for attempt in 0..2 {
+            if self.running() {
+                return Ok(());
+            }
+            let mut launcher = Command::new(self.root.join("yappr.exe"))
                 .current_dir(&self.root)
                 .spawn()?;
+            if self.mutex.is_empty() {
+                return Ok(());
+            }
+            let deadline = Instant::now() + Duration::from_secs(15);
+            while Instant::now() < deadline {
+                if self.running() {
+                    return Ok(());
+                }
+                thread::sleep(Duration::from_millis(200));
+            }
+            if launcher.try_wait()?.is_none() {
+                return Ok(());
+            }
+            if attempt == 0 {
+                let _ = fs::write(
+                    self.state().join("helper.log"),
+                    "No startup mutex after rollback, retrying launcher",
+                );
+            }
         }
+        ensure!(self.running(), "Restored launcher did not start Yappr");
         Ok(())
     }
 }

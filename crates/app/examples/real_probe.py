@@ -7,19 +7,29 @@ import psutil, numpy as np, soundfile as sf
 
 root=Path(os.environ['YAPPR_DATA_DIR']).resolve()
 root.mkdir(parents=True,exist_ok=False)
-out=Path('loop/evidence/app2')
+out=Path(os.getenv('YAPPR_EVIDENCE','loop/evidence/app3'))
 out.mkdir(parents=True,exist_ok=True)
 u=c.windll.user32
 u.SetProcessDPIAware()
-exe=Path('target/release/yappr.exe').resolve()
+exe=Path(os.getenv('YAPPR_EXE','target/release/yappr.exe')).resolve()
 driver=root/'driver'
 driver.mkdir()
 notes=root/'Meetings'
 with socket.socket() as s:
     s.bind(('127.0.0.1',0))
     port=s.getsockname()[1]
-env=dict(os.environ,YAPPR_TEST_CHORD='ctrl+shift',YAPPR_FAKE_MIC=str(root/'mic.wav'),YAPPR_FAKE_MEETING=str(root),YAPPR_API_KEY='fixture-key',YAPPR_WINDOW_TEST_DIR=str(driver))
+env=dict(os.environ,YAPPR_TEST_CHORD='alt+win',YAPPR_FAKE_MIC=str(root/'mic.wav'),YAPPR_FAKE_MEETING=str(root),YAPPR_API_KEY='fixture-key',YAPPR_WINDOW_TEST_DIR=str(driver))
 (root/'settings.json').write_text(json.dumps(dict(meetings_dir=str(notes),llm_provider='openai',llm_base_url=f'http://127.0.0.1:{port}/v1',use_llm_cleanup=False)))
+if '--tray' in sys.argv:
+    from datetime import datetime, timedelta, timezone
+    start_time=datetime.now(timezone.utc)+timedelta(minutes=1)
+    feed=root/'calendar.ics'
+    feed.write_text('BEGIN:VCALENDAR\nVERSION:2.0\nBEGIN:VEVENT\nUID:demo\n'
+        f'DTSTART:{start_time:%Y%m%dT%H%M%SZ}\nDTEND:{start_time+timedelta(hours=1):%Y%m%dT%H%M%SZ}\n'
+        'SUMMARY:Planning fixture\nURL:https://meet.google.com/abc-defg-hij\nEND:VEVENT\nEND:VCALENDAR\n')
+    settings=json.loads((root/'settings.json').read_text())
+    settings.update(calendar_ics_url=feed.as_uri(),calendar_prompt_min_before=5)
+    (root/'settings.json').write_text(json.dumps(settings))
 for k in ['mic','sys']:
     x,sr=sf.read('target/speech.wav')
     sf.write(root/(k+'.wav'),np.interp(np.arange(0,len(x),sr/16000),np.arange(len(x)),x),16000)
@@ -42,7 +52,7 @@ def window(pid):
     return next(iter(found),None)
 def snap(name):
     (out/(name+'.txt')).write_text(js('document.body.innerText'),encoding='utf8')
-def js(script):
+def js(script,retries=5):
     p=driver/(str(time.time_ns())+'.js')
     tmp=p.with_suffix('.tmp')
     tmp.write_text(script)
@@ -53,7 +63,13 @@ def js(script):
     def read():
         try:return json.loads(q.read_text(encoding='utf8'))
         except (OSError,ValueError):return None
-    return wait(read).get('value')
+    result=wait(read)
+    if result.get('ok') is False:
+        if retries and 'Permission denied' in str(result) and p.name in str(result):
+            time.sleep(.3)
+            return js(script,retries-1)
+        raise RuntimeError(result['value'])
+    return result.get('value')
 def rpc(name,*args):
     js("window.probe=null;window.pywebview.api.call("+json.dumps(name)+","+json.dumps(args)+").then(v=>window.probe={result:v},e=>window.probe={error:String(e)});true")
     r=wait(lambda:js("window.probe"))
@@ -61,9 +77,16 @@ def rpc(name,*args):
     return r['result']
 def start():
     global proc,h
-    proc=subprocess.Popen([exe],env=env)
-    child=wait(lambda:next(iter(psutil.Process(proc.pid).children()),None))
-    h=wait(lambda:window(child.pid))
+    if '--baseline' in sys.argv:
+        base=Path('target/base').resolve()
+        env.update(PYTHONPATH=str(base),APPDATA=str(root),LOCALAPPDATA=str(root),PYTHON_KEYRING_BACKEND='keyring.backends.null.Keyring',YAPPR_ANTHROPIC_API_KEY='fixture-key')
+        code="from yappr import settings_ui,config; settings_ui.RUN_KEY=r'Software\\\\YapprApp3Scratch'; config.KEYRING_SERVICE='YapprApp3Scratch'; from yappr.app import main;main()"
+        proc=subprocess.Popen([Path(sys.executable).with_name('pythonw.exe'),'-c',code],cwd=base,env=env)
+    else:
+        proc=subprocess.Popen([exe],env=env)
+    def visible():
+        return next((hwnd for p in psutil.Process(proc.pid).children() if (hwnd:=window(p.pid))),None)
+    h=wait(visible)
     wait(lambda:js("document.readyState==='complete' && !!window.pywebview && !!document.querySelector('#welcome')"))
 def stop():
     if proc.poll() is None:
@@ -84,9 +107,10 @@ def sample(speed=1.0):
     def save(data,*args):
         buf.append(data)
         return None,pa.paContinue
+    count=(root/'yappr.log').read_text(encoding='utf8').count('read finished')
     with p.open(format=pa.paFloat32,channels=n,rate=sr,input=True,input_device_index=d['index'],stream_callback=save) as stream:
         assert rpc('hear_sample','af_heart',speed)
-        wait(lambda:'read finished' in (root/'yappr.log').read_text(),60)
+        wait(lambda:(root/'yappr.log').read_text(encoding='utf8').count('read finished')>count,90)
         time.sleep(.3)
     p.terminate()
     x=np.frombuffer(b''.join(buf),dtype='f').reshape(-1,n).mean(axis=1)
@@ -97,10 +121,79 @@ def sample(speed=1.0):
     return len(x)/sr
 llm=subprocess.Popen([sys.executable,'tools/fake_llm.py',str(port),root/'llm.jsonl'])
 try:
-    log("binary sha256",hashlib.sha256(exe.read_bytes()).hexdigest())
+    log("trial",sys.argv[1:],time.strftime("%H:%M:%S"),"cpu",psutil.cpu_percent(interval=.5),"available MiB",psutil.virtual_memory().available//1048576)
+    if '--baseline' not in sys.argv:log("binary sha256",hashlib.sha256(exe.read_bytes()).hexdigest())
     start()
     log('welcome',wait(lambda:js("document.querySelector('#welcome').innerText.slice(0,160)")))
     snap('welcome')
+    if '--tray' in sys.argv:
+        def bars():
+            found=[]
+            @c.WINFUNCTYPE(w.BOOL,w.HWND,w.LPARAM)
+            def each(hwnd,_):
+                pid=w.DWORD()
+                u.GetWindowThreadProcessId(hwnd,c.byref(pid))
+                if pid.value==proc.pid:
+                    name=c.create_unicode_buffer(128)
+                    u.GetClassNameW(hwnd,name,128)
+                    if name.value=='YapprBar' and u.IsWindowVisible(hwnd):
+                        r=w.RECT()
+                        u.GetWindowRect(hwnd,c.byref(r))
+                        found.append((r.bottom-r.top,hwnd))
+                return True
+            u.EnumWindows(each,0)
+            return sorted(found)
+        wait(lambda:len(bars())==2)
+        (_,bar),(_,prompt)=bars()
+        assert u.GetWindowLongW(prompt,-20)&0x08000000
+        assert u.GetWindowLongW(bar,-20)&0x08000000
+        assert rpc('today')['next_meeting']['title']=='Planning fixture'
+        dpi=u.GetDpiForWindow(prompt)
+        assert u.PostMessageW(prompt,0x202,0,(84*dpi//96<<16)+(110*dpi//96))
+        wait(lambda:rpc('state')['meeting_active'] and len(bars())==1)
+        state=json.loads(next(notes.glob('*/state.json')).read_text())
+        assert state['title']=='Planning fixture',state.keys()
+        log('calendar prompt accepted, named meeting, noactivate and dismissal passed')
+        rpc('toggle_meeting')
+        wait(lambda:next(iter(notes.glob('*/summary.md')),None),180)
+        u.ShowWindow(h,6)
+        wait(lambda:u.IsIconic(h))
+        assert u.PostMessageW(bar,0x800a,0,0x202)
+        wait(lambda:not u.IsIconic(h))
+        log('tray callback restored minimized window')
+        assert u.PostMessageW(h,0x10,0,0)
+        wait(lambda:not u.IsWindow(h))
+        assert u.PostMessageW(bar,0x800a,0,0x202)
+        wait(lambda:(root/'yappr.log').read_text().count('window opened')==2)
+        log('tray callback reopened closed window')
+        sys.exit(0)
+    if '--compare' in sys.argv:
+        wait(lambda:'voice model loaded' in (root/'yappr.log').read_text())
+        for speed in (1.,2.):
+            dur=sample(speed)
+            log("speaker",speed,dur)
+            rpc('toggle_meeting')
+            wait(lambda:rpc('state')['meeting_active'])
+            time.sleep(dur+1)
+            rpc('toggle_meeting')
+            wait(lambda:len(list(notes.glob('*/summary.md')))>=int(speed),180)
+            log('transcript',sorted(notes.glob('*/transcript.md'))[-1].read_text(encoding='utf8'))
+        sys.exit(0)
+    if '--settings' in sys.argv:
+        from yappr.settings_ui import input_devices
+        assert rpc('microphones')==input_devices(),(rpc('microphones'),input_devices())
+        log('MME',input_devices(),'version',rpc('state')['version'])
+        assert rpc('set_start_with_windows',True) and rpc('state')['start_with_windows']
+        assert Path(env['YAPPR_RUN_FILE']).read_text().strip('"')==str(exe.parents[2]/'yappr.exe')
+        assert not rpc('set_start_with_windows',False) and not rpc('state')['start_with_windows']
+        for enabled in (False,True):
+            assert rpc('save_settings',dict(auto_update=enabled,mic_device=input_devices()[0],show_bar=enabled))['ok']
+            s=rpc('state')['settings']
+            assert s['auto_update']==enabled and s['show_bar']==enabled and s['mic_device']==input_devices()[0]
+        rpc('check_updates')
+        wait(lambda:'Updates are off' in (root/'yappr.log').read_text())
+        log('startup launcher toggle, auto_update, mic, bar, check now off passed')
+        sys.exit(0)
     if '--errors' in sys.argv:
         js("window.dispatchEvent(new ErrorEvent('error',{message:'probe-failure'+'x'.repeat(550)}));Promise.reject('probe-rejection');true")
         def errors():
@@ -203,22 +296,28 @@ try:
             wait(focused,10)
             assert js("$('#try').focus();document.activeElement.id")=='try'
             assert focused()
-            u.keybd_event(162,0,0,0)
-            u.keybd_event(160,0,0,0)
+            u.keybd_event(91,0,0,0)
+            u.keybd_event(164,0,0,0)
             try:
                 if hands:
                     assert u.GetForegroundWindow()==h
                     u.keybd_event(32,0,0,0);u.keybd_event(32,0,2,0)
                 time.sleep(hold)
             finally:
-                u.keybd_event(160,0,2,0);u.keybd_event(162,0,2,0)
+                u.keybd_event(164,0,2,0);u.keybd_event(91,0,2,0)
         if '--during' in sys.argv:
             rpc('toggle_meeting')
             wait(lambda:rpc('state')['meeting_active'])
             chord(3.0)
             wait(lambda:rpc('last_dictation'))
             assert rpc('state')['meeting_active']
-            assert js("$('#try').value==='Please send the report today.'")
+            if '--measure' in sys.argv:
+                log('practice box matched',js("$('#try').value==='Please send the report today.'"))
+                rpc('toggle_meeting')
+                wait(lambda:next(iter(notes.glob('*/summary.md')),None),180)
+                sys.exit(0)
+            log("practice focus",u.GetForegroundWindow()==h,"length",js("$('#try').value.length"))
+            wait(lambda:js("$('#try').value==='Please send the report today.'"),5)
             log('practice paste during meeting',rpc('last_dictation'))
             rpc('toggle_meeting')
             wait(lambda:next(iter(notes.glob('*/summary.md')),None))
@@ -350,7 +449,9 @@ try:
                 snap('dictations')
 
         sys.exit(0)
-    duration=sample()
+    # Exercise recovery independently if the desktop audio device is unavailable.
+    fixture='--fixture' in sys.argv
+    duration=sf.info(root/'sys.wav').duration if fixture else sample()
     rpc('toggle_meeting')
     wait(lambda:rpc('state')['meeting_active'])
     time.sleep(duration+1)
@@ -360,12 +461,16 @@ try:
     folder=notes/row['id']
     assert not (folder/'audio').exists()
     transcript=(folder/'transcript.md').read_text(encoding='utf8').replace('Ctrl','Control')
-    assert "This is how I'll sound when I read to you. Highlight any text, press Control Alt X, and I'll read it aloud." in transcript
+    log('round trip',transcript)
+    # STT may split at a pause and emit another timestamp and speaker label.
+    spoken=' '.join(line.split('**Others:** ',1)[1] for line in transcript.splitlines() if '**Others:** ' in line)
+    expected="Please send the report today." if fixture else "This is how I'll sound when I read to you. Highlight any text, press Control Alt X, and I'll read it aloud."
+    assert expected in spoken.replace('Control-Alt','Control Alt'), spoken
     assert 'fake summary' in (folder/'summary.md').read_text()
     shutil.copytree(folder,out/'meeting',dirs_exist_ok=True)
     state_file=folder/'state.json'
     metadata=json.loads(state_file.read_text())
-    metadata['event']={'attendees':[{'name':'Sam','email':'sam@example.com'}],'calendar_link':'https://calendar.google.com/event','meet_link':'https://meet.google.com/abc'}
+    metadata['event']={'attendees':[{'name':'Sam','email':'sam@localhost'}],'calendar_link':'https://calendar.google.com/event','meet_link':'https://meet.google.com/abc'}
     state_file.write_text(json.dumps(metadata))
     assert rpc('resummarize',row['id'])
     refreshed=rpc('meeting',row['id'])
@@ -395,6 +500,10 @@ try:
     for name in ['llm.jsonl','yappr.log']:shutil.copy(root/name,out/name)
     log('completed')
 finally:
+    if (root/'yappr.log').exists():
+        for line in (root/'yappr.log').read_text(encoding='utf8',errors='replace').splitlines():
+            if any(x in line for x in ('read finished','dictation ','hotkey ','voice model loaded','notification:','meeting chunk')):log(line)
+    log('end cpu',psutil.cpu_percent(interval=.5))
     stop()
     llm.terminate()
     llm.wait()

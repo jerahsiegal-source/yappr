@@ -51,7 +51,18 @@ impl Drop for Instance {
         }
     }
 }
+fn run_file() -> Option<PathBuf> {
+    env::var_os("YAPPR_RUN_FILE")
+        .map(PathBuf::from)
+        .or_else(|| {
+            yappr_core::config::getenv("YAPPR_DATA_DIR")
+                .map(|d| PathBuf::from(d).join("startup.run"))
+        })
+}
 pub fn enabled() -> bool {
+    if let Some(file) = run_file() {
+        return file.is_file();
+    }
     RegKey::predef(HKEY_CURRENT_USER)
         .open_subkey(RUN)
         .and_then(|k| k.get_raw_value("Yappr"))
@@ -61,11 +72,26 @@ fn key() -> io::Result<RegKey> {
     RegKey::predef(HKEY_CURRENT_USER).open_subkey_with_flags(RUN, KEY_QUERY_VALUE | KEY_SET_VALUE)
 }
 pub fn set(on: bool) -> io::Result<()> {
+    if let Some(file) = run_file() {
+        if on {
+            return fs::write(
+                file,
+                format!("\"{}\"", crate::update::launcher()?.display()),
+            );
+        }
+        return match fs::remove_file(file) {
+            Err(e) if e.kind() == io::ErrorKind::NotFound => Ok(()),
+            r => r,
+        };
+    }
     set_in(&key()?, on)
 }
 fn set_in(k: &RegKey, on: bool) -> io::Result<()> {
     if on {
-        k.set_value("Yappr", &format!("\"{}\"", env::current_exe()?.display()))
+        k.set_value(
+            "Yappr",
+            &format!("\"{}\"", crate::update::launcher()?.display()),
+        )
     } else {
         match k.delete_value("Yappr") {
             Err(e) if e.kind() == io::ErrorKind::NotFound => Ok(()),
@@ -109,7 +135,7 @@ fn startup_run_value_and_migration() -> io::Result<()> {
     let hkcu = RegKey::predef(HKEY_CURRENT_USER);
     let name = format!(r"Software\YapprFixture-{}", rand::random::<u64>());
     let (k, _) = hkcu.create_subkey(&name)?;
-    let command = format!("\"{}\"", env::current_exe()?.display());
+    let command = format!("\"{}\"", crate::update::launcher()?.display());
     set_in(&k, true)?;
     assert_eq!(k.get_value::<String, _>("Yappr")?, command);
     set_in(&k, false)?;
