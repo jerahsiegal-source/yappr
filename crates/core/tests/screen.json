@@ -1,0 +1,612 @@
+{
+  "SCREEN": "Inbox  Starred  Sent  Drafts\nBryan Kim <bryan.kim@example.com>  Re: Q3 deck\nHi Jerah, thanks for the iPhone notes. Caitlin and Brianna Lopez are on copy. McKenzie too.\nShawn Ortega <s.ortega@example.com>  Erik Lund  Reply  Forward  Forums  Battle plan",
+  "T": {
+    "emails": [
+      "bryan.kim@example.com",
+      "s.ortega@example.com"
+    ],
+    "words": [
+      "Inbox",
+      "Starred",
+      "Sent",
+      "Drafts",
+      "Bryan",
+      "Kim",
+      "Jerah",
+      "iPhone",
+      "Caitlin",
+      "Brianna",
+      "Lopez",
+      "McKenzie",
+      "Shawn",
+      "Ortega",
+      "Erik",
+      "Lund",
+      "Reply",
+      "Forward",
+      "Forums",
+      "Battle"
+    ]
+  },
+  "USES_SCREEN": [
+    [
+      "Reply to Brian and say thanks.",
+      "Reply to Bryan and say thanks."
+    ],
+    [
+      "Thanks Brian Kim.",
+      "Thanks Bryan Kim."
+    ],
+    [
+      "Send it to bryan dot kim at example dot com please.",
+      "Send it to bryan.kim@example.com please."
+    ],
+    [
+      "His email is Brian Kim at example.com.",
+      "His email is bryan.kim@example.com."
+    ],
+    [
+      "Email brian.kim@example.com today.",
+      "Email bryan.kim@example.com today."
+    ],
+    [
+      "Loop in Eric.",
+      "Loop in Erik."
+    ],
+    [
+      "Ask Mackenzie.",
+      "Ask McKenzie."
+    ],
+    [
+      "Copy s dot ortega at example dot com.",
+      "Copy s.ortega@example.com."
+    ],
+    [
+      "Copy ess.ortega at example.com and Bryan.",
+      "Copy s.ortega@example.com and Bryan."
+    ]
+  ],
+  "STAYS": [
+    [
+      "Ask Brian about it.",
+      "Brianna on screen, Brian said: different names",
+      {
+        "emails": [],
+        "words": [
+          "Brianna"
+        ]
+      }
+    ],
+    [
+      "Ask Brianna about it.",
+      "",
+      {
+        "emails": [
+          "bryan.kim@example.com",
+          "s.ortega@example.com"
+        ],
+        "words": [
+          "Inbox",
+          "Starred",
+          "Sent",
+          "Drafts",
+          "Bryan",
+          "Kim",
+          "Jerah",
+          "iPhone",
+          "Caitlin",
+          "Brianna",
+          "Lopez",
+          "McKenzie",
+          "Shawn",
+          "Ortega",
+          "Erik",
+          "Lund",
+          "Reply",
+          "Forward",
+          "Forums",
+          "Battle"
+        ]
+      }
+    ],
+    [
+      "That is right.",
+      "everyday words never change",
+      {
+        "emails": [],
+        "words": [
+          "Wright"
+        ]
+      }
+    ],
+    [
+      "Ping Mark tomorrow.",
+      "nobody close on screen",
+      {
+        "emails": [
+          "bryan.kim@example.com",
+          "s.ortega@example.com"
+        ],
+        "words": [
+          "Inbox",
+          "Starred",
+          "Sent",
+          "Drafts",
+          "Bryan",
+          "Kim",
+          "Jerah",
+          "iPhone",
+          "Caitlin",
+          "Brianna",
+          "Lopez",
+          "McKenzie",
+          "Shawn",
+          "Ortega",
+          "Erik",
+          "Lund",
+          "Reply",
+          "Forward",
+          "Forums",
+          "Battle"
+        ]
+      }
+    ],
+    [
+      "Meet Kim at noon.",
+      "'at' without an address",
+      {
+        "emails": [
+          "bryan.kim@example.com",
+          "s.ortega@example.com"
+        ],
+        "words": [
+          "Inbox",
+          "Starred",
+          "Sent",
+          "Drafts",
+          "Bryan",
+          "Kim",
+          "Jerah",
+          "iPhone",
+          "Caitlin",
+          "Brianna",
+          "Lopez",
+          "McKenzie",
+          "Shawn",
+          "Ortega",
+          "Erik",
+          "Lund",
+          "Reply",
+          "Forward",
+          "Forums",
+          "Battle"
+        ]
+      }
+    ],
+    [
+      "Go to example.com and sign up.",
+      "a web address isn't an email",
+      {
+        "emails": [
+          "bryan.kim@example.com",
+          "s.ortega@example.com"
+        ],
+        "words": [
+          "Inbox",
+          "Starred",
+          "Sent",
+          "Drafts",
+          "Bryan",
+          "Kim",
+          "Jerah",
+          "iPhone",
+          "Caitlin",
+          "Brianna",
+          "Lopez",
+          "McKenzie",
+          "Shawn",
+          "Ortega",
+          "Erik",
+          "Lund",
+          "Reply",
+          "Forward",
+          "Forums",
+          "Battle"
+        ]
+      }
+    ],
+    [
+      "Email ana at example dot com.",
+      "an address that isn't on screen stays as said",
+      {
+        "emails": [
+          "bryan.kim@example.com",
+          "s.ortega@example.com"
+        ],
+        "words": [
+          "Inbox",
+          "Starred",
+          "Sent",
+          "Drafts",
+          "Bryan",
+          "Kim",
+          "Jerah",
+          "iPhone",
+          "Caitlin",
+          "Brianna",
+          "Lopez",
+          "McKenzie",
+          "Shawn",
+          "Ortega",
+          "Erik",
+          "Lund",
+          "Reply",
+          "Forward",
+          "Forums",
+          "Battle"
+        ]
+      }
+    ],
+    [
+      "Talk to Jon.",
+      "John and Jonn both fit: don't guess",
+      {
+        "emails": [],
+        "words": [
+          "John",
+          "Jonn"
+        ]
+      }
+    ],
+    [
+      "Loop in Sean.",
+      "Shawn is a different spelling family: leave it",
+      {
+        "emails": [
+          "bryan.kim@example.com",
+          "s.ortega@example.com"
+        ],
+        "words": [
+          "Inbox",
+          "Starred",
+          "Sent",
+          "Drafts",
+          "Bryan",
+          "Kim",
+          "Jerah",
+          "iPhone",
+          "Caitlin",
+          "Brianna",
+          "Lopez",
+          "McKenzie",
+          "Shawn",
+          "Ortega",
+          "Erik",
+          "Lund",
+          "Reply",
+          "Forward",
+          "Forums",
+          "Battle"
+        ]
+      }
+    ],
+    [
+      "Send it to dan@example.com.",
+      "near-miss address",
+      {
+        "emails": [
+          "dana@example.com"
+        ],
+        "words": []
+      }
+    ],
+    [
+      "Send it to dan at example dot com.",
+      "near-miss spoken address",
+      {
+        "emails": [
+          "dana@example.com"
+        ],
+        "words": []
+      }
+    ],
+    [
+      "Look at the docs at example dot com.",
+      "not the address on screen",
+      {
+        "emails": [
+          "bryan.kim@example.com",
+          "s.ortega@example.com"
+        ],
+        "words": [
+          "Inbox",
+          "Starred",
+          "Sent",
+          "Drafts",
+          "Bryan",
+          "Kim",
+          "Jerah",
+          "iPhone",
+          "Caitlin",
+          "Brianna",
+          "Lopez",
+          "McKenzie",
+          "Shawn",
+          "Ortega",
+          "Erik",
+          "Lund",
+          "Reply",
+          "Forward",
+          "Forums",
+          "Battle"
+        ]
+      }
+    ],
+    [
+      "Send the contract to bob at example dot com.",
+      "lookalike domain on screen",
+      {
+        "emails": [
+          "bob@example.comm"
+        ],
+        "words": []
+      }
+    ],
+    [
+      "Send the contract to bob@example.com.",
+      "lookalike domain on screen",
+      {
+        "emails": [
+          "bob@example.comm"
+        ],
+        "words": []
+      }
+    ],
+    [
+      "Send the contract to bob@example.com.",
+      "lookalike domain on screen",
+      {
+        "emails": [
+          "bob@example.community"
+        ],
+        "words": []
+      }
+    ],
+    [
+      "Send the contract to bob@example.com.",
+      "lookalike domain on screen",
+      {
+        "emails": [
+          "bob@example.company"
+        ],
+        "words": []
+      }
+    ],
+    [
+      "Send to Brian at work.",
+      "'at' without a domain",
+      {
+        "emails": [
+          "bryan.kim@example.com",
+          "s.ortega@example.com"
+        ],
+        "words": []
+      }
+    ],
+    [
+      "The bottle is in the forms folder.",
+      "everyday words, even near on-screen ones",
+      {
+        "emails": [
+          "bryan.kim@example.com",
+          "s.ortega@example.com"
+        ],
+        "words": [
+          "Inbox",
+          "Starred",
+          "Sent",
+          "Drafts",
+          "Bryan",
+          "Kim",
+          "Jerah",
+          "iPhone",
+          "Caitlin",
+          "Brianna",
+          "Lopez",
+          "McKenzie",
+          "Shawn",
+          "Ortega",
+          "Erik",
+          "Lund",
+          "Reply",
+          "Forward",
+          "Forums",
+          "Battle"
+        ]
+      }
+    ],
+    [
+      "Ask Tom about the plan.",
+      "Tom is not Tim",
+      {
+        "emails": [],
+        "words": [
+          "Tim"
+        ]
+      }
+    ],
+    [
+      "Ask Jan about the plan.",
+      "Jan is not Jen",
+      {
+        "emails": [],
+        "words": [
+          "Jen"
+        ]
+      }
+    ],
+    [
+      "Ask Dan about the plan.",
+      "Dan is not Dean",
+      {
+        "emails": [],
+        "words": [
+          "Dean"
+        ]
+      }
+    ],
+    [
+      "Ask Ann about the plan.",
+      "Ann is not Anna",
+      {
+        "emails": [],
+        "words": [
+          "Anna"
+        ]
+      }
+    ],
+    [
+      "Ask Sam about the plan.",
+      "Sam is not Sami",
+      {
+        "emails": [],
+        "words": [
+          "Sami"
+        ]
+      }
+    ],
+    [
+      "Ask Joe about the plan.",
+      "Joe is not Joey",
+      {
+        "emails": [],
+        "words": [
+          "Joey"
+        ]
+      }
+    ],
+    [
+      "Ask Carl about the plan.",
+      "Carl is not Carol",
+      {
+        "emails": [],
+        "words": [
+          "Carol"
+        ]
+      }
+    ],
+    [
+      "Ask Lena about the plan.",
+      "Lena is not Lane",
+      {
+        "emails": [],
+        "words": [
+          "Lane"
+        ]
+      }
+    ],
+    [
+      "Ask Matt about the plan.",
+      "Matt is not Mitt",
+      {
+        "emails": [],
+        "words": [
+          "Mitt"
+        ]
+      }
+    ],
+    [
+      "Ask Emma about the plan.",
+      "Emma is not Emmy",
+      {
+        "emails": [],
+        "words": [
+          "Emmy"
+        ]
+      }
+    ],
+    [
+      "Ask Marco about the plan.",
+      "Marco is not Marc",
+      {
+        "emails": [],
+        "words": [
+          "Marc"
+        ]
+      }
+    ],
+    [
+      "Ask Gerry about the plan.",
+      "Gerry is not Gary",
+      {
+        "emails": [],
+        "words": [
+          "Gary"
+        ]
+      }
+    ],
+    [
+      "Ask Mark about the plan.",
+      "Mark is not Marcus",
+      {
+        "emails": [],
+        "words": [
+          "Marcus"
+        ]
+      }
+    ],
+    [
+      "Tim and Tom.",
+      "two different people",
+      {
+        "emails": [],
+        "words": [
+          "Tim"
+        ]
+      }
+    ],
+    [
+      "Mark the date.",
+      "a verb that is also a name",
+      {
+        "emails": [],
+        "words": [
+          "Marc"
+        ]
+      }
+    ],
+    [
+      "Ray of light.",
+      "a word that is also a name",
+      {
+        "emails": [],
+        "words": [
+          "Rai"
+        ]
+      }
+    ],
+    [
+      "Send to Bryan Kim at example dot com.",
+      "two addresses fit",
+      {
+        "emails": [
+          "kim@example.com",
+          "bryan.kim@example.com"
+        ],
+        "words": []
+      }
+    ],
+    [
+      "We need a new model.",
+      "lowercase words never change",
+      {
+        "emails": [],
+        "words": [
+          "Modal",
+          "Leader",
+          "Becker"
+        ]
+      }
+    ]
+  ]
+}

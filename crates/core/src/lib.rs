@@ -10,3 +10,7 @@ pub mod storage;
 pub mod vault;
 pub use config::{Entry, Settings, Store};
 pub use vault::Vault;
+pub mod cleanup;
+pub mod learn;
+mod patterns;
+pub mod screen;
