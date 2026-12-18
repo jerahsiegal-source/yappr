@@ -117,25 +117,53 @@ impl Resampler {
     }
 }
 pub fn microphones() -> Result<Vec<String>> {
-    let mut devices: Vec<_> = cpal::default_host()
-        .input_devices()?
-        .filter_map(|d| d.name().ok())
-        .map(|n| format!("{n}, MME"))
-        .collect();
+    use windows_sys::Win32::Media::Audio::*;
+    let mut devices = Vec::new();
+    // PortAudio uses WinMM's own (sometimes truncated) product names,
+    // including the localized default mapper, in the MME host API.
+    unsafe {
+        for id in std::iter::once(u32::MAX).chain(0..waveInGetNumDevs()) {
+            let mut caps = WAVEINCAPSW::default();
+            if waveInGetDevCapsW(id as usize, &mut caps, size_of::<WAVEINCAPSW>() as u32) == 0
+                && caps.wChannels > 0
+            {
+                let name = caps.szPname;
+                let n = name.iter().position(|&c| c == 0).unwrap_or(name.len());
+                devices.push(format!("{}, MME", String::from_utf16_lossy(&name[..n])));
+            }
+        }
+    }
     devices.sort();
     devices.dedup();
     Ok(devices)
+}
+fn matches_mic(saved: &str, endpoint: &str) -> bool {
+    let name = saved.strip_suffix(", MME").unwrap_or(saved);
+    !name.is_empty()
+        && (endpoint == name || (name.encode_utf16().count() == 31 && endpoint.starts_with(name)))
+}
+#[test]
+fn python_mme_capture() {
+    // f8eef60 input_devices() and sounddevice.query_devices(), Windows 11.
+    let saved = "Microphone Array (Intel\u{ae} Smart , MME";
+    let endpoint = "Microphone Array (Intel\u{ae} Smart Sound Technology for Digital Microphones)";
+    assert!(matches_mic(saved, endpoint));
+    assert!(!matches_mic(saved, "Headset"));
+    assert!(!matches_mic(
+        "Microsoft Sound Mapper - Input, MME",
+        endpoint
+    ));
+    assert!(!matches_mic("Mic, MME", endpoint));
 }
 fn device(name: &str, output: bool) -> Result<Device> {
     let host = cpal::default_host();
     if output {
         return host.default_output_device().context("no default speakers");
     }
-    let prefix: String = name.trim_end_matches(", MME").chars().take(31).collect();
-    if !prefix.is_empty() {
+    if !name.is_empty() {
         if let Some(d) = host
             .input_devices()?
-            .find(|d| d.name().is_ok_and(|n| n.starts_with(&prefix)))
+            .find(|d| d.name().is_ok_and(|n| matches_mic(name, &n)))
         {
             return Ok(d);
         }

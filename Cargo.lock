@@ -4542,6 +4542,7 @@ dependencies = [
  "winreg",
  "wry",
  "yappr-core",
+ "yappr-ort",
  "yappr-stt",
  "yappr-tts",
 ]
