@@ -1,0 +1,86 @@
+python.exe : Reset branch 'main'
+At line:2 char:85
++ ... +$env:PATH; & 'C:/Users/<user>/Documents/Projects/Voice-to-text/.venv/ ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Reset branch 'main':String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+
+Obtaining file:///C:/Users/<user>/.t3/worktrees/Voice-to-text/t3-7ea9441e-a1938c3afeb3d8dd/target/migrate/clone
+  Installing build dependencies: started
+  Installing build dependencies: finished with status 'done'
+  Checking if build backend supports build_editable: started
+  Checking if build backend supports build_editable: finished with status 'done'
+  Getting requirements to build editable: started
+  Getting requirements to build editable: finished with status 'done'
+  Preparing editable metadata (pyproject.toml): started
+  Preparing editable metadata (pyproject.toml): finished with status 'done'
+Building wheels for collected packages: yappr
+  Building editable for yappr (pyproject.toml): started
+  Building editable for yappr (pyproject.toml): finished with status 'done'
+  C:\Users\<user>\AppData\Local\Temp\pip-build-env-bxzcvi60\overlay\Lib\site-packages\setuptools\command\editable_wheel.
+py:354: BuildBackendWarning: Editable installation.
+  !!
+
+          ********************************************************************************
+          Please be careful with folders in your working directory with the same
+          name as your package as they may take precedence during imports.
+          ********************************************************************************
+
+  !!
+    with strategy, WheelFile(wheel_path, "w") as wheel_obj:
+  Created wheel for yappr: filename=yappr-0.1.0-0.editable-py3-none-any.whl size=10616 sha256=d03c7da11c6c27c1358609da57ebe9e6510868754ad6f5e8416caf5732227ce6
+  Stored in directory: C:\Users\<user>\AppData\Local\Temp\pip-ephem-wheel-cache-s54fd_19\wheels\13\a2\5e\6e0cf05fb3ad6242454a189af0c369a9508dbc5d4a340dd14b
+Successfully built yappr
+Installing collected packages: yappr
+  Attempting uninstall: yappr
+    Found existing installation: yappr 0.1.0
+    Uninstalling yappr-0.1.0:
+      Successfully uninstalled yappr-0.1.0
+Successfully installed yappr-0.1.0
+helper SHA256 d04b9db6a298df65967a9e0abe16ffb4113331d1f2a288ac7666ff9a87ecd266
+warning: in the working copy of 'install.ps1', LF will be replaced by CRLF the next time Git touches it
+Scratch C:\Users\<user>\.t3\worktrees\Voice-to-text\t3-7ea9441e-a1938c3afeb3d8dd\target\migrate
+2026-12-17T21:35:56 update f8eef6011d -> 344ada9c77 (0.2.0)
+2026-12-17T21:36:00 installing dependencies
+2026-12-17T21:36:31 The new version's self-check failed (1): Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "C:\Users\<user>\.t3\worktrees\Voice-to-text\t3-7ea9441e-a1938c3afeb3d8dd\target\migrate\clone\yappr\__main__.py", line 4, in <module>
+    main()
+  File "C:\Users\<user>\.t3\worktrees\Voice-to-text\t3-7ea9441e-a1938c3afeb3d8dd\target\migrate\clone\yappr\update_helper.py", line 32, in main
+    install("-PrepareBridge", str(PENDING), "-Channel", channel,
+  File "C:\Users\<user>\.t3\worktrees\Voice-to-text\t3-7ea9441e-a1938c3afeb3d8dd\target\migrate\clone\yappr\update_helper.py", line 19, in install
+    subprocess.run(["powershell.exe", "-NoProfile", "-NonInteractive", "-ExecutionPolicy",
+  File "C:\Users\<user>\AppData\Local\Programs\Python\Python312\Lib\subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['powershell.exe', '-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-File', 'C:\\Users\\<user>\\.t3\\worktrees\\Voice-to-text\\t3-7ea9441e-a1938c3afeb3d8dd\\target\\migrate\\clone\\install.ps1', '-NoStart', '-PrepareBridge', 'C:\\Users\\<user>\\.t3\\worktrees\\Voice-to-text\\t3-7ea9441e-a1938c3afeb3d8dd\\target\\migrate\\profile\\update\\bc8ae8a788\\native-version', '-Channel', 'releases', '-Tag', 'v0.2.0']' returned non-zero exit status 1.
+
+2026-12-17T21:36:31 update failed: The new version's self-check failed; going back to f8eef6011d
+2026-12-17T21:36:34 installing dependencies
+2026-12-17T21:36:50 old version running again
+
+PASS badcheck settings dictionary history usage credential shortcut Run
+Scratch C:\Users\<user>\.t3\worktrees\Voice-to-text\t3-7ea9441e-a1938c3afeb3d8dd\target\migrate
+2026-12-17T21:35:56 update f8eef6011d -> 344ada9c77 (0.2.0)
+2026-12-17T21:36:00 installing dependencies
+2026-12-17T21:36:31 The new version's self-check failed (1): Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "C:\Users\<user>\.t3\worktrees\Voice-to-text\t3-7ea9441e-a1938c3afeb3d8dd\target\migrate\clone\yappr\__main__.py", line 4, in <module>
+    main()
+  File "C:\Users\<user>\.t3\worktrees\Voice-to-text\t3-7ea9441e-a1938c3afeb3d8dd\target\migrate\clone\yappr\update_helper.py", line 32, in main
+    install("-PrepareBridge", str(PENDING), "-Channel", channel,
+  File "C:\Users\<user>\.t3\worktrees\Voice-to-text\t3-7ea9441e-a1938c3afeb3d8dd\target\migrate\clone\yappr\update_helper.py", line 19, in install
+    subprocess.run(["powershell.exe", "-NoProfile", "-NonInteractive", "-ExecutionPolicy",
+  File "C:\Users\<user>\AppData\Local\Programs\Python\Python312\Lib\subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['powershell.exe', '-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-File', 'C:\\Users\\<user>\\.t3\\worktrees\\Voice-to-text\\t3-7ea9441e-a1938c3afeb3d8dd\\target\\migrate\\clone\\install.ps1', '-NoStart', '-PrepareBridge', 'C:\\Users\\<user>\\.t3\\worktrees\\Voice-to-text\\t3-7ea9441e-a1938c3afeb3d8dd\\target\\migrate\\profile\\update\\bc8ae8a788\\native-version', '-Channel', 'releases', '-Tag', 'v0.2.0']' returned non-zero exit status 1.
+
+2026-12-17T21:36:31 update failed: The new version's self-check failed; going back to f8eef6011d
+2026-12-17T21:36:34 installing dependencies
+2026-12-17T21:36:50 old version running again
+2026-12-17T21:36:55 update f8eef6011d -> 344ada9c77 (0.2.0)
+2026-12-17T21:36:58 installing dependencies
+2026-12-17T21:37:15 update done
+
+PASS native settings dictionary history usage credential shortcut Run

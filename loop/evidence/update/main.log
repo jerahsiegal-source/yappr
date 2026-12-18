@@ -1,0 +1,3 @@
+ready|main 56a2ab3
+PASS staged cargo build, main advanced 7f7e4f30d383ad8982100b1302543b00097e3fa5 -> 56a2ab35028c3769224df6a4b4be31de9ed62cfc
+PASS checkout and version pointer restored
