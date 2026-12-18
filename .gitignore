@@ -30,3 +30,6 @@ loop-*/evidence/*.png
 # test clips made with Windows speech voices (no recordings of people): crates/yappr-asr/tools/make_fixtures.py
 !crates/yappr-asr/tests/data/
 !crates/yappr-asr/tests/data/*.wav
+# yappr-tts data compiled into or shipped with the app (Kokoro vocabulary, misaki lexicons)
+!crates/yappr-tts/data/
+!crates/yappr-tts/data/**
