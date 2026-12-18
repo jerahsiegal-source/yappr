@@ -208,6 +208,26 @@ struct Model {
     icons: [Badge; 2],
 }
 impl Model {
+    fn new(visible: bool, pos: Position) -> Self {
+        Self {
+            state: State::Idle,
+            visible,
+            reading: false,
+            recording: false,
+            pos,
+            levels: [0.; 12],
+            next: None,
+            toast: None,
+            button: None,
+            drag: None,
+            start: Instant::now(),
+            icons: [
+                Badge::new(include_bytes!("../../../yappr/assets/skip-bar.png")),
+                Badge::new(include_bytes!("../../../yappr/assets/skip-bar-listen.png")),
+            ],
+        }
+    }
+
     fn parts(&self) -> Vec<Part> {
         use Part::*;
         if let Some((text, _, button)) = &self.toast {
@@ -407,13 +427,7 @@ impl Model {
         DeleteDC(dc);
         ReleaseDC(hwnd, screen);
     }
-    unsafe fn menu(&self, h: HWND, tray: bool) -> Option<Action> {
-        let menu = CreatePopupMenu();
-        let mut actions = vec![];
-        let mut item = |s: &str, a: Action| {
-            actions.push(a);
-            AppendMenuW(menu, MF_STRING, actions.len(), wide(s).as_ptr());
-        };
+    fn items(&self, tray: bool, mut item: impl FnMut(&str, Action), mut separator: impl FnMut()) {
         item("Open Yappr", Action::Open);
         if tray {
             item(
@@ -438,17 +452,30 @@ impl Model {
             if self.reading {
                 item("Stop reading aloud", Action::StopReading)
             }
-            AppendMenuW(menu, MF_SEPARATOR, 0, null());
+            separator();
             item("Meeting notes", Action::Notes);
             item("Settings", Action::Settings);
             item("Check for updates now", Action::Update);
-            AppendMenuW(menu, MF_SEPARATOR, 0, null());
+            separator();
             item("Quit Yappr", Action::Quit);
         } else {
             if self.pos.is_some() {
                 item("Move it back to the middle", Action::Moved(None))
             }
+            separator();
+        }
+    }
+    unsafe fn menu(&self, h: HWND, tray: bool) -> Option<Action> {
+        let menu = CreatePopupMenu();
+        let mut actions = vec![];
+        let mut item = |s: &str, a: Action| {
+            actions.push(a);
+            AppendMenuW(menu, MF_STRING, actions.len(), wide(s).as_ptr());
+        };
+        self.items(tray, &mut item, || {
             AppendMenuW(menu, MF_SEPARATOR, 0, null());
+        });
+        if !tray {
             AppendMenuW(
                 menu,
                 MF_DISABLED,
@@ -542,23 +569,7 @@ unsafe fn run(
     };
     put(&mut tray.szTip, "Yappr: hold Ctrl+Win to talk");
     Shell_NotifyIconW(NIM_ADD, &tray);
-    let mut model = Model {
-        state: State::Idle,
-        visible,
-        reading: false,
-        recording: false,
-        pos,
-        levels: [0.; 12],
-        next: None,
-        toast: None,
-        button: None,
-        drag: None,
-        start: Instant::now(),
-        icons: [
-            Badge::new(include_bytes!("../../../yappr/assets/skip-bar.png")),
-            Badge::new(include_bytes!("../../../yappr/assets/skip-bar-listen.png")),
-        ],
-    };
+    let mut model = Model::new(visible, pos);
     let _ = ready.send(Ok(h as usize));
     let mut msg = MSG::default();
     model.draw(h);
@@ -893,4 +904,78 @@ impl Badge {
         SelectClipRgn(dc, null_mut());
         DeleteObject(region);
     }
+}
+
+#[test]
+fn bar_states_and_tray() {
+    use Part::*;
+    let mut m = Model::new(true, None);
+    assert!(
+        matches!(m.parts().as_slice(),[Skip(false),Text(s,false,MUTED),Button(b,Action::Meeting)] if s=="Hold Ctrl+Win to talk" && b=="Notes")
+    );
+    m.next = Some((
+        "Design".into(),
+        std::time::SystemTime::now() + Duration::from_secs(630),
+    ));
+    assert!(
+        matches!(m.parts().as_slice(),[_,Text(s,true,_),Button(b,Action::Meeting)] if s=="Design in 10 min" && b=="Take notes")
+    );
+    m.state = State::Listening;
+    assert!(matches!(
+        m.parts().as_slice(),
+        [Skip(true), Wave(64, BUTTER), Text(_, _, _)]
+    ));
+    m.state = State::Handsfree;
+    assert!(
+        matches!(m.parts().as_slice(),[Skip(true),Wave(64,BUTTER),Text(s,_,_),Button(_,Action::StopDictation)] if s.contains("Hands-free"))
+    );
+    m.state = State::Processing;
+    assert!(
+        matches!(m.parts().as_slice(),[Skip(false),Dots,Text(s,_,MUTED)] if s.contains("Typing"))
+    );
+    m.state = State::Meeting(Instant::now());
+    assert!(
+        matches!(m.parts().as_slice(),[Skip(true),Dot,Text(s,_,_),Wave(48,ROSE),Button(_,Action::Meeting)] if s.contains("Taking notes"))
+    );
+    m.toast = Some(("Learned".into(), Instant::now(), Some("Undo".into())));
+    assert!(
+        matches!(m.parts().as_slice(),[_,Text(s,_,_),Button(b,Action::Toast)] if s=="Learned"&&b=="Undo")
+    );
+    let collect = |m: &Model, tray| {
+        let mut v = vec![];
+        m.items(
+            tray,
+            |name, action| v.push((name.to_owned(), action)),
+            || (),
+        );
+        v
+    };
+    let items = collect(&m, true);
+    assert_eq!(items[1].0, "Stop meeting notes");
+    assert_eq!(
+        items.iter().map(|v| v.1).collect::<Vec<_>>(),
+        [
+            Action::Open,
+            Action::Meeting,
+            Action::PasteLast,
+            Action::Visible(false),
+            Action::Notes,
+            Action::Settings,
+            Action::Update,
+            Action::Quit
+        ]
+    );
+    m.state = State::Idle;
+    m.reading = true;
+    m.visible = false;
+    let items = collect(&m, true);
+    assert_eq!(items[1].0, "Take meeting notes");
+    assert_eq!(items[3], ("Show the bar".into(), Action::Visible(true)));
+    assert_eq!(items[4], ("Stop reading aloud".into(), Action::StopReading));
+    m.pos = Some((0.3, 0.5));
+    m.visible = true;
+    assert_eq!(
+        collect(&m, false).iter().map(|v| v.1).collect::<Vec<_>>(),
+        [Action::Open, Action::Visible(false), Action::Moved(None)]
+    );
 }

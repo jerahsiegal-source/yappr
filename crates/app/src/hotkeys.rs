@@ -316,12 +316,10 @@ impl Hook {
         thread::sleep(Duration::from_millis(20));
         let mut restore = vec![];
         for k in still_down(release, down) {
-            {
-                unsafe {
-                    PostThreadMessageW(self.tid, WM_APP + 1, k.into(), 0);
-                }
-                restore.push((k, false));
+            unsafe {
+                PostThreadMessageW(self.tid, WM_APP + 1, k.into(), 0);
             }
+            restore.push((k, false));
         }
         if !restore.is_empty() {
             restore.extend([(MASK, false), (MASK, true)]);

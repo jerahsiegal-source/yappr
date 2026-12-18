@@ -468,3 +468,39 @@ pub fn start(app: Arc<App>, event: Option<Event>) -> Result<Meeting> {
     });
     Ok(capture)
 }
+
+#[test]
+fn incremental_carry_and_silence() -> Result<()> {
+    let d = tempfile::tempdir()?;
+    let store = Store::with_vault(
+        d.path(),
+        yappr_core::Vault(format!("AppTest-{}", rand::random::<u64>())),
+    )?;
+    let dir = d.path().join("call");
+    let audio = dir.join("audio");
+    fs::create_dir_all(&audio)?;
+    fs::write(dir.join("state.json"), r#"{"chunk_s":1}"#)?;
+    fs::write(dir.join("transcript.md"), "# Call\n\nToday\n\n")?;
+    let mut t = crate::audio::track::Track::new(&audio, "mic", 1);
+    t.write(&[0.001; 16000])?;
+    t.write(&[0.2; 16000])?;
+    t.write(&[0.1; 16000])?;
+    t.close()?;
+    let engine = crate::engine::Fixture("hello".into(), Default::default());
+    let mut n = Notes::new(dir.clone(), &store, &engine);
+    for i in 0..3 {
+        n.piece(i, false, false)?;
+        assert_eq!(state(&dir)["chunks_done"], i + 1);
+        assert!(!audio.join(format!("mic_{i:04}.flac")).exists());
+        assert_eq!(n.carry[0].0.len(), i * 16000);
+        assert!(!fs::read_to_string(dir.join("transcript.md"))?.contains("hello"));
+    }
+    n.piece(3, false, true)?;
+    n.finish(false)?;
+    let text = fs::read_to_string(dir.join("transcript.md"))?;
+    assert_eq!(text.matches("hello").count(), 1);
+    assert!(text.contains("[0:00:01] **Me:** hello"));
+    assert!(!audio.exists());
+    assert!(fs::read_to_string(dir.join("summary.md"))?.contains("No AI key set"));
+    Ok(())
+}

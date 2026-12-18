@@ -357,10 +357,11 @@ impl App {
             true
         }
     }
-    fn read(&self, hook: &Hook, start: Instant) {
-        let mask = || {
-            paste::send_keys(&[(232, false), (232, true)]);
-        };
+    fn read(&self, start: Instant, copy: impl FnOnce() -> Option<String>, mask: impl Fn()) {
+        if self.closing.load(SeqCst) {
+            return mask();
+        }
+
         let Ok(_guard) = self.read_lock.try_lock() else {
             return mask();
         };
@@ -381,7 +382,7 @@ impl App {
             );
             return;
         }
-        let raw = paste::copy_selection(Some(hook)).unwrap_or_else(|| {
+        let raw = copy().unwrap_or_else(|| {
             mask();
             String::new()
         });
@@ -735,7 +736,15 @@ pub fn run_with(store: Store, stt: Arc<dyn Speech>, reader: Arc<dyn Reader>) -> 
                         let a = app.clone();
                         let h = hook.clone();
                         let start = Instant::now();
-                        thread::spawn(move || a.read(&h, start));
+                        thread::spawn(move || {
+                            a.read(
+                                start,
+                                || paste::copy_selection(Some(&h)),
+                                || {
+                                    paste::send_keys(&[(232, false), (232, true)]);
+                                },
+                            )
+                        });
                     }
                     "read_pause" if app.reader.active() => app.toast(
                         if app.reader.toggle_pause() {
@@ -792,7 +801,7 @@ mod integration {
             .update_settings(|s| s.use_llm_cleanup = false)
             .unwrap();
         let (bar, rx) = Bar::detached();
-        let f = Arc::new(Fixture::default());
+        let f = Arc::new(Fixture("test".into(), Default::default()));
         (d, make_app(store, f.clone(), f, bar), rx)
     }
     #[test]
@@ -908,5 +917,62 @@ mod integration {
         app.pending.store(0, SeqCst);
         app.idle();
         assert!(matches!(rx.recv().unwrap(), Command::State(State::Idle)));
+    }
+
+    #[test]
+    fn selection_gates() {
+        let (_d, app, rx) = setup();
+        let blocked = || app.read(Instant::now(), || panic!("copied while busy"), || ());
+        for (flag, msg) in [
+            (&app.recording, "Not while recording"),
+            (&app.active, "Not during meeting notes"),
+        ] {
+            flag.store(true, SeqCst);
+            blocked();
+            flag.store(false, SeqCst);
+            assert!(matches!(rx.recv().unwrap(),Command::Toast(m,_,_) if m==msg));
+        }
+        app.closing.store(true, SeqCst);
+        blocked();
+        app.closing.store(false, SeqCst);
+        let lock = app.read_lock.lock().unwrap();
+        blocked();
+        drop(lock);
+        app.read(Instant::now(), || None, || ());
+        assert!(
+            matches!(rx.recv().unwrap(),Command::Toast(m,_,_) if m=="Highlight some text first")
+        );
+        for flag in [&app.recording, &app.active, &app.closing] {
+            app.read(
+                Instant::now(),
+                || {
+                    flag.store(true, SeqCst);
+                    Some("private".into())
+                },
+                || (),
+            );
+            assert!(!app.reader.active());
+            flag.store(false, SeqCst);
+        }
+        app.read(Instant::now(), || Some("private".into()), || ());
+        assert!(app.reader.active());
+        blocked();
+        assert!(!app.reader.active());
+        let log = fs::read_to_string(app.store.root.join("yappr.log")).unwrap();
+        assert!(log.contains("7 chars selected") && !log.contains("private"));
+    }
+    #[test]
+    fn rotation_and_redaction() {
+        let (d, app, _) = setup();
+        let p = d.path().join("yappr.log");
+        for byte in [1, 2, 3] {
+            fs::write(&p, vec![byte; 1_000_001]).unwrap();
+            app.log("Yappr started");
+        }
+        assert_eq!(fs::read(p.with_extension("log.1")).unwrap()[0], 3);
+        assert_eq!(fs::read(p.with_extension("log.2")).unwrap()[0], 2);
+        assert!(fs::read_to_string(p)
+            .unwrap()
+            .contains("INFO yappr: Yappr started"));
     }
 }
