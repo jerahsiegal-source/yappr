@@ -1,0 +1,42 @@
+Today
+Notes
+My words
+Settings
+Today
+Friday, December 18
+No meetings coming up
+Connect your calendar and Yappr will offer to take notes when one starts.
+Take notes now
+0
+words dictated
+0
+dictations
+0
+meetings noted
+Nothing yet today.
+Click into any text box, hold Ctrl + Win and start talking. Let go and your words are typed for you.
+Get set up · 1 of 3
+Try a dictation
+Hold Ctrl+Win in any text box and talk.
+Show me
+✓
+Add an AI helper · done
+Connect your calendar
+So Yappr can offer to take notes when a meeting starts.
+Connect
+Hide this list
+Step 2 of 3
+Want smarter clean-up?
+
+Yappr already fixes the basics on this PC. With an AI helper it also fixes punctuation, “um”s and rambling. Only the text is sent, never your voice, and it costs about a cent a day. You can skip this and add it later in Settings.
+
+Which AI
+Claude is the default.
+Claude (Anthropic)
+Another AI service
+Service address
+The web address from your AI service's instructions, for example https://api.openai.com/v1.
+Your key
+From your AI service's website. Kept in Windows Credential Manager, never in a file.
+Skip for now
+Next

@@ -1,0 +1,13 @@
+2026-12-18 00:04:12,927 INFO yappr: Yappr started
+2026-12-18 00:04:13,035 INFO yappr: WARNING: update URL override configured
+2026-12-18 00:04:13,895 INFO yappr: window opened (welcome)
+2026-12-18 00:04:19,721 INFO yappr: voice model loaded in 3.8s
+2026-12-18 00:04:34,587 INFO yappr: hotkey start (recording=False, pending=0)
+2026-12-18 00:04:34,679 INFO yappr: hotkey cancel (recording=True, pending=0)
+2026-12-18 00:04:42,867 INFO yappr: hotkey start (recording=False, pending=0)
+2026-12-18 00:04:45,548 INFO yappr: hotkey stop (recording=True, pending=0)
+2026-12-18 00:04:52,353 INFO yappr: dictation 2.8s audio -> ready in 6.07s (stt 6.02s, rules)
+2026-12-18 00:04:55,847 INFO yappr: hotkey start (recording=False, pending=0)
+2026-12-18 00:04:55,858 INFO yappr: hotkey handsfree (recording=True, pending=0)
+2026-12-18 00:05:00,119 INFO yappr: hotkey stop (recording=True, pending=0)
+2026-12-18 00:05:20,484 INFO yappr: dictation 5.0s audio -> ready in 12.92s (stt 12.92s, rules)
