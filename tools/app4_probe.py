@@ -58,6 +58,8 @@ def main():
                PYTHONUTF8="1", PYTHON_KEYRING_BACKEND="keyring.backends.null.Keyring")
     # Gate all imports and child creation until job assignment succeeds.
     driver = "tools/app3_update.py" if "--updates" in sys.argv else "crates/app/examples/real_probe.py"
+    if "--launch-install" in sys.argv:
+        driver = "tools/app5_launch.py"
     # Use the actual interpreter so the venv redirector cannot spawn a
     # second Python process before assignment. Restore the venv search path.
     code = ("import sys,runpy; assert sys.stdin.buffer.read(1)==b'1';"
