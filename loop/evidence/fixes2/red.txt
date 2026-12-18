@@ -1,0 +1,45 @@
+red.tmp failed tests before correction
+test update::tests::fixes2_timeout ... FAILED
+test api::fixes2_settings ... FAILED
+test startup::fixes2_missing_run ... FAILED
+test audio::fixes2_whole ... FAILED
+test update::tests::zip_link ... FAILED
+test update::tests::fixes2_current ... FAILED
+test update::tests::fixes2_python_state ... FAILED
+test audio::track::fixes2_partial_frame ... ok
+test audio::tests::pauses ... FAILED
+test update::tests::fixes2_helper_log ... FAILED
+test update::schedule_defaults_and_overrides ... FAILED
+test update::schedule_defaults_and_overrides ... FAILED
+test update::tests::unconfigured ... FAILED
+test update::tests::edited ... FAILED
+test update::tests::feature ... FAILED
+test update::tests::diverged ... FAILED
+test update::tests::skip_bad ... FAILED
+test llm::fixes2_network ... FAILED
+test fixes1_private_warnings ... FAILED
+red2.tmp failed tests before correction
+test paste::fixes2_late ... FAILED
+test meeting::fixes2_tail ... FAILED
+test runtime::integration::fixes2_counter ... FAILED
+test runtime::integration::fixes2_notice ... FAILED
+test runtime::integration::fixes2_client_warning ... FAILED
+test audio::track::fixes2_partial_frame ... ok
+test runtime::integration::rotation_and_redaction ... FAILED
+assertion failed: late_owner(1, 2, 11, 11, false)
+test llm::fixes2_network ... FAILED
+test google_auth::tests::fixes2_revoke ... FAILED
+red3.tmp failed tests before correction
+test runtime::integration::fixes2_output ... FAILED
+test audio::track::fixes2_partial_frame ... ok
+test fixes2_skipped ... FAILED
+Calendar: skipped unreadable event
+red4.tmp failed tests before correction
+test fixes2_skipped ... FAILED
+Calendar: skipped unreadable event
+focused.tmp failed tests before correction
+test audio::track::fixes2_partial_frame ... ok
+test llm::tests::connection_test_and_timeout ... FAILED
+assertion `left == right` failed: http://127.0.0.1:62188/chat/completions: Network Error: Network Error: Error encountered in the status line: A connection attempt failed because the connected party did not properly respond after a period of time, or established connection failed because connected host has failed to respond. (os error 10060)
+limit.tmp failed tests before correction
+test uia::fixes2_document_limit ... FAILED

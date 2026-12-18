@@ -213,3 +213,19 @@ fn huge() {
         assert!(t.elapsed().as_secs_f32() < 1.5)
     }
 }
+
+#[test]
+fn fixes2_markup() {
+    assert_eq!(
+        c("ftp://www.example.org:80/docs and www.example.org/docs"),
+        "example.org and example.org."
+    );
+    assert_eq!(
+        c("- [x] <b>Done</b>\n- [ ] ![Plan](diagram.png)"),
+        "Done.\nPlan."
+    );
+    assert_eq!(
+        c("A & B \u{2248} 2, C \u{2265} 1, D \u{2264} 5"),
+        "A and B about 2, C at least 1, D at most 5."
+    );
+}

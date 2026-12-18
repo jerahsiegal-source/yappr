@@ -5,7 +5,7 @@ use winreg::{enums::*, RegKey};
 const RUN: &str = r"Software\Microsoft\Windows\CurrentVersion\Run";
 pub fn instance_name() -> String {
     let mut name = r"Local\YapprDictation".to_string();
-    if let Some(p) = env::var_os("YAPPR_DATA_DIR").filter(|p| !p.is_empty()) {
+    if let Some(p) = yappr_core::config::getenv("YAPPR_DATA_DIR").filter(|p| !p.is_empty()) {
         let p = PathBuf::from(p);
         let path = fs::canonicalize(&p)
             .or_else(|_| std::path::absolute(&p))
@@ -52,10 +52,10 @@ impl Drop for Instance {
     }
 }
 fn run_file() -> Option<PathBuf> {
-    env::var_os("YAPPR_RUN_FILE")
+    yappr_core::config::getenv("YAPPR_RUN_FILE")
         .map(PathBuf::from)
         .or_else(|| {
-            env::var_os("YAPPR_TEST_VAULT")?;
+            yappr_core::config::getenv("YAPPR_TEST_VAULT")?;
             yappr_core::config::getenv("YAPPR_DATA_DIR")
                 .map(|d| PathBuf::from(d).join("startup.run"))
         })
@@ -70,7 +70,12 @@ pub fn enabled() -> bool {
         .is_ok()
 }
 fn key() -> io::Result<RegKey> {
-    RegKey::predef(HKEY_CURRENT_USER).open_subkey_with_flags(RUN, KEY_QUERY_VALUE | KEY_SET_VALUE)
+    run_key(&RegKey::predef(HKEY_CURRENT_USER))
+}
+fn run_key(parent: &RegKey) -> io::Result<RegKey> {
+    parent
+        .create_subkey_with_flags(RUN, KEY_QUERY_VALUE | KEY_SET_VALUE)
+        .map(|(key, _)| key)
 }
 pub fn set(on: bool) -> io::Result<()> {
     if let Some(file) = run_file() {
@@ -176,4 +181,39 @@ fn shortcut() {
             .collect::<Vec<_>>()
     ));
     assert!(!legacy(b"notepad.exe"))
+}
+
+#[test]
+fn fixes2_missing_run() -> io::Result<()> {
+    let hkcu = RegKey::predef(HKEY_CURRENT_USER);
+    let name = format!(r"Software\YapprFixture-{}", rand::random::<u64>());
+    let (parent, _) = hkcu.create_subkey(&name)?;
+    let result = run_key(&parent).and_then(|k| set_in(&k, true));
+    drop(parent);
+    hkcu.delete_subkey_all(name)?;
+    result
+}
+
+#[test]
+fn fixes2_murmur_instance() {
+    if let Ok(expected) = env::var("YAPPR_EXPECT_INSTANCE") {
+        assert_eq!(instance_name(), expected);
+        return;
+    }
+    let d = tempfile::tempdir().unwrap();
+    let digest = hex::encode(Sha1::digest(
+        d.path().to_string_lossy().to_lowercase().as_bytes(),
+    ));
+    assert!(std::process::Command::new(env::current_exe().unwrap())
+        .args(["--exact", "startup::fixes2_murmur_instance"])
+        .env_remove("YAPPR_DATA_DIR")
+        .env("MURMUR_DATA_DIR", d.path())
+        .env("YAPPR_TEST_VAULT", "YapprInstanceFixture")
+        .env(
+            "YAPPR_EXPECT_INSTANCE",
+            format!(r"Local\YapprDictation-{}", &digest[..10])
+        )
+        .status()
+        .unwrap()
+        .success());
 }

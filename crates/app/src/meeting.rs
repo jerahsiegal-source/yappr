@@ -274,13 +274,26 @@ impl<'a> Notes<'a> {
         }
         Ok(counts)
     }
+    fn complete(&mut self) -> Result<()> {
+        if self.piece(0, false, true).is_err() {
+            self.st["error"] = json!("final transcription failed");
+            self.notes.push((
+                self.carry[0].1.max(self.carry[1].1),
+                "Note",
+                "_(the last part could not be transcribed)_".into(),
+            ));
+            let rows = std::mem::take(&mut self.notes);
+            self.append(rows)?;
+        }
+        self.finish(false)
+    }
     fn finish(&mut self, recovered: bool) -> Result<()> {
         let result = summarize(&self.dir, self.store);
         let _ = fs::remove_dir(self.dir.join("audio"));
         self.st["finished"] = json!(true);
         if recovered {
             self.st["recovered"] = json!(true)
-        } else {
+        } else if self.st["error"] != "final transcription failed" {
             self.st["error"] = json!(result
                 .as_ref()
                 .err()
@@ -336,7 +349,7 @@ impl<'a> Notes<'a> {
 pub fn recover(app: &App, dirs: Vec<PathBuf>) {
     background();
     recover_each(&app.store, &*app.stt, dirs, |e| {
-        app.log(format!("meeting recovery failed: {e}"))
+        app.error(format!("meeting recovery failed: {e}"))
     });
 }
 fn recover_each(
@@ -405,6 +418,12 @@ fn recovery_isolates_failure_and_excludes_new_recordings() {
         .unwrap()
         .contains("_No speech was captured._"));
 }
+pub(crate) fn device_error(app: &App) {
+    app.toast(
+        "Your speakers or mic changed, and Yappr couldn't follow",
+        6.,
+    );
+}
 pub fn start(app: Arc<App>, event: Option<Event>) -> Result<Meeting> {
     let s = app.store.settings();
     let title = event
@@ -436,16 +455,13 @@ pub fn start(app: Arc<App>, event: Option<Event>) -> Result<Meeting> {
             }
         }
         MeetingEvent::WriteError => {
-            ui.log("meeting audio write failed, continuing capture");
+            ui.warn("meeting audio write failed, continuing capture");
             ui.toast(
                 "Couldn't save some meeting audio. Check your disk space",
                 6.,
             );
         }
-        MeetingEvent::DeviceError => ui.toast(
-            "Your speakers or mic changed, and Yappr couldn't follow",
-            6.,
-        ),
+        MeetingEvent::DeviceError => device_error(&ui),
         _ => {
             let _ = tx.send(ev);
         }
@@ -458,8 +474,7 @@ pub fn start(app: Arc<App>, event: Option<Event>) -> Result<Meeting> {
             return Err(e);
         }
     };
-    app.finishing
-        .fetch_add(1, std::sync::atomic::Ordering::SeqCst);
+    let work = crate::runtime::Work::start(&app.finishing);
     thread::spawn(move || {
         background();
         let mut n = Notes::new(dir, &app.store, &*app.stt);
@@ -481,16 +496,15 @@ pub fn start(app: Arc<App>, event: Option<Event>) -> Result<Meeting> {
             }
         }
         app.toast("Writing your meeting notes…", 6.);
-        match n.piece(0, false, true).and_then(|_| n.finish(false)) {
+        match n.complete() {
             Ok(()) => app.toast("✓ Meeting notes ready. Open Yappr to read them", 4.),
-            Err(e) => {
-                app.log(format!("meeting processing failed: {e}"));
+            Err(_) => {
+                app.error("meeting processing failed");
                 app.toast("Couldn't finish the notes. Try again in Yappr → Notes", 5.)
             }
         }
         app.stt.unpin();
-        app.finishing
-            .fetch_sub(1, std::sync::atomic::Ordering::SeqCst);
+        drop(work);
     });
     Ok(capture)
 }
@@ -529,4 +543,45 @@ fn incremental_carry_and_silence() -> Result<()> {
     assert!(!audio.exists());
     assert!(fs::read_to_string(dir.join("summary.md"))?.contains("No AI key set"));
     Ok(())
+}
+
+#[test]
+fn fixes2_tail() -> Result<()> {
+    let d = tempfile::tempdir()?;
+    let store = Store::with_vault(
+        d.path(),
+        yappr_core::Vault(format!("AppTest-{}", rand::random::<u64>())),
+    )?;
+    let dir = d.path().join("call");
+    fs::create_dir(&dir)?;
+    fs::write(dir.join("state.json"), "{}")?;
+    fs::write(
+        dir.join("transcript.md"),
+        "# Call\n\nToday\n\nEarlier words\n",
+    )?;
+    let engine = crate::engine::Fixture::default();
+    let mut n = Notes::new(dir.clone(), &store, &engine);
+    n.carry[0] = (vec![0.3; 16000], 0.);
+    let _ = n.complete();
+    assert_eq!(state(&dir)["finished"], true);
+    assert!(state(&dir)["error"]
+        .as_str()
+        .unwrap()
+        .contains("transcription"));
+    assert!(fs::read_to_string(dir.join("transcript.md"))?.contains("Earlier words"));
+    assert!(dir.join("summary.md").exists());
+    Ok(())
+}
+
+#[test]
+fn fixes2_paragraph() {
+    let rows = merge([
+        (0..10)
+            .map(|i| ((i * 5) as f32, (i * 5 + 5) as f32, "word".into()))
+            .collect(),
+        vec![],
+    ]);
+    assert_eq!(rows.len(), 2);
+    assert_eq!(rows[0].2.split_whitespace().count(), 9);
+    assert_eq!(rows[1].0, 45.);
 }

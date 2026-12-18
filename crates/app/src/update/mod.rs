@@ -62,8 +62,8 @@ fn schedule_defaults_and_overrides() {
         if child {
             assert_eq!(interval.duration(), Duration::from_millis(ms));
         } else {
-            cmd.env(
-                format!("YAPPR_UPDATE_{key}_S"),
+            cmd.env_remove(format!("YAPPR_UPDATE_{key}_S")).env(
+                format!("MURMUR_UPDATE_{key}_S"),
                 (ms as f64 / 1000.).to_string(),
             );
         }
@@ -78,8 +78,7 @@ fn schedule_defaults_and_overrides() {
     }
 }
 fn seconds(key: &str, default: u64) -> Duration {
-    env::var(format!("YAPPR_UPDATE_{key}_S"))
-        .ok()
+    yappr_core::config::getenv(&format!("YAPPR_UPDATE_{key}_S"))
         .and_then(|s| s.parse().ok())
         .and_then(|s| Duration::try_from_secs_f64(s).ok())
         .filter(|d| d.as_secs() <= 31536000)
@@ -107,12 +106,38 @@ struct Worker {
     plan: PathBuf,
     mutex: String,
 }
+const SELF_CHECK: Duration = Duration::from_secs(300);
 impl Worker {
     fn new(data: &Path, mutex: String) -> io::Result<Self> {
         let root = install_root()?;
         let mut h = DefaultHasher::new();
         root.to_string_lossy().to_lowercase().hash(&mut h);
-        let state = data.join("update").join(format!("{:016x}", h.finish()));
+        use sha1::{Digest, Sha1};
+        let update = data.join("update");
+        let old = update.join(format!("{:016x}", h.finish()));
+        let digest = Sha1::digest(root.to_string_lossy().to_lowercase().as_bytes());
+        let state = update.join(&hex::encode(digest)[..10]);
+        if old.is_dir() && !state.exists() {
+            fs::rename(&old, &state)?;
+        } else if old.is_dir() {
+            for name in ["bad-versions.json", "last-update.json", "helper.log"] {
+                let src = old.join(name);
+                let dest = state.join(name);
+                if src.is_file() && !dest.exists() {
+                    fs::rename(src, dest)?;
+                } else if name == "bad-versions.json" && src.is_file() {
+                    let mut versions: Vec<String> = serde_json::from_slice(&fs::read(&dest)?)?;
+                    for v in serde_json::from_slice::<Vec<String>>(&fs::read(&src)?)? {
+                        if !versions.contains(&v) {
+                            versions.push(v);
+                        }
+                    }
+                    worker::atomic(&dest, &serde_json::to_string(&versions)?)
+                        .map_err(io::Error::other)?;
+                    fs::remove_file(src)?;
+                }
+            }
+        }
         fs::create_dir_all(&state)?;
         Ok(Self {
             root,
@@ -132,6 +157,7 @@ impl Worker {
             .env("YAPPR_UPDATE_MUTEX", &self.mutex)
             .env("YAPPR_UPDATE_ROOT", &self.root)
             .env_remove("YAPPR_UPDATE_NONCE")
+            .env_remove("MURMUR_UPDATE_NONCE")
             .current_dir(self.state())
             .stdin(Stdio::null())
             .stdout(Stdio::null())
@@ -142,6 +168,7 @@ impl Worker {
     }
     fn try_new(&self, dir: &Path) -> io::Result<()> {
         let exe = dir.join("yappr.exe");
+        self.step("running self-check");
         let mut check = Command::new(&exe)
             .current_dir(dir)
             .arg("--selfcheck")
@@ -155,7 +182,7 @@ impl Worker {
                 }
                 return Err(io::Error::other("Self-check failed"));
             }
-            if start.elapsed() >= Duration::from_secs(120) {
+            if start.elapsed() >= SELF_CHECK {
                 check.kill()?;
                 check.wait()?;
                 return Err(io::Error::other("Self-check timed out"));
@@ -170,6 +197,7 @@ impl Worker {
         if marker.exists() {
             fs::remove_file(&marker)?;
         }
+        self.step("starting candidate and waiting for health marker");
         let mut child = Command::new(exe)
             .current_dir(dir)
             .env("YAPPR_UPDATE_NONCE", nonce.as_ref())
@@ -210,27 +238,29 @@ pub fn dispatch_helper() -> Option<i32> {
         return Some(1);
     };
     let w = Worker {
-        root: env::var_os("YAPPR_UPDATE_ROOT")
+        root: yappr_core::config::getenv("YAPPR_UPDATE_ROOT")
             .map(PathBuf::from)
             .unwrap_or_default(),
         plan: plan.into(),
-        mutex: env::var("YAPPR_UPDATE_MUTEX").unwrap_or_default(),
+        mutex: yappr_core::config::getenv("YAPPR_UPDATE_MUTEX").unwrap_or_default(),
     };
     Some(match w.apply() {
         Ok(()) => 0,
         Err(e) => {
-            let _ = fs::write(w.state().join("helper.log"), e.to_string());
+            w.step(&format!("helper failed: {e}"));
             1
         }
     })
 }
 
 pub fn mark_healthy() -> io::Result<bool> {
-    let Ok(nonce) = env::var("YAPPR_UPDATE_NONCE") else {
+    let Some(nonce) = yappr_core::config::getenv("YAPPR_UPDATE_NONCE") else {
         return Ok(false);
     };
-    let state = env::var_os("YAPPR_UPDATE_STATE")
+    let state = yappr_core::config::getenv("YAPPR_UPDATE_STATE")
         .ok_or_else(|| io::Error::other("Missing update state"))?;
+    env::remove_var("MURMUR_UPDATE_NONCE");
+    env::remove_var("MURMUR_UPDATE_STATE");
     env::remove_var("YAPPR_UPDATE_NONCE");
     env::remove_var("YAPPR_UPDATE_STATE");
     if nonce.len() != 32 || !nonce.bytes().all(|b| b.is_ascii_hexdigit()) {
@@ -240,6 +270,17 @@ pub fn mark_healthy() -> io::Result<bool> {
     Ok(true)
 }
 
+fn should_notify(seen: &mut HashSet<String>, label: &str, manual: bool) -> bool {
+    seen.insert(label.to_owned()) || manual
+}
+#[test]
+fn fixes2_background() {
+    let mut seen = HashSet::new();
+    assert!(should_notify(&mut seen, "9", false));
+    assert!(!should_notify(&mut seen, "9", false));
+    assert!(should_notify(&mut seen, "9", true));
+    assert!(should_notify(&mut seen, "10", false));
+}
 const MANUAL_WAIT: Duration = Duration::from_secs(300);
 pub struct Updater(mpsc::Sender<Instant>);
 impl Updater {
@@ -284,10 +325,11 @@ impl Updater {
                                     pending=Some(manual||was_manual);
                                     if manual {app.notify(&format!("Yappr {label} is ready"),"It installs as soon as you're not dictating, reading aloud or taking notes.");}
                                 }
-                                ["notify",label,reason,link] if seen.insert(label.to_string()) || manual =>
+                                ["notify",label,reason,link] if should_notify(&mut seen,label,manual) =>
                                     app.notify(&format!("Yappr {label} is out"),&format!("Not installed automatically: {reason}. Get it at {link}")),
                                 ["off"] if manual =>app.notify("Updates are off","This copy of Yappr is set not to update (.yappr-update says off)."),
-                                ["current"] if manual =>app.notify("Yappr is up to date",&format!("You have {}.",env!("CARGO_PKG_VERSION"))),
+                                ["current",reason] => {app.log_update(reason);if manual {app.notify("Yappr is up to date",&format!("You have {}.",env!("YAPPR_VERSION")));}},
+                                ["current"] if manual =>app.notify("Yappr is up to date",&format!("You have {}.",env!("YAPPR_VERSION"))),
                                 _=>()
                             }
                         }

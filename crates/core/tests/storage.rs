@@ -263,3 +263,35 @@ fn legacy_broken_settings() {
     migrate_from_murmur(p, &p.join("old"), &notes, &vault, &vault).unwrap();
     assert_eq!(fs::read(&settings).unwrap(), b"{broken");
 }
+
+#[test]
+fn fixes2_malformed() {
+    let d = tempdir().unwrap();
+    let p = d.path();
+    fs::write(
+        p.join("history.jsonl"),
+        "{\"text\":\"first\",\"ts\":\"bad\"}\nnot json\n{\"text\":\"last\",\"ts\":\"also bad\"}\n",
+    )
+    .unwrap();
+    let records = read_history(p, 10);
+    assert_eq!(records.len(), 2);
+    assert_eq!(records[0]["text"], "last");
+    assert_eq!(records[1]["text"], "first");
+    purge(p, p, 90, None).unwrap();
+    assert_eq!(read_history(p, 10), records);
+}
+
+#[test]
+fn fixes2_dictionary() {
+    let t = tempdir().unwrap();
+    let s = Store::with_vault(t.path(), Vault("YapprFixtureDictionary".into())).unwrap();
+    s.save_dictionary(vec![Entry {
+        word: "Zo\u{eb}".into(),
+        sounds_like: vec![],
+    }])
+    .unwrap();
+    assert_eq!(
+        fs::read_to_string(t.path().join("dictionary.json")).unwrap(),
+        "[\n  {\n    \"word\": \"Zo\u{eb}\",\n    \"sounds_like\": []\n  }\n]"
+    );
+}

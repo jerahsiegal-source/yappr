@@ -39,7 +39,7 @@ fn worker() -> Sender<Job> {
     let (tx, rx) = mpsc::channel::<Job>();
     thread::spawn(move || {
         for job in rx {
-            job()
+            let _ = std::panic::catch_unwind(std::panic::AssertUnwindSafe(job));
         }
     });
     tx
@@ -50,6 +50,18 @@ struct Recording {
     terms: Option<Receiver<screen::Terms>>,
     parts: Receiver<Result<String>>,
     send: Sender<Result<String>>,
+}
+pub(crate) struct Work(Arc<AtomicUsize>);
+impl Work {
+    pub(crate) fn start(n: &Arc<AtomicUsize>) -> Self {
+        n.fetch_add(1, SeqCst);
+        Self(n.clone())
+    }
+}
+impl Drop for Work {
+    fn drop(&mut self) {
+        self.0.fetch_sub(1, SeqCst);
+    }
 }
 pub struct App {
     pub llm: Mutex<Arc<yappr_core::llm::LlmClient>>,
@@ -64,12 +76,12 @@ pub struct App {
     pub refresh: AtomicBool,
     pub watcher: uia::Watcher,
     pub page: Mutex<String>,
-    pub finishing: AtomicUsize,
+    pub finishing: Arc<AtomicUsize>,
     call: Mutex<Option<(Meeting, Instant)>>,
     switching: AtomicBool,
     active: AtomicBool,
     recording: AtomicBool,
-    pending: AtomicUsize,
+    pending: Arc<AtomicUsize>,
     last: Mutex<String>,
     pub(crate) read_lock: Mutex<()>,
     click: Mutex<Option<Click>>,
@@ -86,6 +98,9 @@ pub(crate) fn write_log(root: &Path, msg: impl AsRef<str>) {
     write_level(root, "INFO", msg.as_ref());
 }
 fn write_level(root: &Path, level: &str, msg: &str) {
+    write_source(root, level, "runtime", msg)
+}
+pub(crate) fn write_source(root: &Path, level: &str, source: &str, msg: &str) {
     static LOCK: Mutex<()> = Mutex::new(());
     let _l = LOCK.lock().unwrap();
     let p = root.join("yappr.log");
@@ -93,16 +108,25 @@ fn write_level(root: &Path, level: &str, msg: &str) {
         let _ = fs::rename(p.with_extension("log.1"), p.with_extension("log.2"));
         let _ = fs::rename(&p, p.with_extension("log.1"));
     }
+    if config::getenv("YAPPR_DEBUG").is_some() {
+        eprintln!("{level} yappr.{source}: {msg}");
+    }
     if let Ok(mut f) = fs::OpenOptions::new().append(true).create(true).open(p) {
         let _ = writeln!(
             f,
-            "{} {level} yappr: {}\r",
+            "{} {level} yappr.{source}: {}\r",
             Local::now().format("%Y-%m-%d %H:%M:%S,%3f"),
             msg
         );
     }
 }
 impl App {
+    pub fn error(&self, msg: impl AsRef<str>) {
+        write_level(&self.store.root, "ERROR", msg.as_ref())
+    }
+    pub fn warn(&self, msg: impl AsRef<str>) {
+        write_level(&self.store.root, "WARNING", msg.as_ref())
+    }
     pub fn log(&self, msg: impl AsRef<str>) {
         write_log(&self.store.root, msg)
     }
@@ -130,7 +154,25 @@ impl App {
     pub fn in_call(&self) -> bool {
         self.active.load(SeqCst)
     }
+    fn finishing_notice(&self) {
+        self.toast("Finishing meeting notes\u{2026}", 600.)
+    }
     pub fn toast(&self, msg: &str, seconds: f64) {
+        if self.closing.load(SeqCst)
+            && self.finishing.load(SeqCst) > 0
+            && !msg.starts_with("Finishing meeting notes")
+        {
+            return;
+        }
+        if config::getenv("YAPPR_TEST_VAULT").is_some()
+            && config::getenv("YAPPR_TEST_NOTICES").is_some()
+            && matches!(
+                msg,
+                "Loading voice?" | "Paused" | "Reading" | "Finishing meeting notes?"
+            )
+        {
+            self.log(format!("bar {msg} for {seconds}s"));
+        }
         self.bar.send(Command::Toast(
             msg.into(),
             Duration::from_secs_f64(seconds),
@@ -205,7 +247,7 @@ impl App {
                         app.idle();
                     }
                     Err(e) => {
-                        app.log(format!("meeting start failed: {e}"));
+                        app.error(format!("meeting start failed: {e}"));
                         app.toast("Couldn't start recording. Check your microphone.", 4.)
                     }
                 }
@@ -220,7 +262,7 @@ impl App {
             self.bar.send(Command::Recording(false));
             self.toast("Finishing your notes…", 4.);
             if let Err(e) = m.stop() {
-                self.log(format!("meeting stop failed: {e}"))
+                self.error(format!("meeting stop failed: {e}"))
             }
             self.idle();
         }
@@ -233,7 +275,7 @@ impl App {
         match self.begin(target) {
             Ok(r) => Some(r),
             Err(e) => {
-                self.log(format!("mic start failed: {e}"));
+                self.error(format!("mic start failed: {e}"));
                 self.recording.store(false, SeqCst);
                 reset();
                 self.toast("Microphone unavailable", 2.);
@@ -247,10 +289,10 @@ impl App {
             self.toast("Nothing to paste yet", 2.)
         } else {
             let a = self.clone();
-            a.pending.fetch_add(1, SeqCst);
+            let work = Work::start(&a.pending);
             thread::spawn(move || {
                 paste::paste_text(&t, target);
-                a.pending.fetch_sub(1, SeqCst);
+                drop(work);
                 a.idle();
             });
         }
@@ -288,6 +330,11 @@ impl App {
     }
     fn submit(&self, audio: Vec<f32>, tx: Sender<Result<String>>) {
         let stt = self.stt.clone();
+        if config::getenv("YAPPR_TEST_VAULT").is_some()
+            && config::getenv("YAPPR_TEST_NOTICES").is_some()
+        {
+            self.log(format!("STT submitted {} samples", audio.len()));
+        }
         let _ = self.stt_worker.send(Box::new(move || {
             let _ = tx.send(stt.transcribe(&audio));
         }));
@@ -297,7 +344,7 @@ impl App {
         let duration = rec.mic.duration();
         let failed = tail.is_err();
         let tail = tail.unwrap_or_else(|e| {
-            self.log(format!("microphone stopped: {e}"));
+            self.error(format!("microphone stopped: {e}"));
             rec.mic.tail()
         });
         let _gate = self.gate.lock().unwrap();
@@ -313,7 +360,7 @@ impl App {
         } else {
             self.submit(tail, rec.send)
         }
-        self.pending.fetch_add(1, SeqCst);
+        let work = Work::start(&self.pending);
         self.idle();
         let app = self.clone();
         self.finish_worker
@@ -326,13 +373,16 @@ impl App {
                     duration,
                     (paste::paste_text, |text, target| app.watch(text, target)),
                 ) {
-                    app.log(format!("dictation failed: {e}"));
+                    app.error(format!(
+                        "dictation failed: {}",
+                        yappr_core::llm::diagnostic(&e)
+                    ));
                     app.toast("Something went wrong. Please try again", 3.);
                 }
                 if failed {
                     app.toast("The microphone stopped during dictation", 4.);
                 }
-                app.pending.fetch_sub(1, SeqCst);
+                drop(work);
                 app.idle();
             }))
             .map_err(|_| anyhow::anyhow!("finish worker stopped"))
@@ -362,7 +412,7 @@ impl App {
         let terms = terms.and_then(|r| match r.recv_timeout(Duration::from_millis(250)) {
             Ok(terms) => Some(terms),
             Err(_) => {
-                self.log("screen spellings unavailable");
+                self.warn("screen spellings unavailable");
                 None
             }
         });
@@ -373,7 +423,7 @@ impl App {
             llm: Some(&*llm),
         }
         .clean_logged(raw, terms.as_ref(), |msg| {
-            write_level(&self.store.root, "WARNING", msg)
+            write_source(&self.store.root, "WARNING", "cleanup", msg)
         });
         if text.is_empty() {
             self.toast("Didn't catch that", 2.);
@@ -489,17 +539,20 @@ impl App {
         if self.recording() || self.in_call() || self.closing.load(SeqCst) {
             return;
         }
-        if self
-            .reader
-            .speak(&text, &self.store.settings().read_voice, start)
-            .is_err()
-        {
-            self.toast("Couldn't read that", 2.)
-        }
+        self.playback_result(
+            self.reader
+                .speak(&text, &self.store.settings().read_voice, start),
+            self.reader.error_reported(),
+        );
         self.log(format!(
             "read: {} chars selected, copy {copied:.3}s",
             raw.chars().count()
         ));
+    }
+    fn playback_result(&self, result: Result<()>, reported: bool) {
+        if result.is_err() && !reported {
+            self.toast("Couldn't read that", 2.)
+        }
     }
     fn accept_key(&self, key: &str, recording: bool) -> bool {
         if self.closing.load(SeqCst) {
@@ -523,8 +576,22 @@ impl App {
                 s.calendar_prompt_min_before,
             );
             {
+                let skipped = cal.take_skipped();
+                if skipped > 0 {
+                    write_source(
+                        &self.store.root,
+                        "WARNING",
+                        "calendar",
+                        &format!("skipped {skipped} unreadable calendar event(s)"),
+                    );
+                }
                 if let Some(kind) = cal.take_failure() {
-                    self.log(format!("calendar fetch failed: {kind}"));
+                    write_source(
+                        &self.store.root,
+                        "WARNING",
+                        "calendar",
+                        &format!("calendar fetch failed: {kind}"),
+                    );
                 }
                 let mut view = self.calendar.lock().unwrap();
                 view.events.clone_from(&cal.events);
@@ -578,10 +645,21 @@ impl crate::update::App for Arc<App> {
     }
     fn notify(&self, title: &str, text: &str) {
         self.log(format!("notification: {title}"));
+        if config::getenv("YAPPR_TEST_VAULT").is_some()
+            && config::getenv("YAPPR_TEST_NOTICES").is_some()
+        {
+            if let Ok(mut f) = fs::OpenOptions::new()
+                .create(true)
+                .append(true)
+                .open(self.store.root.join("notices.jsonl"))
+            {
+                let _ = writeln!(f, "{}", serde_json::json!([title, text]));
+            }
+        }
         self.bar.send(Command::Balloon(title.into(), text.into()))
     }
     fn log_update(&self, msg: &str) {
-        self.log(msg)
+        write_source(&self.store.root, "INFO", "updater", msg)
     }
     fn begin_update(&self) -> bool {
         self.reserve_update(true)
@@ -696,7 +774,7 @@ fn profile_vault(custom: bool, service: Option<String>, hooks: bool) -> Result<V
 pub fn run() -> Result<()> {
     let root = config::data_dir()?;
     let custom = config::getenv("YAPPR_DATA_DIR").is_some();
-    let service = std::env::var("YAPPR_TEST_VAULT").ok();
+    let service = yappr_core::config::getenv("YAPPR_TEST_VAULT");
     let isolated = service.is_some();
     let hooks = std::env::vars_os().any(|(k, _)| {
         let key = k.to_string_lossy().to_ascii_uppercase();
@@ -706,6 +784,7 @@ pub fn run() -> Result<()> {
             "MURMUR_TEST_",
             "MURMUR_FAKE_",
             "YAPPR_WINDOW_TEST_DIR",
+            "MURMUR_WINDOW_TEST_DIR",
         ]
         .iter()
         .any(|prefix| key.starts_with(prefix))
@@ -784,7 +863,8 @@ pub(crate) fn make_app(
         .and_then(|v| v["text"].as_str())
         .unwrap_or("")
         .to_owned();
-    let google = GoogleAccount::new(store.root.clone(), store.vault.clone());
+    let google = GoogleAccount::new(store.root.clone(), store.vault.clone())
+        .with_warning(|root, msg| write_source(root, "WARNING", "google", msg));
     let app = Arc::new(App {
         llm: Mutex::new(Arc::new(meeting::client(&store))),
         store,
@@ -828,7 +908,7 @@ pub fn run_with(store: Store, stt: Arc<dyn Speech>, reader: Arc<dyn Reader>) -> 
     let (bar, actions) = Bar::start(pos, s.show_bar)?;
     let app = make_app(store, stt, reader, bar);
     // Snapshot before exposing start controls. Recovery must never race a live session.
-    app.finishing.fetch_add(1, SeqCst);
+    let recovery = Work::start(&app.finishing);
     let dirs = storage::unfinished_meetings(Path::new(&s.meetings_dir));
     let a = app.clone();
     let server = Server::start(move |m, v| a.dispatch(m, v).map_err(|e| e.to_string()))?;
@@ -848,7 +928,7 @@ pub fn run_with(store: Store, stt: Arc<dyn Speech>, reader: Arc<dyn Reader>) -> 
     let a = app.clone();
     thread::spawn(move || {
         meeting::recover(&a, dirs);
-        a.finishing.fetch_sub(1, SeqCst);
+        drop(recovery);
         loop {
             let s = a.store.settings();
             match storage::purge(
@@ -860,7 +940,7 @@ pub fn run_with(store: Store, stt: Arc<dyn Speech>, reader: Arc<dyn Reader>) -> 
                 Ok(counts) if counts["meetings"] != 0 || counts["history"] != 0 => {
                     a.log(format!("retention purge: {counts}"))
                 }
-                Err(error) => a.log(format!("retention purge failed: {error}")),
+                Err(error) => a.error(format!("retention purge failed: {error}")),
                 _ => {}
             }
             thread::sleep(purge_interval(
@@ -887,25 +967,25 @@ pub fn run_with(store: Store, stt: Arc<dyn Speech>, reader: Arc<dyn Reader>) -> 
         });
     }
     app.log("Yappr started");
-    if std::env::var_os("YAPPR_UPDATE_URL").is_some()
-        || std::env::var_os("YAPPR_UPDATE_RELEASES_URL").is_some()
+    if yappr_core::config::getenv("YAPPR_UPDATE_URL").is_some()
+        || yappr_core::config::getenv("YAPPR_UPDATE_RELEASES_URL").is_some()
     {
-        app.log("WARNING: update URL override configured")
+        app.warn("update URL override configured")
     }
     if let Err(e) = crate::update::mark_healthy() {
-        app.log(format!("update health marker failed: {e}"))
+        app.error(format!("update health marker failed: {e}"))
     }
     match crate::update::Updater::start(app.clone(), &app.store.root) {
         Ok(updater) => {
             let _ = app.updater.set(updater);
         }
-        Err(e) => app.log(format!("updater unavailable: {e}")),
+        Err(e) => app.error(format!("updater unavailable: {e}")),
     }
     let mut child: Option<Child> = None;
     let mut rec = None;
     let saved = |result: std::io::Result<()>| {
         if let Err(e) = result {
-            app.log(format!("save failed: {}", e.kind()));
+            app.error(format!("save failed: {}", e.kind()));
             app.toast("Couldn't save that change", 3.);
             false
         } else {
@@ -927,6 +1007,11 @@ pub fn run_with(store: Store, stt: Arc<dyn Speech>, reader: Arc<dyn Reader>) -> 
             }
             if reading != app.reader.active() {
                 reading = !reading;
+                if config::getenv("YAPPR_TEST_VAULT").is_some()
+                    && config::getenv("YAPPR_TEST_NOTICES").is_some()
+                {
+                    app.log(format!("reader active={reading}"));
+                }
                 app.bar.send(Command::Reading(reading))
             }
             let Ok(input) = rx.recv_timeout(Duration::from_millis(500)) else {
@@ -1011,7 +1096,7 @@ pub fn run_with(store: Store, stt: Arc<dyn Speech>, reader: Arc<dyn Reader>) -> 
                             drop(_gate);
                             if let Some(r) = rec.take() {
                                 if let Err(e) = app.stop(r, k == "cancel") {
-                                    app.log(format!("mic stop failed: {e}"))
+                                    app.error(format!("mic stop failed: {e}"))
                                 }
                             }
                         }
@@ -1077,7 +1162,7 @@ pub fn run_with(store: Store, stt: Arc<dyn Speech>, reader: Arc<dyn Reader>) -> 
     }
     app.end_call();
     if app.finishing.load(SeqCst) > 0 {
-        app.toast("Finishing meeting notes\u{2026}", 6.)
+        app.finishing_notice()
     }
     while app.finishing.load(SeqCst) > 0 && stop.elapsed().as_secs() < 600 {
         thread::sleep(Duration::from_millis(100))
@@ -1162,7 +1247,7 @@ mod integration {
         toast("Couldn't start recording. Check your microphone.", 4);
         assert!(!app.in_call() && !app.switching.load(SeqCst));
         assert_eq!(fs::read_dir(&calls)?.count(), 0);
-        let path = std::env::var_os("YAPPR_FAKE_MIC").unwrap();
+        let path = yappr_core::config::getenv("YAPPR_FAKE_MIC").unwrap();
         let mut wav = hound::WavWriter::create(
             &path,
             hound::WavSpec {
@@ -1499,6 +1584,25 @@ mod integration {
     }
 
     #[test]
+    fn fixes2_output() {
+        let (_d, app, rx) = setup();
+        for msg in [
+            "Couldn't play sound \u{2014} check your speakers",
+            "Couldn't load the voice \u{2014} see the log",
+        ] {
+            let error = if msg.contains("voice") {
+                "Voice synthesis failed"
+            } else {
+                "Cannot open speakers"
+            };
+            let (_, actual) = crate::engine::playback_error(&anyhow::anyhow!(error));
+            app.toast(actual, 4.);
+            app.playback_result(Err(anyhow::anyhow!("failed")), true);
+            assert!(matches!(rx.try_recv(),Ok(Command::Toast(t,_,_)) if t==msg));
+            assert!(rx.try_recv().is_err());
+        }
+    }
+    #[test]
     fn reader_failure_toasts() {
         let (_d, mut app, rx) = setup();
         Arc::get_mut(&mut app).unwrap().reader = Arc::new(Fixture::default());
@@ -1561,31 +1665,86 @@ mod integration {
         assert!(log.contains("7 chars selected") && !log.contains("private"));
     }
     #[test]
+    fn fixes2_counter() {
+        let (_d, app, _) = setup();
+        let _ = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+            let _guard = Work::start(&app.finishing);
+            panic!("worker failed")
+        }));
+        assert_eq!(app.finishing.load(SeqCst), 0);
+    }
+    #[test]
+    fn fixes2_device_error() {
+        let (_d, app, rx) = setup();
+        meeting::device_error(&app);
+        assert!(
+            matches!(rx.try_recv(),Ok(Command::Toast(t,d,_)) if t=="Your speakers or mic changed, and Yappr couldn't follow" && d==Duration::from_secs(6))
+        );
+    }
+    #[test]
+    fn fixes2_screen_wait() {
+        let (_d, app, _) = setup();
+        let (_tx, rx) = mpsc::channel();
+        let (tx, parts) = mpsc::channel();
+        tx.send(Ok("words".into())).unwrap();
+        drop(tx);
+        let now = Instant::now();
+        app.finish(parts, 0, Some(rx), now, 1., (|_, _| false, |_, _| {}))
+            .unwrap();
+        assert!((Duration::from_millis(240)..Duration::from_millis(600)).contains(&now.elapsed()));
+    }
+    #[test]
+    fn fixes2_notice() {
+        let (_d, app, rx) = setup();
+        app.finishing_notice();
+        assert!(matches!(rx.recv().unwrap(),Command::Toast(_,d,_) if d==Duration::from_secs(600)));
+    }
+    #[test]
+    fn fixes2_client_warning() {
+        let (d, app, _) = setup();
+        fs::write(d.path().join("google-client.json"), "broken").unwrap();
+        assert!(!app.google.configured());
+        assert!(fs::read_to_string(d.path().join("yappr.log"))
+            .unwrap()
+            .contains("isn't a valid Google client file"));
+    }
+    #[test]
+    fn fixes2_levels() {
+        let (d, app, _) = setup();
+        app.warn("test warning");
+        app.error("test error");
+        let log = fs::read_to_string(d.path().join("yappr.log")).unwrap();
+        assert!(
+            log.contains("WARNING yappr.runtime: test warning")
+                && log.contains("ERROR yappr.runtime: test error")
+        );
+    }
+    #[test]
     fn rotation_and_redaction() {
         let (d, app, _) = setup();
         let p = d.path().join("yappr.log");
         for byte in [1, 2, 3] {
             fs::write(&p, vec![byte; 1_000_001]).unwrap();
             app.log("Yappr started");
-            if std::env::var_os("YAPPR_UPDATE_URL").is_some()
-                || std::env::var_os("YAPPR_UPDATE_RELEASES_URL").is_some()
+            if yappr_core::config::getenv("YAPPR_UPDATE_URL").is_some()
+                || yappr_core::config::getenv("YAPPR_UPDATE_RELEASES_URL").is_some()
             {
-                app.log("WARNING: update URL override configured")
+                app.warn("update URL override configured")
             }
             if let Err(e) = crate::update::mark_healthy() {
-                app.log(format!("update health marker failed: {e}"))
+                app.error(format!("update health marker failed: {e}"))
             }
             match crate::update::Updater::start(app.clone(), &app.store.root) {
                 Ok(updater) => {
                     let _ = app.updater.set(updater);
                 }
-                Err(e) => app.log(format!("updater unavailable: {e}")),
+                Err(e) => app.error(format!("updater unavailable: {e}")),
             }
         }
         assert_eq!(fs::read(p.with_extension("log.1")).unwrap()[0], 3);
         assert_eq!(fs::read(p.with_extension("log.2")).unwrap()[0], 2);
         assert!(fs::read_to_string(p)
             .unwrap()
-            .contains("INFO yappr: Yappr started"));
+            .contains("INFO yappr.runtime: Yappr started"));
     }
 }

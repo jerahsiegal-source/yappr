@@ -29,6 +29,31 @@ impl Drop for Automation {
         }
     }
 }
+fn append_text(out: &mut String, total: &mut usize, s: &str, limit: usize) {
+    let separator = usize::from(!out.is_empty());
+    let available = limit.saturating_sub(*total + separator);
+    if available == 0 {
+        return;
+    }
+    if separator != 0 {
+        out.push('\n');
+        *total += 1;
+    }
+    for c in s.chars().take(available) {
+        out.push(c);
+        *total += 1;
+    }
+}
+#[test]
+fn fixes2_document_limit() {
+    let mut out = String::new();
+    let mut total = 0;
+    append_text(&mut out, &mut total, "one", 6);
+    append_text(&mut out, &mut total, "\u{1f332}abc", 6);
+    append_text(&mut out, &mut total, "more", 6);
+    assert_eq!(out, "one\n\u{1f332}a");
+    assert_eq!(total, 6);
+}
 fn public(password: Option<bool>, kind: i32) -> bool {
     password == Some(false)
         && !matches!(kind, 50018 | 50019 | 50021 | 50010 | 50011 | 50009 | 50037)
@@ -123,7 +148,7 @@ impl Automation {
                 };
                 let children = scope.FindAllBuildCache(TreeScope_Descendants, &all, &cache)?;
                 for j in 0..children.Length()? {
-                    if start.elapsed() > budget || total > limit {
+                    if start.elapsed() > budget || total >= limit {
                         return Ok(out);
                     }
                     let Ok(el) = children.GetElement(j) else {
@@ -150,11 +175,7 @@ impl Automation {
                     {
                         let s = v.to_string();
                         if !s.is_empty() && seen.insert(s.clone()) {
-                            total += s.chars().count();
-                            if !out.is_empty() {
-                                out.push('\n')
-                            }
-                            out.push_str(&s)
+                            append_text(&mut out, &mut total, &s, limit)
                         }
                     }
                 }

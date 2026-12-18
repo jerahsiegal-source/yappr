@@ -71,6 +71,13 @@ impl Fake {
         })
     }
     fn browser(&self, deny: bool) -> (Result<String>, Map, Vec<String>) {
+        self.redirect(if deny {
+            "error=access_denied"
+        } else {
+            "code=the-code"
+        })
+    }
+    fn redirect(&self, response: &'static str) -> (Result<String>, Map, Vec<String>) {
         let mut auth = Map::new();
         let mut join = None;
         let r = self.g.connect_with(Duration::from_secs(10), |s| {
@@ -91,15 +98,7 @@ impl Fake {
                 assert!(matches!(missing, Err(ureq::Error::Status(404, _))));
                 vec![
                     get("state=wrong&code=evil"),
-                    get(&format!(
-                        "state={}&{}",
-                        a["state"],
-                        if deny {
-                            "error=access_denied"
-                        } else {
-                            "code=the-code"
-                        }
-                    )),
+                    get(&format!("state={}&{}", a["state"], response)),
                 ]
             }));
             Ok(())
@@ -153,12 +152,10 @@ fn partial_grant() {
         ),
         ("/revoke", json!({})),
     ]);
-    assert!(f
-        .browser(false)
-        .0
-        .unwrap_err()
-        .to_string()
-        .contains("calendar"));
+    assert_eq!(
+        f.browser(false).0.unwrap_err().to_string(),
+        "Yappr needs the box that lets it see your calendar ticked. Click Connect and tick it."
+    );
     assert!(!f.g.connected());
     assert_eq!(server.join().unwrap()[1]["token"], "rt1")
 }
@@ -166,6 +163,12 @@ fn partial_grant() {
 fn client_discovery() {
     let f = Fake::new();
     assert_eq!(load_client(&f.g.root), Some(("abc".into(), "s".into())));
+    std::fs::write(
+        f.g.root.join("google-client.json"),
+        r#"{"client_id":"raw","client_secret":"s"}"#,
+    )
+    .unwrap();
+    assert_eq!(load_client(&f.g.root), Some(("raw".into(), "s".into())));
     std::fs::remove_file(f.g.root.join("google-client.json")).unwrap();
     assert!(!f.g.configured());
     assert!(f
@@ -212,9 +215,178 @@ fn refresh_revocation_and_source_preference() {
     );
     assert_eq!(posts[1]["timeMax"], fmt(now + chrono::Duration::hours(12)));
     assert_eq!(posts[1]["singleEvents"], "true");
+    assert_eq!(posts[1]["orderBy"], "startTime");
+    assert_eq!(posts[1]["maxResults"], "50");
     assert_eq!(posts[4]["token"], "rt1");
     let p = f.g.root.join("test.ics");
     std::fs::write(&p,format!("BEGIN:VCALENDAR\r\nBEGIN:VEVENT\r\nUID:x\r\nDTSTART:{}\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n",now.format("%Y%m%dT%H%M%SZ"))).unwrap();
     w.fetch(now, Some(&f.g), p.to_str().unwrap());
     assert_eq!(w.events.len(), 1, "{}", w.last_error)
+}
+
+#[test]
+fn fixes2_revoke() {
+    let f = Fake::new();
+    f.g.vault.set(USER, "test").unwrap();
+    std::thread::scope(|scope| {
+        let t = scope.spawn(|| f.g.disconnect());
+        let req = f.s.recv_timeout(Duration::from_secs(5)).unwrap().unwrap();
+        let free = f.g.state.try_lock().is_ok();
+        req.respond(Response::empty(200)).unwrap();
+        t.join().unwrap().unwrap();
+        assert!(free);
+    });
+}
+
+#[test]
+fn fixes2_expiry() {
+    let mut s = State::default();
+    for seconds in [61, 59] {
+        cache(&mut s, &json!({"access_token":"x","expires_in":seconds}));
+        assert_eq!(s.access.as_ref().unwrap().1 > Instant::now(), seconds == 61);
+    }
+}
+
+#[test]
+fn fixes2_calendar_http() {
+    let f = Fake::new();
+    f.g.vault.set(USER, "fixture").unwrap();
+    let now = chrono::Utc::now();
+    for (status, expected) in [
+        (401, ""),
+        (
+            403,
+            "Google says Yappr can't read this calendar. Click Connect and allow calendar access.",
+        ),
+        (500, "Google Calendar answered with an error (HTTP 500)."),
+        (302, OFFLINE),
+    ] {
+        cache(
+            &mut f.g.state.lock().unwrap(),
+            &json!({"access_token":"old"}),
+        );
+        let server = f.s.clone();
+        let t =
+            std::thread::spawn(move || {
+                let request = || {
+                    server
+                        .recv_timeout(Duration::from_secs(5))
+                        .unwrap()
+                        .unwrap()
+                };
+                let first = request();
+                assert!(first.url().starts_with("/events?"));
+                first
+                    .respond(Response::empty(status).with_header(
+                        tiny_http::Header::from_bytes("Location", "/redirect").unwrap(),
+                    ))
+                    .unwrap();
+                if status == 401 {
+                    let token = request();
+                    assert_eq!(token.url(), "/token");
+                    token
+                        .respond(Response::from_string(r#"{"access_token":"new"}"#))
+                        .unwrap();
+                    let retry = request();
+                    assert!(retry.headers().iter().any(
+                        |h| h.field.equiv("Authorization") && h.value.as_str() == "Bearer new"
+                    ));
+                    retry.respond(Response::from_string("{}")).unwrap();
+                } else if status == 302 {
+                    assert!(server
+                        .recv_timeout(Duration::from_millis(200))
+                        .unwrap()
+                        .is_none());
+                }
+            });
+        let result = f.g.events(now, now);
+        t.join().unwrap();
+        if expected.is_empty() {
+            assert_eq!(result.unwrap(), json!({}));
+        } else {
+            assert_eq!(result.unwrap_err().to_string(), expected);
+        }
+    }
+}
+#[test]
+fn fixes2_sign_in() {
+    let f = Fake::new();
+    assert_eq!(
+        f.g.connect_with(Duration::ZERO, |_| Ok(()))
+            .unwrap_err()
+            .to_string(),
+        "Google didn't answer in time. Click Connect to try again."
+    );
+    assert_eq!(
+        f.browser(true).0.unwrap_err().to_string(),
+        "Not connected: Google sign-in was cancelled."
+    );
+    for (reply, expected) in [
+        (
+            json!({"error":"network"}),
+            "Couldn't reach Google. Check your internet connection and try again.",
+        ),
+        (
+            json!({}),
+            "Google didn't finish connecting. Click Connect to try again.",
+        ),
+    ] {
+        let srv = f.serve(vec![("/token", reply)]);
+        assert_eq!(f.browser(false).0.unwrap_err().to_string(), expected);
+        srv.join().unwrap();
+    }
+}
+
+#[test]
+fn fixes2_client_environment() {
+    if std::env::var_os("YAPPR_CLIENT_CHILD").is_some() {
+        assert_eq!(
+            load_client(Path::new(".")),
+            Some(("fixture".into(), "fixture-secret".into()))
+        );
+        return;
+    }
+    let d = tempdir().unwrap();
+    assert!(std::process::Command::new(std::env::current_exe().unwrap())
+        .args(["--exact", "google_auth::tests::fixes2_client_environment"])
+        .env("YAPPR_TEST_VAULT", "YapprFixtureGoogleClient")
+        .env("YAPPR_DATA_DIR", d.path())
+        .env("YAPPR_CLIENT_CHILD", "1")
+        .env("YAPPR_GOOGLE_CLIENT_ID", " fixture ")
+        .env("YAPPR_GOOGLE_CLIENT_SECRET", "fixture-secret")
+        .status()
+        .unwrap()
+        .success());
+}
+
+#[test]
+fn fixes2_sign_in_failures() {
+    let f = Fake::new();
+    assert_eq!(
+        f.g.connect_with(Duration::from_secs(2), |_| {
+            f.g.cancel();
+            Ok(())
+        })
+        .unwrap_err()
+        .to_string(),
+        "Connecting was cancelled."
+    );
+    assert_eq!(
+        f.redirect("error=denied").0.unwrap_err().to_string(),
+        "Google didn't let Yappr connect. Try again."
+    );
+    // A deliberately oversized synthetic token exceeds the Windows blob limit.
+    let server = f.serve(vec![(
+        "/token",
+        json!({"refresh_token":"r".repeat(10000),"scope":CALENDAR_SCOPE}),
+    )]);
+    assert_eq!(
+        f.browser(false).0.unwrap_err().to_string(),
+        "Windows wouldn't let Yappr save the sign-in in Credential Manager."
+    );
+    server.join().unwrap();
+    assert!(!f.g.connected());
+    std::fs::remove_file(f._root.path().join("google-client.json")).unwrap();
+    assert_eq!(f.g.connect_with(Duration::ZERO, |_| panic!()).unwrap_err().to_string(),
+        "Google sign-in isn't set up in this copy of Yappr yet. See the README, under Google Calendar.");
 }

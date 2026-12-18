@@ -1,0 +1,482 @@
+trial ['--fixes2'] 09:12:36 cpu 33.8 available MiB 14134
+binary sha256 d5a1bbb7a6757de0e1ed03cde65b8ec9da0a244ed4b4aaac5bc73ec9f6ff79aa
+visible after launch 1.36 topmost True
+host 175780 window 788918
+without typed/saved key {'message': 'Add your key first.', 'ok': False}
+welcome topmost 3.19 False
+welcome later 4.84 False
+empty key Step 2 of 3
+Want smarter clean-up?
+
+Yappr already fixes the basics on this PC. With an AI helper it also fixes punctuation, “um”s and rambling. Only the text is sent, never your voice, and it costs about a cent a day. You can skip this and add it later in Settings.
+
+Which AI
+Claude is the default.
+Claude (Anthropic)
+Another AI service
+Service address
+The web address from your AI service's instructions, for example https://api.openai.com/v1.
+Your key
+From your AI service's website. Kept in Windows Credential Manager, never in a file.
+Skip for now
+Check and save
+empty key validation ! Paste your key first, or skip for now.
+401 ! The key wasn't accepted. Check you copied all of it, and that it's for the service you picked. has key {'claude': False, 'openai': False}
+accepted ✓ Connected. Replied in 0.0 s. Key saved. {'claude': False, 'openai': True}
+step three Step 3 of 3
+Meeting notes, when you want them
+
+Click Notes on the bar at the bottom of your screen when a call starts. Yappr records your mic and the call on this PC, and writes a summary with next steps when it ends.
+
+Calendar link (optional)
+Yappr can offer to take notes when a meeting starts. In Google Calendar: Settings → your calendar → “Secret address in iCal format”.
+Highlight any text and press Ctrl+Alt+X to hear it read aloud.
+Start using Yappr
+calendar link persisted, marker Welcome finished.
+rail [['Today', 'page', 'today'], ['Notes', 'false', 'notes'], ['My words', 'false', 'words'], ['Settings', 'false', 'settings']]
+connected empty Today
+Friday, December 18
+No meetings coming up
+Nothing on your calendar for the next few hours.
+Take notes now
+0
+words dictated
+0
+dictations
+0
+meetings noted
+Nothing yet today.
+Click into any text box, hold Ctrl + Win and start talking. Let go and your words are typed for you.
+Get set up · 2 of 3
+Try a dictation
+Hold Ctrl+Win in any text box and talk.
+Show me
+✓
+Add an AI helper · done
+✓
+Connect your calendar · done
+Hide this list
+saved key Next
+rail [['Today', 'page', 'today'], ['Notes', 'false', 'notes'], ['My words', 'false', 'words'], ['Settings', 'false', 'settings']]
+empty checklist Today
+Friday, December 18
+No meetings coming up
+Connect your calendar and Yappr will offer to take notes when one starts.
+Take notes now
+0
+words dictated
+0
+dictations
+0
+meetings noted
+Nothing yet today.
+Click into any text box, hold Ctrl + Win and start talking. Let go and your words are typed for you.
+Get set up · 0 of 3
+Try a dictation
+Hold Ctrl+Win in any text box and talk.
+Show me
+Add an AI helper
+Optional. Smarter clean-up, about a cent a day.
+Set up
+Connect your calendar
+So Yappr can offer to take notes when a meeting starts.
+Connect
+Hide this list
+Show me Step 1 of 3
+Hi, I'm Yappr. Let's try it.
+
+Click in the box below, then hold Ctrl + Win and
+rail [['Today', 'page', 'today'], ['Notes', 'false', 'notes'], ['My words', 'false', 'words'], ['Settings', 'false', 'settings']]
+setup destination ai [63.70000076293945, 98.4000015258789]
+rail [['Today', 'page', 'today'], ['Notes', 'false', 'notes'], ['My words', 'false', 'words'], ['Settings', 'false', 'settings']]
+setup destination meetings [63.70000076293945, 1000]
+rail [['Today', 'false', 'today'], ['Notes', 'false', 'notes'], ['My words', 'page', 'words'], ['Settings', 'false', 'settings']]
+rail [['Today', 'false', 'today'], ['Notes', 'false', 'notes'], ['My words', 'false', 'words'], ['Settings', 'page', 'settings']]
+settings sections AI helper
+Spelling
+Meetings
+Read aloud
+General
+Shortcuts Google absent True
+rail [['Today', 'false', 'today'], ['Notes', 'false', 'notes'], ['My words', 'false', 'words'], ['Settings', 'page', 'settings']]
+scroll ai [63.70000076293945, 98.4000015258789, 700]
+rail [['Today', 'false', 'today'], ['Notes', 'false', 'notes'], ['My words', 'false', 'words'], ['Settings', 'page', 'settings']]
+scroll spelling [63.70000076293945, 656.7999877929688, 700]
+rail [['Today', 'false', 'today'], ['Notes', 'false', 'notes'], ['My words', 'false', 'words'], ['Settings', 'page', 'settings']]
+scroll meetings [63.70000076293945, 1000, 700]
+rail [['Today', 'false', 'today'], ['Notes', 'false', 'notes'], ['My words', 'false', 'words'], ['Settings', 'page', 'settings']]
+scroll read [64.30000305175781, 1440.800048828125, 700]
+rail [['Today', 'false', 'today'], ['Notes', 'false', 'notes'], ['My words', 'false', 'words'], ['Settings', 'page', 'settings']]
+scroll general [64.0999984741211, 1792.800048828125, 700]
+rail [['Today', 'false', 'today'], ['Notes', 'false', 'notes'], ['My words', 'false', 'words'], ['Settings', 'page', 'settings']]
+scroll keys [415.70001220703125, 2143.199951171875, 700]
+read settings ["Read aloud\n\nHighlight text anywhere and press Ctrl + Alt + X. The voice runs on this PC, so it's free and what you highlight never leaves it.\n\nVoice\nBella (US, female)\nHeart (US, female)\nNicole (US, female, soft)\nFenrir (US, male)\nMichael (US, male)\nPuck (US, male)\nEmma (UK, female)\nGeorge (UK, male)\nSpeed\nAlso: Ctrl+Alt+] faster, Ctrl+Alt+[ slower.\n1.3×\nHear it\nPlays a short sample with the voice and speed above.\nHear sample", 8, '0.7', '2', '0.1']
+speed input 1.7×
+toast Yappr won't start with Windows
+toast Yappr will start with Windows
+toast Checking for updates…
+toast Bar moved back
+rail [['Today', 'false', 'today'], ['Notes', 'false', 'notes'], ['My words', 'false', 'words'], ['Settings', 'page', 'settings']]
+switch custom ['claude', 'fixture-model', 7, 17]
+rail [['Today', 'false', 'today'], ['Notes', 'page', 'notes'], ['My words', 'false', 'words'], ['Settings', 'false', 'settings']]
+empty notes Meetings
+Dictations
+No meeting notes yet.
+Your meeting notes will appear here.
+Click
+Notes
+on the bar at the bottom of your screen when a call starts. Yappr records your mic and the call on this PC, then writes a summary with next steps.
+Take notes now
+toast Taking notes
+rail [['Today', 'page', 'today'], ['Notes', 'false', 'notes'], ['My words', 'false', 'words'], ['Settings', 'false', 'settings']]
+toast Taking notes
+card refresh 2.12 ●
+Taking notes now
+Yappr is recording this call on your PC.
+■ Stop notes
+toast Stopping notes…
+card refresh 2.11 No meetings coming up
+Connect your calendar and Yappr will offer to take notes when one starts.
+Take notes now
+debug stderr ['INFO yappr.runtime: Yappr started']
+notices [['Yappr updated to fixture', 'Upgrade notes'], ['Updates are off', 'This copy of Yappr is set not to update (.yappr-update says off).']]
+manual update [["Couldn't check for updates", 'Check your internet connection and try again.']]
+manual update [['Yappr is up to date', 'You have 49e5e44.']]
+manual update [['Yappr 99.9.9 is out', "Not installed automatically: this copy isn't set up for automatic updates (run install.ps1 once). Get it at https://example.invalid/release"]]
+manual update [['Yappr 99.9.9 is ready', "It installs as soon as you're not dictating, reading aloud or taking notes."], ["Couldn't prepare update", 'Your version is unchanged.']]
+notice stream [['Yappr updated to fixture', 'Upgrade notes'], ['Updates are off', 'This copy of Yappr is set not to update (.yappr-update says off).'], ["Couldn't check for updates", 'Check your internet connection and try again.'], ['Yappr is up to date', 'You have 49e5e44.'], ['Yappr 99.9.9 is out', "Not installed automatically: this copy isn't set up for automatic updates (run install.ps1 once). Get it at https://example.invalid/release"], ['Yappr 99.9.9 is ready', "It installs as soon as you're not dictating, reading aloud or taking notes."], ["Couldn't prepare update", 'Your version is unchanged.'], ["Yappr couldn't update to 8", 'Please run install.ps1 again to repair it.'], ["Yappr couldn't update to 9", 'So it went back to the version you had, which is running now. It will try the next one.']]
+skipped ['2026-12-18 09:13:26,561 INFO yappr.updater: update skipped: busy']
+bar center restored minimized window
+capture notes-button (309, 55)
+capture stop-meeting (404, 55)
+Notes and Stop toggled meeting 3
+2026-12-18 09:12:37,932 INFO yappr.runtime: notification: Yappr updated to fixture
+2026-12-18 09:13:09,643 INFO yappr.runtime: notification: Updates are off
+2026-12-18 09:13:17,279 INFO yappr.runtime: meeting chunk 0 transcribed (0+0 segments)
+2026-12-18 09:13:21,224 INFO yappr.runtime: meeting chunk 0 transcribed (0+0 segments)
+2026-12-18 09:13:23,459 INFO yappr.runtime: notification: Couldn't check for updates
+2026-12-18 09:13:23,859 INFO yappr.runtime: notification: Yappr is up to date
+2026-12-18 09:13:24,600 INFO yappr.runtime: notification: Yappr 99.9.9 is out
+2026-12-18 09:13:25,020 INFO yappr.runtime: notification: Yappr 99.9.9 is ready
+2026-12-18 09:13:25,022 INFO yappr.runtime: notification: Couldn't prepare update
+2026-12-18 09:13:25,539 INFO yappr.runtime: notification: Yappr couldn't update to 8
+2026-12-18 09:13:26,050 INFO yappr.runtime: notification: Yappr couldn't update to 9
+2026-12-18 09:13:32,918 INFO yappr.runtime: meeting chunk 0 transcribed (0+0 segments)
+end cpu 35.6
+trial ['--fixes2', '--seeded'] 09:13:35 cpu 41.8 available MiB 14542
+binary sha256 d5a1bbb7a6757de0e1ed03cde65b8ec9da0a244ed4b4aaac5bc73ec9f6ff79aa
+visible after launch 1.359 topmost True
+host 205936 window 1181980
+startup Alt+Shift+Z Fixture dictation 0. clipboard restored
+rail [['Today', 'false', 'today'], ['Notes', 'page', 'notes'], ['My words', 'false', 'words'], ['Settings', 'false', 'settings']]
+seeded meetings Meetings
+Dictations
+TODAY
+Session 0
+09:13 · 1 min · 1 next step
+YESTERDAY
+Session 1
+09:13 · 1 min · writing notes…
+MON, DEC 14
+Session 4
+09:13 · 1 min · 1 next step
+Today
+Session
+
+With Ada and Lee
+
+Decisions
+
+None.
+
+Next steps
+Review.
+Full transcript
+Write the summary again
+Open folder
+Open in Google Calendar
+summary button Writing…
+toast Couldn't write the summary: http://127.0.0.1:54630/v1/chat/completions: Connection Failed: Connect error: No connection could be made because the target machine actively refused it. (os error 10061)
+seeded dictations Meetings
+Dictations
+TODAY
+Fixture dictation 0.
+09:13
+YESTERDAY
+Fixture dictation 1.
+09:13
+MON, DEC 14
+Fixture dictation 4.
+09:13
+Today · 09:13 · tidied up on this PC
+Dictation
+Fixture dictation 0.
+Copy text
+rail [['Today', 'false', 'today'], ['Notes', 'false', 'notes'], ['My words', 'false', 'words'], ['Settings', 'page', 'settings']]
+Google configured Meetings
+Notes folder
+Where meeting notes are saved, as plain files you can open, search and back up. Tip: a folder inside Google Drive backs them up automatically.
+Browse…
+Google Calendar
+Yappr offers to take notes when a meeting starts, and adds who's in it and the call link to your notes. Sign-in happens in your browser. Yappr can only read your calendar, never change it.
+Connect Google Calendar
+Use another calendar instead (Outlook, iCloud…)
+Ask me
+How many minutes before a meeting starts to offer to take notes.
+min before
+Keep notes and dictations for
+Older ones are deleted automatically. At least 1 day.
+days
+2026-12-18 09:13:36,422 INFO yappr.runtime: notification: Yappr updated to fixture
+2026-12-18 09:13:39,066 INFO yappr.runtime: hotkey paste_last (recording=False, pending=0)
+end cpu 35.1
+trial ['--fixes2', '--speech'] 09:13:49 cpu 37.0 available MiB 14404
+binary sha256 d5a1bbb7a6757de0e1ed03cde65b8ec9da0a244ed4b4aaac5bc73ec9f6ff79aa
+visible after launch 1.407 topmost True
+host 208792 window 329426
+reading requested within 3.58 s of launch
+capture read-first (191, 55)
+capture read-playing (309, 55)
+capture paused (129, 55)
+capture resumed (136, 55)
+capture read-stopped (309, 55)
+capture speed-up (157, 55)
+speed-up 1.4
+capture speed-down (157, 55)
+speed-down 1.3
+capture handsfree (472, 55)
+hands-free Stop Please send the report today.
+one subsequent hold Please send the report today.
+speech events ['2026-12-18 09:13:53,051 INFO yappr.runtime: hotkey read (recording=False, pending=0)', '2026-12-18 09:13:53,294 INFO yappr.runtime: read: 828 chars selected, copy 0.025s', '2026-12-18 09:13:53,555 INFO yappr.runtime: reader active=true', '2026-12-18 09:13:54,220 INFO yappr.runtime: voice model loaded in 1.0s', '2026-12-18 09:13:57,452 INFO yappr.runtime: hotkey read_pause (recording=False, pending=0)', '2026-12-18 09:13:57,452 INFO yappr.runtime: bar Paused for 1.2s', '2026-12-18 09:13:59,071 INFO yappr.runtime: hotkey read_pause (recording=False, pending=0)', '2026-12-18 09:13:59,072 INFO yappr.runtime: bar Reading for 1.2s', '2026-12-18 09:14:00,692 INFO yappr.runtime: hotkey read (recording=False, pending=0)', '2026-12-18 09:14:00,697 INFO yappr.runtime: read stopped at 1.3x: 827 chars, 9 chunks, first audio 1.519s (first synth 1.480s), gaps 0 (0.00s), device underflows 0, backend WASAPI', '2026-12-18 09:14:01,199 INFO yappr.runtime: reader active=false', '2026-12-18 09:14:02,063 INFO yappr.runtime: hotkey read_faster (recording=False, pending=0)', '2026-12-18 09:14:04,089 INFO yappr.runtime: hotkey read_slower (recording=False, pending=0)', '2026-12-18 09:14:06,265 INFO yappr.runtime: hotkey start (recording=False, pending=0)', '2026-12-18 09:14:06,265 INFO yappr.runtime: speech preload requested, screen read started=false', '2026-12-18 09:14:06,266 INFO yappr.runtime: hotkey handsfree (recording=True, pending=0)', '2026-12-18 09:14:09,632 INFO yappr.runtime: hotkey stop (recording=True, pending=0)', '2026-12-18 09:14:09,800 INFO yappr.runtime: dictation 3.3s audio -> ready in 0.13s (stt 0.13s, rules)', '2026-12-18 09:14:11,197 INFO yappr.runtime: hotkey start (recording=False, pending=0)', '2026-12-18 09:14:11,197 INFO yappr.runtime: speech preload requested, screen read started=false', '2026-12-18 09:14:14,196 INFO yappr.runtime: hotkey stop (recording=True, pending=0)', '2026-12-18 09:14:14,347 INFO yappr.runtime: dictation 2.9s audio -> ready in 0.12s (stt 0.12s, rules)']
+2026-12-18 09:13:50,200 INFO yappr.runtime: notification: Yappr updated to fixture
+2026-12-18 09:13:53,051 INFO yappr.runtime: hotkey read (recording=False, pending=0)
+2026-12-18 09:13:54,220 INFO yappr.runtime: voice model loaded in 1.0s
+2026-12-18 09:13:57,452 INFO yappr.runtime: hotkey read_pause (recording=False, pending=0)
+2026-12-18 09:13:59,071 INFO yappr.runtime: hotkey read_pause (recording=False, pending=0)
+2026-12-18 09:14:00,692 INFO yappr.runtime: hotkey read (recording=False, pending=0)
+2026-12-18 09:14:02,063 INFO yappr.runtime: hotkey read_faster (recording=False, pending=0)
+2026-12-18 09:14:04,089 INFO yappr.runtime: hotkey read_slower (recording=False, pending=0)
+2026-12-18 09:14:06,265 INFO yappr.runtime: hotkey start (recording=False, pending=0)
+2026-12-18 09:14:06,265 INFO yappr.runtime: speech preload requested, screen read started=false
+2026-12-18 09:14:06,266 INFO yappr.runtime: hotkey handsfree (recording=True, pending=0)
+2026-12-18 09:14:09,632 INFO yappr.runtime: hotkey stop (recording=True, pending=0)
+2026-12-18 09:14:09,800 INFO yappr.runtime: dictation 3.3s audio -> ready in 0.13s (stt 0.13s, rules)
+2026-12-18 09:14:11,197 INFO yappr.runtime: hotkey start (recording=False, pending=0)
+2026-12-18 09:14:11,197 INFO yappr.runtime: speech preload requested, screen read started=false
+2026-12-18 09:14:14,196 INFO yappr.runtime: hotkey stop (recording=True, pending=0)
+2026-12-18 09:14:14,347 INFO yappr.runtime: dictation 2.9s audio -> ready in 0.12s (stt 0.12s, rules)
+end cpu 43.7
+remaining descendants for supervising Job Object [206592]
+trial ['--fixes2', '--segments'] 09:14:27 cpu 40.5 available MiB 14142
+binary sha256 d5a1bbb7a6757de0e1ed03cde65b8ec9da0a244ed4b4aaac5bc73ec9f6ff79aa
+visible after launch 1.313 topmost True
+host 208564 window 723344
+dictation seconds 12 elapsed 13.22 paste Please send the report today.
+dictation seconds 17 elapsed 18.19 paste Please send the report today. Please send the report today.
+submissions ['2026-12-18 09:14:41,810 INFO yappr.runtime: hotkey stop (recording=True, pending=0)', '2026-12-18 09:14:41,817 INFO yappr.runtime: STT submitted 192000 samples', '2026-12-18 09:14:41,871 INFO yappr.runtime: dictation 12.0s audio -> ready in 0.02s (stt 0.01s, rules)', '2026-12-18 09:14:59,088 INFO yappr.runtime: STT submitted 246400 samples', '2026-12-18 09:15:00,478 INFO yappr.runtime: hotkey stop (recording=True, pending=0)', '2026-12-18 09:15:00,479 INFO yappr.runtime: STT submitted 25600 samples', '2026-12-18 09:15:00,542 INFO yappr.runtime: dictation 17.0s audio -> ready in 0.00s (stt 0.00s, rules)']
+2026-12-18 09:14:27,905 INFO yappr.runtime: notification: Yappr updated to fixture
+2026-12-18 09:14:29,806 INFO yappr.runtime: hotkey start (recording=False, pending=0)
+2026-12-18 09:14:29,806 INFO yappr.runtime: speech preload requested, screen read started=false
+2026-12-18 09:14:41,810 INFO yappr.runtime: hotkey stop (recording=True, pending=0)
+2026-12-18 09:14:41,871 INFO yappr.runtime: dictation 12.0s audio -> ready in 0.02s (stt 0.01s, rules)
+2026-12-18 09:14:43,478 INFO yappr.runtime: hotkey start (recording=False, pending=0)
+2026-12-18 09:14:43,479 INFO yappr.runtime: speech preload requested, screen read started=false
+2026-12-18 09:15:00,478 INFO yappr.runtime: hotkey stop (recording=True, pending=0)
+2026-12-18 09:15:00,542 INFO yappr.runtime: dictation 17.0s audio -> ready in 0.00s (stt 0.00s, rules)
+end cpu 43.2
+trial ['--fixes2', '--fallback'] 09:15:03 cpu 33.9 available MiB 14365
+binary sha256 d5a1bbb7a6757de0e1ed03cde65b8ec9da0a244ed4b4aaac5bc73ec9f6ff79aa
+visible after launch 1.406 topmost True
+host 208540 window 394956
+capture fallback-title (191, 55)
+capture fallback-before (191, 55)
+capture fallback-after (309, 55)
+fallback [['Yappr updated to fixture', 'Upgrade notes'], ['Updates are off', 'This copy of Yappr is set not to update (.yappr-update says off).']] ['Shell_NotifyIconW add success=false', 'Shell_NotifyIconW balloon success=false']
+2026-12-18 09:15:04,514 INFO yappr.runtime: notification: Yappr updated to fixture
+2026-12-18 09:15:10,757 INFO yappr.runtime: notification: Updates are off
+end cpu 35.5
+trial ['--fixes2', '--finish2'] 09:15:19 cpu 37.2 available MiB 14340
+binary sha256 d5a1bbb7a6757de0e1ed03cde65b8ec9da0a244ed4b4aaac5bc73ec9f6ff79aa
+visible after launch 1.297 topmost True
+host 215008 window 722576
+bar action menu ['Open Yappr', 'Hide the bar', 'Move it back to the middle', '', 'Drag the bar to move it']
+bar menu reset [0.4, 0.75] [] center 959 screen 1920 bottom 1008
+capture before-quit (404, 55)
+tray menu ['Open Yappr', 'Stop meeting notes', 'Paste last dictation', 'Hide the bar', '', 'Meeting notes', 'Settings', 'Check for updates now', '', 'Quit Yappr']
+capture finishing (268, 55)
+quit waited 4.05 summary ready True lines []
+2026-12-18 09:15:20,030 INFO yappr.runtime: notification: Yappr updated to fixture
+2026-12-18 09:15:25,580 INFO yappr.runtime: meeting chunk 0 transcribed (0+0 segments)
+end cpu 39.5
+trial ['--fixes2', '--trace2'] 09:15:33 cpu 37.0 available MiB 14157
+binary sha256 d5a1bbb7a6757de0e1ed03cde65b8ec9da0a244ed4b4aaac5bc73ec9f6ff79aa
+visible after launch 1.297 topmost True
+host 214792 window 2230104
+trace dictated Please send the report today.
+trace release file ['Yappr is up to date', 'You have 49e5e44.']
+trace sockets [(('calendar', 'msedgewebview2.exe', 'samples'), 24), (('calendar', 'yappr.exe', 'samples'), 8), (('dictation', 'msedgewebview2.exe', 'samples'), 234), (('dictation', 'yappr.exe', 'samples'), 78), (('meeting', 'msedgewebview2.exe', 'samples'), 300), (('meeting', 'yappr.exe', 'samples'), 100), (('reading', 'msedgewebview2.exe', 'samples'), 120), (('reading', 'yappr.exe', 'samples'), 40), (('update', 'conhost.exe', 'samples'), 1), (('update', 'msedgewebview2.exe', 'samples'), 24), (('update', 'update-assets.exe', 'samples'), 1), (('update', 'yappr.exe', 'samples'), 8)] audio files other than fixture inputs [('meeting', '.flac', 'notes')]
+trace request {'path': '/v1/chat/completions', 'content_type': 'application/json', 'bytes': 963, 'json': True, 'model': 'claude-haiku-5-5', 'max_tokens': None, 'fixture_spelling': False, 'fixture_email': False, 'keys': ['messages', 'model', 'temperature'], 'message_types': ['str'], 'binary_bytes': 0, 'kind': 'other'}
+trace request {'path': '/fixture.ics', 'method': 'GET', 'bytes': 0, 'kind': 'other'}
+2026-12-18 09:15:34,125 INFO yappr.runtime: notification: Yappr updated to fixture
+2026-12-18 09:15:36,487 INFO yappr.runtime: hotkey start (recording=False, pending=0)
+2026-12-18 09:15:36,488 INFO yappr.runtime: speech preload requested, screen read started=false
+2026-12-18 09:15:38,232 INFO yappr.runtime: voice model loaded in 1.1s
+2026-12-18 09:15:39,487 INFO yappr.runtime: hotkey stop (recording=True, pending=0)
+2026-12-18 09:15:39,674 INFO yappr.runtime: dictation 2.9s audio -> ready in 0.15s (stt 0.14s, rules)
+2026-12-18 09:15:41,188 INFO yappr.runtime: hotkey read (recording=False, pending=0)
+2026-12-18 09:15:43,281 INFO yappr.runtime: read finished at 1.3x: 29 chars, 1 chunks, first audio 0.481s (first synth 0.436s), gaps 0 (0.00s), device underflows 0, backend WASAPI
+2026-12-18 09:15:49,537 INFO yappr.runtime: meeting chunk 0 transcribed (1+1 segments)
+2026-12-18 09:15:50,337 INFO yappr.runtime: notification: Yappr is up to date
+end cpu 42.6
+trial ['--fixes2', '--calendar2'] 09:15:52 cpu 39.2 available MiB 14122
+binary sha256 d5a1bbb7a6757de0e1ed03cde65b8ec9da0a244ed4b4aaac5bc73ec9f6ff79aa
+visible after launch 1.296 topmost True
+host 214944 window 657100
+rail [['Today', 'page', 'today'], ['Notes', 'false', 'notes'], ['My words', 'false', 'words'], ['Settings', 'false', 'settings']]
+calendar foreground before/after 657100 657100 prompt 2819798
+capture prompt (375, 140)
+capture countdown-first (371, 55)
+rail [['Today', 'page', 'today'], ['Notes', 'false', 'notes'], ['My words', 'false', 'words'], ['Settings', 'false', 'settings']]
+CET Today 09:17
+Planning fixture
+Starts in 1 min · Yappr will offer to take notes
+Take notes now
+warnings ['2026-12-18 09:15:57,464 WARNING yappr.calendar: skipped 1 unreadable calendar event(s)']
+capture countdown-second (344, 55)
+rail [['Today', 'page', 'today'], ['Notes', 'false', 'notes'], ['My words', 'false', 'words'], ['Settings', 'false', 'settings']]
+later Today 09:17
+Planning fixture
+Starting now · Yappr will offer to take notes
+Take notes now
+visible at 296.0 True
+closed at 300.21799999999985 seconds, remaining bars 1
+2026-12-18 09:15:53,465 INFO yappr.runtime: notification: Yappr updated to fixture
+end cpu 39.3
+trial ['--fixes2', '--trace2'] 09:21:11 cpu 31.5 available MiB 12658
+binary sha256 dfd75b7a075aa533e55d8a2288b632c9cd56a66abab206df26db9cf5ac38fff8
+visible after launch 1.156 topmost True
+topmost cleared after visible 1.5
+host 244988 window 5441332
+trace dictated Please send the report today. Please send the report today. Please send the report today. Please send the report today. Please send the report today.
+trace release file ['Yappr is up to date', 'You have 1589e03.']
+tray ['Shell_NotifyIconW add success=true', 'Shell_NotifyIconW balloon success=true']
+rail geometry [['today', 6, 70], ['notes', 6, 130], ['words', 6, 190], ['settings', 6, 630]]
+brand [['Yappr', True, 256], ['', True, 256]]
+general settings General
+Start Yappr when Windows starts
+Show the bar on screen
+Drag the bar to move it anywhere, or right-click it to hide it. Hotkeys work either way, and you can always open Yappr from the tray icon by the clock.
+Update Yappr automatically
+Checks GitHub every few hours and installs new versions when you're not using Yappr. You have version 1589e03.
+Check for updates
+Also in the tray icon's menu. If there's a new version, it installs as soon as you're not dictating, reading aloud or taking notes.
+Check now
+Bar position
+You moved the bar. Put it back at the bottom centre of the screen?
+Move it back
+Microphone
+Windows default
+Microphone Array (Intel® Smart
+Microsoft Sound Mapper - Input
+Free up memory after
+Yappr unloads its speech engine when you haven't dictated for a while; the next dictation then takes a second longer. 0 keeps it ready.
+min idle
+microphone labels [[True, False, False], [False, False, True], [False, False, True]]
+tray setup True
+trace sockets [(('calendar', 'msedgewebview2.exe', 'samples'), 30), (('calendar', 'yappr.exe', 'samples'), 10), (('dictation', 'msedgewebview2.exe', 'samples'), 624), (('dictation', 'yappr.exe', 'samples'), 208), (('meeting', 'msedgewebview2.exe', 'samples'), 324), (('meeting', 'yappr.exe', 'samples'), 108), (('reading', 'msedgewebview2.exe', 'samples'), 384), (('reading', 'yappr.exe', 'samples'), 128), (('update', 'msedgewebview2.exe', 'samples'), 84), (('update', 'update-assets.exe', 'samples'), 1), (('update', 'yappr.exe', 'samples'), 28)] audio files other than fixture inputs [('meeting', '.flac', 'notes')]
+trace request {'path': '/v1/chat/completions', 'content_type': 'application/json', 'bytes': 5816, 'json': True, 'model': 'claude-haiku-5-5', 'max_tokens': 256, 'fixture_spelling': False, 'fixture_email': False, 'keys': ['max_tokens', 'messages', 'model', 'temperature'], 'message_types': ['str'], 'binary_bytes': 0, 'kind': 'dictation'}
+trace request {'path': '/v1/chat/completions', 'content_type': 'application/json', 'bytes': 1004, 'json': True, 'model': 'claude-haiku-5-5', 'max_tokens': None, 'fixture_spelling': False, 'fixture_email': False, 'keys': ['messages', 'model', 'temperature'], 'message_types': ['str'], 'binary_bytes': 0, 'kind': 'meeting'}
+trace request {'path': '/fixture.ics', 'method': 'GET', 'bytes': 0, 'kind': 'calendar'}
+2026-12-18 09:21:11,908 INFO yappr.runtime: notification: Yappr updated to fixture
+2026-12-18 09:21:14,568 INFO yappr.runtime: hotkey start (recording=False, pending=0)
+2026-12-18 09:21:14,568 INFO yappr.runtime: speech preload requested, screen read started=false
+2026-12-18 09:21:16,975 INFO yappr.runtime: voice model loaded in 2.1s
+2026-12-18 09:21:25,569 INFO yappr.runtime: hotkey stop (recording=True, pending=0)
+2026-12-18 09:21:26,351 INFO yappr.runtime: dictation 11.0s audio -> ready in 0.75s (stt 0.74s, llm)
+2026-12-18 09:21:27,872 INFO yappr.runtime: hotkey read (recording=False, pending=0)
+2026-12-18 09:21:35,655 INFO yappr.runtime: read finished at 1.3x: 149 chars, 3 chunks, first audio 0.433s (first synth 0.392s), gaps 0 (0.00s), device underflows 0, backend WASAPI
+2026-12-18 09:21:42,220 INFO yappr.runtime: meeting chunk 0 transcribed (2+1 segments)
+2026-12-18 09:21:43,256 INFO yappr.runtime: notification: Yappr is up to date
+end cpu 30.9
+trial ['--fixes2', '--document2'] 09:23:25 cpu 30.1 available MiB 12612
+binary sha256 dfd75b7a075aa533e55d8a2288b632c9cd56a66abab206df26db9cf5ac38fff8
+visible after launch 1.187 topmost True
+host 32036 window 2557816
+2026-12-18 09:23:26,538 INFO yappr.runtime: notification: Yappr updated to fixture
+end cpu 30.7
+trial ['--fixes2', '--document2'] 09:23:35 cpu 27.4 available MiB 12557
+binary sha256 dfd75b7a075aa533e55d8a2288b632c9cd56a66abab206df26db9cf5ac38fff8
+visible after launch 1.328 topmost True
+host 215084 window 198606
+UIA fixture 229056 0 FixtureDocumentVisible present=true
+FixturePasswordNeverRead present=false
+FixtureToolbarNeverRead present=false
+FixtureTabNeverRead present=false
+FixtureMenuNeverRead present=false
+FixtureFrameNeverRead present=false
+7-character budget respected
+
+2026-12-18 09:23:36,264 INFO yappr.runtime: notification: Yappr updated to fixture
+end cpu 28.9
+trial ['--fixes2', '--document2'] 09:25:15 cpu 61.3 available MiB 12127
+binary sha256 930733ea7f0a4ddb2798949967941116bcb5833f8f2e5538a6908a10247a4b5f
+visible after launch 1.359 topmost True
+host 250636 window 15926594
+selectable ['FixtureDocumentVisible', 'auto']
+UIA fixture 252028 0 FixtureDocumentVisible present=true
+FixturePasswordNeverRead present=false
+FixtureToolbarNeverRead present=false
+FixtureTabNeverRead present=false
+FixtureMenuNeverRead present=false
+FixtureFrameNeverRead present=false
+7-character budget respected
+
+2026-12-18 09:25:16,719 INFO yappr.runtime: notification: Yappr updated to fixture
+end cpu 49.3
+remaining descendants for supervising Job Object [251180, 252652, 252632]
+trial ['--fixes2', '--trace2'] 09:25:32 cpu 60.0 available MiB 12641
+binary sha256 930733ea7f0a4ddb2798949967941116bcb5833f8f2e5538a6908a10247a4b5f
+visible after launch 3.141 topmost True
+topmost cleared after visible 1.5
+host 257540 window 657748
+trace dictated Please send the report today. Please send the report today. Please send the report today. Please send the report today. Please send the report today.
+trace release file ['Yappr is up to date', 'You have 3c31c55.']
+tray ['Shell_NotifyIconW add success=true', 'Shell_NotifyIconW balloon success=true']
+rail geometry [['today', 6, 70], ['notes', 6, 130], ['words', 6, 190], ['settings', 6, 630]]
+brand [['Yappr', True, 256], ['', True, 256]]
+general settings General
+Start Yappr when Windows starts
+Show the bar on screen
+Drag the bar to move it anywhere, or right-click it to hide it. Hotkeys work either way, and you can always open Yappr from the tray icon by the clock.
+Update Yappr automatically
+Checks GitHub every few hours and installs new versions when you're not using Yappr. You have version 3c31c55.
+Check for updates
+Also in the tray icon's menu. If there's a new version, it installs as soon as you're not dictating, reading aloud or taking notes.
+Check now
+Bar position
+You moved the bar. Put it back at the bottom centre of the screen?
+Move it back
+Microphone
+Windows default
+Microphone Array (Intel® Smart
+Microsoft Sound Mapper - Input
+Free up memory after
+Yappr unloads its speech engine when you haven't dictated for a while; the next dictation then takes a second longer. 0 keeps it ready.
+min idle
+microphone labels [[True, False, False], [False, False, True], [False, False, True]]
+tray setup True
+trace sockets [(('calendar', 'msedgewebview2.exe', 'samples'), 36), (('calendar', 'yappr.exe', 'samples'), 12), (('dictation', 'msedgewebview2.exe', 'samples'), 588), (('dictation', 'yappr.exe', 'samples'), 196), (('meeting', 'msedgewebview2.exe', 'samples'), 312), (('meeting', 'yappr.exe', 'samples'), 104), (('reading', 'msedgewebview2.exe', 'samples'), 396), (('reading', 'yappr.exe', 'samples'), 132), (('update', 'msedgewebview2.exe', 'samples'), 84), (('update', 'yappr.exe', 'samples'), 28)] audio files other than fixture inputs [('meeting', '.flac', 'notes')]
+trace request {'path': '/v1/chat/completions', 'content_type': 'application/json', 'bytes': 5816, 'json': True, 'model': 'claude-haiku-5-5', 'max_tokens': 256, 'fixture_spelling': False, 'fixture_email': False, 'keys': ['max_tokens', 'messages', 'model', 'temperature'], 'message_types': ['str'], 'sha256': '0604c2fb9a522a9acad1c201907139acfc109318968088adfa9f839ec40579f5', 'binary_bytes': 0, 'kind': 'dictation'}
+trace request {'path': '/v1/chat/completions', 'content_type': 'application/json', 'bytes': 1002, 'json': True, 'model': 'claude-haiku-5-5', 'max_tokens': None, 'fixture_spelling': False, 'fixture_email': False, 'keys': ['messages', 'model', 'temperature'], 'message_types': ['str'], 'sha256': '9c2d867d3f62f4ac22df1337dac20027edf7d3788c7a1e86e271350b53231044', 'binary_bytes': 0, 'kind': 'meeting'}
+trace request {'path': '/fixture.ics', 'method': 'GET', 'bytes': 0, 'kind': 'calendar'}
+2026-12-18 09:25:33,866 INFO yappr.runtime: notification: Yappr updated to fixture
+2026-12-18 09:25:38,341 INFO yappr.runtime: voice model loaded in 1.5s
+2026-12-18 09:25:38,462 INFO yappr.runtime: hotkey start (recording=False, pending=0)
+2026-12-18 09:25:38,463 INFO yappr.runtime: speech preload requested, screen read started=false
+2026-12-18 09:25:49,462 INFO yappr.runtime: hotkey stop (recording=True, pending=0)
+2026-12-18 09:25:50,249 INFO yappr.runtime: dictation 11.1s audio -> ready in 0.74s (stt 0.72s, llm)
+2026-12-18 09:25:51,754 INFO yappr.runtime: hotkey read (recording=False, pending=0)
+2026-12-18 09:25:59,538 INFO yappr.runtime: read finished at 1.3x: 149 chars, 3 chunks, first audio 0.430s (first synth 0.391s), gaps 0 (0.00s), device underflows 0, backend WASAPI
+2026-12-18 09:26:05,956 INFO yappr.runtime: meeting chunk 0 transcribed (2+1 segments)
+2026-12-18 09:26:07,222 INFO yappr.runtime: notification: Yappr is up to date
+end cpu 38.3

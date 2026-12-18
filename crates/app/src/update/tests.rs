@@ -212,19 +212,22 @@ fn notify(change: &str, why: &str) {
 }
 #[test]
 fn edited() {
-    notify("edit", "local edits")
+    notify("edit", "this copy has local edits")
 }
 #[test]
 fn diverged() {
-    notify("commit", "changes of its own")
+    notify("commit", "this copy has changes of its own")
 }
 #[test]
 fn feature() {
-    notify("branch", "on the branch")
+    notify("branch", "this copy is on the branch feature")
 }
 #[test]
 fn unconfigured() {
-    notify("missing", "isn't set up")
+    notify(
+        "missing",
+        "this copy isn't set up for automatic updates (run install.ps1 once)",
+    )
 }
 #[test]
 fn fork() {
@@ -254,7 +257,7 @@ fn zip_link() {
         .unwrap();
     assert!(
         s.starts_with("notify|9.0.0|")
-            && s.contains("without git")
+            && s.contains("this copy was downloaded without git")
             && s.ends_with("https://example.invalid/r")
     );
     assert_eq!(
@@ -268,7 +271,9 @@ fn skip_bad() {
     let p = a.plan();
     a.w.switch(&p).unwrap();
     a.w.rollback(&p, "bad").unwrap();
-    assert_eq!(a.find(), "current");
+    assert!(a
+        .find()
+        .contains("didn't work here before; waiting for the next one"));
     let next = commit(&a.up, "next");
     assert_eq!(a.plan()["target"], next)
 }
@@ -505,8 +510,11 @@ impl App for Reporter {
     fn auto_update(&self) -> bool {
         true
     }
-    fn notify(&self, title: &str, _: &str) {
-        let _ = self.0.send(title.into());
+    fn log_update(&self, msg: &str) {
+        let _ = self.0.send(format!("log|{msg}"));
+    }
+    fn notify(&self, title: &str, body: &str) {
+        let _ = self.0.send(format!("{title}|{body}"));
     }
     fn begin_update(&self) -> bool {
         panic!("busy")
@@ -561,7 +569,7 @@ fn manual_during_background() {
     go.send(()).unwrap();
     assert_eq!(
         rx.recv_timeout(Duration::from_secs(5)).unwrap(),
-        "Yappr 9.0 is ready"
+        "Yappr 9.0 is ready|It installs as soon as you're not dictating, reading aloud or taking notes."
     );
     drop(u);
     assert_eq!(
@@ -579,7 +587,10 @@ fn result_consumed_once() {
         .unwrap();
     w.result(&app);
     w.result(&app);
-    assert_eq!(rx.try_iter().collect::<Vec<_>>(), ["Yappr updated to 9"]);
+    assert_eq!(
+        rx.try_iter().collect::<Vec<_>>(),
+        ["Yappr updated to 9|Enjoy!"]
+    );
 }
 #[test]
 fn rollback_keeps_later_commit() {
@@ -691,4 +702,92 @@ fn handoff_exclusion() {
     })
     .unwrap());
     assert!(app.busy());
+}
+
+#[test]
+fn fixes2_timeout() {
+    assert_eq!(SELF_CHECK, Duration::from_secs(300));
+}
+#[test]
+fn fixes2_current() {
+    let d = tempfile::tempdir().unwrap();
+    let (tx, rx) = mpsc::channel();
+    let u = Updater::schedule(
+        Reporter(tx),
+        local(d.path()),
+        Duration::from_secs(60),
+        |_| Ok("current".into()),
+    )
+    .unwrap();
+    u.check_now();
+    assert_eq!(
+        rx.recv_timeout(Duration::from_secs(3)).unwrap(),
+        format!("Yappr is up to date|You have {}.", env!("YAPPR_VERSION"))
+    );
+}
+#[test]
+fn fixes2_python_state() {
+    use sha1::{Digest, Sha1};
+    let d = tempfile::tempdir().unwrap();
+    let root = install_root().unwrap();
+    let name = root.to_string_lossy().to_lowercase();
+    let state = d
+        .path()
+        .join("update")
+        .join(&hex::encode(Sha1::digest(name.as_bytes()))[..10]);
+    let mut h = DefaultHasher::new();
+    name.hash(&mut h);
+    let old = d.path().join("update").join(format!("{:016x}", h.finish()));
+    fs::create_dir_all(&old).unwrap();
+    fs::write(old.join("bad-versions.json"), r#"["broken"]"#).unwrap();
+    fs::create_dir_all(&state).unwrap();
+    fs::write(
+        state.join("last-update.json"),
+        r#"{"ok":true,"label":"9","notes":"Welcome"}"#,
+    )
+    .unwrap();
+    let w = Worker::new(d.path(), String::new()).unwrap();
+    assert_eq!(w.state(), state);
+    assert_eq!(w.bad(), ["broken"]);
+    let (tx, rx) = mpsc::channel();
+    let app = Reporter(tx);
+    w.result(&app);
+    w.result(&app);
+    assert_eq!(
+        rx.try_iter().collect::<Vec<_>>(),
+        ["Yappr updated to 9|Welcome"]
+    );
+}
+#[test]
+fn fixes2_helper_log() {
+    let d = tempfile::tempdir().unwrap();
+    let w = local(d.path());
+    for reason in ["first failure", "second failure"] {
+        w.save(&json!({}), false, reason, true, false).unwrap();
+    }
+    let log = fs::read_to_string(d.path().join("helper.log")).unwrap();
+    assert!(log.contains("first failure") && log.contains("second failure"));
+}
+
+#[test]
+fn fixes2_notices() {
+    let d = tempfile::tempdir().unwrap();
+    let w = local(d.path());
+    let (tx, rx) = mpsc::channel();
+    let app = Reporter(tx);
+    for (skip, back, expected) in [
+        (true, false, "log|update skipped: busy"),
+        (false, false, "Yappr couldn't update to 9|Please run install.ps1 again to repair it."),
+        (false, true, "Yappr couldn't update to 9|So it went back to the version you had, which is running now. It will try the next one."),
+    ] {
+        w.save(&json!({"label":"9"}),false,"busy",skip,back).unwrap();
+        w.result(&app);
+        w.result(&app);
+        assert_eq!(rx.try_iter().collect::<Vec<_>>(),[expected]);
+    }
+    let reply = json!({"tag_name":"v9.0.0"});
+    assert!(w
+        .find("foo", reply, "")
+        .unwrap()
+        .contains("this copy isn't set up for automatic updates (run install.ps1 once)"));
 }

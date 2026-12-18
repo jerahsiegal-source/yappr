@@ -148,3 +148,16 @@ fn rotation() -> Result<()> {
     assert_eq!(count(2)?, 3200);
     Ok(())
 }
+
+#[test]
+fn fixes2_partial_frame() -> Result<()> {
+    let d = tempfile::tempdir()?;
+    let mut t = Track::new(d.path(), "mic", 1);
+    t.write(&vec![0.25; SR * 2 + 123])?;
+    t.close()?;
+    for (i, n) in [SR, SR, 123].into_iter().enumerate() {
+        let mut r = claxon::FlacReader::open(d.path().join(format!("mic_{i:04}.flac")))?;
+        assert_eq!(r.samples().collect::<Result<Vec<_>, _>>()?, vec![8192; n]);
+    }
+    Ok(())
+}

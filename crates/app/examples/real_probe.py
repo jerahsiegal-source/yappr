@@ -92,6 +92,10 @@ if '--chunks' in sys.argv:
     for offset in range(0,295,12):track[offset*sr:offset*sr+len(speech)]=speech
     sf.write(root/'mic.wav',track,sr)
     sf.write(root/'sys.wav',np.zeros_like(track),sr)
+if '--fixes2' in sys.argv:
+    import runpy
+    fixes=runpy.run_path('tools/fixes2_probe.py')
+    fixes['prepare'](globals())
 def wait(f,seconds=30):
     end=time.time()+seconds
     while time.time()<end:
@@ -143,10 +147,20 @@ def start():
         code="from yappr import settings_ui,config; settings_ui.RUN_KEY=r'Software\\\\YapprApp3Scratch'; config.KEYRING_SERVICE='YapprApp3Scratch'; from yappr.app import main;main()"
         proc=subprocess.Popen([Path(sys.executable).with_name('pythonw.exe'),'-c',code],cwd=base,env=env)
     else:
-        proc=subprocess.Popen([exe],env=env)
+        if '--fixes2' in sys.argv:
+            with (root/'debug.txt').open('wb') as trace:
+                proc=subprocess.Popen([exe],env=env,stderr=trace)
+        else:
+            proc=subprocess.Popen([exe],env=env)
     def visible():
         return next((hwnd for p in psutil.Process(proc.pid).children() if (hwnd:=window(p.pid))),None)
     h=wait(visible)
+    if '--fixes2' in sys.argv:
+        log('visible after launch',round(time.monotonic()-launch,3),'topmost',bool(u.GetWindowLongW(h,-20)&8))
+        if '--trace2' in sys.argv:
+            shown=time.monotonic()
+            wait(lambda:not u.GetWindowLongW(h,-20)&8,5)
+            log('topmost cleared after visible',round(time.monotonic()-shown,3))
     log("host",proc.pid,"window",h)
     wait(lambda:js("document.readyState==='complete' && !!window.pywebview && !!document.querySelector('#welcome')"))
 def stop():
@@ -158,7 +172,7 @@ def stop():
             try:child.terminate()
             except psutil.NoSuchProcess:pass
         _,alive=psutil.wait_procs(tree,timeout=10)
-        if alive and ('--app5' in sys.argv or '--mme' in sys.argv or '--fixes1' in sys.argv or '--mic-long' in sys.argv):
+        if alive and ('--app5' in sys.argv or '--mme' in sys.argv or '--fixes1' in sys.argv or '--mic-long' in sys.argv or '--fixes2' in sys.argv):
             log('remaining descendants for supervising Job Object',[p.pid for p in alive])
         else:assert not alive,alive
 def log(*args):
@@ -176,6 +190,56 @@ def clipboard():
         try:return c.wstring_at(ptr)
         finally:kernel.GlobalUnlock(handle)
     finally:u.CloseClipboard()
+def menu_actions(bar):
+    def menu():
+        handles=[]
+        @c.WINFUNCTYPE(w.BOOL,w.HWND,w.LPARAM)
+        def inspect(hwnd,_):
+            pid=w.DWORD()
+            u.GetWindowThreadProcessId(hwnd,c.byref(pid))
+            if pid.value==proc.pid:
+                name=c.create_unicode_buffer(64)
+                u.GetClassNameW(hwnd,name,64)
+                if name.value=='#32768' and u.IsWindowVisible(hwnd):
+                    handles.append(hwnd)
+            return True
+        u.EnumWindows(inspect,0)
+        return next(iter(handles),None)
+    def choose(label, moved=False,bar_menu=False):
+        tray=label and not bar_menu
+        assert u.PostMessageW(bar,0x800a if tray else 0x205,0,0x205 if tray else 0)
+        popup=wait(menu,8)
+        u.SendMessageW.restype=c.c_ssize_t
+        handle=w.HANDLE(u.SendMessageW(popup,0x1e1,0,0))
+        labels=[]
+        for index in range(u.GetMenuItemCount(handle)):
+            buf=c.create_unicode_buffer(96)
+            u.GetMenuStringW(handle,index,buf,96,0x400)
+            labels.append(buf.value)
+        if not label:
+            disabled=u.GetMenuState(handle,len(labels)-1,0x400)&3
+            assert u.PostMessageW(bar,0x1f,0,0)
+            wait(lambda:not menu(),5)
+            log('bar menu',labels,'disabled',disabled)
+            assert disabled and labels==['Open Yappr','Hide the bar']+(['Move it back to the middle'] if moved else [])+['','Drag the bar to move it']
+            return
+        log('tray menu' if tray else 'bar action menu',labels)
+        index=labels.index(label)
+        rect=w.RECT()
+        assert u.GetMenuItemRect(None,handle,index,c.byref(rect))
+        pt=w.POINT((rect.left+rect.right)//2,(rect.top+rect.bottom)//2)
+        old=w.POINT()
+        assert u.GetCursorPos(c.byref(old))
+        try:
+            assert u.SetCursorPos(pt.x,pt.y)
+            assert u.WindowFromPoint(pt)==popup and menu()==popup
+            for flag in (2,4):
+                u.mouse_event(flag,0,0,0,0)
+            wait(lambda:not menu(),6)
+        finally:
+            u.SetCursorPos(old.x,old.y)
+    return choose
+
 def sample(speed=1.0,voice='af_heart'):
     log('sample',voice,speed,'cpu before',psutil.cpu_percent(interval=.5),
         'available MiB',psutil.virtual_memory().available//1048576)
@@ -203,11 +267,15 @@ def sample(speed=1.0,voice='af_heart'):
     for name in ['mic','sys']:
         sf.write(root/(name+'.wav'),np.interp(np.arange(0,len(x),sr/16000),np.arange(len(x)),x),16000)
     return len(x)/sr
-llm=subprocess.Popen([sys.executable,'tools/fake_llm.py',str(port),root/'llm.jsonl','--fixture-contract',*(['--slow-first'] if '--summary-quit' in sys.argv or '--fixes1' in sys.argv or '--queue' in sys.argv or '--notices' in sys.argv else [])])
+llm=subprocess.Popen([sys.executable,'tools/fake_llm.py',str(port),root/'llm.jsonl','--fixture-contract',*(['--capture-synthetic'] if '--trace2' in sys.argv else []),*(['--reject-fixture'] if '--fixes2' in sys.argv else []),*(['--slow-first'] if '--finish2' in sys.argv or '--summary-quit' in sys.argv or '--fixes1' in sys.argv or '--queue' in sys.argv or '--notices' in sys.argv else [])])
 try:
     log("trial",sys.argv[1:],time.strftime("%H:%M:%S"),"cpu",psutil.cpu_percent(interval=.5),"available MiB",psutil.virtual_memory().available//1048576)
     if '--baseline' not in sys.argv:log("binary sha256",hashlib.sha256(exe.read_bytes()).hexdigest())
+    launch=time.monotonic()
     start()
+    if '--fixes2' in sys.argv:
+        fixes['run'](globals())
+        sys.exit(0)
     if '--mme' in sys.argv:
         assert (exe.parent/'libportaudio64bit.dll').is_file(), 'F5 missing fallback'
         sample(1.8)
@@ -304,53 +372,7 @@ try:
                 return image
         if '--quit' in sys.argv or '--app5' in sys.argv:
             bar=wait(bars)[0][1]
-            def menu():
-                handles=[]
-                @c.WINFUNCTYPE(w.BOOL,w.HWND,w.LPARAM)
-                def inspect(hwnd,_):
-                    pid=w.DWORD()
-                    u.GetWindowThreadProcessId(hwnd,c.byref(pid))
-                    if pid.value==proc.pid:
-                        name=c.create_unicode_buffer(64)
-                        u.GetClassNameW(hwnd,name,64)
-                        if name.value=='#32768' and u.IsWindowVisible(hwnd):
-                            handles.append(hwnd)
-                    return True
-                u.EnumWindows(inspect,0)
-                return next(iter(handles),None)
-            def choose(label, moved=False,bar_menu=False):
-                tray=label and not bar_menu
-                assert u.PostMessageW(bar,0x800a if tray else 0x205,0,0x205 if tray else 0)
-                popup=wait(menu,8)
-                u.SendMessageW.restype=c.c_ssize_t
-                handle=w.HANDLE(u.SendMessageW(popup,0x1e1,0,0))
-                labels=[]
-                for index in range(u.GetMenuItemCount(handle)):
-                    buf=c.create_unicode_buffer(96)
-                    u.GetMenuStringW(handle,index,buf,96,0x400)
-                    labels.append(buf.value)
-                if not label:
-                    disabled=u.GetMenuState(handle,len(labels)-1,0x400)&3
-                    assert u.PostMessageW(bar,0x1f,0,0)
-                    wait(lambda:not menu(),5)
-                    log('bar menu',labels,'disabled',disabled)
-                    assert disabled and labels==['Open Yappr','Hide the bar']+(['Move it back to the middle'] if moved else [])+['','Drag the bar to move it']
-                    return
-                log('tray menu' if tray else 'bar action menu',labels)
-                index=labels.index(label)
-                rect=w.RECT()
-                assert u.GetMenuItemRect(None,handle,index,c.byref(rect))
-                pt=w.POINT((rect.left+rect.right)//2,(rect.top+rect.bottom)//2)
-                old=w.POINT()
-                assert u.GetCursorPos(c.byref(old))
-                try:
-                    assert u.SetCursorPos(pt.x,pt.y)
-                    assert u.WindowFromPoint(pt)==popup and menu()==popup
-                    for flag in (2,4):
-                        u.mouse_event(flag,0,0,0,0)
-                    wait(lambda:not menu(),6)
-                finally:
-                    u.SetCursorPos(old.x,old.y)
+            choose=menu_actions(bar)
         if '--quit' in sys.argv:
             if '--summary-quit' in sys.argv:
                 folder=notes/'sample'
