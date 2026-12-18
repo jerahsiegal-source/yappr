@@ -75,7 +75,7 @@ pub struct App {
     click: Mutex<Option<Click>>,
     pub(crate) gate: Mutex<()>,
     pub(crate) closing: AtomicBool,
-    updating: AtomicBool,
+    updating: std::sync::OnceLock<Instant>,
     window_open: AtomicBool,
     last_key: Mutex<Instant>,
     updater: std::sync::OnceLock<crate::update::Updater>,
@@ -422,6 +422,7 @@ impl App {
                 if app.store.settings().show_bar {
                     app.button(msg, 6, "Undo", Click::Undo(session.clone(), id))
                 } else {
+                    app.log("notification: spelling added to dictionary");
                     app.bar.send(Command::Balloon(
                         msg,
                         "To take it back, remove it in My words.".into(),
@@ -601,7 +602,8 @@ impl crate::update::App for Arc<App> {
     fn finish_for_update(&self) {
         self.log("Updating Yappr");
         self.toast("Updating Yappr\u{2026}", 2.);
-        self.updating.store(true, SeqCst)
+        self.bar.send(Command::RemoveTray);
+        self.updating.get_or_init(Instant::now);
     }
     fn mutex_name(&self) -> String {
         startup::instance_name()
@@ -834,7 +836,7 @@ pub fn run_with(store: Store, stt: Arc<dyn Speech>, reader: Arc<dyn Reader>) -> 
     let mut rec = None;
     let mut reading = false;
     loop {
-        if app.updating.load(SeqCst) {
+        if app.updating.get().is_some() {
             break;
         }
         if child
@@ -974,8 +976,8 @@ pub fn run_with(store: Store, stt: Arc<dyn Speech>, reader: Arc<dyn Reader>) -> 
         let _ = c.kill();
         let _ = c.wait();
     }
-    if app.updating.load(SeqCst) {
-        thread::sleep(Duration::from_millis(1500))
+    if let Some(start) = app.updating.get() {
+        thread::sleep(Duration::from_millis(1500).saturating_sub(start.elapsed()))
     }
     let stop = Instant::now();
     while app.switching.load(SeqCst) && stop.elapsed().as_secs() < 10 {
@@ -1341,7 +1343,8 @@ mod integration {
                     };
                     session.lock().unwrap().undo(id, &app.store).unwrap();
                 }
-                Command::Balloon(m, _) => {
+                Command::Balloon(m, body) => {
+                    assert_eq!(body, "To take it back, remove it in My words.");
                     assert!(!on);
                     assert_eq!(m, "Added Bryan to dictionary");
                     app.store.save_dictionary(vec![]).unwrap();

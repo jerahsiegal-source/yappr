@@ -57,6 +57,7 @@ pub enum Command {
     Next(Option<(String, std::time::SystemTime)>),
     Toast(String, Duration, Option<String>),
     Balloon(String, String),
+    RemoveTray,
     Close,
 }
 pub struct Bar {
@@ -620,7 +621,16 @@ unsafe fn run(
         ..Default::default()
     };
     put(&mut tray.szTip, "Yappr: hold Ctrl+Win to talk");
-    let tray_ready = Shell_NotifyIconW(NIM_ADD, &tray) != 0;
+    let mut tray_ready = Shell_NotifyIconW(NIM_ADD, &tray) != 0;
+    let trace_tray = |operation: &str, ok: bool| {
+        if let Some(dir) = std::env::var_os("YAPPR_WINDOW_TEST_DIR") {
+            let _ = std::fs::write(
+                std::path::PathBuf::from(dir).join(format!("tray-{operation}.txt")),
+                format!("Shell_NotifyIconW {operation} success={ok}"),
+            );
+        }
+    };
+    trace_tray("add", tray_ready);
     let mut model = Model::new(visible, pos);
     let _ = ready.send(Ok(h as usize));
     let mut msg = MSG::default();
@@ -635,6 +645,12 @@ unsafe fn run(
                 while let Ok(cmd) = rx.try_recv() {
                     match cmd {
                         Command::Close => break 'pump,
+                        Command::RemoveTray => {
+                            if tray_ready {
+                                trace_tray("delete", Shell_NotifyIconW(NIM_DELETE, &tray) != 0);
+                                tray_ready = false;
+                            }
+                        }
                         Command::State(s) => model.state = s,
                         Command::Reading(b) => model.reading = b,
                         Command::Recording(b) => model.recording = b,
@@ -650,7 +666,9 @@ unsafe fn run(
                             n.uFlags = NIF_INFO;
                             put(&mut n.szInfoTitle, &title);
                             put(&mut n.szInfo, &body);
-                            if !tray_ready || Shell_NotifyIconW(NIM_MODIFY, &n) == 0 {
+                            let sent = tray_ready && Shell_NotifyIconW(NIM_MODIFY, &n) != 0;
+                            trace_tray("balloon", sent);
+                            if !sent {
                                 model.toast =
                                     Some((title, Instant::now() + Duration::from_secs(4), None));
                                 SetTimer(h, 2, 4000, None);
@@ -754,7 +772,9 @@ unsafe fn run(
         }
         model.draw(h)
     }
-    Shell_NotifyIconW(NIM_DELETE, &tray);
+    if tray_ready {
+        Shell_NotifyIconW(NIM_DELETE, &tray);
+    }
     DestroyIcon(tray.hIcon);
     DestroyWindow(h);
 }
