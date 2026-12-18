@@ -130,10 +130,34 @@ pub fn result_is_mine(r: &Value, ids: &[String], version: &str) -> bool {
     ok && r["label"].as_str() == Some(version)
 }
 
+/// Commit ids written by hand can be short or upper case: "ABC1234" is the same commit as "abc1234def...".
+fn same_commit(a: &str, b: &str) -> bool {
+    let (a, b) = (a.to_lowercase(), b.to_lowercase());
+    a.len() >= 7 && b.len() >= 7 && (a.starts_with(&b) || b.starts_with(&a))
+}
+
 pub fn current_label() -> String {
-    match BUILD_COMMIT {
-        Some(c) => format!("{VERSION} ({})", &c[..c.len().min(7)]),
-        None => format!("{VERSION} (built from source)"),
+    Build::this().label()
+}
+
+/// Which build is checking: this exe's version and the commit the release workflow built it from (None = built
+/// from source). A parameter of `check_with` so tests can play any build.
+#[derive(Clone, Copy, Debug)]
+pub struct Build {
+    pub version: &'static str,
+    pub commit: Option<&'static str>,
+}
+
+impl Build {
+    pub fn this() -> Build {
+        Build { version: VERSION, commit: BUILD_COMMIT }
+    }
+
+    fn label(&self) -> String {
+        match self.commit {
+            Some(c) => format!("{} ({})", self.version, &c[..c.len().min(7)]),
+            None => format!("{} (built from source)", self.version),
+        }
     }
 }
 
@@ -151,8 +175,8 @@ pub struct Check {
 }
 
 impl Check {
-    fn new(status: &str) -> Check {
-        Check { status: status.into(), current: current_label(), link: RELEASES_PAGE.into(), ..Default::default() }
+    fn new(status: &str, build: &Build) -> Check {
+        Check { status: status.into(), current: build.label(), link: RELEASES_PAGE.into(), ..Default::default() }
     }
 }
 
@@ -214,23 +238,24 @@ fn bad_versions(data: &Path, root: &Path) -> Vec<String> {
 }
 
 /// What would an update do for this folder right now? Looks only; never changes anything.
-/// `channel`: Some("") = read the folder's file.
-pub fn check(root: &Path, data: &Path, channel: Option<&str>) -> Result<Check> {
+/// `channel`: Some("") = read the folder's file. `build` and the release addresses come from `Wiring` (the app
+/// passes this exe's build and GitHub; tests pass a local server).
+pub fn check_with(root: &Path, data: &Path, channel: Option<&str>, build: &Build, releases_url: &str, edge_url: &str) -> Result<Check> {
     let channel: Option<String> = match channel {
         Some("") => read_channel(root),
         other => other.map(str::to_string),
     };
     if channel.as_deref() == Some("off") {
-        return Ok(Check::new("off"));
+        return Ok(Check::new("off", build));
     }
     let main = channel.as_deref() == Some("main");
-    let rel = if main { get_release(&edge_url())? } else { get_release(&releases_url())? };
+    let rel = if main { get_release(edge_url)? } else { get_release(releases_url)? };
     let Some(rel) = rel else {
-        let mut c = Check::new("up-to-date");
+        let mut c = Check::new("up-to-date", build);
         c.reason = "no releases yet".into();
         return Ok(c);
     };
-    let mut found = Check::new("notify");
+    let mut found = Check::new("notify", build);
     found.link = rel["html_url"].as_str().unwrap_or(RELEASES_PAGE).to_string();
     let body = rel["body"].as_str().unwrap_or_default();
     found.notes = short_notes(body, 160);
@@ -240,29 +265,29 @@ pub fn check(root: &Path, data: &Path, channel: Option<&str>) -> Result<Check> {
             .captures(body)
             .ok()
             .flatten()
-            .and_then(|c| c.get(1).map(|m| m.as_str().to_string()))
+            .and_then(|c| c.get(1).map(|m| m.as_str().to_lowercase()))
             .context("the edge release doesn't say which commit it is")?;
-        if BUILD_COMMIT == Some(commit.as_str()) {
-            return Ok(Check::new("up-to-date"));
+        if build.commit.is_some_and(|c| same_commit(c, &commit)) {
+            return Ok(Check::new("up-to-date", build));
         }
         found.target = format!("edge@{commit}");
         found.label = format!("main {}", &commit[..7]);
     } else {
         let tag = rel["tag_name"].as_str().unwrap_or_default().to_string();
-        if !tag.starts_with('v') || !version_lt(VERSION, &tag) {
-            return Ok(Check::new("up-to-date"));
+        if !tag.starts_with('v') || !version_lt(build.version, &tag) {
+            return Ok(Check::new("up-to-date", build));
         }
         found.label = tag.trim_start_matches('v').to_string();
         found.target = tag;
     }
     if bad_versions(data, root).contains(&found.target) {
-        let mut c = Check::new("up-to-date");
+        let mut c = Check::new("up-to-date", build);
         c.reason = format!("{} didn't work here before; waiting for the next one", found.label);
         return Ok(c);
     }
     if channel.is_none() {
         found.reason = "this copy isn't set up for automatic updates (run install.ps1 once)".into();
-    } else if BUILD_COMMIT.is_none() {
+    } else if build.commit.is_none() {
         found.reason = "this copy was built from source".into();
     } else if !root.join("yappr.exe").is_file() {
         found.reason = "this copy isn't in its install folder".into();
@@ -355,9 +380,38 @@ pub trait Host: Send + Sync {
     fn finish_for_update(&self);
 }
 
+/// Where the updater looks, how long it waits and how it hands over to the helper. `Wiring::from_env()` is what
+/// the app uses; tests pass a local server, short waits and a stand-in for `start_helper`.
+pub struct Wiring {
+    pub build: Build,
+    pub releases_url: String,
+    pub edge_url: String,
+    pub first_check_s: f64,
+    pub check_every_s: f64,
+    pub idle_for_s: f64,
+    pub idle_poll_s: f64,
+    pub install: fn(&Path, &Path, &Check, &Path) -> Result<()>,
+}
+
+impl Wiring {
+    pub fn from_env() -> Wiring {
+        Wiring {
+            build: Build::this(),
+            releases_url: releases_url(),
+            edge_url: edge_url(),
+            first_check_s: first_check_s(),
+            check_every_s: check_every_s(),
+            idle_for_s: idle_for_s(),
+            idle_poll_s: idle_poll_s(),
+            install: start_helper,
+        }
+    }
+}
+
 pub struct Updater {
     host: Arc<dyn Host>,
     root: PathBuf,
+    w: Wiring,
     lock: Mutex<()>,
     pending: Mutex<Option<(Check, PathBuf)>>,
     manual: AtomicBool,
@@ -367,9 +421,14 @@ pub struct Updater {
 
 impl Updater {
     pub fn new(host: Arc<dyn Host>, root: PathBuf) -> Arc<Updater> {
+        Updater::with_wiring(host, root, Wiring::from_env())
+    }
+
+    pub fn with_wiring(host: Arc<dyn Host>, root: PathBuf, w: Wiring) -> Arc<Updater> {
         Arc::new(Updater {
             host,
             root,
+            w,
             lock: Mutex::new(()),
             pending: Mutex::new(None),
             manual: AtomicBool::new(false),
@@ -410,17 +469,17 @@ impl Updater {
                 log::warn!("updates come from {name}={v}, not GitHub");
             }
         }
-        self.wait(first_check_s()); // a Check now in the first minutes isn't held up by this wait
+        self.wait(self.w.first_check_s); // a Check now in the first minutes isn't held up by this wait
         let mut last: Option<Instant> = None;
         loop {
-            if self.host.auto_update() && last.is_none_or(|t| t.elapsed().as_secs_f64() >= check_every_s()) {
+            if self.host.auto_update() && last.is_none_or(|t| t.elapsed().as_secs_f64() >= self.w.check_every_s) {
                 last = Some(Instant::now());
                 self.check_once(false);
             }
             if self.pending.lock().is_some() {
                 self.try_install();
             }
-            self.wait(idle_poll_s());
+            self.wait(self.w.idle_poll_s);
         }
     }
 
@@ -429,7 +488,8 @@ impl Updater {
         let guard = if manual { self.lock.try_lock_for(Duration::from_secs(300)) } else { self.lock.try_lock() };
         let Some(_guard) = guard else { return };
         let channel = if manual || self.host.auto_update() { Some("") } else { Some("off") };
-        let found = match check(&self.root, &self.host.data(), channel) {
+        let w = &self.w;
+        let found = match check_with(&self.root, &self.host.data(), channel, &w.build, &w.releases_url, &w.edge_url) {
             Ok(f) => f,
             Err(e) => {
                 log::warn!("update check failed: {e:#}");
@@ -486,7 +546,7 @@ impl Updater {
             return;
         }
         let manual = self.manual.load(Ordering::SeqCst);
-        if !manual && self.host.idle_for() < idle_for_s() {
+        if !manual && self.host.idle_for() < self.w.idle_for_s {
             return;
         }
         if !manual && !self.host.auto_update() {
@@ -496,7 +556,7 @@ impl Updater {
         if !self.host.begin_update() {
             return; // got busy at the last moment; try again on the next poll
         }
-        if let Err(e) = start_helper(&self.root, &self.host.data(), &found, &staged) {
+        if let Err(e) = (self.w.install)(&self.root, &self.host.data(), &found, &staged) {
             log::error!("could not start the update: {e:#}");
             self.host.cancel_update();
             *self.pending.lock() = None;
@@ -510,6 +570,15 @@ impl Updater {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn edge_commit_matches_short_or_upper_case() {
+        let full = "0123456789abcdef0123456789abcdef01234567";
+        assert!(same_commit(full, "0123456"));
+        assert!(same_commit(full, "0123456789ABCDEF"));
+        assert!(!same_commit(full, "0123457"));
+        assert!(!same_commit(full, "012345")); // too short to mean anything
+    }
 
     #[test]
     fn python_helper_result_counts_for_this_version() {
@@ -552,6 +621,406 @@ mod tests {
     fn plain_path_drops_verbatim_prefix() {
         assert_eq!(plain_path(Path::new(r"\\?\C:\a\b")), PathBuf::from(r"C:\a\b"));
         assert_eq!(plain_path(Path::new(r"C:\a")), PathBuf::from(r"C:\a"));
+    }
+
+    #[test]
+    fn version_numbers_compare_by_leading_digits() {
+        assert_eq!(version_tuple("v0.4.10-beta2"), vec![0, 4, 10]);
+        assert_eq!(version_tuple("0.5rc1"), vec![0, 5]);
+        assert!(version_lt("1.2", "v1.2.3"));
+        assert!(version_lt("0.9.9", "v0.10.0")); // numbers, not text
+    }
+
+    // ------------------------------------------------------------ a local stand-in for GitHub
+    use std::collections::HashMap;
+    use std::io::{Read, Write};
+
+    use std::sync::atomic::AtomicUsize;
+
+    type Routes = Arc<Mutex<HashMap<String, Vec<u8>>>>;
+
+    /// Serves fixed answers on 127.0.0.1 (404 for anything else) and records every path asked for.
+    struct Server {
+        base: String,
+        routes: Routes,
+        hits: Arc<Mutex<Vec<String>>>,
+    }
+
+    impl Server {
+        fn start() -> Server {
+            let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+            let base = format!("http://{}", listener.local_addr().unwrap());
+            let routes: Routes = Default::default();
+            let hits: Arc<Mutex<Vec<String>>> = Default::default();
+            let (r, h) = (routes.clone(), hits.clone());
+            std::thread::spawn(move || {
+                for mut conn in listener.incoming().flatten() {
+                    let mut req = Vec::new();
+                    let mut buf = [0u8; 4096];
+                    while !req.windows(4).any(|w| w == b"\r\n\r\n") {
+                        match conn.read(&mut buf) {
+                            Ok(0) | Err(_) => break,
+                            Ok(n) => req.extend_from_slice(&buf[..n]),
+                        }
+                    }
+                    let line = String::from_utf8_lossy(&req).lines().next().unwrap_or_default().to_string();
+                    let path = line.split_whitespace().nth(1).unwrap_or_default().to_string();
+                    h.lock().push(path.clone());
+                    let (status, body) = match r.lock().get(&path) {
+                        Some(b) => ("200 OK", b.clone()),
+                        None => ("404 Not Found", b"{}".to_vec()),
+                    };
+                    let head = format!("HTTP/1.1 {status}\r\nContent-Length: {}\r\nContent-Type: application/json\r\nConnection: close\r\n\r\n", body.len());
+                    let _ = conn.write_all(head.as_bytes());
+                    let _ = conn.write_all(&body);
+                }
+            });
+            Server { base, routes, hits }
+        }
+
+        fn url(&self, path: &str) -> String {
+            format!("{}{path}", self.base)
+        }
+
+        fn set(&self, path: &str, body: impl Into<Vec<u8>>) {
+            self.routes.lock().insert(path.to_string(), body.into());
+        }
+
+        fn hits(&self, path: &str) -> usize {
+            self.hits.lock().iter().filter(|p| *p == path).count()
+        }
+
+        /// A release with the Windows zip (holding a yappr.exe) and its digest, as GitHub's API returns it.
+        fn release(&self, path: &str, tag: &str, body: &str) {
+            let mut zip = zip::ZipWriter::new(std::io::Cursor::new(Vec::new()));
+            zip.start_file("yappr.exe", zip::write::SimpleFileOptions::default()).unwrap();
+            zip.write_all(format!("yappr {tag}").as_bytes()).unwrap();
+            let bytes = zip.finish().unwrap().into_inner();
+            let sha: String = sha2::Sha256::digest(&bytes).iter().map(|b| format!("{b:02x}")).collect();
+            let zip_path = format!("/download/{tag}/{ASSET}");
+            self.set(&zip_path, bytes);
+            let rel = json!({
+                "tag_name": tag, "body": body, "html_url": "https://example.invalid/r",
+                "assets": [{"name": ASSET, "browser_download_url": self.url(&zip_path), "digest": format!("sha256:{sha}")}],
+            });
+            self.set(path, rel.to_string());
+        }
+    }
+
+    const C1: &str = "1111111aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
+    const C2: &str = "2222222bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb";
+    const C3: &str = "3333333ccccccccccccccccccccccccccccccccc";
+    const RELEASED: Build = Build { version: "0.2.0", commit: Some(C1) };
+    const FROM_SOURCE: Build = Build { version: "0.2.0", commit: None };
+
+    /// An install folder (with yappr.exe and the given channel) and a data folder, removed afterwards.
+    struct World {
+        tmp: PathBuf,
+        root: PathBuf,
+        data: PathBuf,
+        srv: Server,
+    }
+
+    impl Drop for World {
+        fn drop(&mut self) {
+            let _ = std::fs::remove_dir_all(&self.tmp);
+        }
+    }
+
+    fn world(name: &str, channel: Option<&str>) -> World {
+        let tmp = std::env::temp_dir().join(format!("yappr-updater-test-{name}-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&tmp);
+        let (root, data) = (tmp.join("install"), tmp.join("data"));
+        std::fs::create_dir_all(&root).unwrap();
+        std::fs::create_dir_all(&data).unwrap();
+        std::fs::write(root.join("yappr.exe"), "old").unwrap();
+        if let Some(c) = channel {
+            std::fs::write(root.join(CHANNEL_FILE), format!("{c}\n")).unwrap();
+        }
+        World { tmp, root, data, srv: Server::start() }
+    }
+
+    impl World {
+        fn check(&self, build: Build) -> Check {
+            check_with(&self.root, &self.data, Some(""), &build, &self.srv.url("/latest"), &self.srv.url("/edge")).unwrap()
+        }
+    }
+
+    fn edge_body(commit: &str) -> String {
+        format!("commit: {commit}\n\n- Read-aloud starts faster\n")
+    }
+
+    #[test]
+    fn main_channel_takes_edge() {
+        let w = world("main", Some("main"));
+        w.srv.release("/edge", "edge", &edge_body(C1));
+        assert_eq!(w.check(RELEASED).status, "up-to-date"); // edge is this very build
+        w.srv.release("/edge", "edge", &edge_body(C2));
+        let found = w.check(RELEASED);
+        assert_eq!((found.status.as_str(), found.target.as_str()), ("update", format!("edge@{C2}").as_str()));
+        assert_eq!(found.label, "main 2222222");
+        assert_eq!(found.notes, "Read-aloud starts faster");
+        assert!(found.asset_url.ends_with(ASSET) && found.sha256.len() == 64);
+        assert_eq!(w.srv.hits("/latest"), 0); // the main channel doesn't wait for releases
+        assert_eq!(std::fs::read_to_string(w.root.join("yappr.exe")).unwrap(), "old"); // checking changes nothing
+    }
+
+    #[test]
+    fn releases_channel_ignores_edge_until_a_release() {
+        let w = world("releases", Some("releases"));
+        w.srv.release("/edge", "edge", &edge_body(C2)); // main moved, but nothing released
+        let found = w.check(RELEASED);
+        assert_eq!((found.status.as_str(), found.reason.as_str()), ("up-to-date", "no releases yet"));
+        w.srv.release("/latest", "v0.3.0", "- Faster cleanup\n- New voice");
+        let found = w.check(RELEASED);
+        assert_eq!((found.status.as_str(), found.target.as_str(), found.label.as_str()), ("update", "v0.3.0", "0.3.0"));
+        assert_eq!(found.notes, "Faster cleanup; New voice");
+        assert_eq!(w.srv.hits("/edge"), 0);
+    }
+
+    #[test]
+    fn a_build_newer_than_the_latest_release_is_up_to_date() {
+        let w = world("ahead", Some("releases"));
+        let newer = Build { version: "0.3.1", commit: Some(C2) };
+        for tag in ["v0.3.0", "v0.3.1", "v0.3"] {
+            w.srv.release("/latest", tag, "- x");
+            assert_eq!(w.check(newer).status, "up-to-date", "{tag}: never move a copy backwards");
+        }
+        w.srv.release("/latest", "v0.3.2", "- x");
+        assert_eq!(w.check(newer).status, "update");
+    }
+
+    #[test]
+    fn built_from_source_only_notifies() {
+        let w = world("source", Some("releases"));
+        w.srv.release("/latest", "v9.0.0", "- x");
+        let found = w.check(FROM_SOURCE);
+        assert_eq!((found.status.as_str(), found.label.as_str()), ("notify", "9.0.0"));
+        assert!(found.reason.contains("built from source"), "{}", found.reason);
+        assert!(found.asset_url.is_empty());
+        assert!(found.current.contains("built from source"));
+        // a copy without .yappr-update is only told too
+        std::fs::remove_file(w.root.join(CHANNEL_FILE)).unwrap();
+        let found = w.check(RELEASED);
+        assert_eq!(found.status, "notify");
+        assert!(found.reason.contains("isn't set up"), "{}", found.reason);
+        // and Check now on a source build says so, but never downloads or installs anything
+        std::fs::write(w.root.join(CHANNEL_FILE), "releases").unwrap();
+        let (host, u) = updater(&w, FROM_SOURCE);
+        u.check_once(true);
+        assert_eq!(host.notes.lock().last().map(String::as_str), Some("Yappr 9.0.0 is out"));
+        assert!(u.pending.lock().is_none());
+        assert_eq!(w.srv.hits(&format!("/download/v9.0.0/{ASSET}")), 0);
+    }
+
+    #[test]
+    fn off_never_checks() {
+        let w = world("off", Some("off"));
+        w.srv.release("/latest", "v9.0.0", "- x");
+        w.srv.release("/edge", "edge", &edge_body(C2));
+        assert_eq!(w.check(RELEASED).status, "off");
+        // auto-update turned off in Settings: the background check doesn't ask either
+        std::fs::write(w.root.join(CHANNEL_FILE), "releases").unwrap();
+        let (host, u) = updater(&w, RELEASED);
+        host.auto.store(false, Ordering::SeqCst);
+        u.check_once(false);
+        assert!(w.srv.hits.lock().is_empty(), "asked {:?}", w.srv.hits.lock());
+        assert!(u.pending.lock().is_none());
+        // a manual check on an `off` folder answers without asking either
+        std::fs::write(w.root.join(CHANNEL_FILE), "off").unwrap();
+        u.check_once(true);
+        assert!(w.srv.hits.lock().is_empty());
+        assert_eq!(host.notes.lock().last().map(String::as_str), Some("Updates are off"));
+    }
+
+    #[test]
+    fn a_version_that_failed_is_not_tried_again() {
+        let w = world("bad", Some("releases"));
+        let st = state_dir(&w.data, &w.root);
+        std::fs::create_dir_all(&st).unwrap();
+        std::fs::write(st.join("bad-versions.json"), json!(["v0.3.0", format!("edge@{C2}")]).to_string()).unwrap();
+        w.srv.release("/latest", "v0.3.0", "- broken");
+        let found = w.check(RELEASED);
+        assert_eq!(found.status, "up-to-date");
+        assert!(found.reason.contains("didn't work here before"), "{}", found.reason);
+        w.srv.release("/latest", "v0.3.1", "- fixed");
+        assert_eq!(w.check(RELEASED).target, "v0.3.1");
+        // the same on the main channel
+        std::fs::write(w.root.join(CHANNEL_FILE), "main").unwrap();
+        w.srv.release("/edge", "edge", &edge_body(C2));
+        assert_eq!(w.check(RELEASED).status, "up-to-date");
+        w.srv.release("/edge", "edge", &edge_body(C3));
+        assert_eq!(w.check(RELEASED).target, format!("edge@{C3}"));
+    }
+
+    // ------------------------------------------------------------ the updater and the app
+    struct FakeHost {
+        data: PathBuf,
+        auto: AtomicBool,
+        busy: AtomicBool,
+        idle_s: Mutex<f64>,
+        begin_ok: AtomicBool,
+        began: AtomicUsize,
+        cancelled: AtomicUsize,
+        finished: AtomicUsize,
+        notes: Mutex<Vec<String>>,
+    }
+
+    impl Host for FakeHost {
+        fn data(&self) -> PathBuf {
+            self.data.clone()
+        }
+        fn auto_update(&self) -> bool {
+            self.auto.load(Ordering::SeqCst)
+        }
+        fn busy(&self) -> bool {
+            self.busy.load(Ordering::SeqCst)
+        }
+        fn idle_for(&self) -> f64 {
+            *self.idle_s.lock()
+        }
+        fn notify(&self, title: &str, _text: &str) {
+            self.notes.lock().push(title.to_string());
+        }
+        fn begin_update(&self) -> bool {
+            self.began.fetch_add(1, Ordering::SeqCst);
+            self.begin_ok.load(Ordering::SeqCst)
+        }
+        fn cancel_update(&self) {
+            self.cancelled.fetch_add(1, Ordering::SeqCst);
+        }
+        fn finish_for_update(&self) {
+            self.finished.fetch_add(1, Ordering::SeqCst);
+        }
+    }
+
+    static INSTALLS: AtomicUsize = AtomicUsize::new(0);
+    static INSTALL_FAILS: AtomicBool = AtomicBool::new(false);
+
+    /// Stands in for start_helper: counts the hand-overs instead of starting a helper.
+    fn fake_install(_root: &Path, _data: &Path, _found: &Check, _staged: &Path) -> Result<()> {
+        INSTALLS.fetch_add(1, Ordering::SeqCst);
+        if INSTALL_FAILS.load(Ordering::SeqCst) {
+            bail!("could not start the helper");
+        }
+        Ok(())
+    }
+
+    fn wiring(w: &World, build: Build) -> Wiring {
+        Wiring {
+            build,
+            releases_url: w.srv.url("/latest"),
+            edge_url: w.srv.url("/edge"),
+            first_check_s: 3600.0,
+            check_every_s: 4.0 * 3600.0,
+            idle_for_s: 120.0,
+            idle_poll_s: 3600.0,
+            install: fake_install,
+        }
+    }
+
+    fn updater(w: &World, build: Build) -> (Arc<FakeHost>, Arc<Updater>) {
+        INSTALLS.store(0, Ordering::SeqCst);
+        INSTALL_FAILS.store(false, Ordering::SeqCst);
+        let host = Arc::new(FakeHost {
+            data: w.data.clone(),
+            auto: AtomicBool::new(true),
+            busy: AtomicBool::new(false),
+            idle_s: Mutex::new(1e6),
+            begin_ok: AtomicBool::new(true),
+            began: AtomicUsize::new(0),
+            cancelled: AtomicUsize::new(0),
+            finished: AtomicUsize::new(0),
+            notes: Mutex::new(Vec::new()),
+        });
+        let u = Updater::with_wiring(host.clone(), w.root.clone(), wiring(w, build));
+        (host, u)
+    }
+
+    #[test]
+    fn check_now_answers_even_while_a_background_check_runs() {
+        let w = world("checknow", Some("main"));
+        w.srv.release("/edge", "edge", &edge_body(C2));
+        let (host, u) = updater(&w, RELEASED);
+        let bg = u.lock.lock(); // a background check is under way
+        let u2 = u.clone();
+        let t = std::thread::spawn(move || u2.check_once(true));
+        std::thread::sleep(Duration::from_millis(500));
+        assert!(host.notes.lock().is_empty(), "it waits for the background check");
+        drop(bg);
+        t.join().unwrap();
+        assert_eq!(host.notes.lock().last().map(String::as_str), Some("Yappr main 2222222 is ready"));
+        let pending = u.pending.lock().clone().expect("the update is staged");
+        assert_eq!(pending.0.target, format!("edge@{C2}"));
+        assert!(pending.1.join("yappr.exe").is_file());
+        assert!(u.manual.load(Ordering::SeqCst)); // installs as soon as Yappr is free, without waiting for idle
+    }
+
+    #[test]
+    fn the_first_automatic_check_runs_soon_after_boot() {
+        let w = world("boot", Some("releases"));
+        let host = Arc::new(FakeHost {
+            data: w.data.clone(),
+            auto: AtomicBool::new(true),
+            busy: AtomicBool::new(false),
+            idle_s: Mutex::new(0.0),
+            begin_ok: AtomicBool::new(false),
+            began: AtomicUsize::new(0),
+            cancelled: AtomicUsize::new(0),
+            finished: AtomicUsize::new(0),
+            notes: Mutex::new(Vec::new()),
+        });
+        let mut wi = wiring(&w, RELEASED);
+        wi.first_check_s = 0.0;
+        let u = Updater::with_wiring(host, w.root.clone(), wi);
+        u.start(); // the thread then sleeps for an hour between polls; it ends with the test process
+        let t0 = Instant::now();
+        while w.srv.hits("/latest") == 0 && t0.elapsed() < Duration::from_secs(5) {
+            std::thread::sleep(Duration::from_millis(20));
+        }
+        assert_eq!(w.srv.hits("/latest"), 1, "the first check runs right after the first wait, not hours later");
+    }
+
+    #[test]
+    fn an_update_never_begins_while_yappr_is_busy() {
+        let w = world("busy", Some("releases"));
+        w.srv.release("/latest", "v0.3.0", "- x");
+        let (host, u) = updater(&w, RELEASED);
+        u.check_once(false); // an automatic check finds and stages it
+        assert!(u.pending.lock().is_some());
+        let installs = || INSTALLS.load(Ordering::SeqCst);
+
+        host.busy.store(true, Ordering::SeqCst); // dictating, reading aloud or taking notes
+        u.try_install();
+        assert_eq!((host.began.load(Ordering::SeqCst), installs()), (0, 0));
+
+        host.busy.store(false, Ordering::SeqCst);
+        *host.idle_s.lock() = 10.0; // used a moment ago: an automatic update waits for idle
+        u.try_install();
+        assert_eq!((host.began.load(Ordering::SeqCst), installs()), (0, 0));
+
+        *host.idle_s.lock() = 1e6;
+        host.begin_ok.store(false, Ordering::SeqCst); // got busy at the last moment
+        u.try_install();
+        assert_eq!((host.began.load(Ordering::SeqCst), installs(), host.finished.load(Ordering::SeqCst)), (1, 0, 0));
+        assert!(u.pending.lock().is_some(), "tried again on the next poll");
+
+        host.begin_ok.store(true, Ordering::SeqCst);
+        u.try_install();
+        assert_eq!((installs(), host.finished.load(Ordering::SeqCst), host.cancelled.load(Ordering::SeqCst)), (1, 1, 0));
+    }
+
+    #[test]
+    fn a_failed_hand_over_lets_yappr_carry_on() {
+        let w = world("handover", Some("releases"));
+        w.srv.release("/latest", "v0.3.0", "- x");
+        let (host, u) = updater(&w, RELEASED);
+        u.check_once(false);
+        INSTALL_FAILS.store(true, Ordering::SeqCst);
+        u.try_install();
+        assert_eq!(INSTALLS.load(Ordering::SeqCst), 1);
+        assert_eq!((host.cancelled.load(Ordering::SeqCst), host.finished.load(Ordering::SeqCst)), (1, 0)); // not quit
+        assert!(u.pending.lock().is_none());
     }
 
     #[test]

@@ -1,0 +1,89 @@
+=== BREAK: Ignore the busy flag in Updater::try_install
+--- change:
+diff --git a/crates/yappr/src/updater.rs.bak b/crates/yappr/src/updater.rs
+index 2f931a2..db0f4b8 100644
+--- a/crates/yappr/src/updater.rs.bak
++++ b/crates/yappr/src/updater.rs
+@@ -538,3 +538,3 @@ impl Updater {
+         let Some((found, staged)) = self.pending.lock().clone() else { return };
+-        if self.host.busy() {
++        if false && self.host.busy() {
+             return;
+
+--- cargo test -p yappr updater::tests::an_update_never_begins_while_yappr_is_busy -- --exact --test-threads=1  (exit 101)
+test updater::tests::an_update_never_begins_while_yappr_is_busy ... FAILED
+failures:
+---- updater::tests::an_update_never_begins_while_yappr_is_busy stdout ----
+thread 'updater::tests::an_update_never_begins_while_yappr_is_busy' (1040700) panicked at crates\yappr\src\updater.rs:980:9:
+assertion `left == right` failed
+  left: (1, 1)
+ right: (0, 0)
+failures:
+    updater::tests::an_update_never_begins_while_yappr_is_busy
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 38 filtered out; finished in 1.00s
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2m 14s
+     Running unittests src\main.rs (target\app\debug\build\yappr/55a9fc95383f68be\out\yappr-55a9fc95383f68be.exe)
+--- RESTORED, same test again (exit 0):
+test updater::tests::an_update_never_begins_while_yappr_is_busy ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 38 filtered out; finished in 0.05s
+
+=== BREAK: Check now skips (try_lock) instead of waiting for a running background check
+--- change:
+diff --git a/crates/yappr/src/updater.rs.bak b/crates/yappr/src/updater.rs
+index 2f931a2..6ffbb27 100644
+--- a/crates/yappr/src/updater.rs.bak
++++ b/crates/yappr/src/updater.rs
+@@ -481,3 +481,3 @@ impl Updater {
+         // a background check already running is skipped, but a click waits for it and then checks and answers
+-        let guard = if manual { self.lock.try_lock_for(Duration::from_secs(300)) } else { self.lock.try_lock() };
++        let guard = if manual { self.lock.try_lock() } else { self.lock.try_lock() };
+         let Some(_guard) = guard else { return };
+
+--- cargo test -p yappr updater::tests::check_now_answers_even_while_a_background_check_runs -- --exact --test-threads=1  (exit 101)
+test updater::tests::check_now_answers_even_while_a_background_check_runs ... FAILED
+failures:
+---- updater::tests::check_now_answers_even_while_a_background_check_runs stdout ----
+thread 'updater::tests::check_now_answers_even_while_a_background_check_runs' (1053988) panicked at crates\yappr\src\updater.rs:937:9:
+assertion `left == right` failed
+  left: None
+ right: Some("Yappr main 2222222 is ready")
+failures:
+    updater::tests::check_now_answers_even_while_a_background_check_runs
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 38 filtered out; finished in 0.52s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1m 01s
+     Running unittests src\main.rs (target\app\debug\build\yappr/55a9fc95383f68be\out\yappr-55a9fc95383f68be.exe)
+--- RESTORED, same test again (exit 0):
+test updater::tests::check_now_answers_even_while_a_background_check_runs ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 38 filtered out; finished in 0.53s
+
+=== BREAK: Helper skips its 'a Yappr was started meanwhile' check before installing
+--- change:
+diff --git a/crates/yappr/src/update_helper.rs.bak b/crates/yappr/src/update_helper.rs
+index 8ff4834..62ab954 100644
+--- a/crates/yappr/src/update_helper.rs.bak
++++ b/crates/yappr/src/update_helper.rs
+@@ -194,3 +194,3 @@ impl Helper {
+         }
+-        if self.already_running() {
++        if false && self.already_running() {
+             return self.leave_alone(&old, &new, &label, "Yappr was started again before the update");
+
+--- cargo test -p yappr update_helper::tests::helper_leaves_a_yappr_started_meanwhile_running -- --exact --test-threads=1  (exit 101)
+test update_helper::tests::helper_leaves_a_yappr_started_meanwhile_running ... FAILED
+failures:
+---- update_helper::tests::helper_leaves_a_yappr_started_meanwhile_running stdout ----
+thread 'update_helper::tests::helper_leaves_a_yappr_started_meanwhile_running' (1097936) panicked at crates\yappr\src\update_helper.rs:470:9:
+assertion `left == right` failed: {"ok":true,"old":"v0.1.0","new":"v0.2.0","label":"0.2.0","notes":"n","at":"2026-12-18T05:09:59Z"}
+  left: 0
+ right: 1
+failures:
+    update_helper::tests::helper_leaves_a_yappr_started_meanwhile_running
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 38 filtered out; finished in 0.52s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 49.19s
+     Running unittests src\main.rs (target\app\debug\build\yappr/55a9fc95383f68be\out\yappr-55a9fc95383f68be.exe)
+--- RESTORED, same test again (exit 0):
+test update_helper::tests::helper_leaves_a_yappr_started_meanwhile_running ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 38 filtered out; finished in 0.03s

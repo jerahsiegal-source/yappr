@@ -101,6 +101,63 @@ struct Meetings {
     finishing: Vec<Arc<MeetingSession>>,
 }
 
+impl Dictation {
+    /// May a hotkey start a new dictation now?
+    fn may_start(&self) -> bool {
+        !(self.recording || self.closing)
+    }
+}
+
+impl Meetings {
+    /// May a meeting start or stop now (no other start/stop, no update or quit under way)?
+    fn may_start_or_stop(&self) -> bool {
+        !self.busy
+    }
+}
+
+/// Whether an update may begin, and stopping anything new from starting once it does. Free functions over the
+/// app's state so they can be tested without a whole App.
+mod update_gate {
+    use super::{Dictation, Meetings};
+    use parking_lot::Mutex;
+    use std::time::Duration;
+
+    pub(super) fn busy(dict: &Mutex<Dictation>, meetings: &Mutex<Meetings>, reader_active: &dyn Fn() -> bool) -> bool {
+        let mut ms = meetings.lock();
+        ms.finishing.retain(|m| !m.wait(Some(Duration::ZERO)));
+        let d = dict.lock();
+        d.recording || d.pending > 0 || ms.current.is_some() || ms.busy || !ms.finishing.is_empty() || reader_active()
+    }
+
+    pub(super) fn begin(dict: &Mutex<Dictation>, meetings: &Mutex<Meetings>, reader_active: &dyn Fn() -> bool, read_lock: &Mutex<()>) -> bool {
+        {
+            let mut d = dict.lock();
+            if d.recording || d.pending > 0 {
+                return false;
+            }
+            d.closing = true;
+        }
+        {
+            let mut ms = meetings.lock();
+            if ms.current.is_some() || ms.busy || ms.finishing.iter().any(|m| !m.wait(Some(Duration::ZERO))) {
+                dict.lock().closing = false;
+                return false;
+            }
+            ms.busy = true;
+        }
+        if reader_active() || read_lock.try_lock().is_none() {
+            cancel(dict, meetings);
+            return false;
+        }
+        true
+    }
+
+    pub(super) fn cancel(dict: &Mutex<Dictation>, meetings: &Mutex<Meetings>) {
+        meetings.lock().busy = false;
+        dict.lock().closing = false;
+    }
+}
+
 pub struct App {
     pub store: Arc<Store>,
     pub data: PathBuf,
@@ -424,10 +481,7 @@ impl App {
 
     // ------------------------------------------------------------ updates
     pub fn busy(&self) -> bool {
-        let mut ms = self.meetings.lock();
-        ms.finishing.retain(|m| !m.wait(Some(Duration::ZERO)));
-        let d = self.dict.lock();
-        d.recording || d.pending > 0 || ms.current.is_some() || ms.busy || !ms.finishing.is_empty() || self.reader.active()
+        update_gate::busy(&self.dict, &self.meetings, &|| self.reader.active())
     }
 
     /// Seconds since Yappr was last used (0 while its window is open).
@@ -439,31 +493,11 @@ impl App {
     }
 
     pub fn begin_update(&self) -> bool {
-        {
-            let mut d = self.dict.lock();
-            if d.recording || d.pending > 0 {
-                return false;
-            }
-            d.closing = true;
-        }
-        {
-            let mut ms = self.meetings.lock();
-            if ms.current.is_some() || ms.busy || ms.finishing.iter().any(|m| !m.wait(Some(Duration::ZERO))) {
-                self.dict.lock().closing = false;
-                return false;
-            }
-            ms.busy = true;
-        }
-        if self.reader.active() || self.read_lock.try_lock().is_none() {
-            self.cancel_update();
-            return false;
-        }
-        true
+        update_gate::begin(&self.dict, &self.meetings, &|| self.reader.active(), &self.read_lock)
     }
 
     pub fn cancel_update(&self) {
-        self.meetings.lock().busy = false;
-        self.dict.lock().closing = false;
+        update_gate::cancel(&self.dict, &self.meetings);
     }
 
     pub fn finish_for_update(&self) {
@@ -642,7 +676,7 @@ impl App {
         // results are pasted in order by the single finish worker.
         {
             let mut d = self.dict.lock();
-            if d.recording || d.closing {
+            if !d.may_start() {
                 return;
             }
             d.recording = true;
@@ -814,7 +848,7 @@ impl App {
     fn meeting_action(&self, only_start: bool, mut title: String, mut event: Option<Value>) {
         let stopping = {
             let mut ms = self.meetings.lock(); // one start/stop at a time; double-clicks can't create two sessions
-            if ms.busy {
+            if !ms.may_start_or_stop() {
                 return;
             }
             let stopping = match ms.current.take() {
@@ -1165,4 +1199,112 @@ pub fn run() -> i32 {
     app.start();
     ui.run();
     0
+}
+
+#[cfg(test)]
+mod update_gate_tests {
+    //! Host::begin_update / busy on the app's real state (port of the bare-App tests in tests/test_updater.py).
+    use super::*;
+    use crate::meeting::{MeetingOptions, Stt};
+    use std::collections::HashMap;
+    use yappr_win::capture::MeetingSource;
+
+    struct NoStt;
+    impl Stt for NoStt {
+        fn pin(&self) {}
+        fn unpin(&self) {}
+        fn transcribe_segments(&self, _audio: &[f32]) -> Result<Vec<(f64, f64, String)>> {
+            Ok(Vec::new())
+        }
+    }
+
+    struct NoSource;
+    impl MeetingSource for NoSource {
+        fn start(&mut self) -> Result<()> {
+            Ok(())
+        }
+        fn stop(&mut self) {}
+        fn healthy(&self) -> bool {
+            true
+        }
+        fn devices(&self) -> HashMap<String, String> {
+            HashMap::new()
+        }
+    }
+
+    /// A meeting session that is never started, so its notes are never finished (wait() stays false).
+    fn unfinished_meeting(dir: &Path) -> Arc<MeetingSession> {
+        MeetingSession::new(MeetingOptions {
+            meetings_dir: dir.to_path_buf(),
+            title: "t".into(),
+            stt: Arc::new(NoStt),
+            summarize: Arc::new(|_, _| Ok(())),
+            dictionary: Arc::new(|| Arc::new(Vec::new())),
+            on_status: Arc::new(|_| {}),
+            chunk_s: 30,
+            capture: Some(Box::new(|_, _| Ok(Box::new(NoSource) as Box<dyn MeetingSource>))),
+            mic_device: String::new(),
+            event: None,
+        })
+        .unwrap()
+    }
+
+    struct State {
+        dict: Mutex<Dictation>,
+        meetings: Mutex<Meetings>,
+        reading: std::sync::atomic::AtomicBool,
+        read_lock: Mutex<()>,
+    }
+
+    impl State {
+        fn new() -> State {
+            State { dict: Default::default(), meetings: Default::default(), reading: Default::default(), read_lock: Mutex::new(()) }
+        }
+        fn busy(&self) -> bool {
+            update_gate::busy(&self.dict, &self.meetings, &|| self.reading.load(Ordering::SeqCst))
+        }
+        fn begin(&self) -> bool {
+            update_gate::begin(&self.dict, &self.meetings, &|| self.reading.load(Ordering::SeqCst), &self.read_lock)
+        }
+    }
+
+    #[test]
+    fn an_update_never_begins_while_yappr_is_in_use() {
+        let tmp = std::env::temp_dir().join(format!("yappr-gate-test-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&tmp);
+        std::fs::create_dir_all(&tmp).unwrap();
+        for state in ["recording", "pasting", "meeting", "notes", "meeting starting", "reading", "grabbing a selection"] {
+            let s = State::new();
+            let _held;
+            match state {
+                "recording" => s.dict.lock().recording = true,
+                "pasting" => s.dict.lock().pending = 1,
+                "meeting" => s.meetings.lock().current = Some(unfinished_meeting(&tmp)),
+                "notes" => s.meetings.lock().finishing.push(unfinished_meeting(&tmp)), // stopped, notes still being written
+                "meeting starting" => s.meetings.lock().busy = true,
+                "reading" => s.reading.store(true, Ordering::SeqCst),
+                _ => _held = s.read_lock.lock(), // Ctrl+Alt+X is copying the selection
+            }
+            if state != "grabbing a selection" {
+                assert!(s.busy(), "{state}: busy");
+            }
+            assert!(!s.begin(), "{state}: an update must not begin");
+            assert!(!s.dict.lock().closing, "{state}: dictation stays allowed");
+            assert_eq!(s.meetings.lock().busy, state == "meeting starting", "{state}: meetings stay allowed");
+        }
+        let _ = std::fs::remove_dir_all(&tmp);
+    }
+
+    #[test]
+    fn once_an_update_begins_nothing_new_starts() {
+        let s = State::new();
+        assert!(!s.busy());
+        assert!(s.begin());
+        assert!(!s.dict.lock().may_start(), "a dictation hotkey at the last moment is refused");
+        assert!(!s.meetings.lock().may_start_or_stop(), "a meeting start is refused");
+        assert!(s.busy(), "a second update can't begin either");
+        update_gate::cancel(&s.dict, &s.meetings); // the hand-over failed: Yappr carries on
+        assert!(s.dict.lock().may_start() && s.meetings.lock().may_start_or_stop());
+        assert!(!s.busy());
+    }
 }
