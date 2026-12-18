@@ -241,6 +241,47 @@ unsafe extern "system" fn callback(code: i32, w: WPARAM, l: LPARAM) -> LRESULT {
     }
     CallNextHookEx(null_mut(), code, w, l)
 }
+// A fresh modifier transition visible to Windows but absent from the
+// callback for two consecutive ticks is evidence of a dropped hook.
+// Ignore keys already held at startup and the tagged copy/restore sequence.
+#[derive(Default)]
+struct Watch {
+    previous: u16,
+    missing: u16,
+}
+impl Watch {
+    fn observe(&mut self, physical: u16, known: u16) -> u16 {
+        let unmatched = physical & !known;
+        let confirmed = self.missing & unmatched;
+        self.missing = unmatched & (!self.previous | self.missing);
+        self.previous = physical;
+        confirmed
+    }
+}
+const SIDES: [u8; 8] = [160, 161, 162, 163, 164, 165, 91, 92];
+fn modifier_bits(mut down: impl FnMut(u8) -> bool) -> u16 {
+    SIDES
+        .iter()
+        .enumerate()
+        .fold(0, |bits, (i, &k)| bits | ((down(k) as u16) << i))
+}
+#[cfg(test)]
+static INSTALLS: AtomicU32 = AtomicU32::new(0);
+fn await_ready(
+    receive: impl FnOnce(Duration) -> Result<std::io::Result<()>, mpsc::RecvTimeoutError>,
+    stopped: &AtomicBool,
+    log: impl FnOnce(&str),
+) -> anyhow::Result<()> {
+    if let Err(e) = receive(Duration::from_secs(5))
+        .map_err(anyhow::Error::from)
+        .and_then(|r| r.map_err(Into::into))
+    {
+        log(&format!("keyboard hook failed to start: {e}"));
+        stopped.store(true, Release);
+        return Err(e);
+    }
+    Ok(())
+}
 pub struct Hook {
     tid: Arc<AtomicU32>,
     stopped: Arc<AtomicBool>,
@@ -271,6 +312,8 @@ impl Hook {
                     SetThreadPriority(GetCurrentThread(), THREAD_PRIORITY_HIGHEST);
                     let mut msg = MSG::default();
                     PeekMessageW(&mut msg, null_mut(), 0, 0, PM_NOREMOVE);
+                    #[cfg(test)]
+                    let events_for_test = events.clone();
                     STATE.with(|s| {
                         s.replace(Some(State {
                             machine,
@@ -283,12 +326,17 @@ impl Hook {
                         }))
                     });
                     let install = || {
-                        SetWindowsHookExW(
+                        let result = SetWindowsHookExW(
                             WH_KEYBOARD_LL,
                             Some(callback),
                             GetModuleHandleW(std::ptr::null()),
                             0,
-                        )
+                        );
+                        #[cfg(test)]
+                        if !result.is_null() {
+                            INSTALLS.fetch_add(1, Release);
+                        }
+                        result
                     };
                     let mut hook = install();
                     if hook.is_null() {
@@ -296,33 +344,56 @@ impl Hook {
                         return;
                     }
                     let timer = SetTimer(null_mut(), 0, 100, None);
-                    let mut checked = Instant::now();
+                    let physical = || modifier_bits(|k| GetAsyncKeyState(k.into()) < 0);
+                    let mut watch = Watch {
+                        previous: physical(),
+                        missing: 0,
+                    };
+                    let mut lost = false;
                     current_id.store(GetCurrentThreadId(), Release);
                     let _ = ready.send(Ok(()));
                     if !stop_flag.load(Acquire) {
                         while GetMessageW(&mut msg, null_mut(), 0, 0) > 0 {
-                            // There is no hook-liveness query. Replace first, then
-                            // retire the previous handle on this same message thread.
-                            // This preserves chord state and avoids injecting probe keys.
                             #[cfg(test)]
                             if msg.message == WM_APP + 2 {
-                                UnhookWindowsHookEx(hook);
+                                assert_ne!(UnhookWindowsHookEx(hook), 0);
+                                let _ = events_for_test.send("removed");
                             }
-                            if msg.message == WM_TIMER
-                                && checked.elapsed() >= Duration::from_millis(750)
-                            {
-                                checked = Instant::now();
+                            if msg.message == WM_TIMER {
                                 if CALLBACK_ERROR.swap(false, Acquire) {
                                     hook_log("keyboard hook callback failed; key passed through");
                                 }
-                                let next = install();
-                                if !next.is_null() {
-                                    if UnhookWindowsHookEx(hook) == 0 {
-                                        hook_log("keyboard hook removed; reinstalled");
+                                let actual = physical();
+                                let known = STATE.with(|s| {
+                                    let state = s.borrow();
+                                    let state = state.as_ref().unwrap();
+                                    modifier_bits(|k| {
+                                        state.machine.down[k as usize]
+                                            || state.heal[k as usize].is_some()
+                                    })
+                                });
+                                let confirmed = watch.observe(actual, known);
+                                lost |= confirmed != 0;
+                                if lost {
+                                    let next = install();
+                                    if !next.is_null() {
+                                        UnhookWindowsHookEx(hook);
+                                        hook = next;
+                                        lost = false;
+                                        // Preserve a held chord across the outage. Feed only
+                                        // confirmed missing presses, never replay a callback.
+                                        STATE.with(|s| {
+                                            let mut state = s.borrow_mut();
+                                            let state = state.as_mut().unwrap();
+                                            for (i, k) in SIDES.iter().enumerate() {
+                                                if confirmed & (1 << i) != 0 {
+                                                    state.feed(*k, true);
+                                                }
+                                            }
+                                        });
+                                        watch.missing = 0;
+                                        hook_log("missed keyboard transition; hook reinstalled");
                                     }
-                                    hook = next;
-                                } else {
-                                    hook_log("keyboard hook renewal failed; retrying");
                                 }
                             }
                             STATE.with(|s| {
@@ -356,15 +427,7 @@ impl Hook {
                 thread::sleep(Duration::from_millis(250));
             }
         });
-        if let Err(e) = id
-            .recv_timeout(Duration::from_secs(5))
-            .map_err(anyhow::Error::from)
-            .and_then(|r| r.map_err(Into::into))
-        {
-            hook_log(&format!("keyboard hook failed to start: {e}"));
-            stopped.store(true, Release);
-            return Err(e);
-        }
+        await_ready(|duration| id.recv_timeout(duration), &stopped, hook_log)?;
         thread::spawn(move || {
             for e in rx {
                 if e == "mask" {
@@ -413,24 +476,54 @@ fn watchdog_recovery() {
         let _ = tx.send(e);
     })
     .unwrap();
+    let idle = std::env::var("YAPPR_WATCH_SECONDS")
+        .unwrap_or("2".into())
+        .parse()
+        .unwrap();
+    assert!(matches!(
+        rx.recv_timeout(Duration::from_secs(idle)),
+        Err(mpsc::RecvTimeoutError::Timeout)
+    ));
+    assert_eq!(INSTALLS.load(Relaxed), 1);
+    println!("idle {idle}s, exactly one initial installation");
     for msg in [WM_APP + 2, WM_QUIT] {
+        let started = Instant::now();
+        let count = INSTALLS.load(Relaxed);
         let before = hook.tid.load(Acquire);
         assert_ne!(unsafe { PostThreadMessageW(before, msg, 0, 0) }, 0);
-        thread::sleep(Duration::from_millis(1050));
-        if msg == WM_QUIT {
-            assert_ne!(before, hook.tid.load(Acquire))
+        if msg != WM_QUIT {
+            assert_eq!(rx.recv_timeout(Duration::from_secs(1)).unwrap(), "removed");
+            unsafe {
+                keybd_event(164, 0, 0, 0);
+            }
         }
-        let _ = rx.try_iter().count();
+        while INSTALLS.load(Relaxed) == count && started.elapsed() < Duration::from_secs(1) {
+            thread::sleep(Duration::from_millis(10));
+        }
+        let elapsed = started.elapsed();
+        if msg == WM_QUIT {
+            assert_ne!(before, hook.tid.load(Acquire));
+            assert_eq!(rx.recv_timeout(Duration::from_secs(1)).unwrap(), "cancel");
+        }
         unsafe {
-            keybd_event(164, 0, 0, 0);
+            if msg == WM_QUIT {
+                keybd_event(164, 0, 0, 0);
+            }
             keybd_event(91, 0, 0, 0);
             thread::sleep(Duration::from_millis(400));
             keybd_event(91, 0, 2, 0);
             keybd_event(164, 0, 2, 0);
         }
+        println!("fault {msg} recovery {:?}", elapsed);
+        assert!(elapsed < Duration::from_secs(1));
         for event in ["start", "stop"] {
             assert_eq!(rx.recv_timeout(Duration::from_secs(2)).unwrap(), event)
         }
+        assert!(matches!(
+            rx.recv_timeout(Duration::from_millis(250)),
+            Err(mpsc::RecvTimeoutError::Timeout)
+        ));
+        assert_eq!(INSTALLS.load(Relaxed), count + 1);
         println!("message {msg} recovered, Alt+Win start/stop received");
     }
 }
@@ -472,6 +565,29 @@ impl Drop for Hook {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn startup_errors() {
+        for timeout in [true, false] {
+            let stopped = AtomicBool::new(false);
+            let mut message = String::new();
+            assert!(await_ready(
+                |limit| {
+                    assert_eq!(limit, Duration::from_secs(5));
+                    if timeout {
+                        Err(mpsc::RecvTimeoutError::Timeout)
+                    } else {
+                        Ok(Err(std::io::Error::other("install failed")))
+                    }
+                },
+                &stopped,
+                |text| message = text.into()
+            )
+            .is_err());
+            assert!(stopped.load(Acquire));
+            assert!(message.starts_with("keyboard hook failed to start: "));
+            assert!(timeout || message.ends_with("install failed"));
+        }
+    }
     #[test]
     fn repeats() {
         for win in [91, 92] {
