@@ -28,13 +28,22 @@ DATA = HERE / "data"
 BASE = DATA / "base"
 SOURCE = DATA / "source"
 REV = "f8eef6011d798e5ab5ae55c688e68a4df790b0a6"
-os.environ.update(YAPPR_DATA_DIR=str(DATA), YAPPR_TEST_CHORD="ctrl+shift")
+os.environ.update(YAPPR_DATA_DIR=str(DATA), YAPPR_TEST_CHORD="alt+win")
 sys.path.insert(0, str(BASE / "tools"))
 
 
 def digest(path):
     with open(path, "rb") as f:
         return hashlib.file_digest(f, "sha256").hexdigest()
+
+
+def installed():
+    """Version folder of the scratch-installed release package (YAPPR_BENCH_INSTALL overrides the location)."""
+    root = Path(os.environ.get("YAPPR_BENCH_INSTALL") or ROOT / "target/install")
+    try:
+        return root / "versions" / (root / "current.txt").read_text(encoding="utf-8-sig").strip()
+    except FileNotFoundError:
+        return root
 
 
 def prepare():
@@ -156,7 +165,7 @@ class Run:
                         os=platform.platform(), cores=psutil.cpu_count(), revision=REV if app=="baseline" else None,
                         input_sha256=digest(DATA / "utterance.wav"))
         self.env = {k:v for k,v in os.environ.items() if not k.startswith(("YAPPR_", "MURMUR_"))}
-        self.env.update(YAPPR_DATA_DIR=str(folder), YAPPR_TEST_CHORD="ctrl+shift",
+        self.env.update(YAPPR_DATA_DIR=str(folder), YAPPR_TEST_CHORD="alt+win",
                         YAPPR_FAKE_MIC=str(DATA / "utterance.wav"), YAPPR_API_KEY="bench",
                         YAPPR_ANTHROPIC_API_KEY="bench", PYTHON_KEYRING_BACKEND="keyring.backends.null.Keyring",
                         APPDATA=str(folder), LOCALAPPDATA=str(folder), WEBVIEW2_USER_DATA_FOLDER=str(folder/"edge"),
@@ -206,9 +215,12 @@ class Run:
                 pass
             else:
                 raise RuntimeError("legacy autorun migration possible")
-        args = dict(base=BASE, root=ROOT, pythonw=Path(sys.executable).with_name("pythonw.exe"))
+        args = dict(base=BASE, root=ROOT, pythonw=Path(sys.executable).with_name("pythonw.exe"), installed=installed())
         cmd = [s.format(**args) for s in self.config["command"]]
         self.row["exe_sha256"] = digest(cmd[0])
+        if self.row["app"]!="baseline":
+            tag = args["installed"]/"tag"
+            self.row["revision"] = tag.read_text(encoding="utf-8-sig").strip() if tag.exists() else None
         self.offset = 0
         self.offset = len(self.read())
         busy = machine()

@@ -19,7 +19,7 @@ INFO lines with the following logger names. Do not rotate within one trial.
 | yappr.meeting | `meeting chunk %d transcribed (%d+%d segments)` | Zero-based chunk, mic and system segment counts after transcript/state writes and audio deletion. |
 
 No hook-ready line exists. The helper emits ready on a private pipe and
-the parent discards it. Startup probes dispatch a cancelled Ctrl+Shift tap.
+the parent discards it. Startup probes dispatch a cancelled Alt+Win tap.
 Pause and resume have identical dispatch messages. Actual sound transitions
 come from the default WASAPI loopback, never from dispatch or synthesis time.
 

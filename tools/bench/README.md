@@ -46,16 +46,9 @@ archive of f8eef60). Only synthetic inputs belong here.
 
 ## Candidate
 
-Add a sibling entry to apps.json, for example
-
-```json
-"candidate": {
-  "command": ["{root}/target/release/yappr.exe"],
-  "cwd": "{root}/target/release",
-  "data_env": "YAPPR_DATA_DIR",
-  "log": "yappr.log"
-}
-```
+`candidate` in apps.json runs the release package installed by
+tools/app3_install.ps1 under target/install. Set YAPPR_BENCH_INSTALL to
+measure another install folder.
 
 The candidate must implement [the observation contract](LOG_CONTRACT.md).
 Use the exact release executable, CPU execution providers and isolated test
@@ -77,10 +70,10 @@ and external workload equivalence require operator review.
 - Startup uses an onboarded scratch profile, hashes a newly touched 512 MiB
   buffer before cold launch, then immediately relaunches warm in that same
   profile. No file cache flush is claimed. Launch to startup log and to the
-  first observed cancelled Ctrl+Shift dispatch are proxies for bar/tray
+  first observed cancelled Alt+Win dispatch are proxies for bar/tray
   startup and hook availability. The hook probe starts after the startup log.
 - Rules and LLM use the same twelve seconds mixed from the generated
-  Northwind tracks. Release precedes sending Shift-up. A Tk modified event
+  Northwind tracks. Release precedes sending Win-up. A Tk modified event
   timestamps actual text insertion. Back_to_back repeats after 150 ms even if the
   first paste is pending. The app itself waits for held modifiers to clear.
   The local fake API must receive a request on LLM trials and none for rules.

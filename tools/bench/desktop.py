@@ -11,7 +11,9 @@ from contextlib import contextmanager
 from pathlib import Path
 from time import perf_counter as now
 
-from e2e_read import ALT, CTRL, P, SHIFT, X, Loopback, key
+from e2e_read import ALT, CTRL, P, X, Loopback, key
+
+WIN = 0x5B  # Alt+Win: other apps on a shared desktop react to Ctrl+Shift
 from __main__ import wait, digest
 
 user = ctypes.WinDLL("user32")
@@ -60,7 +62,7 @@ def press(*keys, hold=.03, before_release=None):
 def probe(run):
     # A short tap is cancelled, but logs the initial press.
     for _ in range(100):
-        press(CTRL, SHIFT, hold=.008)
+        press(ALT, WIN, hold=.008)
         time.sleep(.025)
         if "hotkey start (" in run.read():
             return
@@ -73,7 +75,7 @@ def dictate(run, count=1, focused=None):
         if i:
             time.sleep(.15)
         focused()
-        _, released = press(CTRL, SHIFT, hold=12.35, before_release=focused)
+        _, released = press(ALT, WIN, hold=12.35, before_release=focused)
         releases.append(released)
         focused()
     path = run.folder/"changes"
