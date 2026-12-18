@@ -1,0 +1,366 @@
+{
+  "005": [
+    0.6310515,
+    "Let's keep an eye on it. On the reporting dashboard for weekly shipment."
+  ],
+  "030": [
+    6.3108909,
+    "The risk with the barcode scanner rollout is mostly scheduling. If we get access by Friday, we can stay on plan. Okay, that makes sense. Let's keep an eye on it. On data migration from the legacy order database, where are we at this week? We tested data migration from the legacy order database with three users, and feedback was positive, though a couple of edge cases need fixing."
+  ],
+  "300": [
+    34.3757297,
+    [
+      [
+        0.098,
+        1.982,
+        "Okay, let's get started."
+      ],
+      [
+        2.754,
+        5.31,
+        "Thanks for making time for the Northwind kickoff."
+      ],
+      [
+        6.85,
+        7.87,
+        "Happy to be here."
+      ],
+      [
+        8.642,
+        14.078,
+        "Before anything else, Dana will send the revised statement of work to Northwind by December 3."
+      ],
+      [
+        15.554,
+        16.03,
+        "Great."
+      ],
+      [
+        16.802,
+        22.43,
+        "And I'll own the budget reconciliation, we agreed on $42,000 for phase 1."
+      ],
+      [
+        23.938,
+        29.598,
+        "Correct, 42,000 for Phase 1, and the pilot starts with the Denver warehouse."
+      ],
+      [
+        31.042,
+        36.254,
+        "On the inventory sink between the warehouse system and the storefront, where are we at this week?"
+      ],
+      [
+        37.794,
+        43.582,
+        "For the inventory sink between the warehouse system and the storefront, we're roughly 50% through."
+      ],
+      [
+        44.322,
+        47.646,
+        "The main blocker is waiting on test data from the client's side."
+      ],
+      [
+        49.09,
+        51.038,
+        "Okay, that makes sense."
+      ],
+      [
+        51.778,
+        53.022,
+        "Let's keep an eye on it."
+      ],
+      [
+        54.53,
+        59.07,
+        "On the reporting dashboard for weekly shipment volume, where are we at this week?"
+      ],
+      [
+        60.546,
+        69.214,
+        "On the reporting dashboard for weekly shipment volume, the team finished the first pass last Monday, and we expect a second review in about eight days."
+      ],
+      [
+        70.658,
+        72.606,
+        "Okay, that makes sense."
+      ],
+      [
+        73.378,
+        74.59,
+        "Let's keep an eye on it."
+      ],
+      [
+        76.13,
+        81.438,
+        "My understanding is that training sessions for the floor supervisors is about 20% done."
+      ],
+      [
+        82.242,
+        83.038,
+        "Is that right?"
+      ],
+      [
+        84.546,
+        89.406,
+        "For training sessions for the floor supervisors, we're roughly 20% through."
+      ],
+      [
+        90.146,
+        93.47,
+        "The main blocker is waiting on test data from the client's side."
+      ],
+      [
+        94.914,
+        96.862,
+        "Okay, that makes sense."
+      ],
+      [
+        97.602,
+        98.846,
+        "Let's keep an eye on it."
+      ],
+      [
+        100.354,
+        103.646,
+        "On the barcode scanner rollout, where are we at this week?"
+      ],
+      [
+        105.186,
+        109.406,
+        "For the barcode scanner rollout, we're roughly 35% through."
+      ],
+      [
+        110.146,
+        113.47,
+        "The main blocker is waiting on test data from the client side."
+      ],
+      [
+        114.914,
+        116.862,
+        "Okay, that makes sense."
+      ],
+      [
+        117.634,
+        118.846,
+        "Let's keep an eye on it."
+      ],
+      [
+        120.386,
+        126.142,
+        "My understanding is that data migration from the legacy order database is about 35% done."
+      ],
+      [
+        126.946,
+        127.71,
+        "Is that right?"
+      ],
+      [
+        129.25,
+        134.654,
+        "For data migration from the legacy order database, we're roughly 35% through."
+      ],
+      [
+        135.394,
+        138.718,
+        "The main blocker is waiting on test data from the client's side."
+      ],
+      [
+        140.162,
+        142.11,
+        "Okay, that makes sense."
+      ],
+      [
+        142.85,
+        144.094,
+        "Let's keep an eye on it."
+      ],
+      [
+        145.634,
+        149.63,
+        "Can you walk me through the risks on the returns workflow and refund approvals?"
+      ],
+      [
+        151.074,
+        159.166,
+        "We tested the returns workflow and refund approvals with five users, and feedback was positive, though a couple of edge cases need fixing."
+      ],
+      [
+        160.61,
+        162.558,
+        "Okay, that makes sense."
+      ],
+      [
+        163.33,
+        164.542,
+        "Let's keep an eye on it."
+      ],
+      [
+        166.082,
+        170.206,
+        "Can you walk me through the risks on service level targets for support tickets?"
+      ],
+      [
+        171.682,
+        180.19,
+        "On service level targets for support tickets, the team finished the first pass last Friday, and we expect a second review in about three days."
+      ],
+      [
+        181.634,
+        183.582,
+        "Okay, that makes sense."
+      ],
+      [
+        184.322,
+        185.566,
+        "Let's keep an eye on it."
+      ],
+      [
+        187.106,
+        190.398,
+        "Can you walk me through the risks on the vendor onboarding checklist?"
+      ],
+      [
+        191.938,
+        195.998,
+        "For the vendor onboarding checklist, we're roughly 20% through."
+      ],
+      [
+        196.738,
+        200.062,
+        "The main blocker is waiting on test data from the client's side."
+      ],
+      [
+        201.506,
+        203.454,
+        "Okay, that makes sense."
+      ],
+      [
+        204.226,
+        205.438,
+        "Let's keep an eye on it."
+      ],
+      [
+        206.978,
+        212.062,
+        "I want to make sure the inventory sink between the warehouse system and the storefront doesn't slip."
+      ],
+      [
+        212.866,
+        214.174,
+        "What do you need from us?"
+      ],
+      [
+        215.65,
+        224.766,
+        "We tested the inventory sync between the warehouse system and the storefront with three users, and feedback was positive, though a couple of edge cases need fixing."
+      ],
+      [
+        226.242,
+        228.158,
+        "Okay, that makes sense."
+      ],
+      [
+        228.93,
+        230.142,
+        "Let's keep an eye on it."
+      ],
+      [
+        231.682,
+        237.15,
+        "My understanding is that the reporting dashboard for weekly shipment volume is about 80% done."
+      ],
+      [
+        237.922,
+        238.718,
+        "Is that right?"
+      ],
+      [
+        240.194,
+        248.542,
+        "We tested the reporting dashboard for weekly shipment volume with 8 users, and feedback was positive, though a couple of edge cases need fixing."
+      ],
+      [
+        249.986,
+        251.934,
+        "Okay, that makes sense."
+      ],
+      [
+        252.706,
+        253.918,
+        "Let's keep an eye on it."
+      ],
+      [
+        255.458,
+        259.614,
+        "I want to make sure training sessions for the floor supervisors doesn't slip."
+      ],
+      [
+        260.418,
+        261.758,
+        "What do you need from us?"
+      ],
+      [
+        263.202,
+        271.87,
+        "On training sessions for the floor supervisors, the team finished the first pass last Wednesday, and we expect a second review in about five days."
+      ],
+      [
+        273.314,
+        275.262,
+        "Okay, that makes sense."
+      ],
+      [
+        276.002,
+        277.246,
+        "Let's keep an eye on it."
+      ],
+      [
+        278.786,
+        283.102,
+        "My understanding is that the barcode scanner rollout is about 20% done."
+      ],
+      [
+        283.906,
+        284.702,
+        "Is that right?"
+      ],
+      [
+        286.178,
+        289.502,
+        "The risk with the barcode scanner rollout is mostly scheduling."
+      ],
+      [
+        290.242,
+        293.694,
+        "If we get access by Friday, we can stay on plan."
+      ],
+      [
+        295.138,
+        297.054,
+        "Okay, that makes sense."
+      ],
+      [
+        297.826,
+        299.07,
+        "Let's keep an eye on it."
+      ]
+    ]
+  ],
+  "after": [
+    39948288,
+    24715264,
+    921735168,
+    907968512
+  ],
+  "before": [
+    4472832,
+    696320,
+    4472832,
+    708608
+  ],
+  "load": 3.8035131,
+  "cpu_before_pct": 100.0,
+  "cpu_during_pct": 99.2,
+  "start": 1797560522.6189036
+}
