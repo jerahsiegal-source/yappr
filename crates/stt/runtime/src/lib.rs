@@ -24,3 +24,5 @@ pub fn environment() -> Result<&'static Environment> {
         Ok(ort::init_from(path)?.with_telemetry(false).build()?)
     })
 }
+
+pub mod hub;

@@ -30,6 +30,7 @@ pub fn fix_spacing(s: &str) -> String {
 struct State {
     model: Option<Model>,
     users: usize,
+    idle_minutes: f64,
     last: Instant,
 }
 struct Inner {
@@ -55,16 +56,20 @@ impl Transcriber {
             state: Mutex::new(State {
                 model: None,
                 users: 0,
+                idle_minutes: idle_unload_min,
                 last: Instant::now(),
             }),
         });
-        if idle_unload_min > 0. {
+        {
             let weak = Arc::downgrade(&inner);
             thread::spawn(move || loop {
                 thread::sleep(Duration::from_secs(15));
                 let Some(inner) = weak.upgrade() else { break };
                 let mut state = inner.state.lock();
-                if state.users == 0 && state.last.elapsed().as_secs_f64() > idle_unload_min * 60. {
+                if state.users == 0
+                    && state.idle_minutes > 0.
+                    && state.last.elapsed().as_secs_f64() > state.idle_minutes * 60.
+                {
                     state.model = None;
                 }
             });
@@ -87,6 +92,9 @@ impl Transcriber {
     pub fn preload_async(&self) -> thread::JoinHandle<Result<()>> {
         let this = self.clone();
         thread::spawn(move || this.ensure_loaded())
+    }
+    pub fn set_idle(&self, minutes: f64) {
+        self.0.state.lock().idle_minutes = minutes;
     }
     pub fn loaded(&self) -> bool {
         self.0.state.lock().model.is_some()
@@ -202,8 +210,10 @@ mod tests {
     fn numpy_features() {
         let read = |path| {
             std::fs::read(path).map(|v| {
-                v.chunks_exact(4)
-                    .map(|b| f32::from_le_bytes(b.try_into().unwrap()))
+                v.as_chunks::<4>()
+                    .0
+                    .iter()
+                    .map(|b| f32::from_le_bytes(*b))
                     .collect::<Vec<_>>()
             })
         };
@@ -221,4 +231,20 @@ mod tests {
         eprintln!("Max absolute feature error {max}");
         assert!(max < 0.0001);
     }
+}
+
+#[cfg(all(windows, test))]
+#[test]
+fn nested_priority() {
+    use windows_sys::Win32::System::Threading::*;
+    let priority = || unsafe { GetPriorityClass(GetCurrentProcess()) };
+    let outer = background_priority();
+    assert_eq!(priority(), BELOW_NORMAL_PRIORITY_CLASS);
+    {
+        let _inner = background_priority();
+        assert_eq!(priority(), BELOW_NORMAL_PRIORITY_CLASS);
+    }
+    assert_eq!(priority(), BELOW_NORMAL_PRIORITY_CLASS);
+    drop(outer);
+    assert_eq!(priority(), NORMAL_PRIORITY_CLASS);
 }

@@ -191,6 +191,7 @@ struct Model {
     last: Instant,
 }
 pub struct Voice {
+    from_hub: bool,
     pub snapshot: PathBuf,
     pub espeak: PathBuf,
     pub model_file: PathBuf,
@@ -201,6 +202,7 @@ pub struct Voice {
 impl Voice {
     pub fn new(snapshot: impl Into<PathBuf>, espeak: impl Into<PathBuf>) -> Self {
         Self {
+            from_hub: false,
             snapshot: snapshot.into(),
             espeak: espeak.into(),
             model_file: MODEL_FILE.into(),
@@ -209,7 +211,20 @@ impl Voice {
             cancel: Mutex::new((0, None)),
         }
     }
+    const HUB: (&'static str, &'static str) =
+        (MODEL_REPO, "1939ad2a8e416c0acfeecc08a694d14ef25f2231");
+    pub fn cached(espeak: PathBuf) -> Result<Self> {
+        let mut v = Self::new(yappr_ort::hub::cache(Self::HUB)?, espeak);
+        v.from_hub = true;
+        Ok(v)
+    }
     fn load(&self) -> Result<Model> {
+        if self.from_hub {
+            yappr_ort::hub::file(Self::HUB, MODEL_FILE)?;
+            for (id, _) in VOICES {
+                yappr_ort::hub::file(Self::HUB, &format!("voices/{id}.bin"))?;
+            }
+        }
         let path = self.snapshot.join(&self.model_file);
         ensure!(path.is_file(), "Missing Kokoro model {}", path.display());
         let mut styles = HashMap::new();

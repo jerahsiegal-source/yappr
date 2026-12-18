@@ -250,6 +250,9 @@ pub struct MicRecorder {
     all: Arc<Mutex<Vec<f32>>>,
     offset: Arc<Mutex<usize>>,
 }
+fn segment_cut(pending: &[f32]) -> Option<usize> {
+    find_cut(pending, 10 * SR).or_else(|| (pending.len() > 40 * SR).then_some(pending.len()))
+}
 impl MicRecorder {
     pub fn start(
         name: String,
@@ -301,8 +304,7 @@ impl MicRecorder {
                 full.append(&mut buf);
                 let mut pos = cursor.lock().unwrap();
                 let pending = &full[*pos..];
-                let cut = find_cut(pending, 10 * SR)
-                    .or_else(|| (pending.len() > 40 * SR).then_some(pending.len()));
+                let cut = segment_cut(pending);
                 if let Some(n) = cut {
                     let part = pending[..n].to_vec();
                     *pos += n;
@@ -482,6 +484,9 @@ mod tests {
     use super::*;
     #[test]
     fn pauses() {
+        let continuous = vec![0.3; 40 * SR + 1];
+        assert_eq!(segment_cut(&continuous[..40 * SR]), None);
+        assert_eq!(segment_cut(&continuous), Some(continuous.len()));
         for (before, gap, expected) in [(11, 12800, true), (11, 3200, false), (3, 16000, false)] {
             let mut x = vec![0.3; before * SR];
             x.extend(vec![0.; gap]);

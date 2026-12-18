@@ -315,19 +315,29 @@ impl Hook {
         send_keys(&seq);
         thread::sleep(Duration::from_millis(20));
         let mut restore = vec![];
-        for k in release {
-            if down(k) {
-                unsafe {
-                    PostThreadMessageW(self.tid, WM_APP + 1, k.into(), 0);
-                }
-                restore.push((k, false));
+        for k in still_down(release, down) {
+            unsafe {
+                PostThreadMessageW(self.tid, WM_APP + 1, k.into(), 0);
             }
+            restore.push((k, false));
         }
         if !restore.is_empty() {
             restore.extend([(MASK, false), (MASK, true)]);
             send_keys(&restore);
         }
     }
+}
+fn still_down(keys: Vec<u8>, down: impl Fn(u8) -> bool) -> impl Iterator<Item = u8> {
+    keys.into_iter().filter(move |&k| down(k))
+}
+#[test]
+fn copy_does_not_restore_released_alt() {
+    let (_, keys) = copy_keys(45, |k| k == 164);
+    assert_eq!(
+        still_down(keys.clone(), |_| true).collect::<Vec<_>>(),
+        [164]
+    );
+    assert_eq!(still_down(keys, |_| false).count(), 0);
 }
 pub(crate) fn copy_keys(key: u8, down: impl Fn(u8) -> bool) -> (Vec<(u8, bool)>, Vec<u8>) {
     let release: Vec<_> = MODS

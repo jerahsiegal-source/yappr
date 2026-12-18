@@ -205,3 +205,299 @@ fn failed_and_completed_chunks_after_crash() {
         assert!(notes::markdown(&dir, "summary.md").contains("**With:** Sam"));
     }
 }
+
+fn headless() -> (tempfile::TempDir, std::sync::Arc<runtime::App>) {
+    let d = tempfile::tempdir().unwrap();
+    let store = Store::with_vault(
+        d.path(),
+        Vault(format!("YapprRustTest-{}", rand::random::<u64>())),
+    )
+    .unwrap();
+    let f = std::sync::Arc::new(engine::Fixture::default());
+    (
+        d,
+        runtime::make_app(store, f.clone(), f, bar::Bar::detached().0),
+    )
+}
+#[test]
+fn window_roundtrip() {
+    let (d, app) = headless();
+    let call = |m, args| app.dispatch(m, args).unwrap();
+    app.store
+        .update_settings(|s| s.meetings_dir = d.path().join("notes").display().to_string())
+        .unwrap();
+    let state = || call("state", vec![]);
+    let initial = state();
+    assert_eq!(
+        initial["providers"],
+        json!({"claude":"Claude (Anthropic)","openai":"OpenAI-compatible"})
+    );
+    for k in [
+        "settings",
+        "provider_defaults",
+        "has_key",
+        "voices",
+        "start_with_windows",
+        "version",
+        "onboarded",
+        "checklist_hidden",
+        "dictated_once",
+        "calendar_connected",
+        "google",
+        "meeting_active",
+        "dictionary",
+        "bar_moved",
+    ] {
+        assert!(initial.get(k).is_some(), "{k}");
+    }
+    assert_eq!(initial["calendar_connected"], false);
+    app.store
+        .update_settings(|s| s.calendar_ics_url = "file:///example.ics".into())
+        .unwrap();
+    assert_eq!(state()["calendar_connected"], true);
+    assert_eq!(state()["onboarded"], false);
+    assert_eq!(state()["checklist_hidden"], false);
+    call("finish_onboarding", vec![]);
+    call("dismiss_checklist", vec![]);
+    assert_eq!(state()["onboarded"], true);
+    assert_eq!(state()["checklist_hidden"], true);
+    app.request_page(String::new());
+    assert_eq!(call("take_page", vec![]), "");
+    app.request_page("settings".into());
+    app.request_page(String::new());
+    assert_eq!(call("take_page", vec![]), "settings");
+    assert_eq!(call("take_page", vec![]), "");
+    call(
+        "add_word",
+        vec![json!("Kiyosaki"), json!("key a saki, kiyo saki")],
+    );
+    assert_eq!(
+        call("add_word", vec![json!("kiyosaki"), json!("")]),
+        json!([{"word":"kiyosaki","sounds_like":[]}])
+    );
+    assert_eq!(call("remove_word", vec![json!("KIYOSAKI")]), json!([]));
+    let id = "2026-11-24 1000 Q4 planning";
+    let dir = d.path().join("notes").join(id);
+    fs::create_dir_all(&dir).unwrap();
+    fs::write(dir.join("summary.md"), "# Q4 planning\n\nTuesday\n\n").unwrap();
+    fs::write(dir.join("transcript.md"), "[0:00:01] text").unwrap();
+    assert_eq!(call("meeting", vec![json!(id)])["title"], "Q4 planning");
+    assert_eq!(call("transcript", vec![json!(id)]), "[0:00:01] text");
+    storage::append_history(d.path(), json!({"raw":"a","text":"b","method":"rules"})).unwrap();
+    for m in [
+        "today",
+        "meetings",
+        "usage",
+        "dictations",
+        "last_dictation",
+        "google_status",
+        "state",
+    ] {
+        let v = call(m, vec![]);
+        assert_eq!(
+            serde_json::from_slice::<serde_json::Value>(&serde_json::to_vec(&v).unwrap()).unwrap(),
+            v
+        );
+    }
+    for s in ["..", ".", "missing", "../outside", "C:/Windows"] {
+        assert!(app.dispatch("meeting", vec![json!(s)]).is_err());
+        assert!(app.dispatch("transcript", vec![json!(s)]).is_err());
+    }
+    assert_eq!(
+        call(
+            "open_link",
+            vec![json!("https://meet.google.com.example.org/")]
+        ),
+        false
+    );
+    assert!(d.path().join(".checklist-hidden").exists());
+}
+#[test]
+fn window_settings_persist_atomically() {
+    let (d, app) = headless();
+    let save = |v| app.dispatch("save_settings", vec![v]).unwrap();
+    let old = app.llm.lock().unwrap().clone();
+    for v in [
+        json!(null),
+        json!(""),
+        json!(" "),
+        json!(0),
+        json!(-1),
+        json!("no"),
+    ] {
+        assert_eq!(
+            save(json!({"retention_days":v,"read_speed":1.7}))["ok"],
+            false
+        );
+        assert_eq!(app.store.settings().read_speed, 1.3);
+        assert_eq!(app.store.settings().retention_days, 90);
+        assert!(!d.path().join("settings.json").is_file());
+    }
+    assert!(
+        save(json!({"llm_provider":"openai","llm_base_url":"http://example.org"}))["error"]
+            .as_str()
+            .unwrap()
+            .contains("Nothing was saved")
+    );
+    assert_eq!(app.store.settings().llm_provider, "claude");
+    assert_eq!(
+        save(
+            json!({"retention_days":"30","stt_threads":100,"read_speed":3,"use_llm_cleanup":false,"screen_context":true,"learn_from_edits":false})
+        )["ok"],
+        true
+    );
+    let v: serde_json::Value =
+        serde_json::from_slice(&fs::read(d.path().join("settings.json")).unwrap()).unwrap();
+    assert_eq!(v["retention_days"], 30);
+    assert_eq!(v["stt_threads"], 4);
+    assert_eq!(v["read_speed"], 2.0);
+    assert_eq!(v["use_llm_cleanup"], false);
+    assert_eq!(v["learn_from_edits"], false);
+    assert_eq!(v["screen_context"], true);
+    assert!(!std::sync::Arc::ptr_eq(&old, &app.llm.lock().unwrap()));
+}
+#[test]
+fn plain_connection_errors() {
+    use yappr_core::llm::plain_error;
+    for (error, part) in [
+        ("Error code: 401 - invalid x-api-key", "key wasn't accepted"),
+        ("timed out", "internet"),
+        ("[WinError 10061] connection refused", "Couldn't reach"),
+    ] {
+        let msg = plain_error(error);
+        assert!(msg.contains(part), "{msg}");
+        assert!(!msg.contains("Error") && !msg.contains("Win"));
+    }
+    assert!(!plain_error("could not generate a reply").contains("out of credit"));
+}
+
+#[test]
+fn calendar_summary_keeps_links_local() {
+    let (d, store) = profile();
+    fs::write(d.path().join("transcript.md"), "# Planning\n\nTuesday\n\n").unwrap();
+    let info = json!({"attendees":[{"name":"Sam","email":"private@example.com"},{"email":"anonymous@example.com"}],"calendar_link":"https://calendar.google.com/event","meet_link":"https://meet.google.com/abc"});
+    for event in [json!(null), info] {
+        fs::write(
+            d.path().join("state.json"),
+            json!({"event":event}).to_string(),
+        )
+        .unwrap();
+        meeting::summarize(d.path(), &store).unwrap();
+        let prompt = meeting::summary_prompt(&store, &event);
+        let body = notes::markdown(d.path(), "summary.md");
+        assert!(!prompt.contains("example.org") && !prompt.contains("google.com"));
+        if event.is_null() {
+            assert!(!prompt.contains("Correct spellings"));
+            assert_eq!(
+                body.trim(),
+                "# Planning\n\nTuesday\n\n_No speech was captured._"
+            );
+        } else {
+            assert!(prompt.ends_with("Correct spellings of names/terms: Sam"));
+            let data = notes::detail(d.path(), "Planning");
+            assert_eq!(data["with"], "Sam, anonymous@example.com");
+            assert_eq!(data["calendar"], event["calendar_link"]);
+            assert_eq!(data["call"], event["meet_link"]);
+        }
+    }
+}
+
+#[test]
+fn field_contract() {
+    let s = Settings::default();
+    let defaults = json!({"llm_provider":"claude","llm_base_url":"https://api.openai.com/v1","llm_model":"claude-haiku-5-5","llm_summary_model":"","price_in_per_m":0.1,"price_out_per_m":0.5,"llm_timeout_s":4.0,"use_llm_cleanup":true,"learn_from_edits":true,"screen_context":false,"stt_model":yappr_stt::MODEL,"stt_quantization":"int8","stt_threads":4,"stt_idle_unload_min":10.0,"mic_device":"","meetings_dir":s.meetings_dir,"retention_days":90,"calendar_ics_url":"","calendar_prompt_min_before":1.0,"google_email":"","read_voice":"af_heart","read_speed":1.3,"show_bar":true,"bar_position":[],"auto_update":true});
+    assert_eq!(json!(s), defaults);
+    for (k, v) in defaults.as_object().unwrap() {
+        let alt = match k.as_str() {
+            "llm_provider" => json!("openai"),
+            "read_voice" => json!("bm_george"),
+            "llm_base_url" => json!("https://example.org"),
+            "bar_position" => json!([0.2, 0.3]),
+            _ if v.is_boolean() => json!(!v.as_bool().unwrap()),
+            _ if v.is_f64() => json!(1.5),
+            _ if v.is_number() => json!(7),
+            _ => json!("different"),
+        };
+        let next = api::changes(&s, &json!({(k):alt})).unwrap();
+        let locked = matches!(
+            k.as_str(),
+            "llm_timeout_s"
+                | "stt_model"
+                | "stt_quantization"
+                | "stt_threads"
+                | "google_email"
+                | "bar_position"
+        );
+        assert_eq!(&json!(next)[k], if locked { v } else { &alt }, "{k}");
+    }
+    assert_eq!(
+        api::changes(&s, &json!({"read_voice":"bogus","read_speed":0.1}))
+            .unwrap()
+            .read_voice,
+        "af_heart"
+    );
+    assert_eq!(
+        api::changes(&s, &json!({"read_speed":0.1}))
+            .unwrap()
+            .read_speed,
+        0.8
+    );
+}
+
+#[test]
+fn profile_files_and_usage() -> anyhow::Result<()> {
+    use yappr_core::{
+        config::provider_defaults,
+        llm::{make_llm, usage_summary},
+    };
+    assert_eq!(provider_defaults("claude"), ("claude-haiku-5-5", 0.1, 0.5));
+    assert_eq!(provider_defaults("openai"), ("gpt-4.1-nano", 0.1, 0.4));
+    let (d, app) = headless();
+    let root = d.path();
+    let read = || Store::with_vault(root, app.store.vault.clone()).unwrap();
+    let settings = root.join("settings.json");
+    let dict = root.join("dictionary.json");
+    fs::write(&settings, b"bad")?;
+    fs::write(&dict, b"bad")?;
+    assert_eq!(read().settings(), Settings::default());
+    assert!(read().dictionary().is_empty());
+    fs::write(&settings, r#"{"read_speed":1.6,"unrelated":true}"#)?;
+    let s = read().settings();
+    assert_eq!(s.read_speed, 1.6);
+    assert_eq!(s.retention_days, 90);
+    fs::write(
+        &dict,
+        r#"[{"word":" Ada ","sounds_like":["  a da "," "]},{"word":"  "},{}]"#,
+    )?;
+    assert_eq!(
+        json!(read().dictionary()),
+        json!([{"word":"Ada","sounds_like":["a da"]}])
+    );
+    let usage = root.join("usage.jsonl");
+    assert!(!make_llm(&s, String::new(), usage.clone()).available());
+    assert_eq!(usage_summary(&usage, 30)["projected_month_usd"], 0.0);
+    let now = chrono::Utc::now();
+    let row = |days| {
+        json!({"ts":(now-chrono::TimeDelta::days(days)).to_rfc3339(),"in":20,"out":5,"usd":0.123456}).to_string()
+    };
+    fs::write(
+        &usage,
+        [row(0), row(5), row(31), "malformed".into()].join("\n"),
+    )?;
+    assert_eq!(
+        usage_summary(&usage, 30),
+        json!({"calls":2,"days_with_use":2,"tokens_in":40,"tokens_out":10,"usd":0.2469,"span_days":5.0,"projected_month_usd":1.48})
+    );
+    let r = app.dispatch(
+        "test_connection",
+        vec![
+            json!("openai"),
+            json!("http://example.org"),
+            json!("local"),
+            json!("fake"),
+        ],
+    )?;
+    assert_eq!(r["ok"], false);
+    assert!(r["message"].as_str().unwrap().contains("https"));
+    Ok(())
+}

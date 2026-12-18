@@ -218,12 +218,24 @@ pub fn paste_text(text: &str, target: Option<usize>) -> bool {
         }
         sleep(Duration::from_millis(20))
     }
+    deliver(text, target, foreground, Clipboard::open, send_keys, || {
+        [91, 92, 160, 161, 162, 163, 164, 165].into_iter().any(held)
+    })
+}
+fn deliver(
+    text: &str,
+    target: Option<usize>,
+    mut foreground: impl FnMut() -> usize,
+    open: impl Fn() -> Option<Clipboard>,
+    send: impl FnOnce(&[(u8, bool)]) -> bool,
+    modifiers: impl FnOnce() -> bool,
+) -> bool {
     let mut pending = PENDING.lock().unwrap();
     if !matches_window(target, foreground()) {
         return false;
     }
     let start = Instant::now();
-    let Some(c) = Clipboard::open() else {
+    let Some(c) = open() else {
         return false;
     };
     let old = pending
@@ -238,7 +250,7 @@ pub fn paste_text(text: &str, target: Option<usize>) -> bool {
     drop(c);
     // Closing publishes synthesized formats and can advance the sequence.
     // Only adopt the published sequence if our private payload is still there.
-    let Some(c) = Clipboard::open() else {
+    let Some(c) = open() else {
         return false;
     };
     if c.text().as_deref() != Some(text)
@@ -253,9 +265,9 @@ pub fn paste_text(text: &str, target: Option<usize>) -> bool {
     *pending = Some((id, old));
     sleep(Duration::from_millis(30));
     if seq() != id
-        || [91, 92, 160, 161, 162, 163, 164, 165].into_iter().any(held)
+        || modifiers()
         || !matches_window(target, foreground())
-        || !send_keys(&[(162, false), (86, false), (86, true), (162, true)])
+        || !send(&[(162, false), (86, false), (86, true), (162, true)])
     {
         revert(&mut pending, id);
         return false;
@@ -428,6 +440,55 @@ mod tests {
         assert!(!paste_text("words", Some(0)));
         assert!(!paste_text("words", Some(usize::MAX)));
         assert_eq!(get_text().as_deref(), Some("new copy"));
+        assert!(!deliver(
+            "words",
+            Some(12),
+            || 12,
+            || None,
+            |_| panic!(),
+            || false
+        ));
+        assert_eq!(get_text().as_deref(), Some("new copy"));
+        for external in [false, true] {
+            let mut first = true;
+            assert!(!deliver(
+                "words",
+                Some(12),
+                || {
+                    if std::mem::take(&mut first) {
+                        12
+                    } else {
+                        if external {
+                            assert!(set_text("external"))
+                        }
+                        34
+                    }
+                },
+                Clipboard::open,
+                |_| panic!(),
+                || false
+            ));
+            assert!(PENDING.lock().unwrap().is_none());
+            assert_eq!(
+                get_text().as_deref(),
+                Some(if external { "external" } else { "new copy" })
+            );
+        }
+        for target in [Some(12), None] {
+            assert!(deliver(
+                "words",
+                target,
+                || 12,
+                Clipboard::open,
+                |keys| {
+                    assert_eq!(keys, [(162, false), (86, false), (86, true), (162, true)]);
+                    true
+                },
+                || false
+            ));
+        }
+        revert(&mut PENDING.lock().unwrap(), seq());
+        assert_eq!(get_text().as_deref(), Some("external"));
         assert!(restore(&old));
     }
 }

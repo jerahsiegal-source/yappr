@@ -1,0 +1,12 @@
+yappr/web/app.js matches f8eef60 LF sha256 6db0bc7b8e8f4b7504ad85485b3ad4b1366c57e0e33771d42999f834cebcbe0d
+yappr/web/app.css matches f8eef60 LF sha256 4079d0854e73c9263ef5987a5c3c9e26b73c829f6c0d7501ded0eeaa5d7cfcf2
+yappr/web/app.html matches f8eef60 LF sha256 ee65aef7fb0a3f368e65afab78b55785c39298de02d3a9ecd161d960f3a79a43
+SYSTEM_PROMPT matches f8eef60 (normalized line endings) sha256 257b51d48c3a2a132c1fc0e7298c8275402a5eb44648418ee7fef66d41ab8072
+.gitignore:10:data/	data/test
+.gitignore:11:*.wav	fake.wav
+.gitignore:12:*.flac	test.flac
+.gitignore:20:google-client.json	google-client.json
+.gitignore:21:client_secret*.json	client_secret123.json
+.gitignore:17:.env	.env
+.gitignore:23:.yappr-update	.yappr-update
+198 baseline test functions matched exactly once, 0 missing

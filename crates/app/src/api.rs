@@ -11,7 +11,12 @@ use std::{
 use yappr_core::{calendar_watch::allowed_link, config, llm, storage, Entry, Settings};
 const EDITABLE:&str="llm_provider llm_base_url llm_model llm_summary_model price_in_per_m price_out_per_m use_llm_cleanup learn_from_edits screen_context stt_idle_unload_min mic_device meetings_dir retention_days calendar_ics_url calendar_prompt_min_before read_voice read_speed show_bar auto_update";
 fn voices() -> Value {
-    json!({"af_heart":"Heart (US, female)","af_bella":"Bella (US, female)","af_nicole":"Nicole (US, female, soft)","am_michael":"Michael (US, male)","am_fenrir":"Fenrir (US, male)","am_puck":"Puck (US, male)","bf_emma":"Emma (UK, female)","bm_george":"George (UK, male)"})
+    Value::Object(
+        yappr_tts::VOICES
+            .into_iter()
+            .map(|(id, label)| (id.to_owned(), json!(label)))
+            .collect(),
+    )
 }
 fn editable(s: &Settings) -> Value {
     let mut v = json!(s);
@@ -85,6 +90,33 @@ fn open(path: &str) -> Result<()> {
     let code = unsafe { ShellExecuteW(std::ptr::null_mut(), p, wide.as_ptr(), p, p, 1) };
     ensure!(code as usize > 32, "Could not open");
     Ok(())
+}
+fn open_link(url: &str, launch: impl FnOnce(&str) -> Result<()>) -> Result<bool> {
+    if !allowed_link(url) {
+        return Ok(false);
+    }
+    launch(url)?;
+    Ok(true)
+}
+#[test]
+fn browser_dispatch() {
+    let mut opened = vec![];
+    for url in [
+        "https://meet.google.com/abc",
+        "https://evil.example.com/",
+        "http://meet.google.com/abc",
+        "file:///C:/Windows/system32/calc.exe",
+    ] {
+        assert_eq!(
+            open_link(url, |u| {
+                opened.push(u.to_owned());
+                Ok(())
+            })
+            .unwrap(),
+            url == "https://meet.google.com/abc"
+        )
+    }
+    assert_eq!(opened, ["https://meet.google.com/abc"])
 }
 impl App {
     fn status(&self) -> Value {
@@ -162,13 +194,7 @@ impl App {
                 open(&d.to_string_lossy())?;
                 ok
             }
-            "open_link" => {
-                if !allowed_link(a) {
-                    return Ok(json!(false));
-                }
-                open(a)?;
-                ok
-            }
+            "open_link" => json!(open_link(a, open)?),
             "toggle_meeting" => {
                 self.toggle(None);
                 ok

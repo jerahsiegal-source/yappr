@@ -1,0 +1,12 @@
+2026-12-17 23:12:48,633 INFO yappr: Yappr started
+2026-12-17 23:12:49,494 INFO yappr: window opened (welcome)
+2026-12-17 23:13:02,860 INFO yappr: voice model loaded in 11.2s
+2026-12-17 23:13:03,824 INFO yappr: hotkey start (recording=False, pending=0)
+2026-12-17 23:13:03,900 INFO yappr: hotkey cancel (recording=True, pending=0)
+2026-12-17 23:13:05,300 INFO yappr: hotkey start (recording=False, pending=0)
+2026-12-17 23:13:07,999 INFO yappr: hotkey stop (recording=True, pending=0)
+2026-12-17 23:13:08,785 INFO yappr: dictation 2.6s audio -> ready in 0.16s (stt 0.16s, rules)
+2026-12-17 23:13:16,230 INFO yappr: hotkey start (recording=False, pending=0)
+2026-12-17 23:13:16,232 INFO yappr: hotkey handsfree (recording=True, pending=0)
+2026-12-17 23:13:19,789 INFO yappr: hotkey stop (recording=True, pending=0)
+2026-12-17 23:13:19,963 INFO yappr: dictation 3.5s audio -> ready in 0.14s (stt 0.14s, rules)

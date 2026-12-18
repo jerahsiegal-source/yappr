@@ -33,6 +33,7 @@ impl Synthesis for Voice {
 }
 #[derive(Clone, Default, Debug)]
 pub struct Stats {
+    pub chars: usize,
     pub first_audio_s: Option<f64>,
     pub first_synth_s: Option<f64>,
     pub underruns: usize,
@@ -59,10 +60,12 @@ struct State {
     stats: Stats,
     error: Option<String>,
 }
+type Report = dyn Fn(&str, f32, Stats) + Send + Sync;
 struct Shared {
     state: Mutex<State>,
     cv: Condvar,
     voice: Arc<dyn Synthesis>,
+    report: Mutex<Option<Box<Report>>>,
     event: Arc<dyn Fn(Result<()>) + Send + Sync>,
 }
 pub struct Reader {
@@ -103,10 +106,14 @@ impl Reader {
                 voice,
                 state: Mutex::default(),
                 cv: Condvar::new(),
+                report: Mutex::default(),
                 event: Arc::new(|_| {}),
             }),
             output: None,
         }
+    }
+    pub fn on_stats(&self, report: impl Fn(&str, f32, Stats) + Send + Sync + 'static) {
+        *self.inner.report.lock().unwrap() = Some(Box::new(report))
     }
     pub fn active(&self) -> bool {
         self.inner.state.lock().unwrap().active
@@ -127,6 +134,7 @@ impl Reader {
     }
     pub fn stop(&self) {
         let mut s = self.inner.state.lock().unwrap();
+        let stopped = s.active.then(|| (s.speed, s.stats.clone()));
         s.gen += 1;
         s.active = false;
         s.paused = false;
@@ -134,7 +142,11 @@ impl Reader {
         s.current = vec![];
         s.ahead = 0;
         self.inner.voice.cancel();
-        self.inner.cv.notify_all()
+        self.inner.cv.notify_all();
+        drop(s);
+        if let (Some(f), Some((speed, stats))) = (&*self.inner.report.lock().unwrap(), stopped) {
+            f("stopped", speed, stats)
+        }
     }
     pub fn interrupt_for_dictation(&self) {
         self.stop()
@@ -173,6 +185,7 @@ impl Reader {
                 speed: clamp_speed(speed),
                 started: Some(t),
                 stats: Stats {
+                    chars: text.chars().count(),
                     chunks: pieces.len(),
                     ..Stats::default()
                 },
@@ -238,7 +251,11 @@ impl Shared {
         s.error = result.as_ref().err().map(|e| format!("{e:#}"));
         self.voice.cancel();
         self.cv.notify_all();
+        let snapshot = (s.speed, s.stats.clone());
         drop(s);
+        if let Some(f) = &*self.report.lock().unwrap() {
+            f("finished", snapshot.0, snapshot.1)
+        }
         (self.event)(result)
     }
     fn produce(&self, gen: u64, pieces: Vec<Chunk>, id: String) {

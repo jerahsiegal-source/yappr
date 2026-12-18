@@ -1,0 +1,223 @@
+Compiling yappr v0.2.0 (<checkout>\crates\app)
+    Finished `test` profile [unoptimized] target(s) in 41.69s
+     Running unittests src\lib.rs (target\debug\build\yappr/e6eb087608fa4ca3\out\yappr-e6eb087608fa4ca3.exe)
+
+running 44 tests
+test hotkeys::tests::exact_modifiers ... ok
+test hotkeys::tests::repeats ... ok
+test hotkeys::tests::heals_and_resyncs ... ok
+test api::browser_dispatch ... ok
+test hotkeys::tests::alternate_and_reset ... ok
+test hotkeys::tests::copy ... ok
+test hotkeys::copy_does_not_restore_released_alt ... ok
+test hotkeys::tests::shortcuts ... ok
+test bar::positions ... ok
+test regression::calendar_metadata_is_local_and_links_are_restricted ... ok
+test paste::tests::targets ... ok
+test regression::plain_connection_errors ... ok
+test bar::bar_states_and_tray ... ok
+test audio::tests::trim ... ok
+test regression::field_contract ... ok
+test regression::settings_are_atomic_and_restrict_editable_fields ... ok
+test audio::tests::pauses ... ok
+test regression::speaker_echo_and_paragraphs ... ok
+test regression::profile_files_and_usage ... ok
+test pipe::tests::roundtrip ... ok
+test regression::notes_list_and_reader ... ok
+test regression::calendar_summary_keeps_links_local ... ok
+test regression::today_counts_only_today ... ok
+test meeting::recovery_isolates_failure_and_excludes_new_recordings ... ok
+test audio::track::rotation ... ok
+test runtime::integration::rotation_and_redaction ... ok
+test runtime::double_click_and_calendar_start ... ok
+test regression::window_settings_persist_atomically ... ok
+test runtime::integration::selection_gates ... ok
+test audio::tests::rates ... ok
+test meeting::incremental_carry_and_silence ... ok
+test runtime::integration::empty_and_idle ... ok
+test startup::shortcut ... ok
+test startup::startup_run_value_and_migration ... ok
+test regression::watcher_rebases_and_undoes ... ok
+test uia::settling_and_focus_loss ... ok
+test uia::tests::document_scope ... ok
+test uia::tests::privacy ... ok
+test window::page ... ok
+test runtime::integration::queued_target ... ok
+test regression::window_roundtrip ... ok
+test runtime::integration::context_and_announcements ... ok
+test regression::failed_and_completed_chunks_after_crash ... ok
+
+running 1 test
+test paste::tests::roundtrip ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 43 filtered out; finished in 0.26s
+
+test paste::tests::roundtrip ... ok
+
+test result: ok. 44 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.23s
+
+     Running unittests src\main.rs (target\debug\build\yappr/9926386bb24b0790\out\yappr-9926386bb24b0790.exe)
+
+running 3 tests
+test update::tests::busy_always_defers ... ok
+test update::tests::manual_ignores_idle_and_preference ... ok
+test update::tests::real_git_and_release_checks has been running for over 60 seconds
+test update::tests::real_git_and_release_checks ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 122.16s
+
+     Running unittests src\lib.rs (target\debug\build\yappr-core/ea228edeaeec5b71\out\yappr_core-ea228edeaeec5b71.exe)
+
+running 9 tests
+test llm::tests::python_compat ... ignored, requires baseline archive and Python venv
+test google_auth::tests::client_discovery ... ok
+test llm::tests::messages ... ok
+test llm::tests::connection_test_and_timeout ... ok
+test google_auth::tests::cancelled ... ok
+test google_auth::tests::refresh_revocation_and_source_preference ... ok
+test llm::tests::openai ... ok
+test google_auth::tests::partial_grant ... ok
+test google_auth::tests::connect_pkce_wrong_state ... ok
+
+test result: ok. 8 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 14.62s
+
+     Running tests\calendar.rs (target\debug\build\yappr-core/7661728aa155a28a\out\calendar-7661728aa155a28a.exe)
+
+running 3 tests
+test timing ... ok
+test google_filter_and_metadata ... ok
+test recurrence ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests\profile.rs (target\debug\build\yappr-core/4b63eece21528c8c\out\profile-4b63eece21528c8c.exe)
+
+running 3 tests
+test concurrent_updates_and_onboarding ... ok
+test settled_edit_sequences ... ok
+test isolated_provider_keys ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 7.16s
+
+     Running tests\storage.rs (target\debug\build\yappr-core/6105df8438844628\out\storage-6105df8438844628.exe)
+
+running 6 tests
+test legacy_provider ... ok
+test history_roundtrip ... ok
+test safe_unique ... ok
+test zero_retention_and_recovery ... ok
+test retention ... ok
+test migration ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.73s
+
+     Running tests\text.rs (target\debug\build\yappr-core/bec70be6ab8114d6\out\text-bec70be6ab8114d6.exe)
+
+running 9 tests
+test edits ... ok
+test screen_cases ... ok
+test dictionary_reapplied ... ok
+test guard ... ok
+test rules ... ok
+test fallback ... ok
+test undo ... ok
+test hints ... ok
+test fast_path ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.02s
+
+     Running unittests src\lib.rs (target\debug\build\yappr-ort/a7766538e63c509a\out\yappr_ort-a7766538e63c509a.exe)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src\lib.rs (target\debug\build\yappr-stt/f76e5732cb5ffdb4\out\yappr_stt-f76e5732cb5ffdb4.exe)
+
+running 13 tests
+test vad::tests::continuous_speech_splits_at_limit ... ok
+test nested_priority ... ok
+test vad::tests::merge_pads_and_clips ... ok
+test tests::numpy_features ... ok
+test tests::spacing ... ok
+test tests::skips_short_and_silent_audio ... ok
+test audio::tests::quiet ... ok
+test audio::tests::too_early ... ok
+test audio::tests::trim ... ok
+test audio::tests::longest ... ok
+test audio::tests::short_gap ... ok
+test audio::tests::middle ... ok
+test tests::model_lifecycle ... ok
+
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.28s
+
+     Running unittests src\lib.rs (target\debug\build\yappr-tts/326b762a1b660f93\out\yappr_tts-326b762a1b660f93.exe)
+
+running 35 tests
+test reader_tests::bounds ... ok
+test reader_tests::early_cancel ... ok
+test reader_tests::fallback ... ok
+test text_tests::symbols ... ok
+test text_tests::joined ... ok
+test text_tests::long ... ok
+test text_tests::growth ... ok
+test reader_tests::broken_device ... ok
+test reader_tests::pause ... ok
+test reader_tests::missing_model ... ok
+test reader_tests::ordered ... ok
+test text_tests::test_file_name_helper ... ok
+test reader_tests::speed ... ok
+test reader_tests::normalization ... ok
+test reader_tests::bounded_queue ... ok
+test reader_tests::interrupt ... ok
+test text_tests::test_real_ai_reply ... ok
+test text_tests::test_arrows_emoji_and_snake_case ... ok
+test text_tests::digits ... ok
+test text_tests::test_markdown_symbols_not_read ... ok
+test text_tests::test_relative_windows_paths_and_dotfiles ... ok
+test text_tests::test_comparisons_and_spaced_slashes ... ok
+test text_tests::short_first ... ok
+test text_tests::test_code_blocks_skipped_inside_prose_but_read_when_alone ... ok
+test text_tests::test_quoted_paths_with_spaces ... ok
+test text_tests::test_programming_symbols_read_sensibly ... ok
+test text_tests::test_unix_and_relative_paths ... ok
+test text_tests::test_markdown_links_to_files_read_link_text ... ok
+test text_tests::test_urls_become_site_names ... ok
+test text_tests::test_slash_lists_in_prose_are_kept ... ok
+test text_tests::test_words_with_slashes_are_left_alone ... ok
+test text_tests::test_windows_paths_become_file_names ... ok
+test text_tests::huge ... ok
+test voice::native_tests::baseline_phonemes ... ok
+test reader_tests::stop ... ok
+
+test result: ok. 35 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.41s
+
+   Doc-tests yappr
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests yappr_core
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests yappr_ort
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests yappr_stt
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests yappr_tts
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
