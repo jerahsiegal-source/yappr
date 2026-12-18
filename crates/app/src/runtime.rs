@@ -77,7 +77,7 @@ pub struct App {
     stt_worker: Sender<Job>,
     finish_worker: Sender<Job>,
 }
-fn write_log(root: &Path, msg: impl AsRef<str>) {
+pub(crate) fn write_log(root: &Path, msg: impl AsRef<str>) {
     static LOCK: Mutex<()> = Mutex::new(());
     let _l = LOCK.lock().unwrap();
     let p = root.join("yappr.log");
@@ -194,7 +194,7 @@ impl App {
         let terms = s
             .screen_context
             .then(|| uia::screen_read(target, |t| screen::extract_terms(&t)));
-        self.reader.stop();
+        self.reader.interrupt();
         self.stt.preload_async();
         let (send, parts) = mpsc::channel();
         let tx = send.clone();
@@ -498,15 +498,19 @@ pub fn run() -> Result<()> {
         store
             .update_settings(|s| s.meetings_dir = root.join("Meetings").to_string_lossy().into())?
     }
-    let fixture = Arc::new(Fixture(
-        if custom {
-            config::getenv("YAPPR_FAKE_STT").unwrap_or_default()
-        } else {
-            String::new()
-        },
-        AtomicBool::new(false),
-    ));
-    run_with(store, fixture.clone(), fixture)
+    if let Some(text) = config::getenv("YAPPR_FAKE_STT").filter(|t| custom && !t.is_empty()) {
+        let f = Arc::new(Fixture(text, AtomicBool::new(false)));
+        return run_with(store, f.clone(), f);
+    }
+    let s = store.settings();
+    let speech = yappr_stt::Transcriber::new(
+        s.stt_model,
+        s.stt_quantization,
+        s.stt_threads.max(1) as usize,
+        s.stt_idle_unload_min,
+    );
+    let reader = crate::engine::Playback::new(store.root.clone(), s.read_speed)?;
+    run_with(store, Arc::new(speech), Arc::new(reader))
 }
 pub fn run_with(store: Store, stt: Arc<dyn Speech>, reader: Arc<dyn Reader>) -> Result<()> {
     let s = store.settings();
@@ -547,6 +551,7 @@ pub fn run_with(store: Store, stt: Arc<dyn Speech>, reader: Arc<dyn Reader>) -> 
         click: Default::default(),
         closing: Default::default(),
     });
+    app.reader.attach(Arc::downgrade(&app));
     // Snapshot before exposing start controls. Recovery must never race a live session.
     let dirs = storage::unfinished_meetings(Path::new(&s.meetings_dir));
     let a = app.clone();

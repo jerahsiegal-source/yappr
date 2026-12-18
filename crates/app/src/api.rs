@@ -11,7 +11,7 @@ use std::{
 use yappr_core::{calendar_watch::allowed_link, config, llm, storage, Entry, Settings};
 const EDITABLE:&str="llm_provider llm_base_url llm_model llm_summary_model price_in_per_m price_out_per_m use_llm_cleanup learn_from_edits screen_context stt_idle_unload_min mic_device meetings_dir retention_days calendar_ics_url calendar_prompt_min_before read_voice read_speed show_bar auto_update";
 fn voices() -> Value {
-    json!({"af_heart":"Heart (US, female)","af_bella":"Bella (US, female)","af_nicole":"Nicole (US, female, soft)","am_michael":"Michael (US, male)","am_fenrir":"Fenrir (US, male)","am_puck":"Puck (US, male)","bf_emma":"Emma (UK, female)","bm_george":"George (UK, male)"})
+    Value::Object(yappr_tts::VOICES.into_iter().map(|(id,label)|(id.to_owned(),json!(label))).collect())
 }
 fn editable(s: &Settings) -> Value {
     let mut v = json!(s);

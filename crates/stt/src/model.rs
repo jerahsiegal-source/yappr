@@ -1,55 +1,21 @@
 use crate::{features::features, fix_spacing};
 use anyhow::{ensure, Context, Result};
-use std::{env, fs, path::PathBuf};
+use std::fs;
 use yappr_ort::ort::{self, session::Session, value::TensorRef};
 
 pub const MODEL: &str = "nemo-parakeet-tdt-0.6b-v2";
 pub const ASR: (&str, &str) = (
-    "parakeet-tdt-0.6b-v2-onnx",
+    "istupakov/parakeet-tdt-0.6b-v2-onnx",
     "0bbb45a3365852604aef28b538a8f066f4ccaa85",
 );
 pub const VAD: (&str, &str) = (
-    "silero-vad-onnx",
+    "istupakov/silero-vad-onnx",
     "b3e3ee3cce4c11ceb63b1a0b229d916069c1ddf6",
 );
 
-pub fn cache((repo, rev): (&str, &str)) -> Result<PathBuf> {
-    let home = env::var_os("HF_HOME")
-        .map(PathBuf::from)
-        .or_else(|| std::env::home_dir().map(|p| p.join(".cache/huggingface")));
-    let hub = env::var_os("HF_HUB_CACHE")
-        .or_else(|| env::var_os("HUGGINGFACE_HUB_CACHE"))
-        .map(PathBuf::from)
-        .or_else(|| home.map(|p| p.join("hub")))
-        .context("No Hugging Face cache directory")?;
-    Ok(hub.join(format!("models--istupakov--{repo}/snapshots/{rev}")))
-}
-fn file(model: (&str, &str), name: &str) -> Result<PathBuf> {
-    let dir = cache(model)?;
-    let path = dir.join(name);
-    if !path.is_file() {
-        ensure!(
-            env::var_os("HF_HUB_OFFLINE").is_none(),
-            "Missing offline model {}",
-            path.display()
-        );
-        fs::create_dir_all(&dir)?;
-        let mut tmp = tempfile::NamedTempFile::new_in(&dir)?;
-        let url = format!(
-            "https://huggingface.co/istupakov/{}/resolve/{}/{name}",
-            model.0, model.1
-        );
-        let mut response = ureq::get(url).call()?;
-        let size = std::io::copy(&mut response.body_mut().as_reader(), &mut tmp)?;
-        ensure!(size > 0, "Empty download: {name}");
-        if let Err(e) = tmp.persist_noclobber(&path) {
-            if !path.is_file() {
-                return Err(e.into());
-            }
-        }
-    }
-    Ok(path)
-}
+#[cfg(test)]
+pub use yappr_ort::hub::cache;
+use yappr_ort::hub::file;
 fn session(
     env: &ort::environment::Environment,
     model: (&str, &str),

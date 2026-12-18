@@ -30,6 +30,7 @@ pub fn fix_spacing(s: &str) -> String {
 struct State {
     model: Option<Model>,
     users: usize,
+    idle_minutes: f64,
     last: Instant,
 }
 struct Inner {
@@ -55,16 +56,20 @@ impl Transcriber {
             state: Mutex::new(State {
                 model: None,
                 users: 0,
+                idle_minutes: idle_unload_min,
                 last: Instant::now(),
             }),
         });
-        if idle_unload_min > 0. {
+        {
             let weak = Arc::downgrade(&inner);
             thread::spawn(move || loop {
                 thread::sleep(Duration::from_secs(15));
                 let Some(inner) = weak.upgrade() else { break };
                 let mut state = inner.state.lock();
-                if state.users == 0 && state.last.elapsed().as_secs_f64() > idle_unload_min * 60. {
+                if state.users == 0
+                    && state.idle_minutes > 0.
+                    && state.last.elapsed().as_secs_f64() > state.idle_minutes * 60.
+                {
                     state.model = None;
                 }
             });
@@ -87,6 +92,9 @@ impl Transcriber {
     pub fn preload_async(&self) -> thread::JoinHandle<Result<()>> {
         let this = self.clone();
         thread::spawn(move || this.ensure_loaded())
+    }
+    pub fn set_idle(&self, minutes: f64) {
+        self.0.state.lock().idle_minutes = minutes;
     }
     pub fn loaded(&self) -> bool {
         self.0.state.lock().model.is_some()
