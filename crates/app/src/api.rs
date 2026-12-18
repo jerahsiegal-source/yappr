@@ -75,7 +75,7 @@ pub(crate) fn changes(s: &Settings, input: &Value) -> Result<Settings> {
     if voices().get(&s.read_voice).is_none() {
         s.read_voice = "af_heart".into()
     }
-    s.read_speed = s.read_speed.clamp(0.8, 2.);
+    s.read_speed = (s.read_speed.clamp(0.8, 2.) * 100.).round() / 100.;
     Ok(s)
 }
 fn open(path: &str) -> Result<()> {
@@ -104,6 +104,7 @@ impl App {
             Err(e) => return Ok(json!({"ok":false,"error":e.to_string()})),
         };
         self.store.save_settings(s.clone())?;
+        *self.llm.lock().unwrap() = Arc::new(meeting::client(&self.store));
         self.reader.set_speed(s.read_speed);
         self.stt.set_idle(s.stt_idle_unload_min);
         self.bar.send(Command::Visible(s.show_bar));
@@ -207,6 +208,7 @@ impl App {
             "set_api_key" => {
                 ensure!(matches!(a, "claude" | "openai"), "Unknown AI service");
                 store.vault.set_api_key(a, arg(1).trim())?;
+                *self.llm.lock().unwrap() = Arc::new(meeting::client(store));
                 json!(!arg(1).is_empty())
             }
             "check_updates" => {

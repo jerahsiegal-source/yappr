@@ -142,6 +142,31 @@ fn speaker_echo_and_paragraphs() {
         ["Me", "Others", "Me"]
     );
 }
+
+#[test]
+fn calendar_metadata_is_local_and_links_are_restricted() {
+    use yappr_core::calendar_watch::{allowed_link, attendee_names, event_block};
+    let info = json!({"attendees":[{"name":"Sam","email":"sam@example.com"},{"email":"other@example.com"}],
+        "meet_link":"https://meet.google.com/abc","calendar_link":"https://calendar.google.com/event"});
+    assert_eq!(attendee_names(&info), ["Sam"]);
+    assert_eq!(event_block(&info),"**With:** Sam, other@example.com\n\n**Call:** https://meet.google.com/abc\n\n**Calendar:** [open the event](https://calendar.google.com/event)\n\n");
+    assert_eq!(event_block(&json!({})), "");
+    for url in [
+        "https://meet.google.com/abc",
+        "https://www.google.com/calendar",
+        "https://calendar.google.com/event",
+    ] {
+        assert!(allowed_link(url))
+    }
+    for url in [
+        "file:///C:/x",
+        "http://meet.google.com",
+        "https://meet.google.com.example.net/",
+        "https://meet.google.com@example.com/",
+    ] {
+        assert!(!allowed_link(url))
+    }
+}
 #[test]
 fn failed_and_completed_chunks_after_crash() {
     for (done, failed, expected) in [(0, vec![], 2), (1, vec![], 1), (2, vec![0], 1)] {

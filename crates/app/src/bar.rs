@@ -701,6 +701,115 @@ struct Badge {
     data: Vec<u8>,
     side: i32,
 }
+
+/// Independently dismissible, non-activating calendar card, including when the bar is hidden.
+pub fn meeting_prompt(title: &str, dismiss: impl Fn() -> bool) -> bool {
+    let title = if title.is_empty() {
+        "Untitled meeting"
+    } else {
+        title
+    };
+    let title: String = title.chars().take(48).collect();
+    // The bar has registered this class before the calendar worker starts. Each
+    // prompt owns its own message queue so close cannot stop the tray loop.
+    unsafe {
+        SetThreadDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
+        let name = wide("YapprBar");
+        let h = CreateWindowExW(
+            WS_EX_TOPMOST | WS_EX_NOACTIVATE | WS_EX_TOOLWINDOW | WS_EX_LAYERED,
+            name.as_ptr(),
+            name.as_ptr(),
+            WS_POPUP,
+            0,
+            0,
+            1,
+            1,
+            null_mut(),
+            null_mut(),
+            GetModuleHandleW(null()),
+            null(),
+        );
+        if h.is_null() {
+            return false;
+        }
+        let scale = |n: i32| n * GetDpiForWindow(h) as i32 / 96;
+        let normal = font(scale(14), false);
+        let bold = font(scale(16), true);
+        let dc = GetDC(h);
+        let width = scale(300).max(scale(92) + label(dc, bold, &title, 0, 0, CREAM, false));
+        ReleaseDC(h, dc);
+        let height = scale(112);
+        let r = area();
+        SetLayeredWindowAttributes(h, KEY, 255, LWA_COLORKEY);
+        SetWindowPos(
+            h,
+            HWND_TOPMOST,
+            (r.left + r.right - width) / 2,
+            r.bottom - height - scale(88),
+            width,
+            height,
+            SWP_NOACTIVATE | SWP_SHOWWINDOW,
+        );
+        let badge = Badge::new(include_bytes!("../../../yappr/assets/skip-bar-listen.png"));
+        let mut msg = MSG::default();
+        let start = Instant::now();
+        SetTimer(h, 1, 500, None);
+        let mut take = false;
+        while GetMessageW(&mut msg, null_mut(), 0, 0) > 0 {
+            match msg.message {
+                WM_TIMER if dismiss() || start.elapsed() >= Duration::from_secs(300) => break,
+                WM_PAINT => {
+                    let mut ps = PAINTSTRUCT::default();
+                    let dc = BeginPaint(h, &mut ps);
+                    let bg = CreateSolidBrush(KEY);
+                    FillRect(dc, &ps.rcPaint, bg);
+                    DeleteObject(bg);
+                    SetBkMode(dc, TRANSPARENT as _);
+                    let old = SelectObject(dc, GetStockObject(NULL_PEN));
+                    pill(dc, 0, 0, width - 1, height - 1, EDGE);
+                    pill(dc, 1, 1, width - 3, height - 3, INK);
+                    badge.paint(dc, scale(14), scale(14), scale(40));
+                    label(
+                        dc,
+                        normal,
+                        "Meeting starting",
+                        scale(64),
+                        scale(20),
+                        MUTED,
+                        true,
+                    );
+                    label(dc, bold, &title, scale(64), scale(42), CREAM, true);
+                    for (x, w, t, bg, fg) in [
+                        (64, 104, "Take notes", BUTTER, INK),
+                        (178, 92, "Not now", EDGE, CREAM),
+                    ] {
+                        pill(dc, scale(x), scale(69), scale(w), scale(30), bg);
+                        label(dc, normal, t, scale(x + 15), scale(84), fg, true);
+                    }
+                    SelectObject(dc, old);
+                    EndPaint(h, &ps);
+                }
+                WM_LBUTTONUP => {
+                    let x = msg.lParam as i16 as i32;
+                    let y = (msg.lParam >> 16) as i16 as i32;
+                    if (scale(69)..=scale(99)).contains(&y) {
+                        take = (scale(64)..=scale(168)).contains(&x);
+                        if take || (scale(178)..=scale(270)).contains(&x) {
+                            break;
+                        }
+                    }
+                }
+                _ => {
+                    DispatchMessageW(&msg);
+                }
+            }
+        }
+        DestroyWindow(h);
+        DeleteObject(normal);
+        DeleteObject(bold);
+        take
+    }
+}
 impl Badge {
     fn new(png: &[u8]) -> Self {
         let mut decoder = png::Decoder::new(png)

@@ -7,6 +7,10 @@ use std::{
 };
 use yappr_core::{calendar_watch::Event, storage, Store};
 pub fn folder(root: &Path, id: &str) -> Result<PathBuf> {
+    ensure!(
+        Path::new(id).file_name().is_some_and(|name| name == id),
+        "No such meeting"
+    );
     let root = root.canonicalize()?;
     let d = root.join(id).canonicalize()?;
     ensure!(

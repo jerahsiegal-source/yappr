@@ -33,7 +33,6 @@ use yappr_core::{
 };
 enum Click {
     Undo(Arc<Mutex<Session>>, u64),
-    Start(Event),
 }
 type Job = Box<dyn FnOnce() + Send>;
 fn worker() -> Sender<Job> {
@@ -53,6 +52,7 @@ struct Recording {
     send: Sender<Result<String>>,
 }
 pub struct App {
+    pub llm: Mutex<Arc<yappr_core::llm::LlmClient>>,
     pub store: Store,
     pub bar: Bar,
     pub stt: Arc<dyn Speech>,
@@ -77,23 +77,26 @@ pub struct App {
     stt_worker: Sender<Job>,
     finish_worker: Sender<Job>,
 }
+fn write_log(root: &Path, msg: impl AsRef<str>) {
+    static LOCK: Mutex<()> = Mutex::new(());
+    let _l = LOCK.lock().unwrap();
+    let p = root.join("yappr.log");
+    if p.metadata().is_ok_and(|m| m.len() > 1_000_000) {
+        let _ = fs::rename(p.with_extension("log.1"), p.with_extension("log.2"));
+        let _ = fs::rename(&p, p.with_extension("log.1"));
+    }
+    if let Ok(mut f) = fs::OpenOptions::new().append(true).create(true).open(p) {
+        let _ = writeln!(
+            f,
+            "{} INFO yappr: {}\r",
+            Local::now().format("%Y-%m-%d %H:%M:%S,%3f"),
+            msg.as_ref()
+        );
+    }
+}
 impl App {
     pub fn log(&self, msg: impl AsRef<str>) {
-        static LOCK: Mutex<()> = Mutex::new(());
-        let _l = LOCK.lock().unwrap();
-        let p = self.store.root.join("yappr.log");
-        if p.metadata().is_ok_and(|m| m.len() > 1_000_000) {
-            let _ = fs::rename(p.with_extension("log.1"), p.with_extension("log.2"));
-            let _ = fs::rename(&p, p.with_extension("log.1"));
-        }
-        if let Ok(mut f) = fs::OpenOptions::new().append(true).create(true).open(p) {
-            let _ = writeln!(
-                f,
-                "{} INFO yappr: {}\r",
-                Local::now().format("%Y-%m-%d %H:%M:%S,%3f"),
-                msg.as_ref()
-            );
-        }
+        write_log(&self.store.root, msg)
     }
     pub fn recording(&self) -> bool {
         self.recording.load(SeqCst)
@@ -136,7 +139,9 @@ impl App {
         }
     }
     pub fn toggle(self: &Arc<Self>, event: Option<Event>) {
-        if self.closing.load(SeqCst) || self.switching.swap(true, SeqCst) {
+        if self.closing.load(SeqCst)
+            || !reserve_action(&self.switching, &self.active, event.is_some())
+        {
             return;
         }
         let app = self.clone();
@@ -263,11 +268,11 @@ impl App {
         let stt = start.elapsed().as_secs_f64();
         let s = self.store.settings();
         let terms = terms.and_then(|r| r.recv_timeout(Duration::from_millis(250)).ok());
-        let llm = meeting::client(&self.store);
+        let llm = self.llm.lock().unwrap().clone();
         let (text, how) = Cleaner {
             settings: &s,
             entries: &self.store.dictionary(),
-            llm: Some(&llm),
+            llm: Some(&*llm),
         }
         .clean(raw, terms.as_ref());
         if text.is_empty() {
@@ -383,7 +388,7 @@ impl App {
             raw.chars().count()
         ));
     }
-    fn calendar_loop(&self) {
+    fn calendar_loop(self: Arc<Self>) {
         let mut cal = CalendarWatcher::default();
         loop {
             let s = self.store.settings();
@@ -408,12 +413,14 @@ impl App {
             ));
             for e in due {
                 if !self.in_call() {
-                    self.button(
-                        format!("{} · Take meeting notes?", e.title),
-                        60,
-                        "Take notes",
-                        Click::Start(e),
-                    )
+                    let app = self.clone();
+                    thread::spawn(move || {
+                        if crate::bar::meeting_prompt(&e.title, || {
+                            app.in_call() || app.closing.load(SeqCst)
+                        }) {
+                            app.toggle(Some(e));
+                        }
+                    });
                 }
             }
             thread::sleep(Duration::from_secs(5));
@@ -424,6 +431,27 @@ enum Input {
     Key(&'static str, usize),
     Bar(Action),
     Open(String),
+}
+fn reserve_action(switching: &AtomicBool, active: &AtomicBool, calendar: bool) -> bool {
+    if switching.swap(true, SeqCst) {
+        return false;
+    }
+    if calendar && active.load(SeqCst) {
+        switching.store(false, SeqCst);
+        return false;
+    }
+    true
+}
+#[test]
+fn double_click_and_calendar_start() {
+    let busy = AtomicBool::new(false);
+    let active = AtomicBool::new(false);
+    assert!(reserve_action(&busy, &active, false));
+    assert!(!reserve_action(&busy, &active, false));
+    active.store(true, SeqCst);
+    busy.store(false, SeqCst);
+    assert!(!reserve_action(&busy, &active, true));
+    assert!(reserve_action(&busy, &active, false));
 }
 pub fn run() -> Result<()> {
     let root = config::data_dir()?;
@@ -437,20 +465,35 @@ pub fn run() -> Result<()> {
         Vault::default()
     };
     if !custom {
-        let _ = config::migrate_from_murmur(
+        let migrated = config::migrate_from_murmur(
             &root,
             &config::legacy_data_dir(),
             &config::legacy_meetings_dir(),
             &vault,
             &Vault("Murmur".into()),
-        );
+        )
+        .unwrap_or_else(|e| vec![format!("migration failed: {e}")]);
+        if !migrated.is_empty() {
+            write_log(
+                &root,
+                format!("carried over from Murmur: {}", migrated.join("; ")),
+            )
+        }
     }
     let store = Store::with_vault(&root, vault.clone())?;
     let Some(_instance) = startup::Instance::acquire()? else {
+        write_log(&root, "already running");
         return Ok(());
     };
     if !custom {
-        let _ = startup::migrate();
+        match startup::migrate() {
+            Ok(true) => write_log(&root, "start-with-Windows entry moved from Murmur to Yappr"),
+            Err(e) => write_log(
+                &root,
+                format!("could not move the start-with-Windows entry: {e}"),
+            ),
+            _ => {}
+        }
     } else if store.settings().meetings_dir == config::default_meetings_dir() {
         store
             .update_settings(|s| s.meetings_dir = root.join("Meetings").to_string_lossy().into())?
@@ -479,6 +522,7 @@ pub fn run_with(store: Store, stt: Arc<dyn Speech>, reader: Arc<dyn Reader>) -> 
         .to_owned();
     let google = GoogleAccount::new(store.root.clone(), store.vault.clone());
     let app = Arc::new(App {
+        llm: Mutex::new(Arc::new(meeting::client(&store))),
         store,
         google,
         bar,
@@ -503,6 +547,8 @@ pub fn run_with(store: Store, stt: Arc<dyn Speech>, reader: Arc<dyn Reader>) -> 
         click: Default::default(),
         closing: Default::default(),
     });
+    // Snapshot before exposing start controls. Recovery must never race a live session.
+    let dirs = storage::unfinished_meetings(Path::new(&s.meetings_dir));
     let a = app.clone();
     let server = Server::start(move |m, v| a.dispatch(m, v).map_err(|e| e.to_string()))?;
     let (tx, rx) = mpsc::channel();
@@ -519,7 +565,6 @@ pub fn run_with(store: Store, stt: Arc<dyn Speech>, reader: Arc<dyn Reader>) -> 
     let a = app.clone();
     thread::spawn(move || a.calendar_loop());
     let a = app.clone();
-    let dirs = storage::unfinished_meetings(Path::new(&s.meetings_dir));
     thread::spawn(move || {
         meeting::recover(&a, dirs);
         loop {
@@ -614,7 +659,6 @@ pub fn run_with(store: Store, stt: Arc<dyn Speech>, reader: Arc<dyn Reader>) -> 
                 Action::Toast => {
                     let c = app.click.lock().unwrap().take();
                     match c {
-                        Some(Click::Start(e)) => app.toggle(Some(e)),
                         Some(Click::Undo(session, id)) => {
                             session.lock().unwrap().undo(id, &app.store)?
                         }

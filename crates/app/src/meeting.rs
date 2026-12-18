@@ -329,13 +329,59 @@ impl<'a> Notes<'a> {
 }
 pub fn recover(app: &App, dirs: Vec<PathBuf>) {
     background();
+    recover_each(&app.store, &*app.stt, dirs, |e| {
+        app.log(format!("meeting recovery failed: {e}"))
+    });
+}
+fn recover_each(
+    store: &Store,
+    stt: &dyn Speech,
+    dirs: Vec<PathBuf>,
+    on_error: impl Fn(anyhow::Error),
+) {
     for dir in dirs {
-        app.stt.pin();
-        if let Err(e) = Notes::new(dir, &app.store, &*app.stt).recover() {
-            app.log(format!("meeting recovery failed: {e}"))
+        stt.pin();
+        if let Err(e) = Notes::new(dir, store, stt).recover() {
+            on_error(e)
         }
-        app.stt.unpin();
+        stt.unpin();
     }
+}
+#[test]
+fn recovery_isolates_failure_and_excludes_new_recordings() {
+    let root = tempfile::tempdir().unwrap();
+    let store = Store::with_vault(
+        root.path(),
+        yappr_core::Vault(format!("AppTest-{}", rand::random::<u64>())),
+    )
+    .unwrap();
+    let create = |name| {
+        let dir = storage::new_meeting_dir(root.path(), name, None).unwrap();
+        fs::write(dir.join("state.json"), r#"{"finished":false}"#).unwrap();
+        fs::write(dir.join("transcript.md"), "# Meeting\n\nToday\n\n").unwrap();
+        dir
+    };
+    let bad = create("A bad");
+    let good = create("B good");
+    let audio = bad.join("audio");
+    fs::create_dir(&audio).unwrap();
+    let mut t = crate::audio::track::Track::new(&audio, "mic", 1);
+    t.write(&[0.2; 16000]).unwrap();
+    t.close().unwrap();
+    let dirs = storage::unfinished_meetings(root.path());
+    let live = create("Live");
+    let errors = std::cell::Cell::new(0);
+    recover_each(&store, &crate::engine::Fixture::default(), dirs, |_| {
+        errors.set(errors.get() + 1)
+    });
+    assert_eq!(errors.get(), 1);
+    assert!(audio.join("mic_0000.flac").exists());
+    assert_eq!(state(&bad)["finished"], false);
+    assert_eq!(state(&good)["finished"], true);
+    assert_eq!(state(&live)["finished"], false);
+    assert!(fs::read_to_string(good.join("summary.md"))
+        .unwrap()
+        .contains("_No speech was captured._"));
 }
 pub fn start(app: Arc<App>, event: Option<Event>) -> Result<Meeting> {
     let s = app.store.settings();
