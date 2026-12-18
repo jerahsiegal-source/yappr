@@ -331,7 +331,7 @@ def workload(run):
         run.memory("peak",True)
         run.metrics["active_cpu_s"] = run.tree.cpu()-run.row["samples"][run.begin][3]
         if run.suite=="rules":
-            run.event(r"dictation [^\n]+ -> ready in [^\n]+\n[\s\S]*STT model unloaded \(idle\)",50)
+            run.event(r"dictation [^\n]+ -> ready in [^\n]+\n[\s\S]*STT model unloaded \(idle\)",90)
             time.sleep(1)
             run.memory("unloaded")
     else:

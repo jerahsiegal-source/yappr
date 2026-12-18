@@ -1,0 +1,5 @@
+commit 4aa2ffb4245c79181cac6cd45d09862ab1b1599e
+    Checking yappr-stt v0.2.0 (C:\Users\<user>\Documents\Projects\Yappr-t3-loop\crates\stt)
+   Compiling yappr v0.2.0 (C:\Users\<user>\Documents\Projects\Yappr-t3-loop\crates\app)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 9.73s
+exit 0

@@ -85,6 +85,17 @@ def wait(fn, timeout=60, interval=.02):
     raise TimeoutError(str(fn))
 
 
+def desk_free():
+    """Interactive trials need the keyboard. Wait until nobody has used it for 10 s."""
+    class Last(ctypes.Structure):
+        _fields_ = [("size",ctypes.c_uint),("tick",ctypes.c_uint)]
+    last = Last(8)
+    def idle():
+        ctypes.windll.user32.GetLastInputInfo(ctypes.byref(last))
+        return (ctypes.windll.kernel32.GetTickCount()-last.tick) % 2**32 > 10000
+    wait(idle, 1800, .5)
+
+
 def machine():
     c = psutil.cpu_times()
     return c.user + c.system
@@ -179,7 +190,8 @@ class Run:
         self.before = self.requests.stat().st_size if self.requests.exists() else 0
         settings = dict(auto_update=False, llm_provider="openai", llm_model="bench",
                         llm_base_url=f"http://127.0.0.1:{server}/v1", use_llm_cleanup=suite=="llm",
-                        stt_idle_unload_min=.05 if suite=="rules" else 10,
+                        # longer than the utterance, so the model is never dropped mid-dictation
+                        stt_idle_unload_min=.5 if suite=="rules" else 10,
                         meetings_dir=str(folder/"notes"), read_speed=2.0 if suite=="read20" else 1.3)
         self.row["settings"] = settings
         (folder/"settings.json").write_text(json.dumps(settings))
@@ -279,6 +291,8 @@ class Run:
 
 
 def run(suite, app, config, out, i, port):
+    if suite not in ("idle","window","meeting","long"):
+        desk_free()
     folder = Path(tempfile.mkdtemp(dir=DATA))
     obj = Run(suite, app, config, folder, port)
     obj.row.update(started=time.strftime("%Y-%m-%dT%H:%M:%S%z"), iteration=i)

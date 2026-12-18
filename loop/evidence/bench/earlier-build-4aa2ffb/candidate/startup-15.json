@@ -1,0 +1,109 @@
+{
+ "suite": "startup",
+ "app": "candidate",
+ "metrics": {
+  "cold.started_s": 0.7870860999973956,
+  "cold.hotkeys_s": 0.8388398999959463,
+  "cold.cpu_s": 0.28125,
+  "warm.started_s": 0.4984600000025239,
+  "warm.hotkeys_s": 0.5492933999921661,
+  "warm.cpu_s": 0.234375
+ },
+ "machine": "MSI",
+ "os": "Windows-11-10.0.26300-SP0",
+ "cores": 16,
+ "revision": "v0.2.0",
+ "input_sha256": "6e49db6ecc812f32cb043fb3c02e4aea55329fa8df27724c5b4e2a76ed57c360",
+ "settings": {
+  "auto_update": false,
+  "llm_provider": "openai",
+  "llm_model": "bench",
+  "llm_base_url": "http://127.0.0.1:62021/v1",
+  "use_llm_cleanup": false,
+  "stt_idle_unload_min": 10,
+  "meetings_dir": "C:\\Users\\<user>\\Documents\\Projects\\Yappr-t3-loop\\tools\\bench\\data\\tmpndntqc0a\\notes",
+  "read_speed": 1.3
+ },
+ "started": "2026-12-18T05:26:13-0500",
+ "iteration": 15,
+ "exe_sha256": "ef36fa5f2d20768facff8343c43389ba452827bd781681808b522addf6796c45",
+ "processes": {
+  "1356612": "yappr.exe",
+  "1356028": "yappr.exe"
+ },
+ "samples": [
+  [
+   0.421,
+   1.617,
+   0.422,
+   0.0
+  ],
+  [
+   0.522,
+   4.324,
+   1.34,
+   0.09375
+  ],
+  [
+   0.623,
+   10.102,
+   2.102,
+   0.17188
+  ],
+  [
+   0.732,
+   10.051,
+   2.039,
+   0.28125
+  ],
+  [
+   1.102,
+   1.77,
+   0.438,
+   0.0
+  ],
+  [
+   1.202,
+   9.762,
+   2.039,
+   0.09375
+  ],
+  [
+   1.308,
+   10.07,
+   2.059,
+   0.1875
+  ],
+  [
+   1.408,
+   19.277,
+   6.242,
+   0.23438
+  ]
+ ],
+ "load": {
+  "cold": {
+   "wall_s": 0.8388412999920547,
+   "cpu_s": 0.28125,
+   "other_cpu_pct": 32.480629828619634
+  },
+  "warm": {
+   "wall_s": 0.5492943999997806,
+   "cpu_s": 0.234375,
+   "other_cpu_pct": 35.201410209184225
+  }
+ },
+ "events": {
+  "cold": [
+   "2026-12-18 05:26:14,642 INFO yappr: Yappr started",
+   "2026-12-18 05:26:14,668 INFO yappr: hotkey start (recording=False, pending=0)",
+   "2026-12-18 05:26:14,675 INFO yappr: hotkey cancel (recording=True, pending=0)"
+  ],
+  "warm": [
+   "2026-12-18 05:26:15,217 INFO yappr: Yappr started",
+   "2026-12-18 05:26:15,238 INFO yappr: hotkey start (recording=False, pending=0)",
+   "2026-12-18 05:26:15,245 INFO yappr: hotkey cancel (recording=True, pending=0)"
+  ]
+ },
+ "fake_request_bytes": []
+}

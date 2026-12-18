@@ -37,10 +37,14 @@ impl Speakers {
         unsafe {
             // This worker sleeps on the render event. Keep its short buffer
             // writes ahead of CPU-bound inference under contention.
+            // The multimedia scheduler keeps the short buffer fed on a busy PC.
+            // Windows drops the registration when this worker thread ends.
             use windows::Win32::System::Threading::{
-                GetCurrentThread, SetThreadPriority, THREAD_PRIORITY_ABOVE_NORMAL,
+                AvSetMmThreadCharacteristicsW, GetCurrentThread, SetThreadPriority,
+                THREAD_PRIORITY_ABOVE_NORMAL,
             };
             let _ = SetThreadPriority(GetCurrentThread(), THREAD_PRIORITY_ABOVE_NORMAL);
+            let _ = AvSetMmThreadCharacteristicsW(windows::core::w!("Audio"), &mut 0);
             CoInitializeEx(None, COINIT_MULTITHREADED).ok()?;
             let com = Apartment;
             let event = Event(CreateEventW(None, false, false, None)?);
@@ -62,7 +66,8 @@ impl Speakers {
                 AUDCLNT_STREAMFLAGS_AUTOCONVERTPCM
                     | AUDCLNT_STREAMFLAGS_SRC_DEFAULT_QUALITY
                     | AUDCLNT_STREAMFLAGS_EVENTCALLBACK,
-                400000,
+                // 20 ms: whatever is queued still sounds after pause or stop.
+                200000,
                 0,
                 &format,
                 None,

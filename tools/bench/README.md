@@ -109,7 +109,7 @@ and external workload equivalence require operator review.
   second for idle. Summed working sets can double-count shared pages. Peaks
   can miss shorter spikes. Idle starts one second after voice readiness and
   lasts 600 seconds. Rules also samples voice-ready idle and waits for STT
-  unload with a 0.05 minute timeout setting and the app's 15-second watcher.
+  unload with a 0.5 minute timeout setting and the app's 15-second watcher.
   CPU for each workload starts after voice readiness, includes any waits and
   excludes harness CPU. Other CPU is machine busy time less job CPU divided
   by elapsed logical-core capacity. It includes the observer and load probe.
