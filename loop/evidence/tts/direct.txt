@@ -1,0 +1,6 @@
+Speed 1.3
+{"model_load_s":1.4323255}
+Stats { first_audio_s: Some(0.6993751), first_synth_s: Some(0.6809191), underruns: 0, underrun_s: 0.0, chunks: 3, device_underflows: 0, backend: Some("WASAPI") }
+Speed 2
+{"model_load_s":2.5929174}
+Stats { first_audio_s: Some(1.5446536), first_synth_s: Some(1.4250392), underruns: 0, underrun_s: 0.0, chunks: 3, device_underflows: 0, backend: Some("WASAPI") }

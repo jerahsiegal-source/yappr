@@ -1,0 +1,24 @@
+{"threads": 3, "cpu": 99.8}
+{"model_load_s":7.5774194999999995}
+{"chunks":3,"clean_s":0.0344901,"error":null,"first_audio_s":1.398365,"first_synth_s":1.3535628,"gap_s":0.7935833333333339,"gaps":1,"label":"short","listened_s":9.7818848,"speed":1.2999999523162842}
+{"chunks":172,"clean_s":0.002026,"error":null,"first_audio_s":1.3125178,"first_synth_s":1.2086303,"gap_s":0.4345000000000002,"gaps":2,"label":"long","listened_s":10.0034073,"speed":1.2999999523162842}
+{"chunks":3,"clean_s":0.0001435,"error":null,"first_audio_s":0.770704,"first_synth_s":0.7662701,"gap_s":0.10083333333333333,"gaps":1,"label":"short","listened_s":4.8905635,"speed":2.0}
+{"chunks":172,"clean_s":0.0007667,"error":null,"first_audio_s":0.4314138,"first_synth_s":0.4268952,"gap_s":1.2690000000000008,"gaps":2,"label":"long","listened_s":10.0055498,"speed":2.0}
+{"threads": 6, "cpu": 99.1}
+{"model_load_s":2.6938557}
+{"chunks":3,"clean_s":0.0291291,"error":null,"first_audio_s":1.2738631,"first_synth_s":1.2305884,"gap_s":0.17358333333333334,"gaps":1,"label":"short","listened_s":7.7307207,"speed":1.2999999523162842}
+{"chunks":172,"clean_s":0.0019047,"error":null,"first_audio_s":1.4017896,"first_synth_s":1.3910945,"gap_s":0.4845416666666669,"gaps":2,"label":"long","listened_s":10.0140617,"speed":1.2999999523162842}
+{"chunks":3,"clean_s":0.0001615,"error":null,"first_audio_s":1.030692,"first_synth_s":0.9929969,"gap_s":0.4808333333333336,"gaps":1,"label":"short","listened_s":5.5242740999999995,"speed":2.0}
+{"chunks":172,"clean_s":0.0011936,"error":null,"first_audio_s":0.7579541,"first_synth_s":0.754198,"gap_s":0.4340000000000002,"gaps":1,"label":"long","listened_s":10.0013257,"speed":2.0}
+{"threads": 2, "cpu": 99.4}
+{"model_load_s":2.1768778}
+{"chunks":3,"clean_s":0.0175386,"error":null,"first_audio_s":1.4096936,"first_synth_s":1.3881388000000001,"gap_s":0.6135833333333337,"gaps":1,"label":"short","listened_s":8.318671,"speed":1.2999999523162842}
+{"chunks":172,"clean_s":0.0012432,"error":null,"first_audio_s":1.2539854,"first_synth_s":1.249576,"gap_s":1.6545000000000014,"gaps":2,"label":"long","listened_s":10.0019774,"speed":1.2999999523162842}
+{"chunks":3,"clean_s":0.0001433,"error":null,"first_audio_s":0.5808459,"first_synth_s":0.5750528,"gap_s":0.0,"gaps":0,"label":"short","listened_s":4.6023215,"speed":2.0}
+{"chunks":172,"clean_s":0.0006689,"error":null,"first_audio_s":0.9747064,"first_synth_s":0.9585323,"gap_s":1.599000000000001,"gaps":2,"label":"long","listened_s":10.0012268,"speed":2.0}
+{"threads": 4, "cpu": 83.1}
+{"model_load_s":1.4876359}
+{"chunks":3,"clean_s":0.011797,"error":null,"first_audio_s":0.5636539,"first_synth_s":0.5401373,"gap_s":0.0,"gaps":0,"label":"short","listened_s":6.8724496,"speed":1.2999999523162842}
+{"chunks":172,"clean_s":0.0019696,"error":null,"first_audio_s":1.1738839,"first_synth_s":1.1305968,"gap_s":0.7445000000000005,"gaps":1,"label":"long","listened_s":10.0085869,"speed":1.2999999523162842}
+{"chunks":3,"clean_s":0.0000885,"error":null,"first_audio_s":1.1480132,"first_synth_s":1.1099638,"gap_s":1.040833333333334,"gaps":1,"label":"short","listened_s":5.9634554,"speed":2.0}
+{"chunks":172,"clean_s":0.0007862,"error":null,"first_audio_s":1.1324365,"first_synth_s":1.0779076,"gap_s":4.208999999999954,"gaps":2,"label":"long","listened_s":10.0423521,"speed":2.0}
