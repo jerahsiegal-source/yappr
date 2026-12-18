@@ -1,0 +1,702 @@
+use crate::{
+    audio::{Meeting, MicRecorder},
+    bar::{Action, Bar, Command, State},
+    engine::{Fixture, Reader, Speech},
+    hotkeys::Hook,
+    meeting, paste,
+    pipe::Server,
+    startup, uia, window,
+};
+use anyhow::Result;
+use chrono::{Local, Utc};
+use serde_json::json;
+use std::{
+    fs,
+    io::Write,
+    path::Path,
+    process::Child,
+    sync::{
+        atomic::{AtomicBool, AtomicUsize, Ordering::SeqCst},
+        mpsc::{self, Receiver, Sender},
+        Arc, Mutex,
+    },
+    thread,
+    time::{Duration, Instant},
+};
+use yappr_core::{
+    calendar_watch::{CalendarWatcher, Event},
+    cleanup::Cleaner,
+    config,
+    google_auth::GoogleAccount,
+    learn::{self, Session},
+    screen, storage, Store, Vault,
+};
+enum Click {
+    Undo(Arc<Mutex<Session>>, u64),
+    Start(Event),
+}
+type Job = Box<dyn FnOnce() + Send>;
+fn worker() -> Sender<Job> {
+    let (tx, rx) = mpsc::channel::<Job>();
+    thread::spawn(move || {
+        for job in rx {
+            job()
+        }
+    });
+    tx
+}
+struct Recording {
+    mic: MicRecorder,
+    target: usize,
+    terms: Option<Receiver<screen::Terms>>,
+    parts: Receiver<Result<String>>,
+    send: Sender<Result<String>>,
+}
+pub struct App {
+    pub store: Store,
+    pub bar: Bar,
+    pub stt: Arc<dyn Speech>,
+    pub reader: Arc<dyn Reader>,
+    pub google: GoogleAccount,
+    pub google_error: Mutex<String>,
+    pub signing: AtomicBool,
+    pub calendar: Mutex<CalendarWatcher>,
+    pub refresh: AtomicBool,
+    pub watcher: uia::Watcher,
+    pub page: Mutex<String>,
+    pub finishing: AtomicUsize,
+    call: Mutex<Option<(Meeting, Instant)>>,
+    switching: AtomicBool,
+    active: AtomicBool,
+    recording: AtomicBool,
+    pending: AtomicUsize,
+    last: Mutex<String>,
+    read_lock: Mutex<()>,
+    click: Mutex<Option<Click>>,
+    closing: AtomicBool,
+    stt_worker: Sender<Job>,
+    finish_worker: Sender<Job>,
+}
+impl App {
+    pub fn log(&self, msg: impl AsRef<str>) {
+        static LOCK: Mutex<()> = Mutex::new(());
+        let _l = LOCK.lock().unwrap();
+        let p = self.store.root.join("yappr.log");
+        if p.metadata().is_ok_and(|m| m.len() > 1_000_000) {
+            let _ = fs::rename(p.with_extension("log.1"), p.with_extension("log.2"));
+            let _ = fs::rename(&p, p.with_extension("log.1"));
+        }
+        if let Ok(mut f) = fs::OpenOptions::new().append(true).create(true).open(p) {
+            let _ = writeln!(
+                f,
+                "{} INFO yappr: {}\r",
+                Local::now().format("%Y-%m-%d %H:%M:%S,%3f"),
+                msg.as_ref()
+            );
+        }
+    }
+    pub fn recording(&self) -> bool {
+        self.recording.load(SeqCst)
+    }
+    pub fn in_call(&self) -> bool {
+        self.active.load(SeqCst)
+    }
+    pub fn toast(&self, msg: &str, seconds: f64) {
+        self.bar.send(Command::Toast(
+            msg.into(),
+            Duration::from_secs_f64(seconds),
+            None,
+        ))
+    }
+    pub fn check_updates(&self) {
+        self.log("update check requested")
+    }
+    fn button(&self, msg: String, seconds: u64, label: &str, action: Click) {
+        let mut c = self.click.lock().unwrap();
+        *c = Some(action);
+        self.bar.send(Command::Toast(
+            msg,
+            Duration::from_secs(seconds),
+            Some(label.into()),
+        ));
+    }
+    fn idle(&self) {
+        if !self.recording() {
+            let state = if self.pending.load(SeqCst) > 0 {
+                State::Processing
+            } else {
+                self.call
+                    .lock()
+                    .unwrap()
+                    .as_ref()
+                    .map(|(_, t)| State::Meeting(*t))
+                    .unwrap_or_default()
+            };
+            self.bar.send(Command::State(state))
+        }
+    }
+    pub fn toggle(self: &Arc<Self>, event: Option<Event>) {
+        if self.closing.load(SeqCst) || self.switching.swap(true, SeqCst) {
+            return;
+        }
+        let app = self.clone();
+        thread::spawn(move || {
+            if app.in_call() {
+                if event.is_none() {
+                    app.end_call()
+                }
+            } else {
+                let event = event.or_else(|| {
+                    app.calendar
+                        .lock()
+                        .unwrap()
+                        .current_event(Utc::now())
+                        .cloned()
+                });
+                app.reader.stop();
+                match meeting::start(app.clone(), event) {
+                    Ok(m) => {
+                        *app.call.lock().unwrap() = Some((m, Instant::now()));
+                        app.active.store(true, SeqCst);
+                        app.bar.send(Command::Recording(true));
+                        app.idle();
+                    }
+                    Err(e) => {
+                        app.log(format!("meeting start failed: {e}"));
+                        app.toast("Couldn't start recording. Check your microphone.", 4.)
+                    }
+                }
+            }
+            app.switching.store(false, SeqCst);
+        });
+    }
+    fn end_call(&self) {
+        let meeting = self.call.lock().unwrap().take();
+        if let Some((mut m, _)) = meeting {
+            self.active.store(false, SeqCst);
+            self.bar.send(Command::Recording(false));
+            self.toast("Finishing your notes…", 4.);
+            if let Err(e) = m.stop() {
+                self.log(format!("meeting stop failed: {e}"))
+            }
+            self.idle();
+        }
+    }
+    fn begin(self: &Arc<Self>, target: usize) -> Result<Recording> {
+        self.recording.store(true, SeqCst);
+        self.watcher.cancel();
+        let s = self.store.settings();
+        let terms = s
+            .screen_context
+            .then(|| uia::screen_read(target, |t| screen::extract_terms(&t)));
+        self.reader.stop();
+        self.stt.preload_async();
+        let (send, parts) = mpsc::channel();
+        let tx = send.clone();
+        let level = self.clone();
+        let a = self.clone();
+        let mic = MicRecorder::start(
+            s.mic_device,
+            move |v| level.bar.level(v),
+            move |audio| a.submit(audio, tx.clone()),
+        )?;
+        self.bar.send(Command::State(State::Listening));
+        Ok(Recording {
+            mic,
+            target,
+            terms,
+            parts,
+            send,
+        })
+    }
+    fn submit(&self, audio: Vec<f32>, tx: Sender<Result<String>>) {
+        let stt = self.stt.clone();
+        let _ = self.stt_worker.send(Box::new(move || {
+            let _ = tx.send(stt.transcribe(&audio));
+        }));
+    }
+    fn stop(self: &Arc<Self>, mut rec: Recording, cancel: bool) -> Result<()> {
+        let duration = rec.mic.duration();
+        let tail = rec.mic.stop();
+        self.recording.store(false, SeqCst);
+        if cancel || tail.is_err() {
+            self.idle();
+            return tail.map(|_| ());
+        }
+        let now = Instant::now();
+        if duration <= 15. {
+            (rec.send, rec.parts) = mpsc::channel();
+            self.submit(rec.mic.full_audio(), rec.send)
+        } else {
+            self.submit(tail?, rec.send)
+        }
+        self.pending.fetch_add(1, SeqCst);
+        self.idle();
+        let app = self.clone();
+        self.finish_worker
+            .send(Box::new(move || {
+                if let Err(e) = app.finish(rec.parts, rec.target, rec.terms, now, duration) {
+                    app.log(format!("dictation failed: {e}"));
+                    app.toast("Something went wrong. Please try again", 3.);
+                }
+                app.pending.fetch_sub(1, SeqCst);
+                app.idle();
+            }))
+            .map_err(|_| anyhow::anyhow!("finish worker stopped"))
+    }
+    fn finish(
+        self: &Arc<Self>,
+        parts: Receiver<Result<String>>,
+        target: usize,
+        terms: Option<Receiver<screen::Terms>>,
+        start: Instant,
+        duration: f64,
+    ) -> Result<()> {
+        let raw = parts
+            .into_iter()
+            .collect::<Result<Vec<_>>>()?
+            .into_iter()
+            .filter(|p| !p.is_empty())
+            .collect::<Vec<_>>()
+            .join(" ");
+        let raw = raw.trim();
+        let stt = start.elapsed().as_secs_f64();
+        let s = self.store.settings();
+        let terms = terms.and_then(|r| r.recv_timeout(Duration::from_millis(250)).ok());
+        let llm = meeting::client(&self.store);
+        let (text, how) = Cleaner {
+            settings: &s,
+            entries: &self.store.dictionary(),
+            llm: Some(&llm),
+        }
+        .clean(raw, terms.as_ref());
+        if text.is_empty() {
+            self.toast("Didn't catch that", 2.);
+            return Ok(());
+        }
+        let ready = start.elapsed().as_secs_f64();
+        self.last.lock().unwrap().clone_from(&text);
+        let ok = paste::paste_text(&text, Some(target));
+        storage::append_history(
+            &self.store.root,
+            json!({"raw":raw,"text":text,"method":how,"audio_s":(duration*10.).round()/10.,"stt_s":(stt*100.).round()/100.,"ready_s":(ready*100.).round()/100.,"pasted":ok}),
+        )?;
+        self.log(format!(
+            "dictation {duration:.1}s audio -> ready in {ready:.2}s (stt {stt:.2}s, {how})"
+        ));
+        if ok {
+            let n = text.split_whitespace().count();
+            self.toast(
+                &format!("✓ Pasted {n} word{}", if n == 1 { "" } else { "s" }),
+                1.6,
+            );
+            if s.learn_from_edits && !self.recording() {
+                self.watch(text, target)
+            }
+        } else {
+            self.toast("Click where you want the text, then press Alt+Shift+Z", 5.)
+        }
+        Ok(())
+    }
+    fn watch(self: &Arc<Self>, mut pasted: String, target: usize) {
+        let app = self.clone();
+        let mut before = String::new();
+        let session = Arc::new(Mutex::new(Session::default()));
+        self.watcher.watch(target, move |after| {
+            if !app.store.settings().learn_from_edits {
+                return false;
+            }
+            if before.is_empty() {
+                before = after.into();
+                return learn::locate(&learn::tokens(&pasted), &learn::tokens(after)).is_some();
+            }
+            let Ok(notices) =
+                session
+                    .lock()
+                    .unwrap()
+                    .learn(&app.store, &mut pasted, &mut before, after)
+            else {
+                return false;
+            };
+            for (id, msg) in notices {
+                if app.store.settings().show_bar {
+                    app.button(msg, 6, "Undo", Click::Undo(session.clone(), id))
+                } else {
+                    app.bar.send(Command::Balloon(
+                        msg,
+                        "To take it back, remove it in My words.".into(),
+                    ))
+                }
+            }
+            true
+        });
+    }
+    fn read(&self, hook: &Hook, start: Instant) {
+        let mask = || {
+            paste::send_keys(&[(232, false), (232, true)]);
+        };
+        let Ok(_guard) = self.read_lock.try_lock() else {
+            return mask();
+        };
+        if self.reader.active() {
+            mask();
+            self.reader.stop();
+            return;
+        }
+        if self.recording() || self.in_call() {
+            mask();
+            self.toast(
+                if self.recording() {
+                    "Not while recording"
+                } else {
+                    "Not during meeting notes"
+                },
+                2.,
+            );
+            return;
+        }
+        let raw = paste::copy_selection(Some(hook)).unwrap_or_else(|| {
+            mask();
+            String::new()
+        });
+        let copied = start.elapsed().as_secs_f64();
+        let text = self.reader.clean(&raw);
+        if text.is_empty() {
+            self.toast("Highlight some text first", 2.);
+            return;
+        }
+        if !self.reader.loaded() {
+            self.toast("Loading voice…", 2.)
+        }
+        if self.recording() || self.in_call() || self.closing.load(SeqCst) {
+            return;
+        }
+        if self
+            .reader
+            .speak(&text, &self.store.settings().read_voice, start)
+            .is_err()
+        {
+            self.toast("Couldn't read that", 2.)
+        }
+        self.log(format!(
+            "read: {} chars selected, copy {copied:.3}s",
+            raw.chars().count()
+        ));
+    }
+    fn calendar_loop(&self) {
+        let mut cal = CalendarWatcher::default();
+        loop {
+            let s = self.store.settings();
+            if self.refresh.swap(false, SeqCst) {
+                cal.refresh_now()
+            }
+            let now = Utc::now();
+            let due = cal.tick(
+                now,
+                Some(&self.google),
+                &s.calendar_ics_url,
+                s.calendar_prompt_min_before,
+            );
+            {
+                let mut view = self.calendar.lock().unwrap();
+                view.events.clone_from(&cal.events);
+                view.last_error.clone_from(&cal.last_error)
+            }
+            self.bar.send(Command::Next(
+                cal.next_event(now)
+                    .map(|e| (e.title.clone(), e.start.into())),
+            ));
+            for e in due {
+                if !self.in_call() {
+                    self.button(
+                        format!("{} · Take meeting notes?", e.title),
+                        60,
+                        "Take notes",
+                        Click::Start(e),
+                    )
+                }
+            }
+            thread::sleep(Duration::from_secs(5));
+        }
+    }
+}
+enum Input {
+    Key(&'static str, usize),
+    Bar(Action),
+    Open(String),
+}
+pub fn run() -> Result<()> {
+    let root = config::data_dir()?;
+    let custom = config::getenv("YAPPR_DATA_DIR").is_some();
+    let vault = if custom {
+        Vault(format!(
+            "YapprFixture-{}",
+            startup::instance_name().split('-').next_back().unwrap()
+        ))
+    } else {
+        Vault::default()
+    };
+    if !custom {
+        let _ = config::migrate_from_murmur(
+            &root,
+            &config::legacy_data_dir(),
+            &config::legacy_meetings_dir(),
+            &vault,
+            &Vault("Murmur".into()),
+        );
+    }
+    let store = Store::with_vault(&root, vault.clone())?;
+    let Some(_instance) = startup::Instance::acquire()? else {
+        return Ok(());
+    };
+    if !custom {
+        let _ = startup::migrate();
+    } else if store.settings().meetings_dir == config::default_meetings_dir() {
+        store
+            .update_settings(|s| s.meetings_dir = root.join("Meetings").to_string_lossy().into())?
+    }
+    let fixture = Arc::new(Fixture(
+        if custom {
+            config::getenv("YAPPR_FAKE_STT").unwrap_or_default()
+        } else {
+            String::new()
+        },
+        AtomicBool::new(false),
+    ));
+    run_with(store, fixture.clone(), fixture)
+}
+pub fn run_with(store: Store, stt: Arc<dyn Speech>, reader: Arc<dyn Reader>) -> Result<()> {
+    let s = store.settings();
+    let pos = match s.bar_position.as_slice() {
+        [x, y] => Some((*x, *y)),
+        _ => None,
+    };
+    let (bar, actions) = Bar::start(pos, s.show_bar)?;
+    let last = storage::read_history(&store.root, 1)
+        .first()
+        .and_then(|v| v["text"].as_str())
+        .unwrap_or("")
+        .to_owned();
+    let google = GoogleAccount::new(store.root.clone(), store.vault.clone());
+    let app = Arc::new(App {
+        store,
+        google,
+        bar,
+        stt,
+        reader,
+        last: Mutex::new(last),
+        stt_worker: worker(),
+        finish_worker: worker(),
+        google_error: Default::default(),
+        signing: Default::default(),
+        calendar: Default::default(),
+        refresh: Default::default(),
+        watcher: Default::default(),
+        page: Default::default(),
+        finishing: Default::default(),
+        call: Default::default(),
+        switching: Default::default(),
+        active: Default::default(),
+        recording: Default::default(),
+        pending: Default::default(),
+        read_lock: Default::default(),
+        click: Default::default(),
+        closing: Default::default(),
+    });
+    let a = app.clone();
+    let server = Server::start(move |m, v| a.dispatch(m, v).map_err(|e| e.to_string()))?;
+    let (tx, rx) = mpsc::channel();
+    let keys = tx.clone();
+    let hook = Arc::new(Hook::start(move |k| {
+        let _ = keys.send(Input::Key(k, paste::foreground()));
+    })?);
+    let events = tx.clone();
+    thread::spawn(move || {
+        for action in actions {
+            let _ = events.send(Input::Bar(action));
+        }
+    });
+    let a = app.clone();
+    thread::spawn(move || a.calendar_loop());
+    let a = app.clone();
+    let dirs = storage::unfinished_meetings(Path::new(&s.meetings_dir));
+    thread::spawn(move || {
+        meeting::recover(&a, dirs);
+        loop {
+            let s = a.store.settings();
+            let _ = storage::purge(
+                &a.store.root,
+                Path::new(&s.meetings_dir),
+                s.retention_days,
+                None,
+            );
+            thread::sleep(Duration::from_secs(21600))
+        }
+    });
+    let a = app.clone();
+    thread::spawn(move || {
+        thread::sleep(Duration::from_secs(3));
+        a.reader.preload_async()
+    });
+    let initial = if app.store.onboarded() {
+        config::getenv("YAPPR_TEST_OPEN_WINDOW")
+    } else {
+        Some("welcome".into())
+    };
+    if let Some(p) = initial {
+        let tx = tx.clone();
+        thread::spawn(move || {
+            thread::sleep(Duration::from_millis(600));
+            let _ = tx.send(Input::Open(p));
+        });
+    }
+    app.log("Yappr started");
+    let mut child: Option<Child> = None;
+    let mut rec = None;
+    let mut reading = false;
+    loop {
+        if reading != app.reader.active() {
+            reading = !reading;
+            app.bar.send(Command::Reading(reading))
+        }
+        let Ok(input) = rx.recv_timeout(Duration::from_millis(500)) else {
+            continue;
+        };
+        match input {
+            Input::Open(page) => {
+                if let Some(c) = child
+                    .as_mut()
+                    .and_then(|c| matches!(c.try_wait(), Ok(None)).then_some(c))
+                {
+                    if !page.is_empty() {
+                        *app.page.lock().unwrap() = page
+                    }
+                    window::focus_process(c.id());
+                } else {
+                    app.page.lock().unwrap().clear();
+                    let page = if page.is_empty() { "today" } else { &page };
+                    match server.spawn_window(page) {
+                        Ok(c) => {
+                            child = Some(c);
+                            app.log(format!("window opened ({page})"))
+                        }
+                        Err(_) => {
+                            app.toast("Couldn't open Yappr. Try again from the tray icon", 4.)
+                        }
+                    }
+                }
+            }
+            Input::Bar(action) => match action {
+                Action::Quit => break,
+                Action::Settings | Action::Notes | Action::Open => tx.send(Input::Open(
+                    match action {
+                        Action::Settings => "settings",
+                        Action::Notes => "notes",
+                        _ => "",
+                    }
+                    .into(),
+                ))?,
+                Action::Meeting => app.toggle(None),
+                Action::PasteLast => tx.send(Input::Key("paste_last", 0))?,
+                Action::StopDictation => {
+                    hook.reset();
+                    tx.send(Input::Key("stop", 0))?
+                }
+                Action::Visible(v) => {
+                    app.store.update_settings(|s| s.show_bar = v)?;
+                    app.bar.send(Command::Visible(v))
+                }
+                Action::Moved(pos) => app.store.update_settings(|s| {
+                    s.bar_position = pos.map(|(x, y)| vec![x, y]).unwrap_or_default()
+                })?,
+                Action::StopReading => app.reader.stop(),
+                Action::Update => app.check_updates(),
+                Action::Toast => {
+                    let c = app.click.lock().unwrap().take();
+                    match c {
+                        Some(Click::Start(e)) => app.toggle(Some(e)),
+                        Some(Click::Undo(session, id)) => {
+                            session.lock().unwrap().undo(id, &app.store)?
+                        }
+                        None => {}
+                    }
+                }
+            },
+            Input::Key(k, target) => {
+                app.log(format!(
+                    "hotkey {k} (recording={}, pending={})",
+                    if rec.is_some() { "True" } else { "False" },
+                    app.pending.load(SeqCst)
+                ));
+                match k {
+                    "start" if rec.is_none() => match app.begin(target) {
+                        Ok(r) => rec = Some(r),
+                        Err(e) => {
+                            app.log(format!("mic start failed: {e}"));
+                            app.recording.store(false, SeqCst);
+                            hook.reset();
+                            app.toast("Microphone unavailable", 2.)
+                        }
+                    },
+                    "handsfree" if rec.is_some() => app.bar.send(Command::State(State::Handsfree)),
+                    "stop" | "cancel" => {
+                        if let Some(r) = rec.take() {
+                            if let Err(e) = app.stop(r, k == "cancel") {
+                                app.log(format!("mic stop failed: {e}"))
+                            }
+                        }
+                    }
+                    "paste_last" => {
+                        let t = app.last.lock().unwrap().clone();
+                        if t.is_empty() {
+                            app.toast("Nothing to paste yet", 2.)
+                        } else {
+                            thread::spawn(move || paste::paste_text(&t, None));
+                        }
+                    }
+                    "read" => {
+                        let a = app.clone();
+                        let h = hook.clone();
+                        let start = Instant::now();
+                        thread::spawn(move || a.read(&h, start));
+                    }
+                    "read_pause" if app.reader.active() => app.toast(
+                        if app.reader.toggle_pause() {
+                            "Paused"
+                        } else {
+                            "Reading"
+                        },
+                        1.2,
+                    ),
+                    "read_faster" | "read_slower" => {
+                        let speed = ((app.store.settings().read_speed * 10.
+                            + if k == "read_faster" { 1. } else { -1. })
+                        .round()
+                            / 10.)
+                            .clamp(0.8, 2.);
+                        app.store.update_settings(|s| s.read_speed = speed)?;
+                        app.reader.set_speed(speed);
+                        app.toast(&format!("Speed {speed:.1}×"), 1.2)
+                    }
+                    _ => {}
+                }
+            }
+        }
+    }
+    app.closing.store(true, SeqCst);
+    app.reader.stop();
+    if let Some(mut c) = child {
+        let _ = c.kill();
+        let _ = c.wait();
+    }
+    let stop = Instant::now();
+    while app.switching.load(SeqCst) && stop.elapsed().as_secs() < 10 {
+        thread::sleep(Duration::from_millis(100))
+    }
+    app.end_call();
+    while app.finishing.load(SeqCst) > 0 && stop.elapsed().as_secs() < 600 {
+        thread::sleep(Duration::from_millis(100))
+    }
+    app.bar.send(Command::Close);
+    Ok(())
+}

@@ -13,7 +13,7 @@ use std::{
     path::{Path, PathBuf},
 };
 const FRAME: usize = 3200;
-pub(super) struct Track {
+pub(crate) struct Track {
     folder: PathBuf,
     name: &'static str,
     len: usize,

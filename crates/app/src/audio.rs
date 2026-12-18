@@ -332,7 +332,7 @@ impl MicRecorder {
         Ok(self.all.lock().unwrap()[*self.offset.lock().unwrap()..].to_vec())
     }
 }
-mod track;
+pub(crate) mod track;
 use track::Track;
 #[derive(Debug)]
 pub enum MeetingEvent {

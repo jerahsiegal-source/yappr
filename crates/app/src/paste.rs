@@ -235,6 +235,19 @@ pub fn paste_text(text: &str, target: Option<usize>) -> bool {
         c.write(&old);
         return false;
     }
+    drop(c);
+    // Closing publishes synthesized formats and can advance the sequence.
+    // Only adopt the published sequence if our private payload is still there.
+    let Some(c) = Clipboard::open() else {
+        return false;
+    };
+    if c.text().as_deref() != Some(text)
+        || !PRIVACY
+            .iter()
+            .all(|f| unsafe { IsClipboardFormatAvailable(*f) } != 0)
+    {
+        return false;
+    }
     let id = seq();
     drop(c);
     *pending = Some((id, old));
