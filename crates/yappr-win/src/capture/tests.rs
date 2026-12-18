@@ -423,3 +423,12 @@ fn live_loopback_captures_a_played_tone() {
     assert!(rms(best) > 0.01, "no sound captured (speakers muted?)");
     assert!(goertzel(best, 1000.0) > 10.0 * goertzel(best, 700.0));
 }
+
+#[test]
+fn another_microphone_than_the_chosen_one_is_noticed() {
+    let chosen = "Microphone Array (Intel® Smart , MME";
+    assert!(!is_another_mic(chosen, "Microphone Array (Intel® Smart Sound Technology)"));
+    assert!(is_another_mic(chosen, "Headset (USB Audio)"));
+    assert!(!is_another_mic("", "Headset (USB Audio)")); // "Windows default" is whatever it is
+    assert!(!is_another_mic("Microsoft Sound Mapper - Input, MME", "Headset (USB Audio)"));
+}

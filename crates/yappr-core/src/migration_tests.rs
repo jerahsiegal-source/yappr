@@ -62,7 +62,7 @@ fn copies_settings_history_and_keys_without_touching_murmur() {
     let kr = keyring(&[("Murmur", "anthropic-api-key", "sk-ant-old"), ("Murmur", "llm-api-key", "sk-oa-old")]);
     let new = tmp.join("Local").join("Yappr");
 
-    let done = config::migrate_from_murmur(&new, Some(&old), Some(&meetings), Some(&kr));
+    let done = config::migrate_from_murmur(&new, Some(&old), Some(&meetings), Some(&kr)).unwrap();
 
     assert!(!done.is_empty());
     let store = Store::new(Some(new.clone()));
@@ -88,9 +88,9 @@ fn runs_once_and_never_overwrites_yappr_data() {
     let tmp = tmp_dir("mig");
     let (old, meetings) = murmur_setup(&tmp, false);
     let new = tmp.join("Local").join("Yappr");
-    config::migrate_from_murmur(&new, Some(&old), Some(&meetings), Some(&MemorySecrets::default()));
+    config::migrate_from_murmur(&new, Some(&old), Some(&meetings), Some(&MemorySecrets::default())).unwrap();
     fs::write(new.join("settings.json"), r#"{"read_speed": 2.0}"#).unwrap();
-    assert!(config::migrate_from_murmur(&new, Some(&old), Some(&meetings), Some(&MemorySecrets::default())).is_empty());
+    assert!(config::migrate_from_murmur(&new, Some(&old), Some(&meetings), Some(&MemorySecrets::default())).unwrap().is_empty());
     let v: serde_json::Value = serde_json::from_str(&fs::read_to_string(new.join("settings.json")).unwrap()).unwrap();
     assert_eq!(v, serde_json::json!({"read_speed": 2.0}));
 }
@@ -100,7 +100,7 @@ fn existing_yappr_key_wins() {
     let tmp = tmp_dir("mig");
     let (old, meetings) = murmur_setup(&tmp, false);
     let kr = keyring(&[("Murmur", "anthropic-api-key", "old"), ("Yappr", "anthropic-api-key", "new")]);
-    config::migrate_from_murmur(&tmp.join("Y"), Some(&old), Some(&meetings), Some(&kr));
+    config::migrate_from_murmur(&tmp.join("Y"), Some(&old), Some(&meetings), Some(&kr)).unwrap();
     assert_eq!(kr.get("Yappr", "anthropic-api-key").unwrap().as_deref(), Some("new"));
 }
 
@@ -109,7 +109,7 @@ fn custom_meetings_folder_kept() {
     let tmp = tmp_dir("mig");
     let (old, meetings) = murmur_setup(&tmp, true);
     let new = tmp.join("Y");
-    config::migrate_from_murmur(&new, Some(&old), Some(&meetings), Some(&MemorySecrets::default()));
+    config::migrate_from_murmur(&new, Some(&old), Some(&meetings), Some(&MemorySecrets::default())).unwrap();
     assert_eq!(Store::new(Some(new)).settings().meetings_dir, tmp.join("custom-notes").to_string_lossy());
 }
 
@@ -117,7 +117,7 @@ fn custom_meetings_folder_kept() {
 fn fresh_install_without_murmur() {
     let tmp = tmp_dir("mig");
     let new = tmp.join("Y");
-    assert!(config::migrate_from_murmur(&new, Some(&tmp.join("nope")), Some(&tmp.join("nope2")), Some(&MemorySecrets::default())).is_empty());
+    assert!(config::migrate_from_murmur(&new, Some(&tmp.join("nope")), Some(&tmp.join("nope2")), Some(&MemorySecrets::default())).unwrap().is_empty());
     assert_eq!(Store::new(Some(new)).settings().meetings_dir, config::default_meetings_dir());
 }
 

@@ -130,33 +130,39 @@ fn copy_tree(from: &Path, to: &Path) -> std::io::Result<()> {
 }
 
 /// Carry an existing Murmur setup over to Yappr, once. Copies only; the Murmur files stay as they were.
-/// Returns what was done (for the log). Safe to call on every start.
+/// Returns what was done (for the log). Safe to call on every start. If a copy fails, nothing is marked as done, so
+/// the next start tries again (what was copied already stays and is skipped then).
 pub fn migrate_from_murmur(
     new_root: &Path,
     old_root: Option<&Path>,
     old_meetings: Option<&Path>,
     secrets: Option<&dyn Secrets>,
-) -> Vec<String> {
+) -> anyhow::Result<Vec<String>> {
     let old_root = old_root.map(Path::to_path_buf).unwrap_or_else(legacy_data_dir);
     let old_meetings = old_meetings.map(Path::to_path_buf).unwrap_or_else(legacy_meetings_dir);
     let mut done = Vec::new();
     let marker = new_root.join(MIGRATED_MARKER);
     if marker.exists() {
-        return done;
+        return Ok(done);
     }
-    let _ = fs::create_dir_all(new_root);
+    fs::create_dir_all(new_root)?;
     if old_root.is_dir() && !new_root.join("settings.json").exists() {
-        if let Ok(rd) = fs::read_dir(&old_root) {
-            for item in rd.flatten() {
+        {
+            let mut items = fs::read_dir(&old_root)?.collect::<std::io::Result<Vec<_>>>()?;
+            items.sort_by_key(|i| i.file_name() == "settings.json"); // last: once it's there, nothing more is copied
+            for item in items {
                 let name = item.file_name().to_string_lossy().into_owned();
                 let dest = new_root.join(if name == "murmur.log" { "yappr.log".to_string() } else { name.clone() });
                 if dest.exists() {
                     continue;
                 }
-                let ok = if item.path().is_dir() { copy_tree(&item.path(), &dest) } else { fs::copy(item.path(), &dest).map(|_| ()) };
-                if ok.is_ok() {
-                    done.push(format!("copied {name}"));
+                let copied = if item.path().is_dir() { copy_tree(&item.path(), &dest) } else { fs::copy(item.path(), &dest).map(|_| ()) };
+                if let Err(e) = copied {
+                    // half a copy would be taken for a whole one next time
+                    let _ = if dest.is_dir() { fs::remove_dir_all(&dest) } else { fs::remove_file(&dest) };
+                    anyhow::bail!("couldn't copy {name}: {e}");
                 }
+                done.push(format!("copied {name}"));
             }
         }
     }
@@ -170,9 +176,7 @@ pub fn migrate_from_murmur(
         if let Some(mut raw) = raw {
             if !raw.contains_key("meetings_dir") {
                 raw.insert("meetings_dir".into(), Value::String(old_meetings.to_string_lossy().into_owned()));
-                if let Ok(s) = serde_json::to_string_pretty(&Value::Object(raw)) {
-                    let _ = crate::pyfmt::write_text(&settings_path, &s);
-                }
+                crate::pyfmt::write_text(&settings_path, &serde_json::to_string_pretty(&Value::Object(raw))?)?;
                 done.push(format!("meeting notes stay in {}", old_meetings.display()));
             }
         }
@@ -198,8 +202,8 @@ pub fn migrate_from_murmur(
         }
         None => done.push("API keys not copied (no credential store)".into()),
     }
-    let _ = crate::pyfmt::write_text(&marker, "Copied from Murmur. The Murmur files were left in place.\n");
-    done
+    crate::pyfmt::write_text(&marker, "Copied from Murmur. The Murmur files were left in place.\n")?;
+    Ok(done)
 }
 
 /// User settings. Field names, defaults and JSON shape match the Python dataclass exactly.
@@ -538,14 +542,32 @@ mod tests {
         fs::write(old.join("murmur.log"), "x").unwrap();
         let kr = MemorySecrets::default();
         kr.set("Murmur", "anthropic-api-key", "sk-1").unwrap();
-        let done = migrate_from_murmur(&new, Some(&old), Some(&meet), Some(&kr));
+        let done = migrate_from_murmur(&new, Some(&old), Some(&meet), Some(&kr)).unwrap();
         assert!(new.join("yappr.log").exists());
         let raw: Value = serde_json::from_str(&fs::read_to_string(new.join("settings.json")).unwrap()).unwrap();
         assert_eq!(raw["meetings_dir"], Value::String(meet.to_string_lossy().into_owned()));
         assert_eq!(kr.get("Yappr", "anthropic-api-key").unwrap().as_deref(), Some("sk-1"));
         assert!(done.iter().any(|d| d.contains("copied API key")));
-        assert!(migrate_from_murmur(&new, Some(&old), Some(&meet), Some(&kr)).is_empty());
+        assert!(migrate_from_murmur(&new, Some(&old), Some(&meet), Some(&kr)).unwrap().is_empty());
         // old files untouched
         assert!(old.join("murmur.log").exists());
+    }
+
+    #[test]
+    #[cfg(windows)]
+    fn a_murmur_file_that_cannot_be_copied_is_tried_again_next_time() {
+        use std::os::windows::fs::OpenOptionsExt;
+        let (new, old) = (tmp(), tmp());
+        fs::write(old.join("settings.json"), r#"{"read_speed": 1.5}"#).unwrap();
+        fs::write(old.join("history.jsonl"), "one\n").unwrap();
+        let none = old.join("no-meetings");
+        let held = fs::OpenOptions::new().read(true).share_mode(0).open(old.join("history.jsonl")).unwrap();
+        let e = migrate_from_murmur(&new, Some(&old), Some(&none), None).unwrap_err();
+        assert!(e.to_string().contains("history.jsonl"), "{e}");
+        assert!(!new.join(MIGRATED_MARKER).exists());
+        drop(held);
+        migrate_from_murmur(&new, Some(&old), Some(&none), None).unwrap();
+        assert_eq!(fs::read_to_string(new.join("history.jsonl")).unwrap(), "one\n");
+        assert!(new.join("settings.json").exists() && new.join(MIGRATED_MARKER).exists());
     }
 }

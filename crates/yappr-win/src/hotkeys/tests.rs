@@ -479,6 +479,44 @@ fn hook_events_are_dispatched_off_the_hook_thread_and_resync_heals_missed_ups() 
     h.stop();
 }
 
+#[test]
+fn a_mask_is_sent_at_once_while_a_handler_is_busy() {
+    let sent: Sent = Arc::new(Mutex::new(Vec::new()));
+    let s2 = sent.clone();
+    let (busy_tx, busy_rx) = std::sync::mpsc::channel::<()>();
+    let busy_rx = Mutex::new(busy_rx);
+    let h = KeyboardHook::build(
+        "ctrl+win",
+        Box::new(move |e| {
+            if e == "start" {
+                let _ = busy_rx.lock().recv(); // a microphone that takes its time to open
+            }
+        }),
+        Arc::new(move |seq: &[(u16, bool)]| s2.lock().push(seq.to_vec())),
+        no_keys,
+    )
+    .unwrap();
+    let inner = h.inner.clone();
+    std::thread::spawn(move || inner.dispatch_loop());
+    let masks = || sent.lock().iter().filter(|s| s[0] == (VK_MASK, false)).count();
+    let wait_for = |n: usize| {
+        let t0 = std::time::Instant::now();
+        while masks() < n && t0.elapsed().as_secs() < 3 {
+            std::thread::sleep(std::time::Duration::from_millis(10));
+        }
+        masks() >= n
+    };
+    for round in 1..=2 {
+        h.inner.feed(VK_LCONTROL, true);
+        h.inner.feed(VK_LWIN, true); // the second time, the first start is still being handled
+        assert!(wait_for(round), "no mask for press {round}: the Start menu would open");
+        h.inner.feed(VK_LWIN, false);
+        h.inner.feed(VK_LCONTROL, false);
+    }
+    drop(busy_tx);
+    h.stop();
+}
+
 /// Real desktop: installs the hook and injects an (untagged) Ctrl+Shift hold with SendInput.
 /// Uses the ctrl+shift test chord, never Ctrl+Win (the owner's live dictation apps use it).
 #[test]

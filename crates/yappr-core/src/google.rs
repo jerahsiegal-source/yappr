@@ -259,8 +259,8 @@ fn parse_qs_first(q: &str) -> Vec<(String, String)> {
     out
 }
 
-fn agent(timeout_s: f64) -> ureq::Agent {
-    ureq::Agent::config_builder()
+fn agent(url: &str, timeout_s: f64) -> ureq::Agent {
+    crate::net::builder(url)
         .max_redirects(0) // never carry a token elsewhere
         .http_status_as_error(false)
         .timeout_global(Some(Duration::from_secs_f64(timeout_s)))
@@ -271,7 +271,7 @@ fn agent(timeout_s: f64) -> ureq::Agent {
 /// POST a form; returns Google's JSON answer, `{"error": "http_<code>", ...}` on an HTTP error, or
 /// `{"error": "network", ...}` when Google couldn't be reached (offline, DNS, TLS, a redirect).
 pub fn post_form(url: &str, data: &[(&str, &str)], timeout_s: f64) -> anyhow::Result<Value> {
-    let resp = agent(timeout_s)
+    let resp = agent(url, timeout_s)
         .post(url)
         .header("Content-Type", "application/x-www-form-urlencoded")
         .send(urlencode(data));
@@ -600,7 +600,7 @@ impl GoogleAccount {
 
     pub fn get_json_timeout(&self, url: &str, params: &[(String, String)], timeout_s: f64) -> anyhow::Result<Value> {
         let full = format!("{url}?{}", urlencode(params));
-        let agent = agent(timeout_s);
+        let agent = agent(&full, timeout_s);
         for attempt in 0..2 {
             let token = self.access_token()?;
             let resp = agent.get(&full).header("Authorization", &format!("Bearer {token}")).call();

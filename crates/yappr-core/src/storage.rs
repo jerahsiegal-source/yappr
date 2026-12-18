@@ -308,8 +308,6 @@ mod tests {
         let d = t.join("2026-01-01 0900 Old call");
         fs::create_dir(&d).unwrap();
         fs::write(d.join(".murmur-meeting"), "2026-01-01T09:00:00").unwrap();
-        fs::write(d.join("state.json"), r#"{"finished": false}"#).unwrap();
         assert_eq!(meeting_marker(&d), Some(d.join(".murmur-meeting")));
-        assert_eq!(crate::meeting_text::unfinished_meetings(&t), vec![d]);
     }
 }

@@ -295,6 +295,11 @@ pub(crate) fn match_mic<'a, T>(saved: &str, devices: &'a [(String, T)]) -> Optio
         })
 }
 
+fn is_another_mic(saved: &str, used: &str) -> bool {
+    // "Microsoft Sound Mapper" is MME's name for the default
+    !saved_device_name(saved).is_empty() && !saved.starts_with("Microsoft Sound Mapper") && match_mic(saved, &[(used.to_string(), ())]).is_none()
+}
+
 /// Microphones, named the way the Python app saved them ("<name>, MME", names as MME reports them,
 /// i.e. at most 31 characters), sorted and de-duplicated, so existing settings keep working.
 pub fn input_devices() -> Vec<String> {
@@ -715,6 +720,12 @@ impl MicRecorder {
 
     pub fn device(&self) -> Option<String> {
         self.device.lock().clone()
+    }
+
+    /// The microphone chosen in Settings isn't there, so this recording uses another one.
+    pub fn using_another_mic(&self) -> bool {
+        let saved = self.device().unwrap_or_default();
+        self.stream.lock().as_ref().is_some_and(|s| is_another_mic(&saved, &s.name))
     }
 
     /// Monotonic time (seconds, crate clock) of the last start.

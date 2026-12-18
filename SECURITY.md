@@ -8,8 +8,10 @@ Yappr is "bring your own key". Here is exactly what happens to it.
 
 **Where it's sent.** Only to the AI provider you picked, in the request header:
 
-- Claude: `https://api.anthropic.com`, through Anthropic's official SDK.
+- Claude: `https://api.anthropic.com` (Anthropic's Messages API). Redirects are refused here too.
 - OpenAI-compatible: the **Base URL** you set. It must start with `https://`. Plain `http://` is allowed only for `localhost`, for a model server running on your own computer. Yappr refuses to follow redirects with your key attached.
+
+Connections use Windows' own certificate store and proxy setting, so a proxy your PC is set up to use carries the (encrypted) traffic.
 
 There is no Yappr server and no telemetry. Yappr never sends your key anywhere else.
 
@@ -28,7 +30,7 @@ If you think a key has leaked, **revoke it in your provider's console** and crea
 
 ## Google Calendar sign-in
 
-Only if you click **Connect Google Calendar**. Code: `yappr/google_auth.py`.
+Only if you click **Connect Google Calendar**. Code: `crates/yappr-core/src/google.rs`.
 
 - **What Yappr can do:** read your calendar events (`calendar.events.readonly`) and see your email address (`openid email`). It can't change your calendar, and can't see your mail, Drive or anything else.
 - **How you sign in:** in your normal browser, on Google's own page, never inside the Yappr window. Google sends the browser back to `http://127.0.0.1:<random port>` on your own PC. A random `state` value and PKCE make sure only the Yappr that started the sign-in can finish it.
@@ -41,7 +43,7 @@ The "client ID" in `google-client.json` identifies the app to Google, not you. G
 
 ## Forks and downloads
 
-Yappr is open source, so anyone can publish a modified copy. A modified copy can send your key anywhere, and no app can prevent that. Install from the official repository, or read the changes before you trust a fork with a key. The key handling is all in `yappr/config.py` (storage) and `yappr/llm.py` (sending).
+Yappr is open source, so anyone can publish a modified copy. A modified copy can send your key anywhere, and no app can prevent that. Install from the official repository, or read the changes before you trust a fork with a key. The key handling is all in `crates/yappr-win/src/secrets.rs` (storage) and `crates/yappr-core/src/llm.rs` (sending).
 
 ## For contributors
 

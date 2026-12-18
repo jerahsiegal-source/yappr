@@ -196,8 +196,8 @@ pub fn short_notes(text: &str, limit: usize) -> String {
     cut.trim_end_matches([';', ' ', ',']).to_string() + "…"
 }
 
-fn agent() -> ureq::Agent {
-    ureq::Agent::config_builder()
+fn agent(url: &str) -> ureq::Agent {
+    yappr_core::net::builder(url)
         .timeout_global(Some(Duration::from_secs(30)))
         .user_agent("Yappr-updater")
         .max_redirects(5)
@@ -207,7 +207,7 @@ fn agent() -> ureq::Agent {
 
 /// GitHub's release JSON, or None if there is none (404).
 pub fn get_release(url: &str) -> Result<Option<Value>> {
-    match agent().get(url).header("Accept", "application/vnd.github+json").call() {
+    match agent(url).get(url).header("Accept", "application/vnd.github+json").call() {
         Ok(r) => Ok(Some(r.into_body().read_json()?)),
         Err(ureq::Error::StatusCode(404)) => Ok(None),
         Err(e) => Err(e.into()),
@@ -224,7 +224,8 @@ fn asset_of(rel: &Value) -> Result<(String, String)> {
         return Ok((url, d.to_lowercase()));
     }
     let sum = find(&format!("{ASSET}.sha256")).context("the release has no checksum")?;
-    let text = agent().get(sum["browser_download_url"].as_str().unwrap_or_default()).call()?.into_body().read_to_string()?;
+    let sum_url = sum["browser_download_url"].as_str().unwrap_or_default();
+    let text = agent(sum_url).get(sum_url).call()?.into_body().read_to_string()?;
     let sha = text.split_whitespace().next().unwrap_or_default().to_lowercase();
     if sha.len() != 64 {
         bail!("the release checksum is unreadable");

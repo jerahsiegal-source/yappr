@@ -398,18 +398,28 @@ impl Inner {
         }
     }
 
-    fn dispatch_loop(&self) {
-        while let Ok(Some(e)) = self.events_rx.recv() {
-            let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
-                if e == "mask" {
-                    (self.send_keys)(&[(VK_MASK, false), (VK_MASK, true)]);
-                } else {
-                    (self.on_event)(e);
+    /// Sends mask taps at once and passes everything else on, in order, to a thread of its own: a handler that takes
+    /// a while (a microphone slow to open) must not delay a mask, or the Start menu opens.
+    fn dispatch_loop(self: &Arc<Self>) {
+        let (tx, rx) = unbounded::<&'static str>();
+        let me = self.clone();
+        let handlers = std::thread::Builder::new().name("hotkey-events".into()).spawn(move || {
+            while let Ok(e) = rx.recv() {
+                if std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| (me.on_event)(e))).is_err() {
+                    log::error!("hotkey handler for {e} panicked");
                 }
-            }));
-            if r.is_err() {
-                log::error!("hotkey handler for {e} panicked");
             }
+        });
+        while let Ok(Some(e)) = self.events_rx.recv() {
+            if e == "mask" {
+                (self.send_keys)(&[(VK_MASK, false), (VK_MASK, true)]);
+            } else {
+                let _ = tx.send(e);
+            }
+        }
+        drop(tx);
+        if let Ok(h) = handlers {
+            let _ = h.join();
         }
     }
 }

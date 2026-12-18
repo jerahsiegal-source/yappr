@@ -8,6 +8,7 @@ pub mod google;
 pub mod learn;
 pub mod llm;
 pub mod meeting_text;
+pub mod net;
 pub mod pyfmt;
 pub mod pyre;
 pub mod screen;

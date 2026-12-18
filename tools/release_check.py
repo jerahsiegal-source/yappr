@@ -32,6 +32,7 @@ def main(tag: str) -> int:
     if not m or not m.group(1).strip():
         print(f"CHANGELOG.md has no notes under '## {version}'.", file=sys.stderr)
         return 1
+    sys.stdout.reconfigure(encoding="utf-8")  # the notes have arrows and dashes; Windows pipes default to cp1252
     print(m.group(1).strip())
     return 0
 

@@ -8,7 +8,7 @@
 use crate::meeting::{MeetingOptions, MeetingSession};
 use crate::ui::{Action, BarCallbacks, TrayCallbacks, TrayItem, Ui};
 use crate::{api, models, pipe, updater};
-use anyhow::Result;
+use anyhow::{anyhow, Result};
 use crossbeam_channel::{bounded, unbounded, Receiver, Sender};
 use parking_lot::{Mutex, RwLock};
 use serde_json::{json, Map, Value};
@@ -52,7 +52,8 @@ impl Worker {
             .name(name.into())
             .spawn(move || {
                 while let Ok(job) = rx.recv() {
-                    job();
+                    // a crash in one job (logged by the panic hook) must not end dictation until a restart
+                    let _ = std::panic::catch_unwind(std::panic::AssertUnwindSafe(job));
                 }
             })
             .ok();
@@ -89,9 +90,35 @@ struct Dictation {
     recording: bool,
     pending: usize, // dictations still being transcribed/cleaned/pasted
     closing: bool,  // stopping for an update: no new dictation, reading or meeting may start
-    segs: Vec<Pending<Result<String>>>,
     target: isize,
     screen: Option<PendingTerms>,
+}
+
+/// Phrases already sent to speech recognition while the user is still talking. Not part of `Dictation`: the capture
+/// thread adds to it, and stopping waits for that thread while holding the `Dictation` lock.
+type Phrases = Mutex<Vec<Pending<Result<String>>>>;
+
+/// What was recorded, and where it goes.
+struct Recorded<T> {
+    audio: T,
+    phrases: Vec<Pending<Result<String>>>,
+    target: isize,
+    screen: Option<PendingTerms>,
+}
+
+/// End the dictation being recorded, if any: no start can slip in between. `stop` ends the recording and waits for
+/// the capture thread, which may be handing over one more phrase. `keep`: it will be transcribed, not dropped.
+fn end_recording<T>(dict: &Mutex<Dictation>, phrases: &Phrases, keep: bool, stop: impl FnOnce() -> T) -> Option<Recorded<T>> {
+    let mut d = dict.lock();
+    if !d.recording {
+        return None;
+    }
+    let audio = stop();
+    d.recording = false;
+    if keep {
+        d.pending += 1;
+    }
+    Some(Recorded { audio, phrases: std::mem::take(&mut *phrases.lock()), target: d.target, screen: d.screen.take() })
 }
 
 #[derive(Default)]
@@ -197,6 +224,7 @@ pub struct App {
     finish: Worker,
     hook: Mutex<Option<KeyboardHook>>,
     dict: Mutex<Dictation>,
+    phrases: Phrases,
     pub last_text: Mutex<String>,
     meetings: Mutex<Meetings>,
     pub google: Arc<GoogleAccount>,
@@ -293,7 +321,7 @@ impl App {
                         a.ui.toast(msg, 4.0, None);
                     }
                 }),
-                Box::new(move || w2.upgrade().is_some_and(|a| a.dict.lock().recording || a.meetings.lock().current.is_some())),
+                Box::new(move || w2.upgrade().is_some_and(|a| a.recording_anything())),
             );
             let st3 = store.clone();
             let st4 = store.clone();
@@ -329,6 +357,7 @@ impl App {
                 finish: Worker::new("finish"),
                 hook: Mutex::new(None),
                 dict: Mutex::new(Dictation::default()),
+                phrases: Phrases::default(),
                 last_text: Mutex::new(last_text),
                 meetings: Mutex::new(Meetings::default()),
                 google,
@@ -675,7 +704,7 @@ impl App {
         if !self.voice.loaded() {
             self.ui.toast("Loading voice…", 2.0, None);
         }
-        if self.dict.lock().recording || self.meetings.lock().current.is_some() {
+        if self.recording_anything() {
             return; // started while we were copying
         }
         self.reader.speak(&text, Some(t0));
@@ -691,6 +720,12 @@ impl App {
         }
         self.reader.set_speed(new);
         self.ui.toast(&format!("Speed {new:.1}×"), 1.2, None);
+    }
+
+    /// Dictating or taking meeting notes: reading aloud would be picked up.
+    fn recording_anything(&self) -> bool {
+        let dictating = self.dict.lock().recording; // one lock at a time: the update gate takes them the other way round
+        dictating || self.meetings.lock().current.is_some()
     }
 
     fn idle_state(&self) -> &'static str {
@@ -712,7 +747,7 @@ impl App {
             }
             d.recording = true;
             d.target = foreground_window();
-            d.segs.clear();
+            self.phrases.lock().clear();
         }
         self.learner.stop(); // a new dictation: stop watching the last one for fixes
         // screen context: read the window being dictated into while the user talks, so it costs nothing later
@@ -732,12 +767,15 @@ impl App {
             return;
         }
         self.ui.set_state("listening");
+        if self.rec.using_another_mic() {
+            self.ui.toast("Your microphone isn't connected. Using the default one", 3.0, None);
+        }
     }
 
     fn segment(&self, audio: Vec<f32>) {
         let t = self.transcriber.clone();
         let p = self.stt.submit(move || t.transcribe(&audio));
-        self.dict.lock().segs.push(p);
+        self.phrases.lock().push(p);
     }
 
     pub fn stop_handsfree(&self) {
@@ -749,18 +787,12 @@ impl App {
     }
 
     fn stop_dictation(&self) {
-        let (audio_s, tail, full, segs, target, screen) = {
-            let mut d = self.dict.lock();
-            if !d.recording {
-                return;
-            }
+        let stopped = end_recording(&self.dict, &self.phrases, true, || {
             let audio_s = self.rec.duration();
             let tail = self.rec.stop();
-            let full = (audio_s <= WHOLE_PASS_MAX_S).then(|| self.rec.full_audio());
-            d.recording = false;
-            d.pending += 1;
-            (audio_s, tail, full, std::mem::take(&mut d.segs), d.target, d.screen.take())
-        };
+            (audio_s, tail, (audio_s <= WHOLE_PASS_MAX_S).then(|| self.rec.full_audio()))
+        });
+        let Some(Recorded { audio: (audio_s, tail, full), phrases, target, screen }) = stopped else { return };
         let t_stop = Instant::now();
         self.ui.set_state("processing");
         let parts: Vec<Pending<Result<String>>> = match full {
@@ -772,7 +804,7 @@ impl App {
             // long dictation: phrases were transcribed while talking; only the tail is left
             None => {
                 let t = self.transcriber.clone();
-                let mut v = segs;
+                let mut v = phrases;
                 v.push(self.stt.submit(move || t.transcribe(&tail)));
                 v
             }
@@ -782,23 +814,18 @@ impl App {
     }
 
     fn cancel_dictation(&self) {
-        let busy = {
-            let mut d = self.dict.lock();
-            if !d.recording {
-                return;
-            }
-            d.recording = false;
-            self.rec.stop();
-            d.pending > 0
-        };
+        if end_recording(&self.dict, &self.phrases, false, || self.rec.stop()).is_none() {
+            return;
+        }
+        let busy = self.dict.lock().pending > 0;
         self.ui.set_state(if busy { "processing" } else { self.idle_state() });
     }
 
     fn finish_dictation(&self, parts: Vec<Pending<Result<String>>>, t_stop: Instant, audio_s: f64, target: isize, screen: Option<PendingTerms>) {
-        let r = (|| -> Result<()> {
+        let finish = || -> Result<()> {
             let mut texts = Vec::new();
             for p in parts {
-                let t = p.get().unwrap_or_else(|| Ok(String::new()))?;
+                let t = p.get().ok_or_else(|| anyhow!("speech recognition crashed"))??;
                 if !t.is_empty() {
                     texts.push(t);
                 }
@@ -844,7 +871,9 @@ impl App {
                 self.learner.watch(&text);
             }
             Ok(())
-        })();
+        };
+        // `pending` below must go down whatever happens, or updates stay blocked and the bar stays on "Typing it out…"
+        let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(finish)).unwrap_or_else(|_| Err(anyhow!("crashed; see above")));
         if let Err(e) = r {
             log::error!("dictation failed: {e:#}");
             self.ui.toast("Something went wrong. Please try again", 2.5, None);
@@ -1189,7 +1218,7 @@ pub fn run() -> i32 {
     }
     system::set_dpi_awareness();
     system::set_app_user_model_id();
-    let mut migrated: Vec<String> = Vec::new();
+    let mut migrated: Result<Vec<String>> = Ok(Vec::new());
     if getenv("YAPPR_DATA_DIR").is_none() {
         // a custom data folder (tests, scripts) never pulls in Murmur's data
         let secrets = yappr_win::secrets::CredentialStore;
@@ -1197,8 +1226,10 @@ pub fn run() -> i32 {
     }
     let store = Arc::new(Store::new(None));
     crate::logging::init(&store.root);
-    if !migrated.is_empty() {
-        log::info!("carried over from Murmur: {}", migrated.join("; "));
+    match migrated {
+        Ok(done) if !done.is_empty() => log::info!("carried over from Murmur: {}", done.join("; ")),
+        Ok(_) => {}
+        Err(e) => log::error!("migration failed: {e:#}"), // tried again at the next start
     }
     if !system::single_instance() {
         log::info!("already running");
@@ -1282,6 +1313,32 @@ mod update_gate_tests {
         fn begin(&self) -> bool {
             update_gate::begin(&self.dict, &self.meetings, &|| self.reading.load(Ordering::SeqCst), &self.read_lock)
         }
+    }
+
+    #[test]
+    fn stopping_while_a_phrase_is_handed_over_does_not_hang() {
+        let s = Arc::new((Mutex::new(Dictation { recording: true, target: 7, ..Default::default() }), Phrases::default()));
+        let w = Arc::new(Worker::new("t"));
+        let (tx, rx) = bounded(1);
+        let s2 = s.clone();
+        std::thread::spawn(move || {
+            let r = end_recording(&s2.0, &s2.1, true, || {
+                // the capture thread is cutting a phrase just now; stop waits for it
+                let (s3, w) = (s2.clone(), w.clone());
+                std::thread::spawn(move || s3.1.lock().push(w.submit(|| Ok("last phrase".into())))).join().unwrap();
+            });
+            let _ = tx.send(r.map(|r| (r.phrases.len(), r.target)));
+        });
+        assert_eq!(rx.recv_timeout(Duration::from_secs(5)).expect("the stop hung"), Some((1, 7))); // nothing lost either
+        assert!(!s.0.lock().recording && s.0.lock().pending == 1);
+        assert!(end_recording(&s.0, &s.1, true, || ()).is_none()); // a second stop does nothing
+    }
+
+    #[test]
+    fn a_crash_in_one_job_does_not_end_the_worker() {
+        let w = Worker::new("t");
+        assert_eq!(w.submit(|| -> i32 { panic!("a test crash") }).get(), None);
+        assert_eq!(w.submit(|| 2).get(), Some(2));
     }
 
     #[test]

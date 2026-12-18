@@ -898,6 +898,16 @@ mod tests {
     }
 
     #[test]
+    fn a_call_cut_off_under_murmur_is_still_found() {
+        let t = Tmp::new("recmurmur");
+        let d = t.0.join("2026-01-01 0900 Old call");
+        std::fs::create_dir(&d).unwrap();
+        std::fs::write(d.join(".murmur-meeting"), "2026-01-01T09:00:00").unwrap();
+        std::fs::write(d.join("state.json"), r#"{"finished": false}"#).unwrap();
+        assert_eq!(unfinished_meetings(&t.0), vec![d]);
+    }
+
+    #[test]
     fn active_meeting_is_not_recovered() {
         let t = Tmp::new("rec2");
         let (d, _) = cut_off(&t.0, "Live", r#"{"finished": false}"#);

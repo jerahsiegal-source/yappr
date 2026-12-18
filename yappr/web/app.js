@@ -1,5 +1,5 @@
 "use strict";
-// Yappr window. Talks to the app through window.pywebview.api.call(method, args) (see yappr/api.py).
+// Yappr window. Talks to the app through window.pywebview.api.call(method, args) (see crates/yappr/src/api.rs).
 const $ = (s, el = document) => el.querySelector(s);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const api = (m, ...a) => window.pywebview.api.call(m, a);

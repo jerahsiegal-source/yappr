@@ -224,7 +224,7 @@ pub fn parse_google_events(items: &[Value]) -> Vec<Event> {
 pub fn fetch_ics(url: &str, timeout_s: f64) -> Result<Vec<u8>> {
     if url.starts_with("http://") || url.starts_with("https://") || url.starts_with("webcal://") {
         let url = url.replacen("webcal://", "https://", 1);
-        let agent: ureq::Agent = ureq::Agent::config_builder()
+        let agent: ureq::Agent = crate::net::builder(&url)
             .timeout_global(Some(std::time::Duration::from_secs_f64(timeout_s.max(0.001))))
             .build()
             .into();

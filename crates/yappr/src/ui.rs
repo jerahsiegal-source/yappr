@@ -566,6 +566,9 @@ impl Ui {
 
     /// Show a short message; `action` = (label, fn) adds a button (e.g. Undo) that closes the message.
     pub fn toast(&self, text: &str, secs: f64, action: Option<(String, Action)>) {
+        if yappr_core::config::getenv("YAPPR_DEBUG").is_some() {
+            log::info!("toast: {text}"); // so end-to-end tests can see it; off otherwise (it can hold a learned word)
+        }
         let text = text.to_string();
         self.post(move || {
             with_ui(|s| {

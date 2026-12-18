@@ -95,8 +95,8 @@ pub fn missing(files: &[HfFile]) -> Vec<&HfFile> {
     files.iter().filter(|f| !present(f)).collect()
 }
 
-fn agent() -> ureq::Agent {
-    ureq::Agent::config_builder()
+fn agent(url: &str) -> ureq::Agent {
+    yappr_core::net::builder(url)
         .timeout_connect(Some(std::time::Duration::from_secs(20)))
         .timeout_recv_body(None)
         .user_agent("Yappr-models")
@@ -110,7 +110,7 @@ pub fn download(url: &str, dest: &Path, sha256: &str, size: Option<u64>, progres
         std::fs::create_dir_all(dir)?;
     }
     let part = dest.with_extension(format!("{}part", dest.extension().map(|e| format!("{}.", e.to_string_lossy())).unwrap_or_default()));
-    let resp = agent().get(url).call().with_context(|| format!("downloading {url}"))?;
+    let resp = agent(url).get(url).call().with_context(|| format!("downloading {url}"))?;
     let mut body = resp.into_body();
     let mut reader = body.as_reader();
     let mut out = std::fs::File::create(&part)?;

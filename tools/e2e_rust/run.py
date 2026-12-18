@@ -1,7 +1,7 @@
 """End-to-end journeys against the real yappr.exe (the Rust port), driven by real keys, the real window and files.
 
     python tools/e2e_rust/run.py [journey ...]      # default: all
-    journeys: dictation (a,b,c,i)  cancel_b2b (c-cancel,d)  read (e)  window_meeting (f,g,j)  first_run (h)  recovery (k)  actions (l)
+    journeys: dictation (a,b,c,i)  cancel_b2b (c-cancel,d)  read (e)  window_meeting (f,g,j)  first_run (h)  recovery (k)  actions (l)  app (m)
 
 Every instance gets a fresh data folder under E2E_ROOT, a test chord (never Ctrl+Win), a test credential prefix,
 dead update URLs and tools/fake_llm.py as its AI service. Only processes this script started are ever killed.
@@ -1086,8 +1086,180 @@ def j_actions():
     inst.cleanup(keep=os.environ.get("YAPPR_E2E_KEEP") == "1")
 
 
+def tray_menu(inst: Instance, pick: str | None = None) -> list[str]:
+    """Open the tray icon's menu as a right-click does; its labels. `pick`: choose that item (else the menu is closed)."""
+    ES = ctypes.create_unicode_buffer(64)
+    owner = 0
+    CB = ctypes.WINFUNCTYPE(wintypes.BOOL, wintypes.HWND, wintypes.LPARAM)
+    found: dict[str, int] = {}
+
+    def scan(cls: str, title: str | None) -> int:
+        found.clear()
+
+        def cb(h, _):
+            pid = wintypes.DWORD()
+            user32.GetWindowThreadProcessId(wintypes.HWND(h), ctypes.byref(pid))
+            if pid.value == inst.p.pid:
+                user32.GetClassNameW(wintypes.HWND(h), ES, 64)
+                if ES.value == cls:
+                    user32.GetWindowTextW(wintypes.HWND(h), ES, 64)
+                    if title is None or ES.value == title:
+                        found["h"] = h
+            return True
+        user32.EnumWindows(CB(cb), 0)
+        return found.get("h", 0)
+
+    owner = scan("YapprUi", "Yappr")
+    user32.PostMessageW(wintypes.HWND(owner), 0x8000 + 2, 0, 0x7B)  # WM_APP_TRAY, WM_CONTEXTMENU
+    pop = 0
+    for _ in range(50):
+        time.sleep(0.1)
+        pop = scan("#32768", None)
+        if pop:
+            break
+    if not pop:
+        return []
+    user32.SendMessageW.restype = ctypes.c_ssize_t
+    user32.GetMenuItemCount.argtypes = [wintypes.HMENU]
+    user32.GetMenuStringW.argtypes = [wintypes.HMENU, wintypes.UINT, wintypes.LPWSTR, ctypes.c_int, wintypes.UINT]
+    hm = user32.SendMessageW(wintypes.HWND(pop), 0x01E1, 0, 0)  # MN_GETHMENU
+    labels, buf = [], ctypes.create_unicode_buffer(128)
+    for i in range(user32.GetMenuItemCount(hm)):
+        buf.value = ""
+        user32.GetMenuStringW(hm, i, buf, 128, 0x400)
+        labels.append(buf.value or "-")
+    post = lambda vk: user32.PostMessageW(wintypes.HWND(owner), 0x100, vk, 0)
+    if pick:
+        for l in labels[: labels.index(pick) + 1]:
+            if l != "-":
+                post(0x28); time.sleep(0.05)  # Down
+        post(0x0D)  # Enter
+    else:
+        post(0x1B)  # Esc
+    time.sleep(0.5)
+    return labels
+
+
+def j_app():
+    """m: what the app does around a dictation: messages, focus changes, queued dictations, tray, purge, quitting."""
+    load = cpu_load()
+    silent = E2E_ROOT / "silent.wav"
+    sf.write(str(silent), np.zeros(16000 * 5, np.float32), 16000, subtype="PCM_16")
+    fake = make_fake_meeting()
+    checks: dict[str, bool] = {}
+    seen: list[str] = []
+
+    def check(name: str, ok: bool, got=""):
+        checks[name] = bool(ok)
+        seen.append(f"{'ok  ' if ok else 'FAIL'} {name}: {got!r}"[:600])
+
+    old = {"ts": "2026-01-05T09:00:00+00:00", "raw": "old", "text": "Old.", "method": "rules", "pasted": True}
+
+    def hold(inst: Instance, secs: float):
+        inst.press_chord_down(); time.sleep(secs); inst.press_chord_up()
+
+    logs = ""
+    # 1. silence, and the purge at startup
+    inst = Instance("app1", extra_env={"YAPPR_DEBUG": "1", "YAPPR_FAKE_MIC": str(silent)}, settings={"retention_days": 30})
+    (inst.data / "history.jsonl").write_text(json.dumps(old) + "\n", encoding="utf-8")
+    (inst.data / "usage.jsonl").write_text(json.dumps({"ts": old["ts"], "usd": 0.1, "in": 1, "out": 1}) + "\n", encoding="utf-8")
+    t = None
+    try:
+        if not inst.launch():
+            raise RuntimeError("no 'Yappr started'")
+        for _ in range(120):
+            if not inst.history():
+                break
+            time.sleep(0.5)
+        check("startup deletes dictations past their keep time", not inst.history())
+        check("usage history is kept", "0.1" in (inst.data / "usage.jsonl").read_text(encoding="utf-8"))
+        t = Target("app1")
+        m0 = inst.mark()
+        hold(inst, 2.0)
+        a = inst.wait_log(r"toast: Didn't catch that", 120, since=m0)
+        check("silence says Didn't catch that and leaves no history", a is not None and not inst.history() and t.text() == "", t.text())
+        labels = tray_menu(inst)
+        check("tray menu items", labels[:4] == ["Open Yappr", "Take meeting notes", "Paste last dictation", "Hide the bar"], labels)
+        tray_menu(inst, "Hide the bar")
+        time.sleep(1.5)
+        hidden = not (inst.bar() or (0, 0, True))[2]
+        labels2 = tray_menu(inst, "Show the bar") if hidden else []
+        time.sleep(1.5)
+        check("tray hides and shows the bar, and it is saved", hidden and "Show the bar" in labels2 and (inst.bar() or (0, 0, False))[2], labels2)
+    except Exception:  # noqa: BLE001
+        import traceback
+        check("harness 1", False, traceback.format_exc()[-500:])
+    if t:
+        t.close()
+    logs += inst.log()
+    inst.cleanup()
+
+    # 2. focus moves away while text is being prepared; two dictations queued into two windows
+    inst = Instance("app2", mic="short.wav", extra_env={"YAPPR_DEBUG": "1", "YAPPR_FAKE_MEETING": str(fake), "YAPPR_FAKE_MEETING_SPEED": "4"})
+    a = b = None
+    saved = winkeys.snapshot_clipboard(budget_s=2.0)
+    try:
+        if not inst.launch():
+            raise RuntimeError("no 'Yappr started'")
+        time.sleep(4)
+        a = Target("appA")
+        m0 = inst.mark()
+        hold(inst, 4.9)
+        b = Target("appB")  # takes the focus before the first text is ready
+        hold(inst, 4.9)
+        inst.wait_log(r"(?s)dictation [\d.]+s audio.*dictation [\d.]+s audio", 240, since=m0)
+        time.sleep(2.5)
+        h = inst.history()
+        check("a dictation never lands in a window it wasn't for", "Maria" not in a.text() and [x.get("pasted") for x in h] == [False, True], [x.get("pasted") for x in h])
+        check("it says how to paste it", "toast: Click where you want the text, then press Alt+Shift+Z" in inst.log()[m0:])
+        check("the second goes to its own window, once", b.text().count("Maria") == 1, b.text())
+        check("success says how many words", re.search(r"toast: ✓ Pasted \d+ words", inst.log()[m0:]))
+        # reading: nothing highlighted, then while dictating
+        m0 = inst.mark()
+        focus(b.hwnd)
+        key(0x23); key(0x23, True)  # End: no selection
+        chord(VK["LCTRL"], VK["LALT"], VK["X"])
+        check("nothing highlighted says so", inst.wait_log(r"toast: Highlight some text first", 20, since=m0))
+        # screen reading stays off unless switched on
+        check("the screen isn't read by default", "screen context" not in inst.log())
+        # notes: the tray starts them, reading is refused, quitting finishes them first
+        m0 = inst.mark()
+        tray_menu(inst, "Take meeting notes")
+        for _ in range(40):
+            time.sleep(0.5)
+            if meeting_dirs(inst) and (meeting_dirs(inst)[-1] / "state.json").exists():
+                break
+        check("the tray offers Stop while taking notes", "Stop meeting notes" in tray_menu(inst))
+        chord(VK["LCTRL"], VK["LALT"], VK["X"])
+        check("reading is refused during notes", inst.wait_log(r"toast: Not during meeting notes", 20, since=m0))
+        time.sleep(12)
+        labels = tray_menu(inst, next((l for l in tray_menu(inst) if l.startswith("Quit")), "Quit"))
+        try:
+            inst.p.wait(400)
+        except subprocess.TimeoutExpired:
+            pass
+        d = meeting_dirs(inst)[-1]
+        st = json.loads((d / "state.json").read_text(encoding="utf-8"))
+        check("quitting finishes the notes first", inst.p.poll() == 0 and st.get("finished") is True and (d / "summary.md").exists()
+              and "toast: Finishing meeting notes" in inst.log(), (inst.p.poll(), st.get("finished"), labels))
+        check("no crashes", "crash in thread" not in inst.log())
+    except Exception:  # noqa: BLE001
+        import traceback
+        check("harness 2", False, traceback.format_exc()[-500:])
+    if saved:
+        winkeys.restore_clipboard(saved)
+    for x in (a, b):
+        if x:
+            x.close()
+    logs += "\n======== second instance\n" + inst.log()
+    inst.cleanup(keep=os.environ.get("YAPPR_E2E_KEEP") == "1")
+    bad = [k for k, v in checks.items() if not v]
+    record("m_app", not bad, f"{len(checks) - len(bad)}/{len(checks)} app behaviours work; failing={bad}",
+           "\n".join(seen) + "\n\nLOG:\n" + logs[-7000:], load)
+
+
 JOURNEYS = {"dictation": j_dictation, "cancel_b2b": j_cancel_b2b, "read": j_read, "window_meeting": j_window_meeting,
-            "first_run": j_first_run, "recovery": j_recovery, "actions": j_actions}
+            "first_run": j_first_run, "recovery": j_recovery, "actions": j_actions, "app": j_app}
 
 
 def write_results():

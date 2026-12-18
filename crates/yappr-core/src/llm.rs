@@ -155,9 +155,9 @@ impl UsageLog {
     }
 }
 
-fn agent(timeout_s: f64) -> ureq::Agent {
+fn agent(url: &str, timeout_s: f64) -> ureq::Agent {
     let t = Duration::from_secs_f64(timeout_s.max(0.001));
-    ureq::Agent::config_builder()
+    crate::net::builder(url)
         .max_redirects(0)
         .http_status_as_error(false)
         .timeout_global(Some(t))
@@ -217,7 +217,7 @@ impl Chat for OpenAiClient {
             body.insert("max_tokens".into(), json!(mt));
         }
         let t = Instant::now();
-        let res = agent(timeout_s)
+        let res = agent(&self.base_url, timeout_s)
             .post(format!("{}/chat/completions", self.base_url))
             .header("Content-Type", "application/json")
             .header("Authorization", format!("Bearer {}", self.api_key))
@@ -225,7 +225,7 @@ impl Chat for OpenAiClient {
         let mut resp = match res {
             Ok(r) => r,
             Err(e) if is_timeout(&e) => return err("timed out"),
-            Err(e) => return err(format!("<urlopen error {e}>")),
+            Err(e) => return err(format!("<urlopen error {}>", crate::net::reason(&e))),
         };
         let code = resp.status().as_u16();
         if (300..400).contains(&code) {
@@ -315,7 +315,7 @@ impl ClaudeClient {
     }
 
     fn send_once(&self, body: &[u8], timeout_s: f64) -> Result<(u16, Option<String>, Vec<u8>), ureq::Error> {
-        let mut resp = agent(timeout_s)
+        let mut resp = agent(&self.url, timeout_s)
             .post(&self.url)
             .header("x-api-key", &self.api_key)
             .header("anthropic-version", ANTHROPIC_VERSION)
@@ -787,6 +787,11 @@ mod tests {
             let p = plain_error(k, m);
             assert!(!p.contains("Error") && !p.contains("Win"), "{p}");
         }
+        // a misspelled address, for real: blames the internet connection or address, not the key
+        let d = tmp();
+        let c = OpenAiClient::new("https://ai-service.invalid/v1", "k", "m", 0.0, 0.0, &d.join("u.jsonl"));
+        let e = c.chat(&System::Text("s".into()), "u", "test", 10.0, None, None).unwrap_err();
+        assert!(plain_error_of(&e).starts_with("Couldn't reach the AI service"), "{e:#} -> {}", plain_error_of(&e));
         assert!(plain_error_of(&LlmError("HTTP 401: nope".into()).into()).contains("key wasn't accepted"));
     }
 

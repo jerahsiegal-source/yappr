@@ -48,6 +48,9 @@ Isolation: other experiment branches/worktrees exist on this machine (e.g. `rust
 - YAPPR_TEST_CREDENTIALS=<prefix>: test instances keep keys under <prefix>-Yappr. Python test instances share the real "Yappr" entry; this is test-only and leaves normal behaviour unchanged.
 - One ONNX Runtime environment per process: yappr-tts uses yappr_asr::ort_env().
 - Python baseline for benchmarks: Voice-to-text checkout (f8eef60 + docs) or the pinned worktree ../Yappr-claude-baseline (f8eef60).
+- A chosen microphone that is missing: keep recording with the default one (Python did too) but say so in a toast, rather than refuse.
+- The edge channel's "main moved on" guard lives in release.yml (skip publishing an older build), not in the exe.
+- All HTTP goes through yappr_core::net: Windows certificate store and Windows proxy settings, as Python's requests/urllib did.
 
 ## Found, not fixed
 - OPEN D5 RISK: ASR at 4 threads used 8-17% more CPU seconds than Python per call (contended bench; same session options:
@@ -85,3 +88,16 @@ Isolation: other experiment branches/worktrees exist on this machine (e.g. `rust
   Prevention: instances that aren't being driven use chord win+shift plus a fake mic, and no instances run concurrently
   with the e2e helper. The helper was told to always set YAPPR_FAKE_MIC.
 - tools/package.ps1 packaging dry run: 12 MB zip, self-check ok. release.yml uses it.
+
+### 2026-12-17 23:20 - 2026-12-18 (parity review and fixes)
+- D7 upgrade-from-Python, run 3: PASS in 472 s (evidence/d7/upgrade-from-python.txt). Data unchanged, shortcut points at yappr.exe,
+  only yappr.exe running, "Yappr updated to 0.2.0" sent, bridge exited.
+- Parity inventory of the Python app: 596 behaviours (loop/parity/{A,B,C,D}.md). Four opus readers mapped each to Rust code and tests
+  (code reading, not execution): 23 GAPs. All 23 now have a fix in the tree; verdicts stay GAP in the mapped files until evidence is attached.
+- Worst finding: an update that hit a locked file could delete yappr.exe while reporting rolled_back: true. Reproduced, fixed,
+  three tests (evidence/update-locked-file-base-fail.txt). Second worst: stopping during a phrase hand-over could deadlock.
+- Every new test was run without its fix and failed (evidence/parity-fixes-base-fail.txt, parity-fixes2-base-fail.txt).
+- release_check.py crashed on Windows printing the notes (cp1252); the Windows release job would have failed. Fixed with a test.
+- The 5-hour usage limit cut off two parity readers; they were resumed after 01:30 and finished.
+- Disk fell to 268 MB free (shared machine). Only this run's scratch was deleted.
+- Machine load stayed at 57-100% CPU from other runs; no D5 number has been taken yet that counts.
