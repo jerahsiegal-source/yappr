@@ -297,7 +297,8 @@ pub struct Hook {
 }
 impl Hook {
     pub fn start(handler: impl Fn(Event) + Send + 'static) -> anyhow::Result<Self> {
-        let chord = std::env::var("YAPPR_TEST_CHORD").unwrap_or_else(|_| "ctrl+win".into());
+        let chord =
+            yappr_core::config::getenv("YAPPR_TEST_CHORD").unwrap_or_else(|| "ctrl+win".into());
         Machine::new(&chord)?;
         let (tx, rx) = mpsc::channel();
         let (ready, id) = mpsc::channel();
@@ -494,8 +495,11 @@ fn still_down(keys: Vec<u8>, down: impl Fn(u8) -> bool) -> impl Iterator<Item = 
 #[test]
 #[ignore = "requires exclusive interactive Alt+Win test desktop"]
 fn watchdog_recovery() {
-    assert_eq!(std::env::var("YAPPR_TEST_CHORD").unwrap(), "alt+win");
-    assert!(std::env::var_os("YAPPR_DATA_DIR").is_some());
+    assert_eq!(
+        yappr_core::config::getenv("YAPPR_TEST_CHORD").unwrap(),
+        "alt+win"
+    );
+    assert!(yappr_core::config::getenv("YAPPR_DATA_DIR").is_some());
     use windows_sys::Win32::UI::Input::KeyboardAndMouse::keybd_event;
     let (tx, rx) = mpsc::channel();
     let hook = Hook::start(move |e| {

@@ -298,7 +298,7 @@ pub struct MicRecorder {
     offset: Arc<Mutex<usize>>,
 }
 fn segment_cut(pending: &[f32]) -> Option<usize> {
-    find_cut(pending, 10 * SR).or_else(|| (pending.len() > 40 * SR).then_some(pending.len()))
+    find_cut(pending, 15 * SR).or_else(|| (pending.len() > 60 * SR).then_some(pending.len()))
 }
 impl MicRecorder {
     pub fn start(
@@ -311,7 +311,7 @@ impl MicRecorder {
         let offset = Arc::new(Mutex::new(0));
         let cursor = offset.clone();
         let worker = Worker::start(move |tx, rx, ready| {
-            let mut fake = std::env::var_os("YAPPR_FAKE_MIC")
+            let mut fake = yappr_core::config::getenv("YAPPR_FAKE_MIC")
                 .map(Wav::new)
                 .transpose()?;
             let _stream = if fake.is_none() {
@@ -474,7 +474,7 @@ impl Meeting {
                 Track::new(&dir, "mic", chunk_s),
                 Track::new(&dir, "sys", chunk_s),
             ];
-            let mut fake = std::env::var_os("YAPPR_FAKE_MEETING")
+            let mut fake = yappr_core::config::getenv("YAPPR_FAKE_MEETING")
                 .map(|d| {
                     let d = PathBuf::from(d);
                     Ok::<_, anyhow::Error>([
@@ -503,8 +503,7 @@ impl Meeting {
             }
             let start = Instant::now();
             let mut next = start;
-            let speed = std::env::var("YAPPR_FAKE_MEETING_SPEED")
-                .ok()
+            let speed = yappr_core::config::getenv("YAPPR_FAKE_MEETING_SPEED")
                 .and_then(|s| s.parse::<f64>().ok())
                 .filter(|v| v.is_finite() && *v > 0.)
                 .unwrap_or(1.);
@@ -626,8 +625,8 @@ mod tests {
     }
     #[test]
     fn pauses() {
-        let continuous = vec![0.3; 40 * SR + 1];
-        assert_eq!(segment_cut(&continuous[..40 * SR]), None);
+        let continuous = vec![0.3; 60 * SR + 1];
+        assert_eq!(segment_cut(&continuous[..60 * SR]), None);
         assert_eq!(segment_cut(&continuous), Some(continuous.len()));
         for (before, gap, expected) in [(11, 12800, true), (11, 3200, false), (3, 16000, false)] {
             let mut x = vec![0.3; before * SR];
@@ -670,4 +669,36 @@ mod tests {
             )
         }
     }
+}
+
+#[test]
+fn fixes2_whole() {
+    let mut x = vec![0.3; 16 * SR];
+    x[168000..184000].fill(0.);
+    for i in [12, 15] {
+        assert_eq!(segment_cut(&x[..i * SR]), None);
+    }
+    x[15 * SR..].fill(0.);
+    assert!(segment_cut(&x).is_some());
+}
+#[test]
+fn fixes2_wav() {
+    let d = tempfile::tempdir().unwrap();
+    let path = d.path().join("bad.wav");
+    hound::WavWriter::create(
+        &path,
+        hound::WavSpec {
+            channels: 1,
+            sample_rate: 44100,
+            bits_per_sample: 16,
+            sample_format: hound::SampleFormat::Int,
+        },
+    )
+    .unwrap()
+    .finalize()
+    .unwrap();
+    assert_eq!(
+        Wav::new(path).err().unwrap().to_string(),
+        "expected 16 kHz WAV"
+    );
 }

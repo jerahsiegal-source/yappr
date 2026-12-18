@@ -84,7 +84,7 @@ pub fn run(page: &str) -> Result<()> {
             }
         }
     });
-    if let Some(root) = std::env::var_os("YAPPR_DATA_DIR") {
+    if let Some(root) = yappr_core::config::getenv("YAPPR_DATA_DIR") {
         std::env::set_var(
             "WEBVIEW2_USER_DATA_FOLDER",
             std::path::PathBuf::from(root).join("WebView"),

@@ -42,7 +42,7 @@ fn read(path: impl AsRef<Path>) -> String {
         .trim()
         .to_owned()
 }
-fn atomic(path: &Path, data: &str) -> Result<()> {
+pub(super) fn atomic(path: &Path, data: &str) -> Result<()> {
     let temp = path.with_extension(format!("{:032x}.tmp", rand::random::<u128>()));
     fs::write(&temp, data)?;
     fs::rename(temp, path)?;
@@ -116,11 +116,11 @@ fn unchanged(p: &Value) -> Result<()> {
         );
         ensure!(
             git(src, &["status", "--porcelain", "--untracked-files=no"])?.is_empty(),
-            "local edits"
+            "this copy has local edits"
         );
         ensure!(
             branch.is_empty() || branch == "main",
-            "on the branch {branch}"
+            "this copy is on the branch {branch}"
         );
         ensure!(
             git(
@@ -128,7 +128,7 @@ fn unchanged(p: &Value) -> Result<()> {
                 &["merge-base", "--is-ancestor", head, field(p, "commit")]
             )
             .is_ok(),
-            "changes of its own"
+            "this copy has changes of its own"
         );
     }
     Ok(())
@@ -154,7 +154,7 @@ impl Worker {
         );
         unchanged(p)
     }
-    fn bad(&self) -> Vec<String> {
+    pub(super) fn bad(&self) -> Vec<String> {
         serde_json::from_str(&read(self.state().join("bad-versions.json"))).unwrap_or_default()
     }
     pub(super) fn check(&self) -> Result<String> {
@@ -165,16 +165,17 @@ impl Worker {
         let rel = if channel == "main" {
             Value::Null
         } else {
-            let url = env::var("YAPPR_UPDATE_RELEASES_URL").unwrap_or_else(|_| {
-                "https://api.github.com/repos/jerahsiegal-source/yappr/releases/latest".into()
-            });
+            let url =
+                yappr_core::config::getenv("YAPPR_UPDATE_RELEASES_URL").unwrap_or_else(|| {
+                    "https://api.github.com/repos/jerahsiegal-source/yappr/releases/latest".into()
+                });
             serde_json::from_str(&output(assets()?.arg(url))?)?
         };
         self.find(
             &channel,
             rel,
-            &env::var("YAPPR_UPDATE_URL")
-                .unwrap_or_else(|_| "https://github.com/jerahsiegal-source/yappr.git".into()),
+            &yappr_core::config::getenv("YAPPR_UPDATE_URL")
+                .unwrap_or_else(|| "https://github.com/jerahsiegal-source/yappr.git".into()),
         )
     }
     pub(super) fn find(&self, channel: &str, rel: Value, url: &str) -> Result<String> {
@@ -253,15 +254,21 @@ impl Worker {
             p["branch"] = json!(branch);
             p["head"] = json!(head);
         } else if main {
-            return Ok(format!("notify|main|main requires a git clone|{link}"));
+            return Ok(format!(
+                "notify|main|this copy was downloaded without git|{link}"
+            ));
         }
         if self.bad().contains(&target) {
-            return Ok("current".into());
+            return Ok(format!(
+                "current|{label} didn't work here before; waiting for the next one"
+            ));
         }
-        let problem = if old.is_empty() || !matches!(channel, "main" | "releases") {
-            Some("this copy isn't set up for updates (without git or installer)".into())
+        let problem = if old.is_empty() && p["head"].is_null() {
+            Some("this copy was downloaded without git".into())
+        } else if old.is_empty() || !matches!(channel, "main" | "releases") {
+            Some("this copy isn't set up for automatic updates (run install.ps1 once)".into())
         } else if main && command("cargo.exe").arg("--version").output().is_err() {
-            Some("Cargo is unavailable".into())
+            Some("this copy cannot build updates because Cargo is unavailable".into())
         } else {
             self.validate(&p).err().map(|e| e.to_string())
         };
@@ -439,6 +446,16 @@ impl Worker {
         }
         quarantine.and(status)
     }
+    pub(super) fn step(&self, msg: &str) {
+        use std::io::Write;
+        if let Ok(mut log) = fs::OpenOptions::new()
+            .create(true)
+            .append(true)
+            .open(self.state().join("helper.log"))
+        {
+            let _ = writeln!(log, "{} {msg}", chrono::Local::now());
+        }
+    }
     pub(super) fn save(
         &self,
         p: &Value,
@@ -447,17 +464,9 @@ impl Worker {
         skipped: bool,
         back: bool,
     ) -> Result<()> {
-        use std::io::Write;
-        if let Ok(mut log) = fs::OpenOptions::new()
-            .create(true)
-            .append(true)
-            .open(self.state().join("helper.log"))
-        {
-            let _ = writeln!(
-                log,
-                "install complete: ok={ok} skipped={skipped} rolled_back={back}"
-            );
-        }
+        self.step(&format!(
+            "install complete: ok={ok} skipped={skipped} rolled_back={back} reason={reason}"
+        ));
         atomic(&self.state().join("last-update.json"),&json!({"ok":ok,"reason":reason,"skipped":skipped,"rolled_back":back,"old":p["old"],"new":p["target"],"label":p["label"],"notes":p["notes"],"at":std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH)?.as_secs()}).to_string())
     }
     pub(super) fn result(&self, app: &impl App) {
@@ -480,10 +489,12 @@ impl Worker {
     }
     pub(super) fn apply(&self) -> Result<()> {
         let p = self.plan()?;
+        self.step("waiting for exit");
         self.wait(&p)?;
         if self.running() {
             return self.save(&p, false, "Yappr already running", true, false);
         }
+        self.step("switching version");
         let status = match self.switch(&p) {
             Err(e) => self.save(&p, false, &e.to_string(), true, false),
             Ok(()) => match self.try_new(&self.root.join("versions").join(field(&p, "new"))) {
@@ -493,7 +504,10 @@ impl Worker {
                     }
                     return self.save(&p, true, "", false, false);
                 }
-                Err(e) => self.rollback(&p, &e.to_string()),
+                Err(e) => {
+                    self.step(&format!("rolling back: {e}"));
+                    self.rollback(&p, &e.to_string())
+                }
             },
         };
         // If even the pointer could not be restored, bypass the failed version.
@@ -506,6 +520,7 @@ impl Worker {
         } else {
             self.root.clone()
         };
+        self.step("relaunching previous version");
         self.relaunch(&dir)?;
         status
     }
@@ -566,10 +581,7 @@ impl Worker {
                 return Ok(());
             }
             if attempt == 0 {
-                let _ = fs::write(
-                    self.state().join("helper.log"),
-                    "No startup mutex after rollback, retrying launcher",
-                );
+                self.step("No startup mutex after rollback, retrying launcher");
             }
         }
         ensure!(self.running(), "Restored launcher did not start Yappr");
