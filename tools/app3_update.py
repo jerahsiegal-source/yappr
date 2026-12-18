@@ -1,5 +1,5 @@
 ﻿"""Integration test of installed Yappr, including the native scheduler and detached helper."""
-import hashlib, json, os, shutil, subprocess, time, uuid, zipfile
+import hashlib, json, os, shutil, subprocess, time, uuid, zipfile, sys
 from pathlib import Path
 import psutil, wave
 
@@ -87,6 +87,14 @@ def running(label):
 print(work.name,flush=True)
 (work/'fault.rs').write_text('''#![windows_subsystem="windows"]
 fn main(){
+    if std::path::Path::new("launcher-original.exe").is_file() {
+        if std::path::Path::new("dropped").is_file() {
+            std::process::Command::new("./launcher-original.exe").spawn().unwrap();
+        } else {
+            std::fs::write("dropped","first launch lost").unwrap();
+        }
+        return
+    }
     if std::env::args().any(|a|a=="--selfcheck"){return}
     if std::fs::read_to_string("mode").unwrap()=="hang"{
         std::thread::sleep(std::time::Duration::from_secs(300))
@@ -94,8 +102,21 @@ fn main(){
     std::process::exit(2)
 }''')
 subprocess.run(['rustc','--edition','2021','fault.rs','-o','fault.exe'],cwd=work,check=True)
-publish('v0.3.0')
 try:
+    if '--drop-relaunch' in sys.argv:
+        env.pop('YAPPR_TEST_OPEN_WINDOW')
+        env.update(YAPPR_UPDATE_FIRST_CHECK_S='1',YAPPR_UPDATE_HEALTHY_WAIT_S='10')
+        publish('v0.6.0','hang')
+        (app/'yappr.exe').rename(app/'launcher-original.exe')
+        shutil.copyfile(work/'fault.exe',app/'yappr.exe')
+        subprocess.run([app/'launcher-original.exe'],env=env,check=True)
+        running("couldn't update to 0.6.0")
+        assert pointer.read_text()==old and (app/'dropped').exists()
+        assert 'retrying launcher' in next((data/'update').glob('*/helper.log')).read_text()
+        assert 'v0.6.0' in json.loads(next((data/'update').glob('*/bad-versions.json')).read_text())
+        print('PASS automatic retry after intentionally lost launcher start')
+        sys.exit(0)
+    publish('v0.3.0')
     subprocess.run([app/'yappr.exe'],env=env,check=True)
     running('window opened')
     wait(lambda:any((data/'update').glob('*/plan-*.json')),'automatic check')

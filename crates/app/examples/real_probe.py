@@ -20,6 +20,16 @@ with socket.socket() as s:
     port=s.getsockname()[1]
 env=dict(os.environ,YAPPR_TEST_CHORD='alt+win',YAPPR_FAKE_MIC=str(root/'mic.wav'),YAPPR_FAKE_MEETING=str(root),YAPPR_API_KEY='fixture-key',YAPPR_WINDOW_TEST_DIR=str(driver))
 (root/'settings.json').write_text(json.dumps(dict(meetings_dir=str(notes),llm_provider='openai',llm_base_url=f'http://127.0.0.1:{port}/v1',use_llm_cleanup=False)))
+if '--tray' in sys.argv:
+    from datetime import datetime, timedelta, timezone
+    start_time=datetime.now(timezone.utc)+timedelta(minutes=1)
+    feed=root/'calendar.ics'
+    feed.write_text('BEGIN:VCALENDAR\nVERSION:2.0\nBEGIN:VEVENT\nUID:demo\n'
+        f'DTSTART:{start_time:%Y%m%dT%H%M%SZ}\nDTEND:{start_time+timedelta(hours=1):%Y%m%dT%H%M%SZ}\n'
+        'SUMMARY:Planning fixture\nURL:https://meet.google.com/abc-defg-hij\nEND:VEVENT\nEND:VCALENDAR\n')
+    settings=json.loads((root/'settings.json').read_text())
+    settings.update(calendar_ics_url=feed.as_uri(),calendar_prompt_min_before=5)
+    (root/'settings.json').write_text(json.dumps(settings))
 for k in ['mic','sys']:
     x,sr=sf.read('target/speech.wav')
     sf.write(root/(k+'.wav'),np.interp(np.arange(0,len(x),sr/16000),np.arange(len(x)),x),16000)
@@ -116,6 +126,47 @@ try:
     start()
     log('welcome',wait(lambda:js("document.querySelector('#welcome').innerText.slice(0,160)")))
     snap('welcome')
+    if '--tray' in sys.argv:
+        def bars():
+            found=[]
+            @c.WINFUNCTYPE(w.BOOL,w.HWND,w.LPARAM)
+            def each(hwnd,_):
+                pid=w.DWORD()
+                u.GetWindowThreadProcessId(hwnd,c.byref(pid))
+                if pid.value==proc.pid:
+                    name=c.create_unicode_buffer(128)
+                    u.GetClassNameW(hwnd,name,128)
+                    if name.value=='YapprBar' and u.IsWindowVisible(hwnd):
+                        r=w.RECT()
+                        u.GetWindowRect(hwnd,c.byref(r))
+                        found.append((r.bottom-r.top,hwnd))
+                return True
+            u.EnumWindows(each,0)
+            return sorted(found)
+        wait(lambda:len(bars())==2)
+        (_,bar),(_,prompt)=bars()
+        assert u.GetWindowLongW(prompt,-20)&0x08000000
+        assert u.GetWindowLongW(bar,-20)&0x08000000
+        assert rpc('today')['next_meeting']['title']=='Planning fixture'
+        dpi=u.GetDpiForWindow(prompt)
+        assert u.PostMessageW(prompt,0x202,0,(84*dpi//96<<16)+(110*dpi//96))
+        wait(lambda:rpc('state')['meeting_active'] and len(bars())==1)
+        state=json.loads(next(notes.glob('*/state.json')).read_text())
+        assert state['title']=='Planning fixture',state.keys()
+        log('calendar prompt accepted, named meeting, noactivate and dismissal passed')
+        rpc('toggle_meeting')
+        wait(lambda:next(iter(notes.glob('*/summary.md')),None),180)
+        u.ShowWindow(h,6)
+        wait(lambda:u.IsIconic(h))
+        assert u.PostMessageW(bar,0x800a,0,0x202)
+        wait(lambda:not u.IsIconic(h))
+        log('tray callback restored minimized window')
+        assert u.PostMessageW(h,0x10,0,0)
+        wait(lambda:not u.IsWindow(h))
+        assert u.PostMessageW(bar,0x800a,0,0x202)
+        wait(lambda:(root/'yappr.log').read_text().count('window opened')==2)
+        log('tray callback reopened closed window')
+        sys.exit(0)
     if '--compare' in sys.argv:
         wait(lambda:'voice model loaded' in (root/'yappr.log').read_text())
         for speed in (1.,2.):
