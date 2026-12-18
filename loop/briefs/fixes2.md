@@ -16,6 +16,7 @@ Reproduce each in a failing test first. If one does not reproduce, say so with p
 - P396: name the updater state folder as Python did (sha1 of the lower-cased install folder, first 10 hex digits), so a new compiler cannot change it. Carry over an existing folder with the current name. The first start after the Python upgrade must show "Yappr updated to ..." once.
 - Gemini F2 second part: when speakers cannot open, only "Couldn't play sound..." shows. F7: FLAC test with a length that is not a multiple of the frame. F8: enabling start-with-Windows works when the Run key is missing. F11: no lock held during Google's revoke request.
 - If transcribing the last meeting piece fails, the meeting still finishes: state.json records the error and the notes keep what there is.
+- Calendar: skipped unreadable events are only written with `eprintln!` (crates/core/src/calendar_watch.rs `skipped()`), which goes nowhere in the windowless app. Log one line per refresh with the number skipped to yappr.log, without titles, links or addresses. P213: show one prompt in the installed app from a feed that uses "W. Europe Standard Time" and contains one broken event.
 - P208: the "Finishing meeting notes..." message stays for the whole wait.
 - `paste::tests::roundtrip` must not be able to write to the real profile. Check the other tests for the same thing.
 

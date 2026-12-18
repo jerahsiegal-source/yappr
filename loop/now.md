@@ -4,7 +4,7 @@
 - Phase: review round 1, then the paired benchmark. No Done item passes yet (0/10).
 - Code under test: 775dcb7. Every automated check passes (loop/evidence/orchestrator-775dcb7). Later commits are notes and evidence only.
 - The PC restarted 08:20 and has about 21 GB free RAM, so benchmarking is possible. Start it after fixes1 and calendar are merged and no agent is running. Free RAM will shrink again with every program start (loop/evidence/bench/machine-memory.md).
-- Agents: builders fixes1 and calendar (clientRequestIds t3loop-fixes1-1, t3loop-calendar-1). Row audit and all three round 1 reviews are done.
+- Agents: builder fixes1 (clientRequestId t3loop-fixes1-1). calendar is merged. Row audit and all three round 1 reviews are done.
 - Next: merge and re-check fixes1 and calendar; start fixes2 (loop/briefs/fixes2.md) from the merged commit; re-grade its rows independently; paired benchmark; review round 2 with three new reviewers; final matrix, run report and handoff.
 - Owner gates: listening decision (samples in ../Yappr-t3-loop-samples), live Google sign-in, clean PC.
 - Benchmark once RAM is free: scratchpad bench.sh; `b read13; b startup --runs 20; b rules --runs 10; b llm --runs 10; b back_to_back; b read20; b interrupt; b window; b meeting; b concurrent; b long; b idle`.

@@ -22,7 +22,7 @@ cargo clippy -p yappr-core -- -D warnings
 
 The mapping command emits the windows_zone arms from the baseline library's
 139-entry Unicode CLDR windowsZones.xml table at c33a1f0a23e3b676b406345fe0b42c130defc51d.
-See THIRD-PARTY.txt. Known IANA and Windows names win over embedded definitions.
+The licence is crates/core/LICENSE-unicode-cldr. Known IANA and Windows names win over embedded definitions.
 Unknown names without a definition use local time, as in Python.
 
 reference.py executes the unmodified f8eef60 calendar_watch.py from git.
