@@ -1,0 +1,22 @@
+Scratch C:\Users\<user>\.t3\worktrees\Voice-to-text\t3-7ea9441e-a1938c3afeb3d8dd\target\confirmed
+PASS refused wrong checksum
+Yappr installed in C:\Users\<user>\.t3\worktrees\Voice-to-text\t3-7ea9441e-a1938c3afeb3d8dd\target\confirmed\install (releases)
+PASS fresh install without Python on PATH, shortcut and speech data
+PASS first automatic check
+PASS deferred while busy
+PASS idle restart and healthy nonce
+PASS manual check v0.4.0
+PASS rollback badcheck
+PASS old executable restarted
+PASS manual check v0.5.0
+PASS rollback crash
+PASS old executable restarted
+PASS manual check v0.6.0
+PASS rollback hang
+PASS old executable restarted
+PASS skips bad release
+[
+    "v0.4.0",
+    "v0.5.0",
+    "v0.6.0"
+]

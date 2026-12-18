@@ -1,0 +1,44 @@
+powershell : warning: unused field `rust-version` in `workspace.package`
+At line:2 char:225
++ ... ource-run"; powershell -NoProfile -ExecutionPolicy Bypass -File insta ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (warning: unused...kspace.package`:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+
+ --> Cargo.toml:9:1
+  |
+9 | rust-version = "1.85"
+  | ^^^^^^^^^^^^
+  |
+  = note: `cargo::unused_workspace_package_fields` is set to `warn` by default
+help: consider removing the field `workspace.package.rust-version`
+warning: workspace (manifest) generated 1 warning
+warning: unused dependency `yappr-core`
+  --> crates\app\Cargo.toml:12:1
+   |
+12 | yappr-core = { path = "../core" }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `yappr-core`
+warning: unused dependency `yappr-stt`
+  --> crates\app\Cargo.toml:13:1
+   |
+13 | yappr-stt = { path = "../stt" }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the dependency on `yappr-stt`
+warning: unused dependency `yappr-tts`
+  --> crates\app\Cargo.toml:14:1
+   |
+14 | yappr-tts = { path = "../tts" }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the dependency on `yappr-tts`
+warning: `yappr` (manifest) generated 3 warnings
+    Finished `release` profile [optimized] target(s) in 0.05s
+Created C:\Users\<user>\.t3\worktrees\Voice-to-text\t3-7ea9441e-a1938c3afeb3d8dd\target\source\staging\e6d8d4127819444d860c971783d29e16\yappr-windows-x64.zip
+Yappr installed in C:\Users\<user>\.t3\worktrees\Voice-to-text\t3-7ea9441e-a1938c3afeb3d8dd\target\source (main)
+e6d8d4127819444d860c971783d29e16
+main
+C:\Users\<user>\.t3\worktrees\Voice-to-text\t3-7ea9441e-a1938c3afeb3d8dd

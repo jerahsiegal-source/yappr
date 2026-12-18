@@ -1,0 +1,26 @@
+cargo : warning: unused field `rust-version` in `workspace.package`
+At line:2 char:85
++ ... "+$env:PATH; cargo test -p yappr update:: -- --nocapture 2>&1 | Tee-O ...
++                  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (warning: unused...kspace.package`:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+
+ --> Cargo.toml:9:1
+  |
+9 | rust-version = "1.85"
+  | ^^^^^^^^^^^^
+  |
+  = note: `cargo::unused_workspace_package_fields` is set to `warn` by default
+help: consider removing the field `workspace.package.rust-version`
+warning: workspace (manifest) generated 1 warning
+   Compiling yappr v0.2.0 (C:\Users\<user>\.t3\worktrees\Voice-to-text\t3-7ea9441e-a1938c3afeb3d8dd\crates\app)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.53s
+     Running unittests src\main.rs (target\debug\build\yappr/5be2a46f3b184ca2\out\yappr-5be2a46f3b184ca2.exe)
+
+running 3 tests
+test update::tests::busy_always_defers ... ok
+test update::tests::manual_ignores_idle_and_preference ... ok
+test update::tests::real_git_and_release_checks has been running for over 60 seconds
+test update::tests::real_git_and_release_checks ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 81.98s
