@@ -20,6 +20,7 @@ Code at 9625fe4: 241 Rust tests pass, none fail, five are ignored (hardware, dis
 ## Open before release
 
 - Windows CI. It runs when this PR opens.
+- The secret scan reads every branch in the repository and fails on files that are not in this one. [The same scan on this branch alone](evidence/final/secret-scan.txt) finds nothing.
 - A live Google sign-in and disconnect (5 parity rows) and an install on a clean Windows PC.
 - 22 parity rows that need real hardware or a disposable PC, such as changing headset during a call.
 - The owner's [listening choice](evidence/tts/samples.md) for the new voice.

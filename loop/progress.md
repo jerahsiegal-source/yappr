@@ -125,3 +125,4 @@
 - Found, not fixed: `cargo test` of packaging/native without `--bin update-assets` fails because the test-only `update-host` binary lacks dependencies, so `tools/e2e_update_main.ps1` without `-Installed` and `tools/e2e_update_rust.ps1` without `-InstalledPython` do not run. The installed modes are the current check and pass.
 - 2026-12-18 14:30 Speech comparison repeated on 9625fe4: 25/25 clips and 67/67 meeting segments identical to the saved Python output.
 - 2026-12-18 14:35 Stop: D3, D5, D6, D7, D9, D10 pass. D1, D2, D4, D8 blocked on the owner.
+- 2026-12-18 14:45 Pushed rust/t3-loop. The secret scan workflow failed: it reads every branch. 269 findings, 0 in a path of this branch or main. The workflow was left alone (narrowing a security check is the owner's decision). Same scanner run on a clone holding only this branch: evidence/final/secret-scan.txt.

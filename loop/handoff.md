@@ -13,7 +13,7 @@ Yappr on Windows now runs in Rust from start to finish. On this PC it uses less 
 | D5 Speed | pass | [benchmark](evidence/bench/paired/README.md), [same transcripts](evidence/final/stt-final.txt) |
 | D6 Memory | pass | [benchmark](evidence/bench/paired/README.md) |
 | D7 Install and upgrade | pass | [final journeys](evidence/final/README.md) |
-| D8 Ready to ship | blocked | Local checks pass ([output](evidence/orchestrator-final/)). Windows CI starts when the PR opens |
+| D8 Ready to ship | blocked | Local checks pass ([output](evidence/orchestrator-final/)). Windows CI starts when the PR opens. GitHub's secret scan is red because of other branches, see below |
 | D9 Proof | pass | [matrix](evidence/acceptance-matrix.md) |
 | D10 Run record | pass | [run report](run-report.md) |
 
@@ -29,6 +29,7 @@ Yappr on Windows now runs in Rust from start to finish. On this PC it uses less 
 - Deliberate differences from Python are marked "by design" in the inventory.
 
 ## Found, not fixed
+- GitHub's "Secret scan" is red on this branch. The workflow reads every branch in the repository and reports 269 findings, none in a file of this branch or of main. It will stay red on the PR while the branches with those findings exist. The scan was not changed, because narrowing a security check is the owner's decision. See [secret-scan.txt](evidence/final/secret-scan.txt) for the same scan on this branch alone.
 - `packaging/native`: the test-only `update-host` binary lacks dependencies, so the two update test scripts only run in their installed modes. The app is not affected.
 
 ## Reviews
@@ -47,7 +48,7 @@ None open. Opus F16 in round 1 was declined with a reason in its file.
 An independent `/review` of this branch before merging is recommended: it touches saved data, credentials and the updater.
 
 ## Before release
-1. Open the PR with the text in [pr.md](pr.md) and wait for Windows CI.
+1. Open the PR with the text in [pr.md](pr.md) and wait for Windows CI. Decide what to do about the red secret scan.
 2. Install on a clean Windows 10 or 11 PC, dictate, read aloud, and restart Windows to check that Yappr starts.
 3. Connect and disconnect Google with a test account.
 4. Listen to the samples and choose the voice.

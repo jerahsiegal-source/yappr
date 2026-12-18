@@ -69,3 +69,4 @@ The builders and all reviewers, Opus included, ran as T3 tasks and are not in th
 - The first paired run of the Rust meeting suites failed 60 times because of a fault in this run's own test script. It was fixed and both apps were measured again. The failed trials are kept.
 - A check in the next script stopped that run by mistake after one good trial. About two minutes were lost.
 - Two installed probe runs and one daily-update run failed because of faults in the test scripts (evidence/final/README.md). Fixed and repeated.
+- Isolation: GitHub's secret scan read every branch after the push and failed. While checking whether this branch caused it, a filter that matched too loosely printed the paths of five files from other experiments, with shortened matches. Nothing was opened or used, and the log was deleted.
