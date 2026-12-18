@@ -11,6 +11,7 @@
   - core rust/t3-loop-core     task …cc7d0482-c971-4ece-82dc-5d5d498082e6
   - plat rust/t3-loop-platform task …3f443e76-c352-427f-abb0-2be1bdb689bf
   - upd  rust/t3-loop-update   task …bf0960ed-c8f2-45f3-9e98-4524ee6b4e32
+  - bench rust/t3-loop-bench   task …ea8c7c15-f991-4d29-9739-d7e5e831fd0e (harness + baseline numbers)
   - parity inventory: Claude opus subagent (Agent tool, background) → loop/evidence/parity-inventory.md
   (full ids: node:delegated-task:command%3Amcp%3Ac47f1fc6-c2c2-45e7-afc6-22f0347ae842%3Adelegate-task%3A<uuid>)
 - Regression check: `cargo test --release` + `cargo clippy` in worktree (PATH needs $HOME/.cargo/bin); full: + packaged-app journeys

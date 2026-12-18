@@ -20,3 +20,4 @@
 - Decision: tts crate owns speech_text (read-aloud-only logic) so parallel builders never share files.
 - Phase 1 +1 builder: update (Rust updater/helper, packaging, install.ps1, Python→Rust upgrade bridge, release CI). Size guess ~2k lines + scripts.
 - Decision: existing Python installs upgrade through their OLD helper, so the new commit keeps a stdlib-only `yappr/` bridge that hands over to the Rust exe once (shortcut, Run entry, nonce). It is legacy-upgrade plumbing run by the old install, not a runtime dependency; fresh installs have no Python.
+- Phase 1 +1: bench harness builder (A/B harness, log contract, baseline numbers). Rust app must emit the timing log lines in tools/bench/LOG_CONTRACT.md.
