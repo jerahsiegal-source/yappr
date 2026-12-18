@@ -1,51 +1,11 @@
-# Set up Google sign-in (your own client ID)
+# Connect Google Calendar
 
-Yappr's **Connect Google Calendar** button needs a Google Cloud "client ID". It tells Google which app is asking. Until Yappr ships with one that Google has reviewed, you make your own. It's free and takes about 10 minutes. You only do it once.
+The native package needs your own Google OAuth desktop client. If you prefer, paste a private HTTPS iCal link under **Settings → Meetings** instead.
 
-You'll need a Google account. Any Gmail account works.
+1. [Create or select a Google Cloud project](https://console.cloud.google.com/projectcreate) and [enable the Calendar API](https://console.cloud.google.com/apis/library/calendar-json.googleapis.com).
+2. Configure [Google Auth Platform](https://console.cloud.google.com/auth/overview) with an app name, support contact and audience. For an external test project, add your Google account as a test user. Include the read-only calendar events scope `https://www.googleapis.com/auth/calendar.events.readonly`.
+3. [Create a client](https://console.cloud.google.com/auth/clients) of type **Desktop app** and download its JSON. Keep the file private.
+4. Rename it to `google-client.json` and place it in `%LOCALAPPDATA%\Yappr` or your custom `YAPPR_DATA_DIR`. Quit Yappr from the tray and reopen it from Start. An environment override with `YAPPR_GOOGLE_CLIENT_ID` and optional `YAPPR_GOOGLE_CLIENT_SECRET` takes priority. Otherwise the app checks this file before any client beside the executable in `assets`. The packaging script excludes JSON from that folder.
+5. In **Settings → Meetings**, click **Connect Google Calendar** and complete sign-in in your browser. Yappr reads primary calendar events and displays your account email. If Connect is missing, check the filename, folder and desktop client type.
 
-## 1. Make a project
-
-1. Go to <https://console.cloud.google.com/projectcreate>.
-2. **Project name:** `Yappr`. Click **Create**, and make sure the new project is selected at the top of the page.
-
-## 2. Turn on the Calendar API
-
-1. Go to <https://console.cloud.google.com/apis/library/calendar-json.googleapis.com>.
-2. Click **Enable**.
-
-## 3. Set up the sign-in screen
-
-1. Go to <https://console.cloud.google.com/auth/overview> and click **Get started**.
-2. **App name:** `Yappr`. **User support email:** yours. Click **Next**.
-3. **Audience:** **External**. Click **Next**.
-4. **Contact information:** your email. Click **Next**, agree to the policy, and click **Create**.
-5. Open **Audience** in the left menu. Under **Test users**, click **Add users** and add your own Gmail address (and anyone else who'll try it, up to 100).
-6. Open **Data access** → **Add or remove scopes**. Tick `.../auth/calendar.events.readonly` (search for "calendar.events.readonly"). Then click **Update** and **Save**.
-
-## 4. Make the client ID
-
-1. Go to <https://console.cloud.google.com/auth/clients> and click **Create client**.
-2. **Application type:** **Desktop app**. **Name:** `Yappr desktop`. Click **Create**.
-3. Click **Download JSON**. You get a file called something like `client_secret_….json`.
-
-## 5. Give it to Yappr
-
-Rename the file to `google-client.json` and put it in `%LOCALAPPDATA%\Yappr\` (paste that into File Explorer's address bar). Restart Yappr from the tray icon. **Settings → Meetings** now shows **Connect Google Calendar**.
-
-Don't commit that file to git. `.gitignore` already skips it, and the pre-commit scan blocks it.
-
-## What to expect while it's in "Testing"
-
-- Google shows a **"Google hasn't verified this app"** screen. Click **Continue**. That's expected for your own test project.
-- In Testing mode Google ends the sign-in after **7 days**, and Yappr says *"Google stopped accepting Yappr's sign-in"*. Click **Connect** again. Publishing the app (below) removes this limit.
-
-## Later: making it work for everyone
-
-To let anyone who installs Yappr click Connect without their own client ID, the project has to go through Google's review:
-
-- **Audience → Publish app** (moves it out of Testing).
-- **Branding:** a homepage and a privacy policy page (GitHub Pages works), and the authorized domain they're on.
-- **Verification** for the sensitive calendar scope: a short screen recording of the sign-in and where calendar data shows up in Yappr, plus why it's needed. Calendar read-only is "sensitive", not "restricted", so there's no paid security assessment. It usually takes a few weeks.
-
-Once it's approved, the `google-client.json` goes into `yappr/assets/` (with an exception for that one path in `tools/scan_history.py`), and every copy of Yappr uses it. Your own file in `%LOCALAPPDATA%\Yappr` still wins if you have one.
+Test access can expire. Reconnect if Google stops accepting the sign-in. **Disconnect** requests revocation and clears the saved token. A saved ICS link becomes active again when Google is disconnected. See [Security](../SECURITY.md) for permissions, storage and revocation.

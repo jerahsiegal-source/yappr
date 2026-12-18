@@ -1,0 +1,23 @@
+# Migrate Yappr for Windows to Rust and keep existing profiles
+
+## Changes
+
+- Move dictation, meeting capture and recovery, read-aloud, calendars, settings and Windows integration into Rust. Keep Skip, the existing web UI and local CPU speech.
+- Share ONNX Runtime across speech engines. Adjust Kokoro phrase boundaries, pauses and number pronunciation while retaining eight voices.
+- Package a versioned Windows x64 app with a stable launcher, release and source updates, busy-session deferral and rollback. Keep the Python upgrade bridge and development tools.
+- Preserve the profile and Credential Manager layout. Replace mapped application tests with Rust checks and retain three Python-specific pip tests.
+
+## Verification so far
+
+The [earlier Windows run](evidence/orchestrator-app3.txt) recorded 158 workspace tests passed, three ignored, Clippy with warnings denied and a successful release build. The [package inspection](evidence/package-31d3397.txt) found zero Python files in that install. These results predate final integration.
+
+[Installed probes](evidence/app3/README.md) exercised the versioned executable with isolated profiles, synthetic inputs and a local AI stand-in. [Bridge results](evidence/update/bridge-proof.log) cover the old helper. See the [regression map](evidence/test-map.md), [updater map](evidence/update/test-map.md) and [parity inventory](evidence/parity-inventory.md) for coverage and evidence types.
+
+## Open before release
+
+- Repeat Windows CI, security checks, packaging and clean-machine install, upgrade and rollback against the final revision. Verify the shipped runtime and native prerequisites.
+- Complete installed journeys, including live Google authorization and disconnect. Source and unit checks still need application evidence.
+- Repeat [paired benchmarks](evidence/bench/README.md) without competing workloads. Earlier runs suffered desktop interference and memory pressure from leftover baseline processes. Performance and memory gates remain open.
+- Verify sustained normal and maximum-speed playback without gaps and complete the owner's [matched listening review](evidence/tts/README.md).
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)
