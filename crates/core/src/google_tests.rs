@@ -71,6 +71,13 @@ impl Fake {
         })
     }
     fn browser(&self, deny: bool) -> (Result<String>, Map, Vec<String>) {
+        self.redirect(if deny {
+            "error=access_denied"
+        } else {
+            "code=the-code"
+        })
+    }
+    fn redirect(&self, response: &'static str) -> (Result<String>, Map, Vec<String>) {
         let mut auth = Map::new();
         let mut join = None;
         let r = self.g.connect_with(Duration::from_secs(10), |s| {
@@ -91,15 +98,7 @@ impl Fake {
                 assert!(matches!(missing, Err(ureq::Error::Status(404, _))));
                 vec![
                     get("state=wrong&code=evil"),
-                    get(&format!(
-                        "state={}&{}",
-                        a["state"],
-                        if deny {
-                            "error=access_denied"
-                        } else {
-                            "code=the-code"
-                        }
-                    )),
+                    get(&format!("state={}&{}", a["state"], response)),
                 ]
             }));
             Ok(())
@@ -153,12 +152,10 @@ fn partial_grant() {
         ),
         ("/revoke", json!({})),
     ]);
-    assert!(f
-        .browser(false)
-        .0
-        .unwrap_err()
-        .to_string()
-        .contains("calendar"));
+    assert_eq!(
+        f.browser(false).0.unwrap_err().to_string(),
+        "Yappr needs the box that lets it see your calendar ticked. Click Connect and tick it."
+    );
     assert!(!f.g.connected());
     assert_eq!(server.join().unwrap()[1]["token"], "rt1")
 }
@@ -360,4 +357,36 @@ fn fixes2_client_environment() {
         .status()
         .unwrap()
         .success());
+}
+
+#[test]
+fn fixes2_sign_in_failures() {
+    let f = Fake::new();
+    assert_eq!(
+        f.g.connect_with(Duration::from_secs(2), |_| {
+            f.g.cancel();
+            Ok(())
+        })
+        .unwrap_err()
+        .to_string(),
+        "Connecting was cancelled."
+    );
+    assert_eq!(
+        f.redirect("error=denied").0.unwrap_err().to_string(),
+        "Google didn't let Yappr connect. Try again."
+    );
+    // A deliberately oversized synthetic token exceeds the Windows blob limit.
+    let server = f.serve(vec![(
+        "/token",
+        json!({"refresh_token":"r".repeat(10000),"scope":CALENDAR_SCOPE}),
+    )]);
+    assert_eq!(
+        f.browser(false).0.unwrap_err().to_string(),
+        "Windows wouldn't let Yappr save the sign-in in Credential Manager."
+    );
+    server.join().unwrap();
+    assert!(!f.g.connected());
+    std::fs::remove_file(f._root.path().join("google-client.json")).unwrap();
+    assert_eq!(f.g.connect_with(Duration::ZERO, |_| panic!()).unwrap_err().to_string(),
+        "Google sign-in isn't set up in this copy of Yappr yet. See the README, under Google Calendar.");
 }
