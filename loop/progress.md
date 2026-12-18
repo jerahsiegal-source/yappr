@@ -101,3 +101,16 @@ Isolation: other experiment branches/worktrees exist on this machine (e.g. `rust
 - The 5-hour usage limit cut off two parity readers; they were resumed after 01:30 and finished.
 - Disk fell to 268 MB free (shared machine). Only this run's scratch was deleted.
 - Machine load stayed at 57-100% CPU from other runs; no D5 number has been taken yet that counts.
+
+### 2026-12-18 02:06 - 02:50
+- Journeys `actions` 20/20, `app` 15/15. `context`: learned word + Undo, announcement with the bar hidden, screen spellings on/off, nothing
+  from the screen saved: pass. Found on the way: history times without a zone were dropped (Python shows them as local): fixed, tested.
+- Another experiment's yappr.exe swallowed Ctrl+Alt+X during a run. The tools now wait for other test copies (tools/alone.py) and repeat a
+  failure that happened next to one; passes next to another copy are kept.
+- The recorded-call test source held the whole call in memory (about 690 MB for 90 min); it now streams, as Python's did.
+- A bridge test passed only where a Python Yappr was installed (-I skipped the install folder). It now runs the bridge itself.
+- scan_history.py: the path rule missed backslashes and folders were judged as recordings. Fixed with tests. This run's own unpushed commits
+  were rewritten once to replace the PC's user path with %USERPROFILE% (35 commits, same content otherwise), then pushed.
+- Incident: scan_history.py was started locally and reads every branch in the shared repository, so it read other experiments' blobs
+  for about 12 minutes. It prints only findings, printed none, and was stopped. Nothing from another branch was seen or used.
+- Draft PR #15 opened so Windows CI can run.

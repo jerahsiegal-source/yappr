@@ -1,14 +1,14 @@
 # Now
 
 - Brief: INTENT.md (worktree root). Base f8eef60 (main). Branch rust/claude-work-loop.
-- Phase: build. Code complete; working through evidence: D7 upgrade rerun, D2 parity mapping, then D3/D5/D6 on a quiet machine.
-- Last done: a76aabe bridge no longer lingers (running-<nonce> marker), fail-before/pass-after saved. App 41 tests, bridge 13.
-- Running: tools/e2e_upgrade.py (scratchpad/up3) -> loop/evidence/d7/upgrade-from-python.txt; expect RESULT: PASS. Then --bad.
-- Parity: loop/parity/{A,B,C,D}.md = 590 baseline behaviours (python ref, python test, manual check). Reviewers write
-  loop/parity/{A,B,C,D}-mapped.md (rust code, rust test, e2e evidence, verdict). Then: fix GAPs, merge to loop/parity-inventory.md.
-- Next: fresh install via install.ps1 -FromZip (temp folder, APPDATA temp); real-exe Rust->Rust update; rerun read-aloud
-  (dictation chord alt+shift) and back-to-back; bench A/B (tools/bench/compare.py, chord ctrl+alt); 90-min meeting;
-  CHANGELOG, README "Resource use", THIRD-PARTY-NOTICES --check; reviewer; handoff; run report; push + draft PR.
+- Phase: build. Code complete; collecting evidence.
+- Last done: draft PR #15 open (CI: scan + tests). Journeys actions 20/20 and app 15/15 pass; context 11/13 (calendar part was the
+  script reading too early, fixed, rerun needed). All 23 parity GAP rows have verdicts (loop/parity/fixed.py).
+- Running: scratchpad/j.sh app context dictation cancel_b2b read window_meeting first_run recovery (waits for other experiments' Yappr).
+- Next: rerun `context`; tools/e2e_upgrade.py <dir> <exe> --bad (rollback); fresh install via install.ps1 -FromZip;
+  bench on a quiet machine: tools/bench/compare.py --test-dir scratchpad/inputs --meeting call (then --meeting long = 90.8 min);
+  README "Resource use"; merge parity into loop/parity-inventory.md; reviewer; handoff; run report (D10); final PR text.
+- Never run tools/scan_history.py without --staged locally: it reads all branches, including other experiments'. CI does it.
 - Regression: `cargo test --workspace -- --test-threads=1` (YAPPR_TEST_CHORD=ctrl+shift, YAPPR_TEST_PYTHON) + `python -m pytest tests`.
 - Gotchas: cargo at ~/.cargo/bin; CARGO_TARGET_DIR=$PWD/target/app; `--bin yappr` skips the stub example (run `-p yappr` whole).
   mv/cp can restore an old mtime and cargo won't rebuild: touch. Disk ~8 GB free, shared. Machine 60-100% CPU from other runs.
