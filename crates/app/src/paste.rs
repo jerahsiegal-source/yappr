@@ -235,11 +235,12 @@ pub fn paste_text(text: &str, target: Option<usize>) -> bool {
         c.write(&old);
         return false;
     }
-    drop(c);
     let id = seq();
+    drop(c);
     *pending = Some((id, old));
     sleep(Duration::from_millis(30));
     if seq() != id
+        || [91, 92, 160, 161, 162, 163, 164, 165].into_iter().any(held)
         || !matches_window(target, foreground())
         || !send_keys(&[(162, false), (86, false), (86, true), (162, true)])
     {
@@ -395,6 +396,25 @@ mod tests {
         assert_eq!(c.text().unwrap(), "keep me");
         assert!(c.read(f, MAX).unwrap().starts_with(&data));
         assert!(c.read(PRIVACY[0], MAX).is_some());
-        assert!(c.write(&old))
+        assert!(c.write(&old));
+        drop(c);
+        assert!(set_text("original"));
+        let original = snapshot().unwrap();
+        assert!(set_text("dictated"));
+        let id = seq();
+        let mut pending = Some((id, original.clone()));
+        revert(&mut pending, id);
+        assert_eq!(get_text().as_deref(), Some("original"));
+        assert!(set_text("dictated"));
+        let id = seq();
+        pending = Some((id, original));
+        assert!(set_text("new copy"));
+        revert(&mut pending, id);
+        assert_eq!(get_text().as_deref(), Some("new copy"));
+        assert!(pending.is_none());
+        assert!(!paste_text("words", Some(0)));
+        assert!(!paste_text("words", Some(usize::MAX)));
+        assert_eq!(get_text().as_deref(), Some("new copy"));
+        assert!(restore(&old));
     }
 }

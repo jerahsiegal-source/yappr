@@ -41,10 +41,21 @@ pub fn run(page: &str) -> Result<()> {
     )?;
     std::env::remove_var("YAPPR_WINDOW_KEY");
     std::env::set_var("WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS","--disable-features=ElasticOverscroll,msSmartScreenProtection,msEdgeEnhanceSecurityMode --disable-background-networking --disable-component-update --disable-domain-reliability --disable-client-side-phishing-detection --no-pings --disable-sync --metrics-recording-only --disable-breakpad --no-first-run");
+    let driver = std::env::var_os("YAPPR_WINDOW_TEST_DIR").map(std::path::PathBuf::from);
+    let mut next = std::time::Instant::now();
+    let icon = png::Decoder::new(&include_bytes!("../../../yappr/assets/yappr-64.png")[..])
+        .read_info()
+        .ok()
+        .and_then(|mut r| {
+            let mut data = vec![0; r.output_buffer_size()];
+            let info = r.next_frame(&mut data).ok()?;
+            tao::window::Icon::from_rgba(data, info.width, info.height).ok()
+        });
     let events = EventLoopBuilder::<Option<Value>>::with_user_event().build();
     let proxy = events.create_proxy();
     let window = WindowBuilder::new()
         .with_title("Yappr")
+        .with_window_icon(icon)
         .with_inner_size(LogicalSize::new(1040, 700))
         .with_min_inner_size(LogicalSize::new(760, 540))
         .with_always_on_top(page == "welcome")
@@ -73,10 +84,21 @@ pub fn run(page: &str) -> Result<()> {
             }
         }
     });
+    if let Some(root) = std::env::var_os("YAPPR_DATA_DIR") {
+        std::env::set_var(
+            "WEBVIEW2_USER_DATA_FOLDER",
+            std::path::PathBuf::from(root).join("WebView"),
+        );
+    }
+    let initial = std::cell::Cell::new(true);
     let web = wry::WebViewBuilder::new()
         .with_incognito(true)
         .with_devtools(false)
-        .with_navigation_handler(|url| url == "about:blank")
+        .with_navigation_handler(move |url| {
+            (initial.replace(false) && (url.starts_with("data:text/html") || url == "about:blank"))
+                || url.starts_with("about:blank#")
+        })
+        .with_new_window_req_handler(|_, _| wry::NewWindowResponse::Deny)
         .with_initialization_script(BRIDGE)
         .with_html(build_html(page))
         .with_ipc_handler(move |req| {
@@ -87,6 +109,13 @@ pub fn run(page: &str) -> Result<()> {
         .build(&window)?;
     events.run(move |event, _, flow| {
         *flow = ControlFlow::Wait;
+        if let Some(path) = &driver {
+            if next <= std::time::Instant::now() {
+                next = std::time::Instant::now() + Duration::from_millis(200);
+                test_requests(path, &web);
+            }
+            *flow = ControlFlow::WaitUntil(next);
+        }
         match event {
             Event::WindowEvent {
                 event: WindowEvent::CloseRequested,
@@ -114,4 +143,54 @@ fn page() {
     ] {
         assert!(!h.contains(s))
     }
+}
+
+/// Test-only bridge for tools/e2e_window.py. Publish each complete response atomically.
+fn test_requests(path: &std::path::Path, web: &wry::WebView) {
+    let Ok(files) = std::fs::read_dir(path) else {
+        return;
+    };
+    let mut inputs = files
+        .flatten()
+        .map(|entry| entry.path())
+        .filter(|p| p.extension().is_some_and(|s| s == "js"))
+        .collect::<Vec<_>>();
+    inputs.sort();
+    for input in inputs {
+        let Ok(code) = std::fs::read_to_string(&input) else {
+            continue;
+        };
+        let output = input.with_extension("out");
+        let script=format!("(()=>{{try{{return {{ok:true,value:(0,eval)({})}}}}catch(e){{return {{ok:false,value:String(e)}}}}}})()",json!(code));
+        let publish = move |value: String| {
+            let tmp = output.with_extension("part");
+            if std::fs::write(&tmp, value).is_ok() {
+                let _ = std::fs::rename(tmp, &output);
+            }
+        };
+        if web.evaluate_script_with_callback(&script, publish).is_ok() {
+            let _ = std::fs::remove_file(input);
+        }
+    }
+}
+
+/// Restore an existing --window process without navigating away from its current page.
+pub fn focus_process(pid: u32) -> bool {
+    use windows_sys::Win32::{Foundation::*, UI::WindowsAndMessaging::*};
+    unsafe extern "system" fn each(h: HWND, data: LPARAM) -> i32 {
+        let (wanted, found) = &mut *(data as *mut (u32, bool));
+        let mut owner = 0;
+        GetWindowThreadProcessId(h, &mut owner);
+        if owner == *wanted && IsWindowVisible(h) != 0 && GetWindowTextLengthW(h) > 0 {
+            ShowWindow(h, SW_RESTORE);
+            *found = SetForegroundWindow(h) != 0;
+            return 0;
+        }
+        1
+    }
+    let mut data = (pid, false);
+    unsafe {
+        EnumWindows(Some(each), (&mut data as *mut (u32, bool)) as _);
+    }
+    data.1
 }
