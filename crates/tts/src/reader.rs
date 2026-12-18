@@ -8,6 +8,17 @@ use std::{
     time::{Duration, Instant},
 };
 
+const WARM_POLL: Duration = Duration::from_secs(60);
+fn should_warm(reading: bool, busy: &impl Fn() -> bool) -> bool {
+    !reading && !busy()
+}
+#[test]
+fn warm_poll() {
+    assert_eq!(WARM_POLL, Duration::from_secs(60));
+    assert!(should_warm(false, &|| false));
+    assert!(!should_warm(false, &|| true));
+    assert!(!should_warm(true, &|| false));
+}
 pub const AHEAD_S: usize = 20;
 pub trait Synthesis: Send + Sync + 'static {
     fn sequence(&self) -> u64;
@@ -91,9 +102,9 @@ impl Reader {
         Arc::get_mut(&mut reader.inner).unwrap().event = Arc::new(event);
         let weak = Arc::downgrade(&reader.inner);
         thread::spawn(move || loop {
-            thread::sleep(Duration::from_secs(60));
+            thread::sleep(WARM_POLL);
             let Some(inner) = weak.upgrade() else { break };
-            if !inner.state.lock().unwrap().active && !busy() {
+            if should_warm(inner.state.lock().unwrap().active, &busy) {
                 let _ = inner.voice.keepalive();
             }
         });
@@ -276,7 +287,7 @@ impl Shared {
             if s.gen != gen || !s.active {
                 return;
             }
-            if epoch != s.epoch {
+            if epoch != s.epoch || (result.is_err() && self.voice.sequence() != seq) {
                 continue;
             }
             let mut audio = match result {

@@ -171,6 +171,19 @@ fn interrupt() {
     assert_eq!(v.calls.lock().unwrap()[0].0, next)
 }
 #[test]
+fn late_cancel_retries_current_chunk() {
+    let (v, r, _) = make();
+    let text = "A new short text to read now.";
+    v.delay.store(2000, Ordering::Relaxed);
+    assert!(r.speak(text, DEFAULT_VOICE, 1.));
+    wait(|| v.entered.load(Ordering::Relaxed) == 1);
+    v.delay.store(0, Ordering::Relaxed);
+    v.cancel();
+    wait(|| !v.calls.lock().unwrap().is_empty() || !r.active());
+    assert_eq!(*v.calls.lock().unwrap(), [(text.to_owned(), 1.)]);
+    assert_eq!(pump(&r, 100).0, [1]);
+}
+#[test]
 fn broken_device() {
     let (v, _, t) = make();
     let (tx, rx) = std::sync::mpsc::channel();
