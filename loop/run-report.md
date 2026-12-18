@@ -1,4 +1,4 @@
-# Run report: t3-loop arm (draft, completed at finish)
+# Run report: t3-loop arm
 
 ## Identity
 | | |
@@ -8,12 +8,13 @@
 | Builder | GPT-6.3 Astra (`gpt-6.3-astra`, reasoning effort medium, Codex) |
 | Reviewers | GPT-6.1 Terra (medium), Gemini 4 Hydrogen (thought level high), Claude Opus 5.5 (effort high) |
 | Branch, baseline | `rust/t3-loop` from `main` f8eef6011d798e5ab5ae55c688e68a4df790b0a6 |
-| Final commit | filled in at finish |
+| Final commit | code 9625fe4; the branch tip adds only notes, evidence and two test-tool options |
 | Start | 2026-12-17T20:51:24-05:00 |
-| End, elapsed | filled in at finish |
+| End, elapsed | 2026-12-18T14:35-05:00, about 17 h 45 min by the clock, including waits for the PC restart and other experiments |
+| Stop reason | Everything this run may do alone is done. Four items wait for the owner |
 
 ## Agents started by this run
-Times are T3 thread creation to last update (UTC), so the end can be up to a few minutes late (it includes delivery of the result). Rows marked "not collected" are filled in at finish.
+Times are T3 thread creation to last update (UTC), so the end can be up to a few minutes late (it includes delivery of the result). "Not collected" means the times were not recorded.
 
 | Agent | Start | End | Result |
 |---|---|---|---|
@@ -36,10 +37,21 @@ Times are T3 thread creation to last update (UTC), so the end can be up to a few
 | fixes2 (Astra) | not collected | not collected | merged |
 | Row audit 2 (Claude Opus 5.5 subagent) | 14:28 | 14:33 | 83 of 87 new passes held, 4 reopened and fixed |
 | Review 2: Terra | 18:56 | 18:56 | CHANGES 5/10 on the documents only; did not review the code, so it was started again |
-| Review 2: Gemini, Opus, Terra (code) | 18:56 | filled in at finish | filled in at finish |
+| Review 2: Gemini, Opus | 18:56 | by 19:15 | CHANGES 8/10 and 7/10; all findings settled |
+| Review 2: Terra, second start | after 18:56 | by 19:15 | did not finish reading the code; its second-round review is missing |
+| Review 3: Gemini, fixes only | after 19:10 | by 19:26 | APPROVE 10/10 |
 
 ## Tokens and cost
-Orchestrator and Claude subagent tokens come from this session's own Claude Code log. Filled in at finish. Codex token counts are not exposed by the T3 tools and stay marked unavailable. No total cost is claimed.
+Orchestrator and Claude subagent tokens come from this session's own Claude Code log. Counted at 14:30 local, just before the final write-up.
+
+| | Requests | Tool calls | Input | Output | Cache read | Cache write |
+|---|---|---|---|---|---|---|
+| Orchestrator | 358 | 424 | 32,805 | 347,019 | 77,894,310 | 2,541,922 |
+| Inventory | 29 | 33 | 58 | 79,861 | 4,416,951 | 555,733 |
+| Row audit | 17 | 89 | 2,495 | 50,685 | 3,421,606 | 697,542 |
+| Row audit 2 | 13 | 34 | 1,873 | 30,835 | 2,308,337 | 294,276 |
+
+The builders and all reviewers, Opus included, ran as T3 tasks and are not in this table. Codex token counts are not exposed by the T3 tools and stay marked unavailable. No total cost is claimed.
 
 ## Questions, approvals, pauses
 - The run put no question to the owner.
@@ -56,3 +68,4 @@ Orchestrator and Claude subagent tokens come from this session's own Claude Code
 - The builder that gathered the parity evidence also graded it, and the orchestrator accepted 438 passing rows after sampling. Three reviewers and an independent audit found 131 rows wrong. Grading is now done by a different agent.
 - The first paired run of the Rust meeting suites failed 60 times because of a fault in this run's own test script. It was fixed and both apps were measured again. The failed trials are kept.
 - A check in the next script stopped that run by mistake after one good trial. About two minutes were lost.
+- Two installed probe runs and one daily-update run failed because of faults in the test scripts (evidence/final/README.md). Fixed and repeated.

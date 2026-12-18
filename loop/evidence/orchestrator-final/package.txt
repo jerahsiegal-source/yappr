@@ -1,8 +1,8 @@
-commit 1e9c1dc2603063a8dad52ddf78af92c6c729abf6
+commit 9625fe43617e64e89f674c7c63261ca1db3f1d58
    Compiling yappr v0.2.0 (C:\Users\<user>\Documents\Projects\Yappr-t3-loop\crates\app)
    Compiling yappr-core v0.2.0 (C:\Users\<user>\Documents\Projects\Yappr-t3-loop\crates\core)
-    Finished `release` profile [optimized] target(s) in 38.98s
-    Finished `release` profile [optimized] target(s) in 0.13s
+    Finished `release` profile [optimized] target(s) in 42.22s
+    Finished `release` profile [optimized] target(s) in 0.30s
 launcher.exe -> KERNEL32.dll (Windows)
 launcher.exe -> ntdll.dll (Windows)
 launcher.exe -> api-ms-win-core-synch-l1-2-0.dll (Windows)

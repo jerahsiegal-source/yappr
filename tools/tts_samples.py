@@ -4,9 +4,9 @@ from pathlib import Path
 import numpy as np
 from yappr import tts, speech_text
 
-folder = Path("target/tts-samples")
+folder = Path(os.environ.get("TTS_FOLDER", "target/tts-samples"))
 folder.mkdir(parents=True, exist_ok=True)
-evidence = Path("loop/evidence/tts")
+evidence = Path(os.environ.get("TTS_EVIDENCE", "loop/evidence/tts"))
 evidence.mkdir(parents=True, exist_ok=True)
 scripts = {
     "prose": "When the rain finally stopped, we walked down to the river. In the distance, a little boy was flying a red kite, and his sister was trying to catch its shadow.",
@@ -24,7 +24,7 @@ I updated "C:\Projects\demo\settings.json" and checked https://www.python.org/do
 def run(action):
     jobs, index = [], []
     v = tts.Voice(folder)
-    for speed in (1., 1.3):
+    for speed in map(float, os.environ.get("TTS_SPEEDS", "1 1.3").split()):
         for key, text in scripts.items():
             pair = [folder/f"{key}-{speed}-{engine}.raw" for engine in ("python","rust")]
             if action == "python":

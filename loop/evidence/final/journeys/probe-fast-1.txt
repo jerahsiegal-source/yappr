@@ -1,0 +1,28 @@
+trial-1797621704034854000 ['--fast'] 498308
+trial ['--fast'] 14:21:44 cpu 30.9 available MiB 8303
+binary sha256 371be97552c61ac9859bf0ff58f32e46155cf8bfb71ced01e837c3494160bbda
+host 503748 window 14681754
+welcome Step 1 of 3
+Hi, I'm Yappr. Let's try it.
+
+Click in the box below, then hold Ctrl + Win and say something, like what you had for breakfast. Let go, and your word
+sample af_heart 2.0 cpu before 47.2 available MiB 7936
+cpu during 35.6 available MiB 7919
+loopback frames 170880 rate 48000 rms 0.30501627922058105
+persisted af_heart 2.0
+meeting pinned private bytes 898715648
+priority classes [<Priority.NORMAL_PRIORITY_CLASS: 32>, <Priority.BELOW_NORMAL_PRIORITY_CLASS: 16384>] after 32
+sample 2x # Meeting
+
+Friday, December 18, 2026 at 14:21
+
+[0:00:00] **Others:** This how I'll sound when I ratio, lighting hacked press control all decks. Now read it aloud.
+
+
+after idle private bytes 211460096
+2026-12-18 14:21:49,068 INFO yappr.runtime: voice model loaded in 0.9s
+2026-12-18 14:21:54,180 INFO yappr.runtime: read finished at 2.0x: 107 chars, 4 chunks, first audio 0.270s (first synth 0.262s), gaps 0 (0.00s), device underflows 0, backend WASAPI
+2026-12-18 14:22:15,182 INFO yappr.runtime: meeting chunk 0 transcribed (1+1 segments)
+end cpu 34.7
+job before cleanup []
+job survivors []

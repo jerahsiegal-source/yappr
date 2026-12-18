@@ -4,89 +4,89 @@
     "item": "**Complete Rust application:** production application logic runs in Rust, with no installed, bundled, embedded, or subprocess Python runtime required for any feature. Existing web assets and native inference/system libraries may be retained. Evidence: a release build installs and completes every parity journey on a clean supported Windows environment without Python; documented build/package commands reproduce the deliverable.",
     "check": "Build the release package from documented commands; install it into a clean location on a machine/profile with no Python on PATH and no venv; run every parity journey; scan the package and process tree for python*.exe/python*.dll.",
     "kind": "user-facing",
-    "status": "pending",
-    "attempts": 0,
-    "evidence": ""
+    "status": "blocked",
+    "attempts": 1,
+    "evidence": "evidence/orchestrator-final, evidence/final. Passes on this PC with Python off PATH. Blocked: no clean Windows PC."
   },
   {
     "id": "D2",
     "item": "**Whole-app parity:** an inventory maps every current user-visible behavior and integration in the baseline code, README, DESIGN.md, and behavioral tests to passing acceptance evidence, with zero missing or deferred entries. It includes hold-to-dictate, hands-free, hotkey conflict handling, focus-safe paste, clipboard restoration/history protections, re-paste, local/AI cleanup and provider configuration; microphone selection and model lifecycle; dictionary, correction learning/undo and opt-in screen spellings; mic plus system-audio meetings, incremental transcription/deletion, timestamps, summaries/re-summary, notes and crash recovery; Google sign-in/disconnect and ICS calendar prompts/metadata; history, retention and usage reporting; all settings, first-run setup, home/notes views, tray, draggable/hideable bar, themes, startup and notifications. Evidence must demonstrate results in the running packaged app and resulting text/files/settings, including error handling and interactions between features.",
     "check": "loop/evidence/parity-matrix.md maps every feature inventoried from baseline code/README/DESIGN.md/tests to a passing check run against the packaged Rust app (real app journeys with screenshots/files, plus Rust tests ported from tests/*.py); zero missing or deferred rows.",
     "kind": "user-facing",
-    "status": "pending",
-    "attempts": 0,
-    "evidence": ""
+    "status": "blocked",
+    "attempts": 1,
+    "evidence": "evidence/parity-inventory.md: 437 of 466 pass, 2 n/a. Blocked: 5 rows need a live Google sign-in, 22 need real hardware, a disposable PC or CI."
   },
   {
     "id": "D3",
     "item": "**Read-aloud parity:** selection capture, clipboard restoration, text cleanup for paths/links/markdown/tables/code, streaming long text, stop/pause/resume, remembered 0.8–2.0× speed, voice selection/sample playback, and dictation interrupting playback all work. Preserve the existing eight voice choices and US/UK, female/male coverage. Evidence: real output-device playback of short and long passages at normal and maximum speed, after startup and idle, without clipped/missing words or synthesis gaps.",
     "check": "Drive read-aloud in the packaged app via real hotkey on short and long passages at 1.0x and 2.0x, after startup and after idle; capture output-device audio (loopback) and stats: first-audio time, underruns=0, no clipped/missing words (ASR round-trip of captured audio vs source); exercise stop/pause/resume, speed keys and persistence, voice sample for all 8 voices, dictation interrupting playback, clipboard restored.",
     "kind": "user-facing",
-    "status": "pending",
-    "attempts": 0,
-    "evidence": ""
+    "status": "pass",
+    "attempts": 1,
+    "evidence": "evidence/final/README.md, evidence/bench/paired (0 gaps in 40 long reads)."
   },
   {
     "id": "D4",
     "item": "**More natural speech:** the shipped default improves conversational intonation, phrasing, pauses and pronunciation without sacrificing intelligibility or the other gates. Evidence: comparable baseline/candidate audio samples at matched speed and volume, using ordinary prose, questions, names, numbers and cleaned technical replies, plus sustained listening. The owner prefers the candidate for naturalness at final review of the finished branch; changing a model or voice identifier alone does not pass.",
     "check": "Produce matched baseline/candidate WAV pairs (same text, speed, loudness-normalized) for prose, questions, names, numbers, cleaned technical replies, plus a sustained long passage; objective checks (ASR word error vs source, no gaps); owner listening preference recorded at final review (owner gate).",
     "kind": "judgment",
-    "status": "pending",
-    "attempts": 0,
-    "evidence": ""
+    "status": "blocked",
+    "attempts": 1,
+    "evidence": "evidence/tts/samples.md. Blocked: the owner has not listened yet."
   },
   {
     "id": "D5",
     "item": "**Performance never regresses:** compare baseline and release build on the same CPU-only machine, inputs, settings and network conditions, with repeated runs and raw results. Report median and p95 cold/warm startup, dictation release-to-paste, read-aloud first audio, stop/pause responsiveness, meeting processing/finalization, CPU use and impact on another foreground app. Each must be no worse within measured run-to-run variation; report improvements explicitly. Preserve transcription/cleanup quality on a fixed reference corpus and bound long-session memory. Evidence includes real end-to-end timings, real inference and playback, a meeting of at least 90 minutes, back-to-back use, and concurrent meeting/dictation/read-aloud transitions; mocks alone do not pass.",
     "check": "Interleaved A/B benchmark harness on the same machine: baseline Python (f8eef60) vs Rust release, >=N repeated runs, raw JSON kept; median/p95 for cold/warm startup, release-to-paste, read first audio, stop/pause latency, meeting processing/finalization, CPU, foreground impact; fixed-corpus transcription/cleanup equality; >=90-min meeting; back-to-back and concurrent transitions; candidate no worse within measured variation.",
     "kind": "regression",
-    "status": "pending",
-    "attempts": 0,
-    "evidence": ""
+    "status": "pass",
+    "attempts": 1,
+    "evidence": "evidence/bench/paired/README.md, evidence/final/stt-final.txt. Two flagged rows explained there."
   },
   {
     "id": "D6",
     "item": "**Less RAM in actual use:** total application process-tree memory, including WebView/helper processes and loaded models, is repeatably lower beyond measurement noise for normal idle with the voice ready, idle after speech-model unload, and peak active dictation, read-aloud and meeting workloads. Report working set and private committed memory using identical readiness, model quality and workload conditions. Do not obtain savings by disabling features, hiding helper processes, degrading quality or moving work to the cloud. Report installed size/model downloads separately; “space while running” means RAM, not merely a smaller executable.",
     "check": "Process-tree working set + private bytes sampled for both apps under identical states: idle voice-ready, idle after STT unload, peak dictation, peak read-aloud, peak meeting; repeated runs; candidate lower beyond noise in every state. Installed size/downloads reported separately.",
     "kind": "regression",
-    "status": "pending",
-    "attempts": 0,
-    "evidence": ""
+    "status": "pass",
+    "attempts": 1,
+    "evidence": "evidence/bench/paired/README.md."
   },
   {
     "id": "D7",
     "item": "**Safe installation and upgrade:** fresh install, existing Python Yappr upgrade, start-with-Windows, automatic/manual update channels, busy-session deferral and failed-update rollback work. Existing settings, credentials, calendar connection, dictionary, history, usage records, notes/custom folders, retention choices and legacy Murmur compatibility survive without re-entry or loss. Evidence: clean-install and representative copied-profile upgrade/rollback journeys, with data and credentials verified afterward.",
     "check": "Scripted journeys against throwaway install dirs and copied profiles: fresh install; Python Yappr (f8eef60 layout with settings, keys in Credential Manager test targets, dictionary, history, usage, notes, custom folders, retention, Murmur legacy) upgraded to Rust with data verified; start-with-Windows; auto/manual update via local stand-in for GitHub; busy deferral; failed update rolls back.",
     "kind": "user-facing",
-    "status": "pending",
-    "attempts": 0,
-    "evidence": ""
+    "status": "pass",
+    "attempts": 1,
+    "evidence": "evidence/final/README.md."
   },
   {
     "id": "D8",
     "item": "**Ready to ship:** behavioral regression coverage is preserved or replaced with equivalent checks against Rust; required tests, Windows CI, security checks and release packaging pass with no unresolved material findings. Documentation, licenses, installation/update instructions and changelog match the shipped app. Evidence: reviewable commits, prepared PR title/description, reproducible artifacts, the parity/benchmark/audio evidence, and a handoff identifying commands/results and any genuine remaining owner gate. Missing live-service or environment evidence is recorded as incomplete, never silently waived.",
     "check": "cargo test (ported behavioral tests) + clippy + cargo audit/secret scan pass locally; Windows CI workflow defined for Rust; release packaging script produces artifact; docs/README/SECURITY/licenses/changelog updated; PR title/description prepared; 3-reviewer loop leaves no open material findings.",
     "kind": "code",
-    "status": "pending",
-    "attempts": 0,
-    "evidence": ""
+    "status": "blocked",
+    "attempts": 1,
+    "evidence": "evidence/orchestrator-final, evidence/review, pr.md. Blocked: Windows CI runs only when the PR opens."
   },
   {
     "id": "D9",
     "item": "**Self-contained proof from this run:** deliver an acceptance matrix linking every Done item and inventoried feature to commands, environment, expected/actual results and retained raw evidence from this run's final code revision. Include test counts and failures/skips, real application journeys and output artifacts, baseline/candidate benchmark data and audio, clean-install/upgrade/update results, and the exact final commit/build identity. Distinguish real execution, mocks, manual observations and unverified claims. Reviewers can reproduce the checks without another experiment's work; a green unit suite alone is not proof of full functionality.",
     "check": "loop/evidence/acceptance-matrix.md links each Done item and inventoried feature to commands, environment, expected/actual, raw evidence files, labeled real/mock/manual/unverified, with final commit and build hash.",
     "kind": "judgment",
-    "status": "pending",
-    "attempts": 0,
-    "evidence": ""
+    "status": "pass",
+    "attempts": 1,
+    "evidence": "evidence/acceptance-matrix.md."
   },
   {
     "id": "D10",
     "item": "**Honest experiment record:** include a run report identifying the assigned arm, actual model/skill and versions where available, branch and baseline/final commits, start/end times and elapsed duration; runtime-reported input/output/cached and other token categories, tool and subagent usage/cost where available, and total cost with its source. Label estimates and unavailable metrics explicitly rather than inventing figures; do not substitute app inference cost for agent implementation cost. Preserve questions/answers, approvals, interruptions, pauses/resumptions and reasons for stopping, plus completion status, known limitations and outstanding gates. Missing runtime accounting does not block coding or justify claiming an unverified total. Deliver the report and evidence index on this run's branch for the owner's later independent review; do not inspect competitors or self-award a comparative quality score.",
     "check": "loop/run-report.md: arm=t3-loop, models/skill, branch, baseline/final commits, start/end/elapsed, token/cost data from runtime where available (labelled unavailable otherwise), delegate usage, questions/approvals/stops, status and outstanding gates.",
     "kind": "judgment",
-    "status": "pending",
-    "attempts": 0,
-    "evidence": ""
+    "status": "pass",
+    "attempts": 1,
+    "evidence": "run-report.md."
   }
 ]

@@ -1,0 +1,87 @@
+trial-1797621481577721200 [] 497304
+trial [] 14:18:01 cpu 40.2 available MiB 8332
+binary sha256 371be97552c61ac9859bf0ff58f32e46155cf8bfb71ced01e837c3494160bbda
+host 497116 window 12584520
+welcome Step 1 of 3
+Hi, I'm Yappr. Let's try it.
+
+Click in the box below, then hold Ctrl + Win and say something, like what you had for breakfast. Let go, and your word
+second instance exited True
+today {'dictations': 0, 'meetings': 0, 'next_meeting': None, 'timeline': [], 'words': 0}
+meetings []
+dictations []
+usage {'calls': 0, 'days_with_use': 0, 'projected_month_usd': 0, 'span_days': 1, 'tokens_in': 0, 'tokens_out': 0, 'usd': 0}
+google_status {'available': False, 'busy': False, 'connected': False, 'email': '', 'error': ''}
+last_dictation None
+sample af_heart 1.0 cpu before 35.1 available MiB 8009
+cpu during 39.9 available MiB 7979
+loopback frames 321120 rate 48000 rms 0.2929464876651764
+unfinished notes {'has_transcript': True, 'id': '2026-12-18 1418 Meeting', 'sections': [{'heading': '', 'items': [{'text': 'Notes are still being written…'}]}], 'title': 'Meeting', 'when': ''}
+notes {'has_transcript': True, 'id': '2026-12-18 1418 Meeting', 'sections': [{'heading': 'Summary', 'items': [{'text': '(fake summary)'}]}, {'heading': 'Next steps', 'items': [{'done': False, 'text': '(fake)'}]}], 'title': 'Meeting', 'when': 'Friday, December 18, 2026 at 14:18'}
+round trip # Meeting
+
+Friday, December 18, 2026 at 14:18
+
+[0:00:00] **Others:** This is how I'll sound when I read to you. Highlight any text, press Control Alt X, and I'll read it aloud.
+
+
+host 499108 window 11994988
+recovered 2026-12-18 1418 Meeting (2) # Meeting
+
+Friday, December 18, 2026 at 14:18
+
+[0:00:00] **Note:** _(the part below was recovered after Yappr was closed during the call)_
+
+[0:00:00] **Others:** This is how I'll sound when I read to you. Highlight any text, press Ctrl Alt X, and I'll read it aloud.
+
+
+today Today
+Notes
+My words
+Settings
+Today
+Friday, December 18
+No meetings coming up
+Connect your calendar and Yappr will offer to take notes when one starts.
+Take not
+words Today
+Notes
+My words
+Settings
+My words
+
+Names and words Yappr should always spell your way. If it keeps writing something else instead, add that under “Sounds l
+settings Today
+Notes
+My words
+Settings
+Settings
+AI helper
+Spelling
+Meetings
+Read aloud
+General
+Shortcuts
+AI helper
+Tidy up my dictation with AI
+Fixes punctuation, “um”s 
+notes Today
+Notes
+My words
+Settings
+Meetings
+Dictations
+TODAY
+Meeting (2)
+14:18 · 1 min · 1 next step
+Meeting
+14:18 · 1 min · 1 next step
+Friday, December 18, 2026 at
+completed
+2026-12-18 14:18:06,827 INFO yappr.runtime: voice model loaded in 1.0s
+2026-12-18 14:18:18,795 INFO yappr.runtime: read finished at 1.0x: 107 chars, 4 chunks, first audio 0.415s (first synth 0.405s), gaps 0 (0.00s), device underflows 0, backend WASAPI
+2026-12-18 14:18:28,572 INFO yappr.runtime: meeting chunk 0 transcribed (1+1 segments)
+2026-12-18 14:18:44,098 INFO yappr.runtime: voice model loaded in 0.9s
+end cpu 29.9
+job before cleanup []
+job survivors []

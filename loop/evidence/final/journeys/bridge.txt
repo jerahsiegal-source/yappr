@@ -1,0 +1,77 @@
+Reset branch 'main'
+Obtaining file:///C:/Users/<user>/Documents/Projects/Yappr-t3-loop/target/bridge-final2/clone
+  Installing build dependencies: started
+  Installing build dependencies: finished with status 'done'
+  Checking if build backend supports build_editable: started
+  Checking if build backend supports build_editable: finished with status 'done'
+  Getting requirements to build editable: started
+  Getting requirements to build editable: finished with status 'done'
+  Preparing editable metadata (pyproject.toml): started
+  Preparing editable metadata (pyproject.toml): finished with status 'done'
+Building wheels for collected packages: yappr
+  Building editable for yappr (pyproject.toml): started
+  Building editable for yappr (pyproject.toml): finished with status 'done'
+  C:\Users\<user>\AppData\Local\Temp\pip-build-env-dcmoe43_\overlay\Lib\site-packages\setuptools\command\editable_wheel.py:354: BuildBackendWarning: Editable installation.
+  !!
+  
+          ********************************************************************************
+          Please be careful with folders in your working directory with the same
+          name as your package as they may take precedence during imports.
+          ********************************************************************************
+  
+  !!
+    with strategy, WheelFile(wheel_path, "w") as wheel_obj:
+  Created wheel for yappr: filename=yappr-0.1.0-0.editable-py3-none-any.whl size=10597 sha256=f9f25ea887d2c5236c00ea3d859df189232f4d0187a4d1981558093806eee157
+  Stored in directory: C:\Users\<user>\AppData\Local\Temp\pip-ephem-wheel-cache-hma_k3pm\wheels\5f\7b\12\21b35fc6cd1901921cf07fb55d080868f9f803957c76388fd6
+Successfully built yappr
+Installing collected packages: yappr
+  Attempting uninstall: yappr
+    Found existing installation: yappr 0.1.0
+    Uninstalling yappr-0.1.0:
+      Successfully uninstalled yappr-0.1.0
+Successfully installed yappr-0.1.0
+helper SHA256 d04b9db6a298df65967a9e0abe16ffb4113331d1f2a288ac7666ff9a87ecd266
+2026-12-18T14:16:24 update f8eef6011d -> 6d740641d7 (0.2.0)
+2026-12-18T14:16:26 installing dependencies
+2026-12-18T14:16:39 The new version's self-check failed (1): Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\target\bridge-final2\clone\yappr\__main__.py", line 4, in <module>
+    main()
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\target\bridge-final2\clone\yappr\update_helper.py", line 32, in main
+    install("-PrepareBridge", str(PENDING), "-Channel", channel,
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\target\bridge-final2\clone\yappr\update_helper.py", line 19, in install
+    subprocess.run(["powershell.exe", "-NoProfile", "-NonInteractive", "-ExecutionPolicy",
+  File "C:\Users\<user>\AppData\Local\Programs\Python\Python312\Lib\subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['powershell.exe', '-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-File', 'C:\\Users\\<user>\\Documents\\Projects\\Yappr-t3-loop\\target\\bridge-final2\\clone\\install.ps1', '-NoStart', '-PrepareBridge', 'C:\\Users\\<user>\\Documents\\Projects\\Yappr-t3-loop\\target\\bridge-final2\\profile\\update\\6c991bda3f\\native-version', '-Channel', 'releases', '-Tag', 'v0.2.0']' returned non-zero exit status 1.
+
+2026-12-18T14:16:39 update failed: The new version's self-check failed; going back to f8eef6011d
+2026-12-18T14:16:39 installing dependencies
+2026-12-18T14:16:46 old version running again
+
+PASS badcheck settings dictionary history usage credential shortcut Run
+2026-12-18T14:16:24 update f8eef6011d -> 6d740641d7 (0.2.0)
+2026-12-18T14:16:26 installing dependencies
+2026-12-18T14:16:39 The new version's self-check failed (1): Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\target\bridge-final2\clone\yappr\__main__.py", line 4, in <module>
+    main()
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\target\bridge-final2\clone\yappr\update_helper.py", line 32, in main
+    install("-PrepareBridge", str(PENDING), "-Channel", channel,
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\target\bridge-final2\clone\yappr\update_helper.py", line 19, in install
+    subprocess.run(["powershell.exe", "-NoProfile", "-NonInteractive", "-ExecutionPolicy",
+  File "C:\Users\<user>\AppData\Local\Programs\Python\Python312\Lib\subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['powershell.exe', '-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-File', 'C:\\Users\\<user>\\Documents\\Projects\\Yappr-t3-loop\\target\\bridge-final2\\clone\\install.ps1', '-NoStart', '-PrepareBridge', 'C:\\Users\\<user>\\Documents\\Projects\\Yappr-t3-loop\\target\\bridge-final2\\profile\\update\\6c991bda3f\\native-version', '-Channel', 'releases', '-Tag', 'v0.2.0']' returned non-zero exit status 1.
+
+2026-12-18T14:16:39 update failed: The new version's self-check failed; going back to f8eef6011d
+2026-12-18T14:16:39 installing dependencies
+2026-12-18T14:16:46 old version running again
+2026-12-18T14:16:47 update f8eef6011d -> 6d740641d7 (0.2.0)
+2026-12-18T14:16:48 installing dependencies
+2026-12-18T14:16:56 update done
+
+PASS update notice after leaving Python
+PASS native settings dictionary history usage credential shortcut Run

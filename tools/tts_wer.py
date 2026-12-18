@@ -45,7 +45,7 @@ def recognize(path):
         x = x[cut:]
     return " ".join(model.recognize(p,sample_rate=24000) for p in [*parts,x])
 
-for row in json.loads(Path("loop/evidence/tts/index.json").read_text()):
+for row in json.loads(Path(os.environ.get("TTS_EVIDENCE", "loop/evidence/tts"), "index.json").read_text()):
     ref = clean_for_speech(row["text"])
     hyp = recognize(row["file"])
     errors = distance(words(ref),words(hyp))

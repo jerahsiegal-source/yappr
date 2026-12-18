@@ -1,0 +1,23 @@
+trial-1797621771136075600 ['--read'] 495080
+trial ['--read'] 14:22:51 cpu 31.6 available MiB 8368
+binary sha256 371be97552c61ac9859bf0ff58f32e46155cf8bfb71ced01e837c3494160bbda
+host 498556 window 1508868
+welcome Step 1 of 3
+Hi, I'm Yappr. Let's try it.
+
+Click in the box below, then hold Ctrl + Win and say something, like what you had for breakfast. Let go, and your word
+selection cpu before 15.9 available MiB 8043
+clipboard restored True text present False
+dictation interrupt True speed 1.4
+2026-12-18 14:22:56,178 INFO yappr.runtime: voice model loaded in 0.9s
+2026-12-18 14:22:57,420 INFO yappr.runtime: hotkey read (recording=False, pending=0)
+2026-12-18 14:22:58,391 INFO yappr.runtime: hotkey read_pause (recording=False, pending=0)
+2026-12-18 14:22:58,607 INFO yappr.runtime: hotkey read_faster (recording=False, pending=0)
+2026-12-18 14:22:59,127 INFO yappr.runtime: hotkey read_pause (recording=False, pending=0)
+2026-12-18 14:22:59,577 INFO yappr.runtime: hotkey start (recording=False, pending=0)
+2026-12-18 14:22:59,581 INFO yappr.runtime: speech preload requested, screen read started=false
+2026-12-18 14:23:02,377 INFO yappr.runtime: hotkey stop (recording=True, pending=0)
+2026-12-18 14:23:02,541 INFO yappr.runtime: dictation 2.7s audio -> ready in 0.13s (stt 0.13s, rules)
+end cpu 26.2
+job before cleanup []
+job survivors []
