@@ -47,3 +47,4 @@
   - P332 mic list names differ from Python's "<name>, MME" strings → upgrade would lose the saved mic choice → fix (same strings, resolve saved value).
   - P451 read-aloud: one 60 ms gap at 1×, 2× round-trip mismatch (under load) → investigate/fix.
   - Dictation during meeting took 17.48 s release→ready (under load, cause unknown) → investigate vs Python.
+- app3 builder started (triage fixes, updater wiring, packaged-app parity).

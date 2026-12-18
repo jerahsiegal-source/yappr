@@ -1,13 +1,11 @@
 # now
 - Brief: C:/Users/<user>/Documents/Projects/Yappr-t3-loop/INTENT.md
-- Base: main f8eef60 · Branch: rust/t3-loop (worktree C:/Users/<user>/Documents/Projects/Yappr-t3-loop), head 4f6c605
+- Base: main f8eef60 · Branch: rust/t3-loop (worktree C:/Users/<user>/Documents/Projects/Yappr-t3-loop), head 8af6867
 - Phase: build (integration)
-- Merged & verified: core, platform, stt, tts, ort-unify, app integration (fixtures). Update attempt 1 merged but failed review (PowerShell worker, 3/37 tests).
+- Merged & verified: core, platform, stt, tts, ort-unify, app, update2 (Rust-only, 37 cases), bench harness, app2 (real engines; inventory 297 pass/158 pending/8 fail/3 blocked).
 - Agents running (Astra/codex; ids node:delegated-task:command%3Amcp%3A<cmd>%3Adelegate-task%3A<uuid>):
-  - app2  rust/t3-loop-app2    uuid 122b2a77-a470-4080-8431-e807b0c121ac (real engines wired, port all remaining Python tests + test-map, prove inventory rows)
-  - upd2  rust/t3-loop-update2 uuid 5acf045c-58be-4b13-9ebc-f4d8822afb4b (Rust-only updater, 37 tests)
-  - bench rust/t3-loop-bench   uuid ea8c7c15-f991-4d29-9739-d7e5e831fd0e (harness + baseline numbers)
-- Next: merge app2 + upd2, wire updater Host into runtime, package build, then quiet-machine A/B bench (D5/D6), install/upgrade journeys (D7), review round.
+  - app3 rust/t3-loop-app3 cmd e35d46bf-390c-48e8-b9dc-496b92f1c21f uuid e690ee66-9560-442f-8ce6-8bbb816396be (triage fixes, updater wiring, packaged-app parity rows)
+- Next: merge app3 → run A/B bench vs Rust (tools/bench, alt+win chord) for D5/D6 → acceptance matrix + run report → review round 1 (3 reviewers).
 - Regression check: `cargo test --workspace` + `cargo clippy --workspace --all-targets -- -D warnings` (PATH needs $HOME/.cargo/bin)
 - Gotchas: other arms share desktop + CPU (perf = interleaved A/B; retry desktop journeys); Wispr Flow shares Ctrl+Win → YAPPR_TEST_CHORD=alt+win (other arms use ctrl+shift), never quit it; never touch owner's %LOCALAPPDATA%\Yappr → YAPPR_DATA_DIR.
 - TTS samples (owner listening gate): C:/Users/<user>/Documents/Projects/Yappr-t3-loop-samples (regenerate from final build).
