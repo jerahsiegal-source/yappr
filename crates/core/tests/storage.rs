@@ -13,6 +13,18 @@ fn history_roundtrip() {
         append_history(p, json!({"text":text})).unwrap()
     }
     assert!(s.onboarded());
+    let raw = fs::read_to_string(p.join("history.jsonl")).unwrap();
+    assert!(raw.lines().all(|line| line.starts_with(r#"{"ts":""#)));
+    let file = p.join("extra.jsonl");
+    append_record(
+        &file,
+        json!({"text":"caf?", "ts":"2026-01-01T00:00:00+00:00"}),
+    )
+    .unwrap();
+    assert_eq!(
+        fs::read_to_string(file).unwrap().trim(),
+        r#"{"ts":"2026-01-01T00:00:00+00:00","text":"caf?"}"#
+    );
     assert_eq!(
         read_history(p, 200)
             .iter()

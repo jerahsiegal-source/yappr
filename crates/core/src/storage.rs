@@ -17,9 +17,19 @@ pub fn meeting_marker(dir: &Path) -> Option<PathBuf> {
         .find(|p| p.exists())
 }
 pub fn append_record(path: &Path, mut rec: Value) -> io::Result<()> {
-    if rec.get("ts").is_none() {
-        rec["ts"] = json!(Utc::now().to_rfc3339_opts(SecondsFormat::Secs, false))
+    // The Python JSONL format always places the timestamp first.
+    #[derive(serde::Serialize)]
+    struct Record {
+        ts: Value,
+        #[serde(flatten)]
+        fields: Value,
     }
+    let ts = rec
+        .as_object_mut()
+        .ok_or_else(|| io::Error::new(io::ErrorKind::InvalidInput, "expected a JSON object"))?
+        .remove("ts")
+        .unwrap_or_else(|| json!(Utc::now().to_rfc3339_opts(SecondsFormat::Secs, false)));
+    let rec = serde_json::to_string(&Record { ts, fields: rec })?;
     let _guard = LOG.lock().unwrap();
     writeln!(
         fs::OpenOptions::new()

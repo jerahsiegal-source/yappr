@@ -232,3 +232,19 @@ mod tests {
         assert!(max < 0.0001);
     }
 }
+
+#[cfg(all(windows, test))]
+#[test]
+fn nested_priority() {
+    use windows_sys::Win32::System::Threading::*;
+    let priority = || unsafe { GetPriorityClass(GetCurrentProcess()) };
+    let outer = background_priority();
+    assert_eq!(priority(), BELOW_NORMAL_PRIORITY_CLASS);
+    {
+        let _inner = background_priority();
+        assert_eq!(priority(), BELOW_NORMAL_PRIORITY_CLASS);
+    }
+    assert_eq!(priority(), BELOW_NORMAL_PRIORITY_CLASS);
+    drop(outer);
+    assert_eq!(priority(), NORMAL_PRIORITY_CLASS);
+}

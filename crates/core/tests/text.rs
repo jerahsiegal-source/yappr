@@ -13,6 +13,20 @@ fn dict() -> Vec<Entry> {
 #[test]
 fn rules() {
     assert_eq!(
+        tidy("  , hello  there , , friend ,. how are you ?"),
+        "Hello there, friend. How are you?"
+    );
+    for wrapped in [
+        "```text\nHello\n```",
+        "<dictation>Hello</dictation>",
+        "<transcript>Hello</transcript>",
+        r#""Hello""#,
+    ] {
+        assert_eq!(strip_wrappers(wrapped), "Hello");
+    }
+    assert_eq!(clean(" , ,", None, None).1, "empty");
+    assert!(clean("one two three", None, None).2.is_empty());
+    assert_eq!(
         rule_clean(
             "Um, so I was thinking that uh we should move the the meeting, uh, to Thursday.",
             &[]

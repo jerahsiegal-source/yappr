@@ -227,6 +227,34 @@ fn window_roundtrip() {
         .update_settings(|s| s.meetings_dir = d.path().join("notes").display().to_string())
         .unwrap();
     let state = || call("state", vec![]);
+    let initial = state();
+    assert_eq!(
+        initial["providers"],
+        json!({"claude":"Claude (Anthropic)","openai":"OpenAI-compatible"})
+    );
+    for k in [
+        "settings",
+        "provider_defaults",
+        "has_key",
+        "voices",
+        "start_with_windows",
+        "version",
+        "onboarded",
+        "checklist_hidden",
+        "dictated_once",
+        "calendar_connected",
+        "google",
+        "meeting_active",
+        "dictionary",
+        "bar_moved",
+    ] {
+        assert!(initial.get(k).is_some(), "{k}");
+    }
+    assert_eq!(initial["calendar_connected"], false);
+    app.store
+        .update_settings(|s| s.calendar_ics_url = "file:///example.ics".into())
+        .unwrap();
+    assert_eq!(state()["calendar_connected"], true);
     assert_eq!(state()["onboarded"], false);
     assert_eq!(state()["checklist_hidden"], false);
     call("finish_onboarding", vec![]);
@@ -414,4 +442,62 @@ fn field_contract() {
             .read_speed,
         0.8
     );
+}
+
+#[test]
+fn profile_files_and_usage() -> anyhow::Result<()> {
+    use yappr_core::{
+        config::provider_defaults,
+        llm::{make_llm, usage_summary},
+    };
+    assert_eq!(provider_defaults("claude"), ("claude-haiku-5-5", 0.1, 0.5));
+    assert_eq!(provider_defaults("openai"), ("gpt-4.1-nano", 0.1, 0.4));
+    let (d, app) = headless();
+    let root = d.path();
+    let read = || Store::with_vault(root, app.store.vault.clone()).unwrap();
+    let settings = root.join("settings.json");
+    let dict = root.join("dictionary.json");
+    fs::write(&settings, b"bad")?;
+    fs::write(&dict, b"bad")?;
+    assert_eq!(read().settings(), Settings::default());
+    assert!(read().dictionary().is_empty());
+    fs::write(&settings, r#"{"read_speed":1.6,"unrelated":true}"#)?;
+    let s = read().settings();
+    assert_eq!(s.read_speed, 1.6);
+    assert_eq!(s.retention_days, 90);
+    fs::write(
+        &dict,
+        r#"[{"word":" Ada ","sounds_like":["  a da "," "]},{"word":"  "},{}]"#,
+    )?;
+    assert_eq!(
+        json!(read().dictionary()),
+        json!([{"word":"Ada","sounds_like":["a da"]}])
+    );
+    let usage = root.join("usage.jsonl");
+    assert!(!make_llm(&s, String::new(), usage.clone()).available());
+    assert_eq!(usage_summary(&usage, 30)["projected_month_usd"], 0.0);
+    let now = chrono::Utc::now();
+    let row = |days| {
+        json!({"ts":(now-chrono::TimeDelta::days(days)).to_rfc3339(),"in":20,"out":5,"usd":0.123456}).to_string()
+    };
+    fs::write(
+        &usage,
+        [row(0), row(5), row(31), "malformed".into()].join("\n"),
+    )?;
+    assert_eq!(
+        usage_summary(&usage, 30),
+        json!({"calls":2,"days_with_use":2,"tokens_in":40,"tokens_out":10,"usd":0.2469,"span_days":5.0,"projected_month_usd":1.48})
+    );
+    let r = app.dispatch(
+        "test_connection",
+        vec![
+            json!("openai"),
+            json!("http://example.org"),
+            json!("local"),
+            json!("fake"),
+        ],
+    )?;
+    assert_eq!(r["ok"], false);
+    assert!(r["message"].as_str().unwrap().contains("https"));
+    Ok(())
 }

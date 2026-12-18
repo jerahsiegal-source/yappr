@@ -922,7 +922,15 @@ mod integration {
     #[test]
     fn selection_gates() {
         let (_d, app, rx) = setup();
-        let blocked = || app.read(Instant::now(), || panic!("copied while busy"), || ());
+        let blocked = || {
+            let masked = std::cell::Cell::new(false);
+            app.read(
+                Instant::now(),
+                || panic!("copied while busy"),
+                || masked.set(true),
+            );
+            assert!(masked.get());
+        };
         for (flag, msg) in [
             (&app.recording, "Not while recording"),
             (&app.active, "Not during meeting notes"),
