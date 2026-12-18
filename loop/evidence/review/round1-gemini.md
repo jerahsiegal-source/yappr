@@ -13,6 +13,6 @@ VERDICT: CHANGES · SCORE: 6/10. Read-only review. Outcomes are the orchestrator
 | F8 | nit | Start-with-Windows fails if the Run key does not exist. Python has the same limit. | fixes2 (one call) |
 | F9 | nit | A NUL in selected text gives a voice error. | declined: clipboard text ends at the first NUL, so it cannot reach this code |
 | F10 | nit | With a chosen microphone, only default-device changes are watched. | declined: identical to Python; stream failure is handled |
-| F11 | nit | Disconnect holds the account lock during the revoke request. | fixes2 if the window freezes on it, otherwise declined |
+| F11 | nit | Disconnect holds the account lock during the revoke request. | confirmed (Python does not hold its lock during the request), fixes2 |
 
 Held up: credential layout, HTTPS-only clients, pipe authentication, path checks, password-field guards, WebView flags, lock ordering, speech cancel and pause, test mapping (197 of 198 non-updater cases) and 41 negative controls. 32 inventory rows matched their evidence.
