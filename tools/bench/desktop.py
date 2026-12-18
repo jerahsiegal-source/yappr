@@ -1,5 +1,6 @@
 """Real desktop and file observations shared by both executables."""
 import ctypes
+import hashlib
 import json
 import re
 import subprocess
@@ -29,12 +30,6 @@ def editor(run, read=False):
         try:
             hwnd = wait(lambda: user.FindWindowW(None, run.folder.name), 20)
             time.sleep(.35)
-            for _ in range(15):
-                if user.GetForegroundWindow()==hwnd:
-                    break
-                press(0xE8)
-                user.SetForegroundWindow(ctypes.c_void_p(hwnd))
-                time.sleep(.15)
             def focused():
                 if user.GetForegroundWindow()!=hwnd:
                     raise RuntimeError("editor lost focus")
@@ -44,7 +39,7 @@ def editor(run, read=False):
             proc.terminate()
 
 
-def press(*keys, hold=.03):
+def press(*keys, hold=.03, before_release=None):
     down = []
     try:
         for vk in keys:
@@ -54,6 +49,8 @@ def press(*keys, hold=.03):
             if vk!=keys[-1]:
                 time.sleep(.015)
         time.sleep(hold)
+        if before_release:
+            before_release()
         return t, now()
     finally:
         for vk in reversed(down):
@@ -76,7 +73,7 @@ def dictate(run, count=1, focused=None):
         if i:
             time.sleep(.15)
         focused()
-        _, released = press(CTRL, SHIFT, hold=12.35)
+        _, released = press(CTRL, SHIFT, hold=12.35, before_release=focused)
         releases.append(released)
         focused()
     path = run.folder/"changes"
@@ -91,9 +88,16 @@ def dictate(run, count=1, focused=None):
     events = re.findall(pattern,run.read())
     rows = changes()
     run.row.update(pastes=rows, releases=releases, dictations=events)
-    if len(rows)!=count or len(events)!=count:
+    history = [json.loads(line) for line in (run.folder/"history.jsonl").read_text(encoding="utf8").splitlines()]
+    if len(rows)!=count or len(events)!=count or len(history)!=count:
         raise ValueError("unexpected paste count")
+    expected = ""
     for i, (event,row,release) in enumerate(zip(events,rows,releases)):
+        expected += history[i]["text"]
+        if not history[i]["pasted"] or hashlib.sha256(expected.encode()).hexdigest()!=row[2]:
+            raise ValueError("editor content differs from dictation history")
+        if not 12<=float(event[0])<=12.9:
+            raise ValueError("wrong audio duration")
         if event[-1]!=("llm" if run.suite=="llm" else "rules") or row[0]<release:
             raise ValueError("wrong cleanup path or paste ordering")
         run.metrics[("paste" if not i else "back_to_back")+ "_s"] = row[0]-release
@@ -311,7 +315,7 @@ def workload(run):
         run.memory("peak",True)
         run.metrics["active_cpu_s"] = run.tree.cpu()-run.row["samples"][run.begin][3]
         if run.suite=="rules":
-            run.event(r"STT model unloaded \(idle\)",50)
+            run.event(r"dictation [^\n]+ -> ready in [^\n]+\n[\s\S]*STT model unloaded \(idle\)",50)
             time.sleep(1)
             run.memory("unloaded")
     else:

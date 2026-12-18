@@ -33,6 +33,8 @@ YAPPR_WINDOW_TEST_DIR file bridge. The latter consumes a numbered .js,
 writes .out JSON with ok and value, then deletes the .js. The Today page
 must expose window.pywebview.api, #mt and api('toggle_meeting') or adapt
 the test bridge to recognize the equivalent readiness and toggle requests.
+Write history.jsonl with text and pasted for each dictation before the
+dictation timing entry. The editor hash must match the accumulated text.
 Honor YAPPR_API_KEY and local OpenAI-compatible settings. Test profiles
 must bypass credential access, imports and autorun migration.
 

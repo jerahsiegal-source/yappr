@@ -20,6 +20,7 @@ from time import perf_counter as now
 
 import psutil
 import soundfile as sf
+from report import REPEATS as SUITES
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
@@ -27,8 +28,6 @@ DATA = HERE / "data"
 BASE = DATA / "base"
 SOURCE = DATA / "source"
 REV = "f8eef6011d798e5ab5ae55c688e68a4df790b0a6"
-SUITES = dict(startup=3, rules=5, llm=5, back_to_back=5, read13=5, read20=5, interrupt=5,
-              window=5, meeting=3, concurrent=5, long=1, idle=1)
 os.environ.update(YAPPR_DATA_DIR=str(DATA), YAPPR_TEST_CHORD="ctrl+shift")
 sys.path.insert(0, str(BASE / "tools"))
 
@@ -237,6 +236,8 @@ class Run:
                 time.sleep(1)
                 if passive:
                     self.row["desktop_pids"] = proc.verify(self.row["processes"])
+                if "hotkey " in self.read():
+                    raise RuntimeError("unexpected hotkey before workload")
                 self.begin = len(self.row["samples"])
                 cpu = self.tree.cpu()
                 start = now()
@@ -279,8 +280,16 @@ def run(suite, app, config, out, i, port):
             obj.launch("warm")
         else:
             obj.launch(suite)
-        if suite in ("idle","meeting","long","window") and "hotkey " in obj.read():
-            raise RuntimeError("unexpected desktop hotkey during passive trial")
+        if suite!="startup":
+            expected = {
+                "rules":["start","stop"], "llm":["start","stop"],
+                "back_to_back":["start","stop"]*2, "concurrent":["start","stop"],
+                "interrupt":["read","start","stop"],
+                "read13":["read","read_pause","read_pause","read"],
+                "read20":["read","read_pause","read_pause","read"],
+            }
+            if re.findall(r"hotkey (\w+) \(",obj.read())!=expected.get(suite,[]):
+                raise RuntimeError("unexpected desktop hotkey sequence")
         requests = []
         if obj.requests.exists():
             with obj.requests.open("rb") as log:

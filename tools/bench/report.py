@@ -6,7 +6,8 @@ import statistics
 from collections import defaultdict
 from pathlib import Path
 
-REPEATS = dict(startup=3, meeting=3, long=1, idle=1)
+REPEATS = dict(startup=3, rules=5, llm=5, back_to_back=5, read13=5, read20=5,
+               interrupt=5, window=5, meeting=3, concurrent=5, long=1, idle=1)
 
 
 def stats(values):
@@ -64,7 +65,14 @@ def report(baseline, candidate=None):
                 errors.append(f"{key} unmatched or inputs differ")
             elif a[key]["metrics"].keys()!=b[key]["metrics"].keys():
                 errors.append(f"{key} metric sets differ")
+    missing = []
+    for label, rows in [("Baseline",a)] + ([("Candidate",b)] if candidate else []):
+        for name,expected in REPEATS.items():
+            count = sum(suite==name for suite,_ in rows)
+            if count<expected:
+                missing.append(f"- {label} {name} has {count} of {expected} trials.")
     lines = ["# Yappr measurements", "",
+             *(["**Incomplete suite coverage**","",*missing,""] if missing else []),
              "Values show median / nearest-rank p95 / median absolute deviation. "
              "Δ is candidate minus baseline in the metric's units. Lower is better.", "",
              "| Metric | n | Baseline | Candidate | Δ median / p95 | Noise | Verdict |",
