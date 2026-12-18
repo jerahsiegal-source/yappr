@@ -204,6 +204,13 @@ fn refresh_revocation_and_source_preference() {
     assert!(!f.g.connected());
     let posts = srv.join().unwrap();
     assert_eq!(posts[0]["refresh_token"], "rt1");
+    let fmt =
+        |d: chrono::DateTime<chrono::Utc>| d.to_rfc3339_opts(chrono::SecondsFormat::Secs, true);
+    assert_eq!(
+        posts[1]["timeMin"],
+        fmt(now - chrono::Duration::minutes(10))
+    );
+    assert_eq!(posts[1]["timeMax"], fmt(now + chrono::Duration::hours(12)));
     assert_eq!(posts[1]["singleEvents"], "true");
     assert_eq!(posts[4]["token"], "rt1");
     let p = f.g.root.join("test.ics");

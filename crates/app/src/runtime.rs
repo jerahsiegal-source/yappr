@@ -481,6 +481,13 @@ impl App {
             raw.chars().count()
         ));
     }
+    fn accept_key(&self, key: &str, recording: bool) -> bool {
+        if self.closing.load(SeqCst) {
+            return false;
+        }
+        *self.last_key.lock().unwrap() = Instant::now();
+        key != "start" || !recording
+    }
     fn calendar_loop(self: Arc<Self>) {
         let mut cal = CalendarWatcher::default();
         loop {
@@ -496,6 +503,9 @@ impl App {
                 s.calendar_prompt_min_before,
             );
             {
+                if let Some(kind) = cal.take_failure() {
+                    self.log(format!("calendar fetch failed: {kind}"));
+                }
                 let mut view = self.calendar.lock().unwrap();
                 view.events.clone_from(&cal.events);
                 view.last_error.clone_from(&cal.last_error)
@@ -518,7 +528,7 @@ impl App {
                     });
                 }
             }
-            for _ in 0..15 {
+            for _ in 0..yappr_core::calendar_watch::CHECK_SECONDS {
                 thread::sleep(Duration::from_secs(1));
                 if self.refresh.load(SeqCst) {
                     break;
@@ -880,17 +890,16 @@ pub fn run_with(store: Store, stt: Arc<dyn Speech>, reader: Arc<dyn Reader>) -> 
             },
             Input::Key(k, target) => {
                 let _gate = app.gate.lock().unwrap();
-                if app.closing.load(SeqCst) {
+                if !app.accept_key(k, rec.is_some()) {
                     continue;
                 }
-                *app.last_key.lock().unwrap() = Instant::now();
                 app.log(format!(
                     "hotkey {k} (recording={}, pending={})",
                     if rec.is_some() { "True" } else { "False" },
                     app.pending.load(SeqCst)
                 ));
                 match k {
-                    "start" if rec.is_none() => rec = app.start_dictation(target, || hook.reset()),
+                    "start" => rec = app.start_dictation(target, || hook.reset()),
                     "handsfree" if rec.is_some() => app.bar.send(Command::State(State::Handsfree)),
                     "stop" | "cancel" => {
                         drop(_gate);
@@ -1104,6 +1113,33 @@ mod integration {
         Ok(())
     }
     #[test]
+    fn key_activity() {
+        use crate::update::App as _;
+        let (_d, app, _) = setup();
+        for key in [
+            "start",
+            "handsfree",
+            "stop",
+            "cancel",
+            "paste_last",
+            "read",
+            "read_pause",
+            "read_slower",
+            "read_faster",
+        ] {
+            *app.last_key.lock().unwrap() = Instant::now() - Duration::from_secs(3600);
+            assert!(app.accept_key(key, false));
+            assert!(app.idle_for() < Duration::from_secs(1));
+            assert!(!app.reserve_update(false));
+        }
+        assert!(!app.accept_key("start", true));
+        assert!(app.begin_update());
+        assert!(!app.accept_key("start", false));
+        assert!(app.start_toggle(None).is_none());
+        app.read(Instant::now(), || panic!(), || ());
+        assert!(!app.reader.active());
+    }
+    #[test]
     fn update_exclusion() {
         use crate::update::App as _;
         let (_d, a, _) = setup();
@@ -1133,6 +1169,57 @@ mod integration {
         assert!(!a.begin_update());
         a.cancel_update();
         assert!(!a.closing.load(SeqCst));
+    }
+    #[test]
+    fn queued_dictations_and_missing_screen() {
+        let (dir, app, _) = setup();
+        let (tx, rx) = mpsc::channel();
+        let (release, gate) = mpsc::channel();
+        app.finish_worker
+            .send(Box::new(move || gate.recv().unwrap()))
+            .unwrap();
+        for (text, target) in [("first", 12), ("second", 34)] {
+            let a = app.clone();
+            let tx = tx.clone();
+            app.finish_worker
+                .send(Box::new(move || {
+                    let (part, parts) = mpsc::channel();
+                    part.send(Ok(text.to_string())).unwrap();
+                    drop(part);
+                    let (send, terms) = mpsc::channel();
+                    drop(send);
+                    a.finish(
+                        parts,
+                        target,
+                        Some(terms),
+                        Instant::now(),
+                        1.,
+                        (
+                            |s: &str, t| {
+                                tx.send((s.to_owned(), t)).unwrap();
+                                true
+                            },
+                            |_, _| (),
+                        ),
+                    )
+                    .unwrap();
+                }))
+                .unwrap();
+        }
+        release.send(()).unwrap();
+        for (text, target) in [("First", 12), ("Second", 34)] {
+            assert_eq!(
+                rx.recv_timeout(Duration::from_secs(4)).unwrap(),
+                (text.into(), Some(target))
+            );
+        }
+        assert_eq!(
+            fs::read_to_string(dir.path().join("yappr.log"))
+                .unwrap()
+                .matches("screen spellings unavailable")
+                .count(),
+            2
+        );
     }
     #[test]
     fn queued_target() {

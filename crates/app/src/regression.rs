@@ -84,6 +84,33 @@ fn today_counts_only_today() {
     assert!(s.onboarded());
 }
 #[test]
+fn simultaneous_learning_and_manual_word() {
+    let (_d, app) = headless();
+    app.dispatch("add_word", vec![json!("Existing"), json!("")])
+        .unwrap();
+    let start = std::sync::Barrier::new(2);
+    std::thread::scope(|scope| {
+        scope.spawn(|| {
+            let mut session = yappr_core::learn::Session::default();
+            let mut pasted = String::from("Thanks Brian.");
+            let mut before = pasted.clone();
+            start.wait();
+            session
+                .learn(&app.store, &mut pasted, &mut before, "Thanks Bryan.")
+                .unwrap();
+        });
+        start.wait();
+        app.dispatch("add_word", vec![json!("Acme"), json!("akmi")])
+            .unwrap();
+    });
+    let mut words = app.store.dictionary();
+    words.sort_by_key(|w| w.word.clone());
+    assert_eq!(
+        json!(words),
+        json!([{"word":"Acme","sounds_like":["akmi"]},{"word":"Bryan","sounds_like":["brian"]},{"word":"Existing","sounds_like":[]}])
+    );
+}
+#[test]
 fn watcher_rebases_and_undoes() {
     let p = "Thanks Brian, I'll sent the deck.";
     for first in [
@@ -260,6 +287,15 @@ fn window_roundtrip() {
         assert!(initial.get(k).is_some(), "{k}");
     }
     assert_eq!(initial["calendar_connected"], false);
+    app.store
+        .vault
+        .set("google-refresh-token", "local-fixture")
+        .unwrap();
+    app.calendar.lock().unwrap().last_error = "Calendar unavailable".into();
+    let connected = state();
+    app.store.vault.set("google-refresh-token", "").unwrap();
+    assert_eq!(connected["calendar_connected"], true);
+    assert_eq!(connected["google"]["error"], "Calendar unavailable");
     app.store
         .update_settings(|s| s.calendar_ics_url = "file:///example.ics".into())
         .unwrap();

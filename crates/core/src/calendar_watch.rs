@@ -353,12 +353,15 @@ pub fn upcoming_events(ics: &[u8], start: Time, end: Time) -> Result<Vec<Event>>
     out.sort_by_key(|e| e.start);
     Ok(out)
 }
+pub const CHECK_SECONDS: u64 = 15;
+const FETCH_INTERVAL: Duration = Duration::from_secs(300);
 #[derive(Default)]
 pub struct CalendarWatcher {
     pub events: Vec<Event>,
     pub last_error: String,
     prompted: HashSet<String>,
     last_fetch: Option<Instant>,
+    failure: Option<&'static str>,
 }
 impl CalendarWatcher {
     pub fn next_event(&self, now: Time) -> Option<&Event> {
@@ -372,10 +375,14 @@ impl CalendarWatcher {
                 && now <= e.end.unwrap_or(e.start + Delta::minutes(30))
         })
     }
+    pub fn take_failure(&mut self) -> Option<&'static str> {
+        self.failure.take()
+    }
     pub fn refresh_now(&mut self) {
         self.last_fetch = None
     }
     pub fn fetch(&mut self, now: Time, google: Option<&GoogleAccount>, url: &str) {
+        self.failure = None;
         let (a, b) = (now - Delta::minutes(10), now + Delta::hours(12));
         let result = if let Some(g) = google.filter(|g| g.connected()) {
             google_events(g, a, b)
@@ -391,7 +398,14 @@ impl CalendarWatcher {
                 self.events = events;
                 self.last_error.clear()
             }
-            Err(e) => self.last_error = e.to_string(),
+            Err(e) => {
+                self.failure = Some(if e.is::<std::io::Error>() {
+                    "io::Error"
+                } else {
+                    "calendar error"
+                });
+                self.last_error = e.to_string();
+            }
         }
         self.last_fetch = Some(Instant::now())
     }
@@ -407,10 +421,7 @@ impl CalendarWatcher {
             self.events.clear();
             return vec![];
         }
-        if self
-            .last_fetch
-            .is_none_or(|t| t.elapsed() > Duration::from_secs(300))
-        {
+        if self.last_fetch.is_none_or(|t| t.elapsed() > FETCH_INTERVAL) {
             self.fetch(now, google, url)
         }
         self.due(now, lead_min)
@@ -427,4 +438,27 @@ impl CalendarWatcher {
             .cloned()
             .collect()
     }
+}
+
+#[test]
+fn calendar_fetch_schedule() {
+    assert_eq!(CHECK_SECONDS, 15);
+    assert_eq!(FETCH_INTERVAL, Duration::from_secs(300));
+    let mut watcher = CalendarWatcher::default();
+    let temp = tempfile::tempdir().unwrap();
+    let file = temp.path().join("sensitive.ics");
+    let path = file.to_str().unwrap();
+    let now = "2026-03-09T14:30:00Z".parse().unwrap();
+    watcher.tick(now, None, path, 1.);
+    assert!(!watcher.last_error.is_empty());
+    assert_eq!(watcher.take_failure(), Some("io::Error"));
+    assert_eq!(watcher.take_failure(), None);
+    std::fs::write(&file, include_bytes!("../tests/outlook.ics")).unwrap();
+    watcher.last_fetch = Some(Instant::now() - Duration::from_secs(299));
+    assert!(watcher.tick(now, None, path, 1.).is_empty());
+    watcher.last_fetch = Some(Instant::now() - Duration::from_secs(301));
+    assert_eq!(watcher.tick(now, None, path, 1.).len(), 1);
+    assert!(watcher.last_error.is_empty());
+    watcher.tick(now, None, "", 1.);
+    assert!(watcher.events.is_empty());
 }

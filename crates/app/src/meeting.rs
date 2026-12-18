@@ -372,6 +372,19 @@ fn recovery_isolates_failure_and_excludes_new_recordings() {
     let mut t = crate::audio::track::Track::new(&audio, "mic", 1);
     t.write(&[0.2; 16000]).unwrap();
     t.close().unwrap();
+    let done = create("Already transcribed");
+    fs::write(
+        done.join("state.json"),
+        r#"{"finished":false,"chunks_done":1}"#,
+    )
+    .unwrap();
+    fs::create_dir(done.join("audio")).unwrap();
+    fs::copy(
+        audio.join("mic_0000.flac"),
+        done.join("audio/mic_0000.flac"),
+    )
+    .unwrap();
+    fs::write(done.join("audio/mic_0001.flac"), b"broken").unwrap();
     let dirs = storage::unfinished_meetings(root.path());
     let live = create("Live");
     let errors = std::cell::Cell::new(0);
@@ -379,6 +392,9 @@ fn recovery_isolates_failure_and_excludes_new_recordings() {
         errors.set(errors.get() + 1)
     });
     assert_eq!(errors.get(), 1);
+    assert_eq!(state(&done)["finished"], true);
+    assert!(!done.join("audio").exists());
+    assert!(!root.path().join("usage.jsonl").exists());
     assert!(audio.join("mic_0000.flac").exists());
     assert_eq!(state(&bad)["finished"], false);
     assert_eq!(state(&good)["finished"], true);
