@@ -1021,12 +1021,20 @@ mod integration {
                     "runtime::integration::capture_failures_and_recovery",
                 ])
                 .env("YAPPR_CAPTURE_CHILD", "1")
+                .env("YAPPR_RUN_FILE", d.path().join("run"))
                 .env("YAPPR_DATA_DIR", d.path())
                 .env("YAPPR_FAKE_MIC", d.path().join("mic.wav"))
                 .env("YAPPR_FAKE_MEETING", d.path())
                 .status()?;
             assert!(status.success());
             return Ok(());
+        }
+        for on in [true, false] {
+            assert_eq!(
+                app.dispatch("set_start_with_windows", vec![json!(on)])?,
+                json!(on)
+            );
+            assert_eq!(startup::enabled(), on);
         }
         let toast = |expected: &str, seconds| {
             let end = Instant::now() + Duration::from_secs(5);
@@ -1095,7 +1103,7 @@ mod integration {
         app.stop(rec, true)?;
         assert!(!app.recording());
         fs::copy(&path, Path::new(&path).with_file_name("sys.wav"))?;
-        app.start_toggle(None).unwrap().join().unwrap();
+        assert_eq!(app.dispatch("toggle_meeting", vec![])?, json!(true));
         assert!(app.in_call());
         let meeting = State::Meeting(app.call.lock().unwrap().as_ref().unwrap().1);
         for (pending, expected) in [(1, State::Processing), (0, meeting)] {
@@ -1277,14 +1285,19 @@ mod integration {
             assert_eq!(row["pasted"], current == 12);
             assert_eq!(row["text"], "Words");
             assert_eq!(row["method"], "rules");
-            let Command::Toast(msg, _, _) = rx.recv().unwrap() else {
+            let Command::Toast(msg, duration, _) = rx.recv().unwrap() else {
                 panic!()
             };
-            assert!(msg.contains(if current == 12 {
-                "Pasted 1 word"
+            let (expected, ms) = if current == 12 {
+                ("\u{2713} Pasted 1 word", 1600)
             } else {
-                "Alt+Shift+Z"
-            }));
+                (
+                    "Click where you want the text, then press Alt+Shift+Z",
+                    5000,
+                )
+            };
+            assert_eq!(msg, expected);
+            assert_eq!(duration, Duration::from_millis(ms));
         }
     }
     #[test]

@@ -241,7 +241,7 @@ fn headless() -> (tempfile::TempDir, std::sync::Arc<runtime::App>) {
         Vault(format!("YapprRustTest-{}", rand::random::<u64>())),
     )
     .unwrap();
-    let f = std::sync::Arc::new(engine::Fixture::default());
+    let f = std::sync::Arc::new(engine::Fixture("speech".into(), Default::default()));
     (
         d,
         runtime::make_app(store, f.clone(), f, bar::Bar::detached().0),
@@ -256,6 +256,51 @@ fn window_roundtrip() {
         .unwrap();
     let state = || call("state", vec![]);
     let initial = state();
+    // Exercise window commands without opening external apps or starting OAuth.
+    let invoke = |m, args| {
+        let v = call(m, args);
+        assert_eq!(
+            serde_json::from_slice::<serde_json::Value>(&serde_json::to_vec(&v).unwrap()).unwrap(),
+            v
+        );
+        v
+    };
+    for method in ["resummarize", "open_notes_folder"] {
+        assert!(app
+            .dispatch(method, vec![json!("../outside")])
+            .unwrap_err()
+            .to_string()
+            .contains("No such meeting"));
+    }
+    for method in ["log", "check_updates", "reset_bar_position"] {
+        assert_eq!(invoke(method, vec![]), true);
+    }
+    assert_eq!(
+        invoke("save_settings", vec![json!({"read_speed":1.2})])["ok"],
+        true
+    );
+    assert_eq!(
+        invoke("set_api_key", vec![json!("openai"), json!("")]),
+        false
+    );
+    assert_eq!(
+        invoke(
+            "test_connection",
+            vec![json!("openai"), json!("http://example.com")]
+        )["ok"],
+        false
+    );
+    assert!(invoke("microphones", vec![]).is_array());
+    assert_eq!(
+        invoke("hear_sample", vec![json!("af_heart"), json!(1.2)]),
+        true
+    );
+    use std::sync::atomic::Ordering::SeqCst;
+    app.signing.store(true, SeqCst);
+    assert_eq!(invoke("google_connect", vec![])["busy"], true);
+    assert_eq!(invoke("google_cancel", vec![])["connected"], false);
+    app.signing.store(false, SeqCst);
+    assert_eq!(invoke("google_disconnect", vec![])["connected"], false);
     assert_eq!(
         initial["provider_defaults"],
         json!({"claude":["claude-haiku-5-5",0.10,0.50],"openai":["gpt-4.1-nano",0.10,0.40]})
