@@ -238,7 +238,7 @@ impl App {
             }
         }
     }
-    fn paste_last(self: &Arc<Self>) {
+    fn paste_last(self: &Arc<Self>, target: Option<usize>) {
         let t = self.last.lock().unwrap().clone();
         if t.is_empty() {
             self.toast("Nothing to paste yet", 2.)
@@ -246,7 +246,7 @@ impl App {
             let a = self.clone();
             a.pending.fetch_add(1, SeqCst);
             thread::spawn(move || {
-                paste::paste_text(&t, None);
+                paste::paste_text(&t, target);
                 a.pending.fetch_sub(1, SeqCst);
                 a.idle();
             });
@@ -854,7 +854,7 @@ pub fn run_with(store: Store, stt: Arc<dyn Speech>, reader: Arc<dyn Reader>) -> 
                     .into(),
                 ))?,
                 Action::Meeting => app.toggle(None),
-                Action::PasteLast => tx.send(Input::Key("paste_last", 0))?,
+                Action::PasteLast(target) => tx.send(Input::Key("tray_paste_last", target))?,
                 Action::StopDictation => {
                     hook.reset();
                     tx.send(Input::Key("stop", 0))?
@@ -900,7 +900,8 @@ pub fn run_with(store: Store, stt: Arc<dyn Speech>, reader: Arc<dyn Reader>) -> 
                             }
                         }
                     }
-                    "paste_last" => app.paste_last(),
+                    "paste_last" => app.paste_last(None),
+                    "tray_paste_last" => app.paste_last(Some(target)),
                     "read" => {
                         let a = app.clone();
                         let h = hook.clone();
@@ -1017,7 +1018,7 @@ mod integration {
             .is_none());
         toast("Couldn't open Yappr. Try again from the tray icon", 4);
         assert!(!app.window_open.load(SeqCst));
-        app.paste_last();
+        app.paste_last(None);
         toast("Nothing to paste yet", 2);
         let mut reset = false;
         assert!(app.start_dictation(0, || reset = true).is_none());
@@ -1068,6 +1069,16 @@ mod integration {
         fs::copy(&path, Path::new(&path).with_file_name("sys.wav"))?;
         app.start_toggle(None).unwrap().join().unwrap();
         assert!(app.in_call());
+        let meeting = State::Meeting(app.call.lock().unwrap().as_ref().unwrap().1);
+        for (pending, expected) in [(1, State::Processing), (0, meeting)] {
+            app.pending.store(pending, SeqCst);
+            let recording = app.start_dictation(0, || panic!()).unwrap();
+            while rx.try_recv().is_ok() {}
+            app.stop(recording, true)?;
+            assert!(
+                matches!(rx.recv_timeout(Duration::from_secs(2))?, Command::State(s) if s==expected)
+            );
+        }
         let folder = fs::read_dir(&calls)?.next().unwrap()?.path();
         let audio = folder.join("audio/mic_0000.flac");
         let deadline = Instant::now() + Duration::from_secs(5);
@@ -1106,6 +1117,10 @@ mod integration {
             assert!(a.busy() && !a.begin_update());
             count.store(0, SeqCst);
         }
+        *a.last_key.lock().unwrap() = Instant::now() - Duration::from_secs(3600);
+        a.window_open.store(true, SeqCst);
+        assert!(!a.reserve_update(false));
+        a.window_open.store(false, SeqCst);
         let guard = a.read_lock.lock().unwrap();
         assert!(a.busy() && !a.begin_update());
         drop(guard);
@@ -1165,6 +1180,16 @@ mod integration {
                 "Alt+Shift+Z"
             }));
         }
+    }
+    #[test]
+    fn watch_threshold() {
+        let (_d, app, _) = setup();
+        app.store
+            .update_settings(|s| s.learn_from_edits = true)
+            .unwrap();
+        let pasted = "one two three four five";
+        assert!(!app.observer(pasted.into())("one two"));
+        assert!(app.observer(pasted.into())("one two three"));
     }
     #[test]
     fn context_and_announcements() {
@@ -1276,7 +1301,9 @@ mod integration {
         let lock = app.read_lock.lock().unwrap();
         blocked();
         drop(lock);
-        app.read(Instant::now(), || None, || ());
+        let masked = std::cell::Cell::new(false);
+        app.read(Instant::now(), || None, || masked.set(true));
+        assert!(masked.get());
         assert!(
             matches!(rx.recv().unwrap(),Command::Toast(m,_,_) if m=="Highlight some text first")
         );

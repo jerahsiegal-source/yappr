@@ -37,7 +37,7 @@ pub enum State {
 pub enum Action {
     Open,
     Meeting,
-    PasteLast,
+    PasteLast(usize),
     Visible(bool),
     StopReading,
     Notes,
@@ -442,7 +442,7 @@ impl Model {
                 },
                 Action::Meeting,
             );
-            item("Paste last dictation", Action::PasteLast);
+            item("Paste last dictation", Action::PasteLast(0));
         }
         item(
             if self.visible {
@@ -489,6 +489,7 @@ impl Model {
         }
         let mut p = POINT::default();
         GetCursorPos(&mut p);
+        let previous = GetForegroundWindow();
         SetForegroundWindow(h);
         let selected = TrackPopupMenu(
             menu,
@@ -501,7 +502,19 @@ impl Model {
         );
         DestroyMenu(menu);
         PostMessageW(h, WM_NULL, 0, 0);
-        actions.get((selected as usize).wrapping_sub(1)).copied()
+        let action = actions.get((selected as usize).wrapping_sub(1)).copied()?;
+        if let Action::PasteLast(_) = action {
+            // TrackPopupMenu requires a foreground owner. Restore only when
+            // the bar still owns focus and recheck the target at delivery.
+            if previous.is_null() || previous == h || IsWindow(previous) == 0 {
+                return None;
+            }
+            if GetForegroundWindow() == h {
+                SetForegroundWindow(previous);
+            }
+            return Some(Action::PasteLast(previous as usize));
+        }
+        Some(action)
     }
 }
 fn put<const N: usize>(buf: &mut [u16; N], s: &str) {
@@ -965,7 +978,7 @@ fn bar_states_and_tray() {
         [
             Action::Open,
             Action::Meeting,
-            Action::PasteLast,
+            Action::PasteLast(0),
             Action::Visible(false),
             Action::Notes,
             Action::Settings,
