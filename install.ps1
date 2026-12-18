@@ -84,7 +84,13 @@ function Install-Models($root) {
         New-Item -ItemType Directory -Force $work | Out-Null
         Get-Download https://github.com/espeak-ng/espeak-ng/releases/download/1.52.0/espeak-ng.msi "$work\speech.msi"
         if ((Get-FileHash "$work\speech.msi").Hash -ne '7F673C709EA5DD579D3B5EBB98688CC575328A6AB7438D2BC405B88CEDAEAFB9') { throw 'eSpeak SHA-256 mismatch' }
-        $proc = Start-Process msiexec.exe -ArgumentList ('/a "{0}\speech.msi" /qn TARGETDIR="{0}\expanded"' -f $work) -WindowStyle Hidden -PassThru -Wait
+        # Windows Installer serializes administrative extraction with other MSI jobs.
+        $until = [datetime]::UtcNow.AddSeconds(90)
+        do {
+            $proc = Start-Process msiexec.exe -ArgumentList ('/a "{0}\speech.msi" /qn TARGETDIR="{0}\expanded"' -f $work) -WindowStyle Hidden -PassThru -Wait
+            if ($proc.ExitCode -ne 1618) { break }
+            Start-Sleep -Seconds 3
+        } while ([datetime]::UtcNow -lt $until)
         if ($proc.ExitCode) { throw "eSpeak extraction failed $($proc.ExitCode)" }
         $speech = "$work\expanded\eSpeak NG"
         Copy-Item "$speech\libespeak-ng.dll" "$root\espeak-ng.dll" -Force
