@@ -143,3 +143,30 @@ END:VCALENDAR";
         .iter()
         .all(|e| e.end.unwrap() - e.start == D::minutes(30)))
 }
+
+#[test]
+fn outlook_future_override() {
+    let events = |from: &str, to: &str| {
+        upcoming_events(
+            include_bytes!("outlook.ics"),
+            from.parse().unwrap(),
+            to.parse().unwrap(),
+        )
+        .unwrap()
+    };
+    let all = events("2026-02-20T00:00:00Z", "2026-03-20T00:00:00Z");
+    assert_eq!(all.len(), 4);
+    for (event, (title, start, minutes)) in all.iter().zip([
+        ("Original", "2026-02-23T14:00:00Z", 30),
+        ("Moved", "2026-03-02T15:30:00Z", 45),
+        ("Moved", "2026-03-09T14:30:00Z", 45),
+        ("Moved", "2026-03-16T14:30:00Z", 45),
+    ]) {
+        assert_eq!(event.title, title);
+        assert_eq!(event.start, start.parse::<DateTime<Utc>>().unwrap());
+        assert_eq!(event.end, Some(event.start + D::minutes(minutes)));
+    }
+    let narrow = events("2026-03-09T15:10:00Z", "2026-03-09T15:20:00Z");
+    assert_eq!(narrow.len(), 1);
+    assert_eq!(narrow[0].uid, "weekly@example.com2026-03-09T10:30:00-04:00");
+}
