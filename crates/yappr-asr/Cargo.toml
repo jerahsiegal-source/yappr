@@ -3,8 +3,22 @@ name = "yappr-asr"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
+description = "Local speech-to-text for Yappr: Parakeet TDT 0.6B v2 (int8 ONNX) + Silero VAD (port of yappr/stt.py over onnx-asr 0.12)"
 
 [dependencies]
 anyhow.workspace = true
 log.workspace = true
-yappr-core.workspace = true
+parking_lot.workspace = true
+once_cell.workspace = true
+ort.workspace = true
+rustfft = "6.4"
+
+[target.'cfg(windows)'.dependencies]
+windows = { workspace = true, features = ["Win32_Foundation", "Win32_System_Threading", "Win32_System_ProcessStatus"] }
+
+[dev-dependencies]
+hound.workspace = true
+serde_json.workspace = true
+
+[[example]]
+name = "asr_bench"

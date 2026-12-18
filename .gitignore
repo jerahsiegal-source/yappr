@@ -26,3 +26,7 @@ client_secret*.json
 loop-*/evidence/*.png
 # Rust
 /target/
+
+# test clips made with Windows speech voices (no recordings of people): crates/yappr-asr/tools/make_fixtures.py
+!crates/yappr-asr/tests/data/
+!crates/yappr-asr/tests/data/*.wav

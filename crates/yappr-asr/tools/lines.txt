@@ -1,0 +1,12 @@
+Microsoft Zira Desktop|Please send the report to Maria by Friday.
+Microsoft David Desktop|Hi Jonathan, the meeting with Priya Raman moved to March 14th at 3:30 PM. The budget is $42,500, up 12 percent from last year. Call me at 555-0137.
+Microsoft David Desktop|Good morning everyone, thanks for joining the weekly planning call.
+Microsoft Zira Desktop|Thanks, Daniel. Before we start, I want to flag that the Henderson contract is due on the twenty third.
+Microsoft David Desktop|Right. Where are we with the legal review?
+Microsoft Zira Desktop|Sophie sent her comments yesterday. There are two open questions about the liability cap and the payment schedule.
+Microsoft David Desktop|Okay. Can you set up a call with their team for Thursday afternoon, maybe around two o'clock?
+Microsoft Zira Desktop|Sure. I'll also loop in Marcus from finance, since the payment terms changed from thirty to forty five days.
+Microsoft David Desktop|Great. The next item is the website launch. We are still targeting the first of June.
+Microsoft Zira Desktop|The design team finished the new landing page, but the checkout flow needs another round of testing.
+Microsoft David Desktop|Let's give them until next Wednesday. Anything else before we wrap up?
+Microsoft Zira Desktop|No, that's everything from me. Have a good week.
