@@ -158,7 +158,7 @@ def stop():
             try:child.terminate()
             except psutil.NoSuchProcess:pass
         _,alive=psutil.wait_procs(tree,timeout=10)
-        if alive and '--app5' in sys.argv:
+        if alive and ('--app5' in sys.argv or '--mme' in sys.argv or '--fixes1' in sys.argv or '--mic-long' in sys.argv):
             log('remaining descendants for supervising Job Object',[p.pid for p in alive])
         else:assert not alive,alive
 def log(*args):
@@ -203,7 +203,7 @@ def sample(speed=1.0,voice='af_heart'):
     for name in ['mic','sys']:
         sf.write(root/(name+'.wav'),np.interp(np.arange(0,len(x),sr/16000),np.arange(len(x)),x),16000)
     return len(x)/sr
-llm=subprocess.Popen([sys.executable,'tools/fake_llm.py',str(port),root/'llm.jsonl','--fixture-contract',*(['--slow-first'] if '--fixes1' in sys.argv or '--queue' in sys.argv or '--notices' in sys.argv else [])])
+llm=subprocess.Popen([sys.executable,'tools/fake_llm.py',str(port),root/'llm.jsonl','--fixture-contract',*(['--slow-first'] if '--summary-quit' in sys.argv or '--fixes1' in sys.argv or '--queue' in sys.argv or '--notices' in sys.argv else [])])
 try:
     log("trial",sys.argv[1:],time.strftime("%H:%M:%S"),"cpu",psutil.cpu_percent(interval=.5),"available MiB",psutil.virtual_memory().available//1048576)
     if '--baseline' not in sys.argv:log("binary sha256",hashlib.sha256(exe.read_bytes()).hexdigest())
@@ -352,6 +352,17 @@ try:
                 finally:
                     u.SetCursorPos(old.x,old.y)
         if '--quit' in sys.argv:
+            if '--summary-quit' in sys.argv:
+                folder=notes/'sample'
+                folder.mkdir(parents=True)
+                (folder/'transcript.md').write_text('# Call\n\nFixture\n\n[00:00] **Me:** Test.')
+                js("window.pywebview.api.call('resummarize',['sample']);true")
+                wait(lambda:(root/'llm.jsonl').exists())
+                choose('Quit Yappr')
+                assert not (folder/'summary.md').exists()
+                assert proc.wait(timeout=25)==0 and 'fake summary' in (folder/'summary.md').read_text()
+                log('F1 quit waited for in-flight summary')
+                sys.exit(0)
             if '--menu' in sys.argv:
                 choose('Hide the bar')
                 wait(lambda:not bars() and not rpc('state')['settings']['show_bar'],6)
@@ -957,6 +968,25 @@ throw 'No matching window'
                 time.sleep(hold)
             finally:
                 u.keybd_event(164,0,2,0);u.keybd_event(91,0,2,0)
+        if '--mic-long' in sys.argv:
+            original=clipboard()
+            mic=root/'mic.wav'
+            speech,sr=sf.read(mic)
+            track=np.zeros(18*sr)
+            for offset in (1,6,12):
+                track[offset*sr:offset*sr+len(speech)]=speech
+            sf.write(mic,track,sr)
+            with mic.open('r+b') as wav:
+                wav.truncate(44+16*sr*2)
+            chord(16.7)
+            wait(lambda:rpc('dictations'),30)
+            record=rpc('dictations')[0]
+            time.sleep(1.3)
+            assert clipboard()==original and record['pasted']
+            text=js("$('#try').value").lower()
+            log('F3 real STT pasted report count',text.count('report'))
+            assert text.count('report')==3 and 'microphone stopped' in (root/'yappr.log').read_text()
+            sys.exit(0)
         if '--fixes1' in sys.argv:
             original=clipboard()
             folder=notes/'sample'
@@ -1633,7 +1663,7 @@ while u.GetMessageW(c.byref(msg),None,0,0)>0:
 finally:
     if (root/'yappr.log').exists():
         for line in (root/'yappr.log').read_text(encoding='utf8',errors='replace').splitlines():
-            if any(x in line for x in ('speech preload','read finished','dictation ','hotkey ','voice model loaded','notification:','meeting chunk')):log(line)
+            if any(x in line for x in ('speech preload','read finished','dictation ','hotkey ','voice model loaded','notification:','meeting chunk','microphone stopped','save failed')):log(line)
     if '--app5' in sys.argv:
         for name in ['sessions.txt','hook.txt','tray-add.txt','tray-balloon.txt']:
             if (driver/name).exists():log((driver/name).read_text().strip())

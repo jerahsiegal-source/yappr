@@ -57,7 +57,7 @@ def main():
                YAPPR_INSTALL_DIR=str(install), YAPPR_EXE=str(app),
                PYTHONPATH=str(scratch / "base"), HF_HUB_OFFLINE="1",
                PYTHONUTF8="1", PYTHON_KEYRING_BACKEND="keyring.backends.null.Keyring")
-    if "--fixes1" in sys.argv or "--mme" in sys.argv:
+    if any(flag in sys.argv for flag in ("--fixes1","--mme","--mic-long","--summary-quit")):
         env["YAPPR_EVIDENCE"]="loop/evidence/fixes1"
     # Gate all imports and child creation until job assignment succeeds.
     driver = "tools/app3_update.py" if "--updates" in sys.argv else "crates/app/examples/real_probe.py"
