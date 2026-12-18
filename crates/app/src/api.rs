@@ -166,7 +166,7 @@ impl App {
                 ok
             }
             "state" => {
-                json!({"settings":editable(&s),"provider_defaults":{"claude":config::provider_defaults("claude"),"openai":config::provider_defaults("openai")},"providers":{"claude":"Claude (Anthropic)","openai":"OpenAI-compatible"},"has_key":{"claude":!store.vault.get_api_key("claude").is_empty(),"openai":!store.vault.get_api_key("openai").is_empty()},"voices":voices(),"start_with_windows":startup::enabled(),"version":env!("CARGO_PKG_VERSION"),"onboarded":store.onboarded(),"checklist_hidden":root.join(".checklist-hidden").exists(),"dictated_once":last().is_some(),"calendar_connected":!s.calendar_ics_url.is_empty()||self.google.connected(),"google":self.status(),"meeting_active":self.in_call(),"dictionary":store.dictionary(),"bar_moved":s.bar_position.len()==2})
+                json!({"settings":editable(&s),"provider_defaults":{"claude":config::provider_defaults("claude"),"openai":config::provider_defaults("openai")},"providers":{"claude":"Claude (Anthropic)","openai":"OpenAI-compatible"},"has_key":{"claude":!store.vault.get_api_key("claude").is_empty(),"openai":!store.vault.get_api_key("openai").is_empty()},"voices":voices(),"start_with_windows":startup::enabled(),"version":env!("YAPPR_VERSION"),"onboarded":store.onboarded(),"checklist_hidden":root.join(".checklist-hidden").exists(),"dictated_once":last().is_some(),"calendar_connected":!s.calendar_ics_url.is_empty()||self.google.connected(),"google":self.status(),"meeting_active":self.in_call(),"dictionary":store.dictionary(),"bar_moved":s.bar_position.len()==2})
             }
             "today" => notes::today(
                 store,
@@ -181,7 +181,10 @@ impl App {
             "transcript" => json!(notes::markdown(&dir()?, "transcript.md")),
             "dictations" => json!(notes::dictations(store, limit())),
             "resummarize" => {
-                meeting::summarize(&dir()?, store)?;
+                let _guard = self.gate.lock().unwrap();
+                if !self.closing.load(std::sync::atomic::Ordering::SeqCst) {
+                    meeting::summarize(&dir()?, store)?;
+                }
                 ok
             }
             "open_notes_folder" => {
@@ -261,7 +264,12 @@ impl App {
             "microphones" => json!(audio::microphones().unwrap_or_default()),
             "hear_sample" => {
                 let r = self.save(&json!({"read_voice":a,"read_speed":args.get(1)}))?;
-                if r["ok"] == true && !self.recording() && !self.in_call() {
+                let _guard = self.gate.lock().unwrap();
+                if !self.closing.load(std::sync::atomic::Ordering::SeqCst)
+                    && r["ok"] == true
+                    && !self.recording()
+                    && !self.in_call()
+                {
                     self.reader.speak("This is how I'll sound when I read to you. Highlight any text, press Control Alt X, and I'll read it aloud.",&store.settings().read_voice,Instant::now())?;
                 }
                 ok

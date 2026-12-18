@@ -549,7 +549,7 @@ fn result_consumed_once() {
         .unwrap();
     w.result(&app);
     w.result(&app);
-    assert_eq!(rx.try_iter().collect::<Vec<_>>(), ["Updated to Yappr 9"]);
+    assert_eq!(rx.try_iter().collect::<Vec<_>>(), ["Yappr updated to 9"]);
 }
 #[test]
 fn rollback_keeps_later_commit() {

@@ -1,7 +1,7 @@
 //! Call dispatch_helper before the single-instance guard. Once ready, call
 //! mark_healthy(), then Updater::start(app, data). Wire both Check now actions
 //! to check_now(). The application owns the lock excluding new activity.
-#![allow(dead_code)] // The standalone workspace skeleton has no tray yet.
+
 use std::{
     collections::HashSet,
     env, fs,
@@ -18,6 +18,10 @@ use std::{
 mod worker;
 pub trait App: Send + Sync + 'static {
     fn busy(&self) -> bool;
+    fn window_open(&self) -> bool {
+        false
+    }
+    fn log_update(&self, _msg: &str) {}
     fn idle_for(&self) -> Duration;
     fn auto_update(&self) -> bool;
     fn notify(&self, title: &str, text: &str);
@@ -232,16 +236,16 @@ impl Updater {
                             match fields.as_slice() {
                                 ["ready",label] => {
                                     pending=Some(manual||was_manual);
-                                    if manual {app.notify(&format!("Yappr {label} is ready"),"It installs when you're free.");}
+                                    if manual {app.notify(&format!("Yappr {label} is ready"),"It installs as soon as you're not dictating, reading aloud or taking notes.");}
                                 }
                                 ["notify",label,reason,link] if seen.insert(label.to_string()) || manual =>
                                     app.notify(&format!("Yappr {label} is out"),&format!("Not installed automatically: {reason}. Get it at {link}")),
-                                ["off"] if manual =>app.notify("Updates are off","This copy is set not to update."),
-                                ["current"] if manual =>app.notify("Yappr is up to date",env!("CARGO_PKG_VERSION")),
+                                ["off"] if manual =>app.notify("Updates are off","This copy of Yappr is set not to update (.yappr-update says off)."),
+                                ["current"] if manual =>app.notify("Yappr is up to date",&format!("You have {}.",env!("CARGO_PKG_VERSION"))),
                                 _=>()
                             }
                         }
-                        Err(_) if manual => app.notify("Couldn't check for updates","Check your connection and try again."),
+                        Err(_) if manual => app.notify("Couldn't check for updates","Check your internet connection and try again."),
                         _=>()
                     }
                 }
@@ -282,7 +286,9 @@ fn handoff(app: &impl App, launch: impl FnOnce() -> io::Result<()>) -> io::Resul
     Ok(true)
 }
 fn ready(app: &impl App, manual: bool) -> bool {
-    !app.busy() && (manual || (app.auto_update() && app.idle_for() >= seconds("IDLE", 120)))
+    !app.busy()
+        && (manual
+            || (!app.window_open() && app.auto_update() && app.idle_for() >= seconds("IDLE", 120)))
 }
 
 #[cfg(test)]

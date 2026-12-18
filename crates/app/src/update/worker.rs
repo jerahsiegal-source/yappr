@@ -430,12 +430,15 @@ impl Worker {
         if let Ok(r) = serde_json::from_str::<Value>(&read(&file)) {
             if fs::remove_file(file).is_ok() {
                 if r["ok"] == true {
+                    let notes = field(&r, "notes");
                     app.notify(
-                        &format!("Updated to Yappr {}", field(&r, "label")),
-                        field(&r, "notes"),
+                        &format!("Yappr updated to {}", field(&r, "label")),
+                        if notes.is_empty() { "Enjoy!" } else { notes },
                     )
+                } else if r["skipped"] == true {
+                    app.log_update(&format!("update skipped: {}", field(&r, "reason")))
                 } else {
-                    app.notify("Yappr update failed", field(&r, "reason"))
+                    app.notify(&format!("Yappr couldn't update to {}",field(&r,"label")), if r["rolled_back"]==true {"So it went back to the version you had, which is running now. It will try the next one."}else{"Please run install.ps1 again to repair it."})
                 }
             }
         }

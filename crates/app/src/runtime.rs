@@ -73,7 +73,12 @@ pub struct App {
     last: Mutex<String>,
     read_lock: Mutex<()>,
     click: Mutex<Option<Click>>,
-    closing: AtomicBool,
+    pub(crate) gate: Mutex<()>,
+    pub(crate) closing: AtomicBool,
+    updating: AtomicBool,
+    window_open: AtomicBool,
+    last_key: Mutex<Instant>,
+    updater: std::sync::OnceLock<crate::update::Updater>,
     stt_worker: Sender<Job>,
     finish_worker: Sender<Job>,
 }
@@ -117,7 +122,11 @@ impl App {
         ))
     }
     pub fn check_updates(&self) {
-        self.log("update check requested")
+        if let Some(updater) = self.updater.get() {
+            updater.check_now()
+        } else {
+            self.toast("Couldn't check for updates", 4.)
+        }
     }
     fn button(&self, msg: String, seconds: u64, label: &str, action: Click) {
         let mut c = self.click.lock().unwrap();
@@ -144,6 +153,7 @@ impl App {
         }
     }
     pub fn toggle(self: &Arc<Self>, event: Option<Event>) {
+        let _gate = self.gate.lock().unwrap();
         if self.closing.load(SeqCst)
             || !reserve_action(&self.switching, &self.active, event.is_some())
         {
@@ -230,6 +240,7 @@ impl App {
     fn stop(self: &Arc<Self>, mut rec: Recording, cancel: bool) -> Result<()> {
         let duration = rec.mic.duration();
         let tail = rec.mic.stop();
+        let _gate = self.gate.lock().unwrap();
         self.recording.store(false, SeqCst);
         if cancel || tail.is_err() {
             self.idle();
@@ -365,6 +376,9 @@ impl App {
         let Ok(_guard) = self.read_lock.try_lock() else {
             return mask();
         };
+        if self.closing.load(SeqCst) {
+            return mask();
+        }
         if self.reader.active() {
             mask();
             self.reader.stop();
@@ -447,6 +461,60 @@ impl App {
             }
             thread::sleep(Duration::from_secs(5));
         }
+    }
+}
+impl crate::update::App for Arc<App> {
+    fn busy(&self) -> bool {
+        self.recording()
+            || self.pending.load(SeqCst) > 0
+            || self.switching.load(SeqCst)
+            || self.in_call()
+            || self.finishing.load(SeqCst) > 0
+            || self.read_lock.try_lock().is_err()
+            || self.reader.active()
+    }
+    fn idle_for(&self) -> Duration {
+        self.last_key.lock().unwrap().elapsed()
+    }
+    fn window_open(&self) -> bool {
+        self.window_open.load(SeqCst)
+    }
+    fn auto_update(&self) -> bool {
+        self.store.settings().auto_update
+    }
+    fn notify(&self, title: &str, text: &str) {
+        self.log(format!("notification: {title}"));
+        self.bar.send(Command::Balloon(title.into(), text.into()))
+    }
+    fn log_update(&self, msg: &str) {
+        self.log(msg)
+    }
+    fn begin_update(&self) -> bool {
+        let _guard = self.gate.lock().unwrap();
+        let Ok(_read) = self.read_lock.try_lock() else {
+            return false;
+        };
+        if self.recording()
+            || self.pending.load(SeqCst) > 0
+            || self.switching.load(SeqCst)
+            || self.in_call()
+            || self.finishing.load(SeqCst) > 0
+            || self.reader.active()
+        {
+            return false;
+        }
+        !self.closing.swap(true, SeqCst)
+    }
+    fn cancel_update(&self) {
+        self.closing.store(false, SeqCst)
+    }
+    fn finish_for_update(&self) {
+        self.log("Updating Yappr");
+        self.toast("Updating Yappr\u{2026}", 2.);
+        self.updating.store(true, SeqCst)
+    }
+    fn mutex_name(&self) -> String {
+        startup::instance_name()
     }
 }
 enum Input {
@@ -570,6 +638,11 @@ pub(crate) fn make_app(
         pending: Default::default(),
         read_lock: Default::default(),
         click: Default::default(),
+        gate: Default::default(),
+        updating: Default::default(),
+        window_open: Default::default(),
+        last_key: Mutex::new(Instant::now()),
+        updater: Default::default(),
         closing: Default::default(),
     });
     app.reader.attach(Arc::downgrade(&app));
@@ -584,6 +657,7 @@ pub fn run_with(store: Store, stt: Arc<dyn Speech>, reader: Arc<dyn Reader>) -> 
     let (bar, actions) = Bar::start(pos, s.show_bar)?;
     let app = make_app(store, stt, reader, bar);
     // Snapshot before exposing start controls. Recovery must never race a live session.
+    app.finishing.fetch_add(1, SeqCst);
     let dirs = storage::unfinished_meetings(Path::new(&s.meetings_dir));
     let a = app.clone();
     let server = Server::start(move |m, v| a.dispatch(m, v).map_err(|e| e.to_string()))?;
@@ -603,6 +677,7 @@ pub fn run_with(store: Store, stt: Arc<dyn Speech>, reader: Arc<dyn Reader>) -> 
     let a = app.clone();
     thread::spawn(move || {
         meeting::recover(&a, dirs);
+        a.finishing.fetch_sub(1, SeqCst);
         loop {
             let s = a.store.settings();
             let _ = storage::purge(
@@ -632,10 +707,34 @@ pub fn run_with(store: Store, stt: Arc<dyn Speech>, reader: Arc<dyn Reader>) -> 
         });
     }
     app.log("Yappr started");
+    if std::env::var_os("YAPPR_UPDATE_URL").is_some()
+        || std::env::var_os("YAPPR_UPDATE_RELEASES_URL").is_some()
+    {
+        app.log("WARNING: update URL override configured")
+    }
+    if let Err(e) = crate::update::mark_healthy() {
+        app.log(format!("update health marker failed: {e}"))
+    }
+    match crate::update::Updater::start(app.clone(), &app.store.root) {
+        Ok(updater) => {
+            let _ = app.updater.set(updater);
+        }
+        Err(e) => app.log(format!("updater unavailable: {e}")),
+    }
     let mut child: Option<Child> = None;
     let mut rec = None;
     let mut reading = false;
     loop {
+        if app.updating.load(SeqCst) {
+            break;
+        }
+        if child
+            .as_mut()
+            .is_some_and(|c| matches!(c.try_wait(), Ok(Some(_))))
+        {
+            child = None;
+            app.window_open.store(false, SeqCst);
+        }
         if reading != app.reader.active() {
             reading = !reading;
             app.bar.send(Command::Reading(reading))
@@ -643,6 +742,9 @@ pub fn run_with(store: Store, stt: Arc<dyn Speech>, reader: Arc<dyn Reader>) -> 
         let Ok(input) = rx.recv_timeout(Duration::from_millis(500)) else {
             continue;
         };
+        if app.closing.load(SeqCst) {
+            continue;
+        }
         match input {
             Input::Open(page) => {
                 if let Some(c) = child
@@ -656,6 +758,7 @@ pub fn run_with(store: Store, stt: Arc<dyn Speech>, reader: Arc<dyn Reader>) -> 
                     let page = if page.is_empty() { "today" } else { &page };
                     match server.spawn_window(page) {
                         Ok(c) => {
+                            app.window_open.store(true, SeqCst);
                             child = Some(c);
                             app.log(format!("window opened ({page})"))
                         }
@@ -701,6 +804,11 @@ pub fn run_with(store: Store, stt: Arc<dyn Speech>, reader: Arc<dyn Reader>) -> 
                 }
             },
             Input::Key(k, target) => {
+                let _gate = app.gate.lock().unwrap();
+                if app.closing.load(SeqCst) {
+                    continue;
+                }
+                *app.last_key.lock().unwrap() = Instant::now();
                 app.log(format!(
                     "hotkey {k} (recording={}, pending={})",
                     if rec.is_some() { "True" } else { "False" },
@@ -718,6 +826,7 @@ pub fn run_with(store: Store, stt: Arc<dyn Speech>, reader: Arc<dyn Reader>) -> 
                     },
                     "handsfree" if rec.is_some() => app.bar.send(Command::State(State::Handsfree)),
                     "stop" | "cancel" => {
+                        drop(_gate);
                         if let Some(r) = rec.take() {
                             if let Err(e) = app.stop(r, k == "cancel") {
                                 app.log(format!("mic stop failed: {e}"))
@@ -729,7 +838,13 @@ pub fn run_with(store: Store, stt: Arc<dyn Speech>, reader: Arc<dyn Reader>) -> 
                         if t.is_empty() {
                             app.toast("Nothing to paste yet", 2.)
                         } else {
-                            thread::spawn(move || paste::paste_text(&t, None));
+                            let a = app.clone();
+                            a.pending.fetch_add(1, SeqCst);
+                            thread::spawn(move || {
+                                paste::paste_text(&t, None);
+                                a.pending.fetch_sub(1, SeqCst);
+                                a.idle();
+                            });
                         }
                     }
                     "read" => {
@@ -770,10 +885,14 @@ pub fn run_with(store: Store, stt: Arc<dyn Speech>, reader: Arc<dyn Reader>) -> 
         }
     }
     app.closing.store(true, SeqCst);
+    drop(hook);
     app.reader.stop();
     if let Some(mut c) = child {
         let _ = c.kill();
         let _ = c.wait();
+    }
+    if app.updating.load(SeqCst) {
+        thread::sleep(Duration::from_millis(1500))
     }
     let stop = Instant::now();
     while app.switching.load(SeqCst) && stop.elapsed().as_secs() < 10 {
@@ -803,6 +922,33 @@ mod integration {
         let (bar, rx) = Bar::detached();
         let f = Arc::new(Fixture("test".into(), Default::default()));
         (d, make_app(store, f.clone(), f, bar), rx)
+    }
+    #[test]
+    fn update_exclusion() {
+        use crate::update::App as _;
+        let (_d, a, _) = setup();
+        for flag in [&a.recording, &a.active, &a.switching] {
+            flag.store(true, SeqCst);
+            assert!(a.busy() && !a.begin_update());
+            flag.store(false, SeqCst);
+        }
+        for count in [&a.pending, &a.finishing] {
+            count.store(1, SeqCst);
+            assert!(a.busy() && !a.begin_update());
+            count.store(0, SeqCst);
+        }
+        let guard = a.read_lock.lock().unwrap();
+        assert!(a.busy() && !a.begin_update());
+        drop(guard);
+        a.reader.speak("test", "af_heart", Instant::now()).unwrap();
+        assert!(a.busy() && !a.begin_update());
+        a.reader.stop();
+        assert!(a.begin_update());
+        a.toggle(None);
+        assert!(!a.switching.load(SeqCst));
+        assert!(!a.begin_update());
+        a.cancel_update();
+        assert!(!a.closing.load(SeqCst));
     }
     #[test]
     fn queued_target() {
@@ -976,6 +1122,20 @@ mod integration {
         for byte in [1, 2, 3] {
             fs::write(&p, vec![byte; 1_000_001]).unwrap();
             app.log("Yappr started");
+            if std::env::var_os("YAPPR_UPDATE_URL").is_some()
+                || std::env::var_os("YAPPR_UPDATE_RELEASES_URL").is_some()
+            {
+                app.log("WARNING: update URL override configured")
+            }
+            if let Err(e) = crate::update::mark_healthy() {
+                app.log(format!("update health marker failed: {e}"))
+            }
+            match crate::update::Updater::start(app.clone(), &app.store.root) {
+                Ok(updater) => {
+                    let _ = app.updater.set(updater);
+                }
+                Err(e) => app.log(format!("updater unavailable: {e}")),
+            }
         }
         assert_eq!(fs::read(p.with_extension("log.1")).unwrap()[0], 3);
         assert_eq!(fs::read(p.with_extension("log.2")).unwrap()[0], 2);

@@ -10,6 +10,7 @@ pub mod pipe;
 pub mod runtime;
 pub mod startup;
 pub mod uia;
+pub mod update;
 pub mod window;
 
 #[cfg(test)]
