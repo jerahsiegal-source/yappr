@@ -16,7 +16,7 @@ Installed probes ([app4](evidence/app4/README.md), [app5](evidence/app5/README.m
 ## Open before release
 
 - Repeat Windows CI, security checks, packaging and clean-machine install, upgrade and rollback against the final revision. Verify the shipped runtime and native prerequisites.
-- Settle the 26 open [parity rows](evidence/app5/open.txt), including live Google sign-in and disconnect.
+- Fix the 17 parity rows that differ and settle the 99 that are not shown yet ([inventory](evidence/parity-inventory.md)), including live Google sign-in and disconnect.
 - Repeat [paired benchmarks](evidence/bench/README.md) without competing workloads. Earlier runs suffered desktop interference and memory pressure from leftover baseline processes. Performance and memory gates remain open.
 - Verify sustained normal and maximum-speed playback without gaps and complete the owner's [matched listening review](evidence/tts/README.md).
 
