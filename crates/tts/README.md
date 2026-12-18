@@ -65,3 +65,5 @@ a 10 ms real-time pull sink, full short reads and the first 12 seconds of the
 2,460-word input. Set LONG_SECONDS=1200 for full long listens. Sink times start
 before cleaning and end on first buffer delivery. They exclude selection and
 hardware latency. Use real loopback in the integrated app for hotkey timing.
+
+The default suite ignores the hardware control test. With default speakers connected run `cargo test -p yappr-tts --lib pause_resume_and_stop_wake_the_speakers -- --ignored --nocapture`. Missing speakers fail this explicit run.

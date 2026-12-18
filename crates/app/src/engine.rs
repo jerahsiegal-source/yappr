@@ -142,7 +142,7 @@ fn report(how: &str, speed: f32, s: Stats) -> String {
     let first = s
         .first_synth_s
         .map_or_else(|| "None".into(), |v| format!("{v:.3}"));
-    format!("read {how} at {speed:.1}x: {} chars, {} chunks, first audio {:.3}s (first synth {first}s), gaps {} ({:.2}s), device underflows {}",s.chars,s.chunks,s.first_audio_s.unwrap_or(-1.),s.underruns,s.underrun_s,s.device_underflows)
+    format!("read {how} at {speed:.1}x: {} chars, {} chunks, first audio {:.3}s (first synth {first}s), gaps {} ({:.2}s), device underflows {}, backend {}",s.chars,s.chunks,s.first_audio_s.unwrap_or(-1.),s.underruns,s.underrun_s,s.device_underflows,s.backend.unwrap_or("unknown"))
 }
 impl Playback {
     pub fn new(root: PathBuf, speed: f64) -> Result<Self> {

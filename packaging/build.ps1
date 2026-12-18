@@ -50,6 +50,20 @@ try {
             [IO.Compression.ZipFileExtensions]::ExtractToFile($entry, "$stage\$name")
         }
     } finally { $runtime.Dispose() }
+    # Extract only the baseline sounddevice wheel's non-ASIO x64 PortAudio.
+    $wheel = "$bin\sounddevice-0.5.6-win_amd64.whl"
+    if (!(Test-Path $wheel)) {
+        curl.exe -fsSL --proto '=https' --max-time 120 'https://files.pythonhosted.org/packages/8d/3e/cbc593c31a5f0d817b3fe97e64aa8461bd0f55cb07b67ce1b776296ae336/sounddevice-0.5.6-py3-none-win_amd64.whl' -o "$wheel.part"
+        if ($LASTEXITCODE) { throw 'Cannot download PortAudio' }
+        Move-Item -LiteralPath "$wheel.part" -Destination $wheel
+    }
+    if ((Get-FileHash $wheel).Hash -ne '7f4162f514f007b0bf25a3ccfed3f1705bc2ec311888a90232729eec4f57a4f4') { throw 'PortAudio wheel checksum mismatch' }
+    $archive = [IO.Compression.ZipFile]::OpenRead($wheel)
+    try {
+        $dll = 'libportaudio64bit.dll'
+        [IO.Compression.ZipFileExtensions]::ExtractToFile($archive.GetEntry("_sounddevice_data/portaudio-binaries/$dll"), "$stage\$dll")
+        if ((Get-FileHash "$stage\$dll").Hash -ne 'ec080194f01e4095c7fb43dbd7ed05af922c5b34295056a9ff56782741d65481') { throw 'PortAudio checksum mismatch' }
+    } finally { $archive.Dispose() }
     # Audit the separately installed speech DLL from the same pinned MSI.
     # Keep installer variables local and never include the extracted tree in the ZIP.
     $installer = "$PSScriptRoot\..\install.ps1"
@@ -70,7 +84,7 @@ try {
         "$($pkg.name) $($pkg.version) $($pkg.license) $($pkg.repository)"
         Get-ChildItem (Split-Path $pkg.manifest_path) -File | Where-Object Name -Match '^(LICENSE|COPYING|NOTICE)' | ForEach-Object { Get-Content $_.FullName -Raw -Encoding UTF8 }
     }
-    @('Separately downloaded: Kokoro (Apache-2.0), Parakeet TDT (CC-BY-4.0), Silero VAD (MIT), eSpeak NG (GPL-3.0, https://github.com/espeak-ng/espeak-ng/tree/1.52.0).','ONNX Runtime (MIT) https://github.com/microsoft/onnxruntime') + $notices | Set-Content "$stage\THIRD-PARTY.txt" -Encoding UTF8
+    @('PortAudio (MIT), sounddevice 0.5.6 win_amd64, https://github.com/PortAudio/portaudio', (Get-Content "$PSScriptRoot\PortAudio-LICENSE.txt" -Raw), 'Separately downloaded: Kokoro (Apache-2.0), Parakeet TDT (CC-BY-4.0), Silero VAD (MIT), eSpeak NG (GPL-3.0, https://github.com/espeak-ng/espeak-ng/tree/1.52.0).','ONNX Runtime (MIT) https://github.com/microsoft/onnxruntime') + $notices | Set-Content "$stage\THIRD-PARTY.txt" -Encoding UTF8
     Add-Type -AssemblyName System.IO.Compression.FileSystem
     $zip = Join-Path (Resolve-Path $Output) 'yappr-windows-x64.zip'
     if (Test-Path $zip) { Remove-Item -LiteralPath $zip }

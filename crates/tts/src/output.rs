@@ -59,9 +59,13 @@ pub fn play(
         return Ok(());
     }
     ensure!(path.is_absolute(), "PortAudio requires an absolute path");
-    if let Ok(speakers) = crate::wasapi::Speakers::open() {
-        ready("WASAPI");
-        return speakers.play(fill, live, paused, wake);
+    let force_mme = std::env::var_os("YAPPR_TEST_VAULT").is_some()
+        && std::env::var_os("YAPPR_TEST_FAIL_WASAPI").is_some();
+    if !force_mme {
+        if let Ok(speakers) = crate::wasapi::Speakers::open() {
+            ready("WASAPI");
+            return speakers.play(fill, live, paused, wake);
+        }
     }
     // SAFETY: Windows PortAudio ABI (32-bit unsigned long). No callbacks escape
     // this thread. Keep library, parameters and buffer alive until stream closes.
@@ -103,6 +107,7 @@ pub fn play(
         };
         let result = (|| {
             let (stream, kind) = fallback(|kind| {
+                ensure!(!force_mme || kind != WASAPI, "forced WASAPI failure");
                 let host = info(index(kind)).as_ref().context("No output host")?;
                 ensure!(host.output >= 0, "No default speakers");
                 let params = Params {
