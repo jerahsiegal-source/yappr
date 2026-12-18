@@ -25,6 +25,9 @@ pub const CALENDAR_SCOPE: &str = "https://www.googleapis.com/auth/calendar.event
 const OFFLINE: &str = "Couldn't reach Google. Check your internet connection.";
 const RECONNECT: &str = "Google stopped accepting Yappr's sign-in. Click Connect to sign in again.";
 pub fn load_client(root: &Path) -> Option<(String, String)> {
+    load_client_logged(root, |_, _| {})
+}
+fn load_client_logged(root: &Path, warn: fn(&Path, &str)) -> Option<(String, String)> {
     if let Some(id) = getenv("YAPPR_GOOGLE_CLIENT_ID") {
         return Some((
             id.trim().into(),
@@ -41,12 +44,21 @@ pub fn load_client(root: &Path) -> Option<(String, String)> {
         .into_iter()
         .flatten()
         .find_map(|p| {
-            let raw = load(&p)?;
-            let c = raw.get("installed").unwrap_or(&raw);
-            Some((
-                c["client_id"].as_str().filter(|s| !s.is_empty())?.into(),
-                string(&c["client_secret"]),
-            ))
+            if !p.is_file() {
+                return None;
+            }
+            let result = (|| {
+                let raw = load(&p)?;
+                let c = raw.get("installed").unwrap_or(&raw);
+                Some((
+                    c["client_id"].as_str().filter(|s| !s.is_empty())?.into(),
+                    string(&c["client_secret"]),
+                ))
+            })();
+            if result.is_none() {
+                warn(root, "google-client.json isn't a valid Google client file");
+            }
+            result
         })
 }
 fn string(v: &Value) -> String {
@@ -80,6 +92,7 @@ pub struct GoogleAccount {
     cancelled: AtomicBool,
     agent: ureq::Agent,
     token: String,
+    warning: fn(&Path, &str),
     revoke: String,
     events: String,
 }
@@ -95,12 +108,17 @@ impl GoogleAccount {
                 .redirects(0)
                 .build(),
             token: TOKEN.into(),
+            warning: |_, _| {},
             revoke: REVOKE.into(),
             events: EVENTS.into(),
         }
     }
+    pub fn with_warning(mut self, warn: fn(&Path, &str)) -> Self {
+        self.warning = warn;
+        self
+    }
     pub fn configured(&self) -> bool {
-        load_client(&self.root).is_some()
+        load_client_logged(&self.root, self.warning).is_some()
     }
     pub fn connected(&self) -> bool {
         !self.refresh_token().is_empty()
@@ -147,7 +165,7 @@ impl GoogleAccount {
         timeout: Duration,
         open: impl FnOnce(&str) -> Result<()>,
     ) -> Result<String> {
-        let (id, secret) = load_client(&self.root).ok_or_else(|| {
+        let (id, secret) = load_client_logged(&self.root,self.warning).ok_or_else(|| {
             anyhow!("Google sign-in isn't set up in this copy of Yappr yet. See the README, under Google Calendar.")
         })?;
         let (verifier, challenge) = pkce_pair()?;
@@ -292,7 +310,7 @@ impl GoogleAccount {
         }
         let rt = self.refresh_token();
         ensure!(!rt.is_empty(), "Not connected to Google.");
-        let (id, secret) = load_client(&self.root)
+        let (id, secret) = load_client_logged(&self.root, self.warning)
             .ok_or_else(|| anyhow!("Google sign-in isn't set up in this copy of Yappr."))?;
         let tok = self.post(
             &self.token,
@@ -345,11 +363,12 @@ impl GoogleAccount {
     pub fn disconnect(&self) -> Result<()> {
         let mut state = self.state.lock().unwrap();
         let rt = self.refresh_token();
+        self.vault.set(USER, "")?;
+        *state = State::default();
+        drop(state);
         if !rt.is_empty() {
             self.post(&self.revoke, &[("token", &rt)]);
         }
-        *state = State::default();
-        self.vault.set(USER, "")?;
         Ok(())
     }
 }

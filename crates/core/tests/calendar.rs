@@ -14,6 +14,9 @@ fn google_filter_and_metadata() {
         ("status", json!("cancelled")),
         ("transparency", json!("transparent")),
         ("eventType", json!("outOfOffice")),
+        ("eventType", json!("birthday")),
+        ("eventType", json!("focusTime")),
+        ("eventType", json!("workingLocation")),
     ] {
         let mut e = base.clone();
         e[k] = v;
@@ -169,4 +172,20 @@ fn outlook_future_override() {
     let narrow = events("2026-03-09T15:10:00Z", "2026-03-09T15:20:00Z");
     assert_eq!(narrow.len(), 1);
     assert_eq!(narrow[0].uid, "weekly@example.com2026-03-09T10:30:00-04:00");
+}
+
+#[test]
+fn fixes2_skipped() {
+    let d = tempfile::tempdir().unwrap();
+    let p = d.path().join("test.ics");
+    std::fs::write(&p,"BEGIN:VCALENDAR\r\nBEGIN:VEVENT\r\nUID:broken\r\nDTSTART:wrong\r\nEND:VEVENT\r\nBEGIN:VEVENT\r\nUID:ok\r\nDTSTART;TZID=W. Europe Standard Time:20261218T120000\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n").unwrap();
+    let mut w = CalendarWatcher::default();
+    let start = "2026-12-18T11:00:00Z".parse::<DateTime<Utc>>().unwrap();
+    w.fetch(start, None, p.to_str().unwrap());
+    assert_eq!(w.events.len(), 1);
+    w.events[0].end = None;
+    assert!(w.current_event(start + D::minutes(29)).is_some());
+    assert!(w.current_event(start + D::minutes(31)).is_none());
+    assert_eq!(w.take_skipped(), 1);
+    assert_eq!(w.take_skipped(), 0);
 }

@@ -100,7 +100,7 @@ fn clean(
 #[test]
 fn fixes1_private_warnings() {
     for (reply, expected) in [
-        ("", "LLM cleanup failed (provider error), using rules"),
+        ("", "LLM cleanup failed (timeout), using rules"),
         ("secret reply", "LLM output rejected, using rules"),
     ] {
         let fake = Fake {
@@ -408,4 +408,34 @@ fn baseline_prompt_and_screen_limit() {
         (out.as_str(), method),
         ("Please tell Bryan to send it today.", "llm")
     );
+}
+
+#[test]
+fn fixes2_off() {
+    let f = Fake::default();
+    let s = Settings {
+        use_llm_cleanup: false,
+        ..Default::default()
+    };
+    let (_, method) = Cleaner {
+        settings: &s,
+        entries: &[],
+        llm: Some(&f),
+    }
+    .clean("uh send the report today please", None);
+    assert_eq!(method, "rules");
+    assert!(f.calls.borrow().is_empty());
+}
+#[test]
+fn fixes2_limits() {
+    let mut text = String::new();
+    for i in 0..500u32 {
+        text.push_str(&format!(
+            " user{i}@example.invalid Name{}{} ",
+            char::from_u32(97 + i / 26).unwrap(),
+            char::from_u32(97 + i % 26).unwrap()
+        ));
+    }
+    let terms = yappr_core::screen::extract_terms(&text);
+    assert_eq!((terms.emails.len(), terms.words.len()), (50, 400));
 }

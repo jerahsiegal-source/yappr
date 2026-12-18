@@ -58,7 +58,7 @@ pub(crate) fn changes(s: &Settings, input: &Value) -> Result<Settings> {
                     "Keep things for at least 1 day. Nothing was saved."
                 );
                 ensure!(
-                    n.fract() == 0. && n <= i32::MAX as f64,
+                    text.is_none_or(|v| v.parse::<i32>().is_ok()) && n <= i32::MAX as f64,
                     "That isn't a number. Nothing was saved."
                 );
                 json!(n as i32)
@@ -159,10 +159,14 @@ impl App {
         let ok = json!(true);
         Ok(match method {
             "log" => {
-                self.log(format!(
-                    "window page: {}",
-                    a.chars().take(500).collect::<String>()
-                ));
+                if config::getenv("YAPPR_TEST_VAULT").is_some() && a.starts_with("probe-") {
+                    self.log(format!(
+                        "window page: {}",
+                        a.chars().take(500).collect::<String>()
+                    ));
+                } else {
+                    self.warn("window page error");
+                }
                 ok
             }
             "state" => {
@@ -183,10 +187,10 @@ impl App {
             "resummarize" => {
                 let _guard = self.gate.lock().unwrap();
                 if !self.closing.load(SeqCst) {
-                    self.finishing.fetch_add(1, SeqCst);
+                    let _work = crate::runtime::Work::start(&self.finishing);
                     drop(_guard);
                     let result = dir().and_then(|path| meeting::summarize(&path, store));
-                    self.finishing.fetch_sub(1, SeqCst);
+
                     result?;
                 }
                 ok
@@ -322,4 +326,23 @@ impl App {
             _ => bail!("no method {method}"),
         })
     }
+}
+
+#[test]
+fn fixes2_settings() {
+    let s = Settings::default();
+    assert_eq!(
+        changes(&s, &json!({"retention_days":3.5}))
+            .unwrap()
+            .retention_days,
+        3
+    );
+    assert!(changes(&s, &json!({"retention_days":"3.5"})).is_err());
+    assert_eq!(
+        changes(&s, &json!({"llm_provider":"x"}))
+            .err()
+            .unwrap()
+            .to_string(),
+        "Unknown AI service"
+    );
 }

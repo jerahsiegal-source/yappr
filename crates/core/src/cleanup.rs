@@ -220,13 +220,10 @@ impl Cleaner<'_> {
                     }
                     warn("LLM output rejected, using rules");
                 }
-                Err(e) => warn(if e.is::<std::io::Error>() {
-                    "LLM cleanup failed (I/O error), using rules"
-                } else if e.is::<serde_json::Error>() {
-                    "LLM cleanup failed (JSON error), using rules"
-                } else {
-                    "LLM cleanup failed (provider error), using rules"
-                }),
+                Err(e) => warn(&format!(
+                    "LLM cleanup failed ({}), using rules",
+                    crate::llm::diagnostic(&e)
+                )),
             }
         }
         (ruled, "rules")

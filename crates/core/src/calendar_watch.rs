@@ -691,18 +691,14 @@ fn parse_calendar(data: &[u8]) -> Result<IcalCalendar> {
         .ok_or_else(|| anyhow!("Invalid calendar"))??)
 }
 
-fn skipped() {
-    eprintln!("Calendar: skipped unreadable event");
-}
-
 // The ical reader stops on a malformed property. Retry separate components
 // only on failure, keeping the normal path a single pass over the feed.
-fn recover(data: &[u8]) -> Result<IcalCalendar> {
+fn recover(data: &[u8], skipped_count: &mut usize) -> Result<IcalCalendar> {
     let mut cal = IcalCalendar::new();
     let mut block = Vec::new();
     let mut inside = false;
     let mut closed = false;
-    let mut skipped_count = 0;
+
     for line in data.split_inclusive(|b| *b == b'\n') {
         let key = line.trim_ascii_end();
         if key == b"BEGIN:VCALENDAR" {
@@ -718,8 +714,7 @@ fn recover(data: &[u8]) -> Result<IcalCalendar> {
         }
         if key == b"BEGIN:VEVENT" || key == b"BEGIN:VTIMEZONE" {
             if !block.is_empty() {
-                skipped();
-                skipped_count += 1;
+                *skipped_count += 1;
             }
             block.clear();
             block.extend_from_slice(b"BEGIN:VCALENDAR\r\n");
@@ -736,25 +731,26 @@ fn recover(data: &[u8]) -> Result<IcalCalendar> {
                     cal.timezones.append(&mut part.timezones);
                 }
                 Err(_) => {
-                    skipped();
-                    skipped_count += 1;
+                    *skipped_count += 1;
                 }
             }
             block.clear();
         }
     }
     if !block.is_empty() {
-        skipped();
-        skipped_count += 1;
+        *skipped_count += 1;
     }
     ensure!(
-        closed && !cal.events.is_empty() && skipped_count > 0,
+        closed && !cal.events.is_empty() && *skipped_count > 0,
         "Invalid calendar"
     );
     Ok(cal)
 }
 pub fn upcoming_events(ics: &[u8], start: Time, end: Time) -> Result<Vec<Event>> {
-    let cal = parse_calendar(ics).or_else(|_| recover(ics))?;
+    counted_events(ics, start, end, &mut 0)
+}
+fn counted_events(ics: &[u8], start: Time, end: Time, skipped: &mut usize) -> Result<Vec<Event>> {
+    let cal = parse_calendar(ics).or_else(|_| recover(ics, skipped))?;
     let mut zones = Zones::new();
     for tz in &cal.timezones {
         if let Some(name) = val(&tz.properties, "TZID") {
@@ -781,7 +777,7 @@ pub fn upcoming_events(ics: &[u8], start: Time, end: Time) -> Result<Vec<Event>>
             }));
             if !matches!(result, Ok(Ok(()))) {
                 out.truncate(before);
-                skipped();
+                *skipped += 1;
                 failures += 1;
             }
         }
@@ -801,6 +797,7 @@ pub struct CalendarWatcher {
     pub last_error: String,
     prompted: HashSet<String>,
     last_fetch: Option<Instant>,
+    skipped: usize,
     failure: Option<&'static str>,
 }
 impl CalendarWatcher {
@@ -815,6 +812,9 @@ impl CalendarWatcher {
                 && now <= e.end.unwrap_or(e.start + Delta::minutes(30))
         })
     }
+    pub fn take_skipped(&mut self) -> usize {
+        std::mem::take(&mut self.skipped)
+    }
     pub fn take_failure(&mut self) -> Option<&'static str> {
         self.failure.take()
     }
@@ -823,11 +823,12 @@ impl CalendarWatcher {
     }
     pub fn fetch(&mut self, now: Time, google: Option<&GoogleAccount>, url: &str) {
         self.failure = None;
+        self.skipped = 0;
         let (a, b) = (now - Delta::minutes(10), now + Delta::hours(12));
         let result = if let Some(g) = google.filter(|g| g.connected()) {
             google_events(g, a, b)
         } else if !url.is_empty() {
-            fetch_ics(url).and_then(|v| upcoming_events(&v, a, b))
+            fetch_ics(url).and_then(|v| counted_events(&v, a, b, &mut self.skipped))
         } else {
             self.events.clear();
             self.last_error.clear();

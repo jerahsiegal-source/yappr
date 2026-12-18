@@ -292,6 +292,15 @@ pub fn plain_error(e: &str) -> &'static str {
     let s = e.to_lowercase();
     let has = |a: &[&str]| a.iter().any(|x| s.contains(x));
     if has(&[
+        "dns",
+        "tls",
+        "network error",
+        "io error",
+        "connection failed",
+        "connect error",
+    ]) {
+        "Couldn't reach the AI service. Check your internet connection and the service address."
+    } else if has(&[
         "401",
         "unauthorized",
         "authentication",
@@ -333,3 +342,54 @@ pub fn plain_error(e: &str) -> &'static str {
 #[cfg(test)]
 #[path = "llm_tests.rs"]
 mod tests;
+
+#[test]
+fn fixes2_network() {
+    for s in [
+        "Dns Failed: resolve dns name",
+        "Connection refused",
+        "TLS handshake failed",
+        "Network Error: timed out reading response",
+    ] {
+        assert_eq!(plain_error(s),"Couldn't reach the AI service. Check your internet connection and the service address.","{s}");
+    }
+}
+
+pub fn diagnostic(e: &anyhow::Error) -> String {
+    let text = e.to_string();
+    let lower = text.to_ascii_lowercase();
+    for prefix in ["HTTP ", "Claude HTTP "] {
+        if let Some(code) = text
+            .strip_prefix(prefix)
+            .and_then(|s| s.split(':').next()?.parse::<u16>().ok())
+            .filter(|n| (100..600).contains(n))
+        {
+            return format!("HTTP {code}");
+        }
+    }
+    for (pattern, kind) in [
+        ("claude rejected the api key", "HTTP 401"),
+        ("claude rate limit reached", "HTTP 429"),
+        ("timeout", "timeout"),
+        ("timed out", "timeout"),
+        ("dns", "DNS"),
+        ("refused", "refused"),
+        ("10061", "refused"),
+        ("tls", "TLS"),
+        ("certificate", "TLS"),
+        ("ssl", "TLS"),
+        ("connection", "connection"),
+    ] {
+        if lower.contains(pattern) {
+            return kind.into();
+        }
+    }
+    if e.is::<std::io::Error>() {
+        "I/O error"
+    } else if e.is::<serde_json::Error>() {
+        "JSON error"
+    } else {
+        "provider error"
+    }
+    .into()
+}

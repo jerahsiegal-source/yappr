@@ -273,7 +273,9 @@ fn connection_test_and_timeout() {
     let mut c = make_llm(&s, "test".into(), t.path().join("usage.jsonl"));
     let srv = server(&mut c, 200, reply());
     s.llm_base_url = c.base.clone();
+    assert!(store.vault.get_api_key("openai").is_empty());
     let result = test_connection(&store, &s, "test");
+    assert!(store.vault.get_api_key("openai").is_empty());
     assert_eq!(result["ok"], true);
     assert_eq!(result["sample"], "Ok.");
     let req = srv.join().unwrap();
@@ -326,4 +328,78 @@ fn refuse_remote_http() {
         test_connection(&store, &s, ""),
         json!({"ok":false,"message":"Base URL must start with https:// (plain http is allowed only for localhost)"})
     );
+}
+
+#[test]
+fn fixes2_provider() {
+    let t = tempdir().unwrap();
+    let path = t.path().join("usage.jsonl");
+    let mut c = make_llm(&Settings::default(), "test".into(), path.clone());
+    let send = |c: &LlmClient| c.chat(System::Text("s"), "u", "dictation", 2., None, None);
+    let mut data = reply();
+    data["usage"] = json!({"cache_creation_input_tokens":1000000});
+    let h = server(&mut c, 200, data);
+    send(&c).unwrap();
+    h.join().unwrap();
+    let rec: Value = serde_json::from_slice(&std::fs::read(path).unwrap()).unwrap();
+    assert_eq!(rec["cache_write"], 1000000);
+    assert_eq!(rec["usd"], c.input * 2.);
+    for (status, expected, n) in [
+        (401, "Claude rejected the API key", 1),
+        (429, "Claude rate limit reached", 2),
+        (500, "Claude HTTP 500: private", 2),
+    ] {
+        let srv = Server::http("127.0.0.1:0").unwrap();
+        c.base = format!("http://{}", srv.server_addr());
+        let h = std::thread::spawn(move || {
+            for _ in 0..n {
+                srv.recv_timeout(Duration::from_secs(4))
+                    .unwrap()
+                    .unwrap()
+                    .respond(Response::from_string("private").with_status_code(status))
+                    .unwrap();
+            }
+        });
+        let e = send(&c).unwrap_err();
+        h.join().unwrap();
+        assert_eq!(e.to_string(), expected);
+        assert_eq!(diagnostic(&e), format!("HTTP {status}"));
+    }
+    let h = server(&mut c, 200, json!({"stop_reason":"refusal"}));
+    assert_eq!(
+        send(&c).unwrap_err().to_string(),
+        "Claude declined this request"
+    );
+    h.join().unwrap();
+    let e = send(&c).unwrap_err();
+    assert!(e.to_string().starts_with("Claude request failed:"));
+    assert_eq!(
+        plain_error(&e.to_string()),
+        "Couldn't reach the AI service. Check your internet connection and the service address."
+    );
+    c.claude = false;
+    let h = server(&mut c, 200, json!({}));
+    assert!(send(&c)
+        .unwrap_err()
+        .to_string()
+        .contains("unexpected response"));
+    h.join().unwrap();
+    for i in 0..3 {
+        let mut x = make_llm(&Settings::default(), "test".into(), t.path().join("u"));
+        [&mut x.key, &mut x.model, &mut x.base][i].clear();
+        assert!(!x.available());
+        assert_eq!(send(&x).unwrap_err().to_string(), "no API key configured");
+    }
+}
+#[test]
+fn fixes2_private_categories() {
+    for (source, expected) in [
+        ("HTTP 503: secret", "HTTP 503"),
+        ("Dns Failed: secret", "DNS"),
+        ("connection refused: secret", "refused"),
+        ("TLS handshake: secret", "TLS"),
+        ("timed out: secret", "timeout"),
+    ] {
+        assert_eq!(diagnostic(&anyhow::anyhow!(source)), expected);
+    }
 }

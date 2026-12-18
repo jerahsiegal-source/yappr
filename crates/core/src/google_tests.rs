@@ -166,6 +166,12 @@ fn partial_grant() {
 fn client_discovery() {
     let f = Fake::new();
     assert_eq!(load_client(&f.g.root), Some(("abc".into(), "s".into())));
+    std::fs::write(
+        f.g.root.join("google-client.json"),
+        r#"{"client_id":"raw","client_secret":"s"}"#,
+    )
+    .unwrap();
+    assert_eq!(load_client(&f.g.root), Some(("raw".into(), "s".into())));
     std::fs::remove_file(f.g.root.join("google-client.json")).unwrap();
     assert!(!f.g.configured());
     assert!(f
@@ -212,9 +218,124 @@ fn refresh_revocation_and_source_preference() {
     );
     assert_eq!(posts[1]["timeMax"], fmt(now + chrono::Duration::hours(12)));
     assert_eq!(posts[1]["singleEvents"], "true");
+    assert_eq!(posts[1]["orderBy"], "startTime");
+    assert_eq!(posts[1]["maxResults"], "50");
     assert_eq!(posts[4]["token"], "rt1");
     let p = f.g.root.join("test.ics");
     std::fs::write(&p,format!("BEGIN:VCALENDAR\r\nBEGIN:VEVENT\r\nUID:x\r\nDTSTART:{}\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n",now.format("%Y%m%dT%H%M%SZ"))).unwrap();
     w.fetch(now, Some(&f.g), p.to_str().unwrap());
     assert_eq!(w.events.len(), 1, "{}", w.last_error)
+}
+
+#[test]
+fn fixes2_revoke() {
+    let f = Fake::new();
+    f.g.vault.set(USER, "test").unwrap();
+    std::thread::scope(|scope| {
+        let t = scope.spawn(|| f.g.disconnect());
+        let req = f.s.recv_timeout(Duration::from_secs(5)).unwrap().unwrap();
+        let free = f.g.state.try_lock().is_ok();
+        req.respond(Response::empty(200)).unwrap();
+        t.join().unwrap().unwrap();
+        assert!(free);
+    });
+}
+
+#[test]
+fn fixes2_expiry() {
+    let mut s = State::default();
+    for seconds in [61, 59] {
+        cache(&mut s, &json!({"access_token":"x","expires_in":seconds}));
+        assert_eq!(s.access.as_ref().unwrap().1 > Instant::now(), seconds == 61);
+    }
+}
+
+#[test]
+fn fixes2_calendar_http() {
+    let f = Fake::new();
+    f.g.vault.set(USER, "fixture").unwrap();
+    let now = chrono::Utc::now();
+    for (status, expected) in [
+        (401, ""),
+        (
+            403,
+            "Google says Yappr can't read this calendar. Click Connect and allow calendar access.",
+        ),
+        (500, "Google Calendar answered with an error (HTTP 500)."),
+        (302, OFFLINE),
+    ] {
+        cache(
+            &mut f.g.state.lock().unwrap(),
+            &json!({"access_token":"old"}),
+        );
+        let server = f.s.clone();
+        let t =
+            std::thread::spawn(move || {
+                let request = || {
+                    server
+                        .recv_timeout(Duration::from_secs(5))
+                        .unwrap()
+                        .unwrap()
+                };
+                let first = request();
+                assert!(first.url().starts_with("/events?"));
+                first
+                    .respond(Response::empty(status).with_header(
+                        tiny_http::Header::from_bytes("Location", "/redirect").unwrap(),
+                    ))
+                    .unwrap();
+                if status == 401 {
+                    let token = request();
+                    assert_eq!(token.url(), "/token");
+                    token
+                        .respond(Response::from_string(r#"{"access_token":"new"}"#))
+                        .unwrap();
+                    let retry = request();
+                    assert!(retry.headers().iter().any(
+                        |h| h.field.equiv("Authorization") && h.value.as_str() == "Bearer new"
+                    ));
+                    retry.respond(Response::from_string("{}")).unwrap();
+                } else if status == 302 {
+                    assert!(server
+                        .recv_timeout(Duration::from_millis(200))
+                        .unwrap()
+                        .is_none());
+                }
+            });
+        let result = f.g.events(now, now);
+        t.join().unwrap();
+        if expected.is_empty() {
+            assert_eq!(result.unwrap(), json!({}));
+        } else {
+            assert_eq!(result.unwrap_err().to_string(), expected);
+        }
+    }
+}
+#[test]
+fn fixes2_sign_in() {
+    let f = Fake::new();
+    assert_eq!(
+        f.g.connect_with(Duration::ZERO, |_| Ok(()))
+            .unwrap_err()
+            .to_string(),
+        "Google didn't answer in time. Click Connect to try again."
+    );
+    assert_eq!(
+        f.browser(true).0.unwrap_err().to_string(),
+        "Not connected: Google sign-in was cancelled."
+    );
+    for (reply, expected) in [
+        (
+            json!({"error":"network"}),
+            "Couldn't reach Google. Check your internet connection and try again.",
+        ),
+        (
+            json!({}),
+            "Google didn't finish connecting. Click Connect to try again.",
+        ),
+    ] {
+        let srv = f.serve(vec![("/token", reply)]);
+        assert_eq!(f.browser(false).0.unwrap_err().to_string(), expected);
+        srv.join().unwrap();
+    }
 }

@@ -63,7 +63,12 @@ static PRIVACY: LazyLock<[u32; 3]> = LazyLock::new(|| {
 pub type Snapshot = Vec<(u32, Vec<u8>)>;
 fn partial_snapshot() {
     if let Ok(root) = yappr_core::config::data_dir() {
-        crate::runtime::write_log(&root, "partial clipboard snapshot: time or size limit");
+        crate::runtime::write_source(
+            &root,
+            "WARNING",
+            "paste",
+            "partial clipboard snapshot: time or size limit",
+        );
     }
 }
 const MAX: usize = 32 * 1024 * 1024;
@@ -406,6 +411,8 @@ pub fn copy_selection(hook: Option<&crate::hotkeys::Hook>) -> Option<String> {
         |ms| changed(id, ms),
         || foreground() == hwnd,
     ) {
+        let last = last_input();
+        let pid = window_pid(hwnd);
         thread::spawn(move || {
             if changed(id, 2000) {
                 let late = seq();
@@ -413,7 +420,13 @@ pub fn copy_selection(hook: Option<&crate::hotkeys::Hook>) -> Option<String> {
                 let _lock = PENDING.lock().unwrap();
                 if let Some(c) = Clipboard::open() {
                     if seq() == late
-                        && unsafe { GetAncestor(GetClipboardOwner(), GA_ROOT) } as usize == hwnd
+                        && late_owner(
+                            hwnd,
+                            unsafe { GetAncestor(GetClipboardOwner(), GA_ROOT) } as usize,
+                            pid,
+                            window_pid(unsafe { GetClipboardOwner() } as usize),
+                            last.is_none() || last_input() != last,
+                        )
                     {
                         c.write(&before);
                     }
@@ -533,9 +546,12 @@ mod tests {
         // Window stations have independent clipboards. Keep the change process-local
         // to a child running only this test, even when cargo tests run concurrently.
         if std::env::var_os("YAPPR_CLIPBOARD_CHILD").is_none() {
+            let d = tempfile::tempdir().unwrap();
             assert!(std::process::Command::new(std::env::current_exe().unwrap())
                 .args(["--exact", "paste::tests::roundtrip"])
                 .env("YAPPR_CLIPBOARD_CHILD", "1")
+                .env("YAPPR_DATA_DIR", d.path())
+                .env("YAPPR_TEST_VAULT", "YapprClipboardScratch")
                 .status()
                 .unwrap()
                 .success());
@@ -575,6 +591,14 @@ mod tests {
         s.push((f, data.clone()));
         assert!(c.write(&s));
         let all = c.snapshot(MAX, Instant::now());
+        let timed = c.snapshot(MAX, Instant::now() - Duration::from_millis(151));
+        assert!(!timed.iter().any(|p| p.0 == f));
+        assert!(timed.iter().any(|p| p.0 == 13));
+        assert!(
+            std::fs::read_to_string(yappr_core::config::data_dir().unwrap().join("yappr.log"))
+                .unwrap()
+                .contains("partial clipboard snapshot")
+        );
         let small = c.snapshot(1000, Instant::now());
         assert!(!small.iter().any(|p| p.0 == f));
         assert!(c.write(&private("words")));
@@ -684,4 +708,26 @@ mod tests {
         assert_eq!(get_text().as_deref(), Some("external"));
         assert!(restore(&old));
     }
+}
+
+fn window_pid(hwnd: usize) -> u32 {
+    let mut pid = 0;
+    unsafe { GetWindowThreadProcessId(hwnd as _, &mut pid) };
+    pid
+}
+fn last_input() -> Option<u32> {
+    let mut input = LASTINPUTINFO {
+        cbSize: size_of::<LASTINPUTINFO>() as _,
+        dwTime: 0,
+    };
+    (unsafe { GetLastInputInfo(&mut input) } != 0).then_some(input.dwTime)
+}
+fn late_owner(hwnd: usize, root: usize, a: u32, b: u32, input: bool) -> bool {
+    !input && hwnd != 0 && (hwnd == root || (a != 0 && a == b))
+}
+#[test]
+fn fixes2_late() {
+    assert!(late_owner(1, 2, 11, 11, false));
+    assert!(!late_owner(1, 2, 11, 12, false));
+    assert!(!late_owner(1, 1, 11, 11, true));
 }
