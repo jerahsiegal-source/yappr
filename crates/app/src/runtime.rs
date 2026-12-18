@@ -98,6 +98,11 @@ impl App {
     pub fn log(&self, msg: impl AsRef<str>) {
         write_log(&self.store.root, msg)
     }
+    pub(crate) fn request_page(&self, page: String) {
+        if !page.is_empty() {
+            *self.page.lock().unwrap() = page
+        }
+    }
     pub fn recording(&self) -> bool {
         self.recording.load(SeqCst)
     }
@@ -187,13 +192,15 @@ impl App {
             self.idle();
         }
     }
+    fn prepare_context<T>(&self, read: impl FnOnce() -> T) -> Option<T> {
+        self.watcher.cancel();
+        self.store.settings().screen_context.then(read)
+    }
     fn begin(self: &Arc<Self>, target: usize) -> Result<Recording> {
         self.recording.store(true, SeqCst);
-        self.watcher.cancel();
         let s = self.store.settings();
-        let terms = s
-            .screen_context
-            .then(|| uia::screen_read(target, |t| screen::extract_terms(&t)));
+        let terms =
+            self.prepare_context(|| uia::screen_read(target, |t| screen::extract_terms(&t)));
         self.reader.interrupt();
         self.stt.preload_async();
         let (send, parts) = mpsc::channel();
@@ -240,7 +247,14 @@ impl App {
         let app = self.clone();
         self.finish_worker
             .send(Box::new(move || {
-                if let Err(e) = app.finish(rec.parts, rec.target, rec.terms, now, duration) {
+                if let Err(e) = app.finish(
+                    rec.parts,
+                    rec.target,
+                    rec.terms,
+                    now,
+                    duration,
+                    (paste::paste_text, |text, target| app.watch(text, target)),
+                ) {
                     app.log(format!("dictation failed: {e}"));
                     app.toast("Something went wrong. Please try again", 3.);
                 }
@@ -256,6 +270,10 @@ impl App {
         terms: Option<Receiver<screen::Terms>>,
         start: Instant,
         duration: f64,
+        (paste, watch): (
+            impl FnOnce(&str, Option<usize>) -> bool,
+            impl FnOnce(String, usize),
+        ),
     ) -> Result<()> {
         let raw = parts
             .into_iter()
@@ -281,7 +299,7 @@ impl App {
         }
         let ready = start.elapsed().as_secs_f64();
         self.last.lock().unwrap().clone_from(&text);
-        let ok = paste::paste_text(&text, Some(target));
+        let ok = paste(&text, Some(target));
         storage::append_history(
             &self.store.root,
             json!({"raw":raw,"text":text,"method":how,"audio_s":(duration*10.).round()/10.,"stt_s":(stt*100.).round()/100.,"ready_s":(ready*100.).round()/100.,"pasted":ok}),
@@ -296,18 +314,21 @@ impl App {
                 1.6,
             );
             if s.learn_from_edits && !self.recording() {
-                self.watch(text, target)
+                watch(text, target)
             }
         } else {
             self.toast("Click where you want the text, then press Alt+Shift+Z", 5.)
         }
         Ok(())
     }
-    fn watch(self: &Arc<Self>, mut pasted: String, target: usize) {
+    fn watch(self: &Arc<Self>, pasted: String, target: usize) {
+        self.watcher.watch(target, self.observer(pasted))
+    }
+    fn observer(self: &Arc<Self>, mut pasted: String) -> impl FnMut(&str) -> bool + Send + 'static {
         let app = self.clone();
         let mut before = String::new();
         let session = Arc::new(Mutex::new(Session::default()));
-        self.watcher.watch(target, move |after| {
+        move |after: &str| {
             if !app.store.settings().learn_from_edits {
                 return false;
             }
@@ -334,7 +355,7 @@ impl App {
                 }
             }
             true
-        });
+        }
     }
     fn read(&self, hook: &Hook, start: Instant) {
         let mask = || {
@@ -512,13 +533,12 @@ pub fn run() -> Result<()> {
     let reader = crate::engine::Playback::new(store.root.clone(), s.read_speed)?;
     run_with(store, Arc::new(speech), Arc::new(reader))
 }
-pub fn run_with(store: Store, stt: Arc<dyn Speech>, reader: Arc<dyn Reader>) -> Result<()> {
-    let s = store.settings();
-    let pos = match s.bar_position.as_slice() {
-        [x, y] => Some((*x, *y)),
-        _ => None,
-    };
-    let (bar, actions) = Bar::start(pos, s.show_bar)?;
+pub(crate) fn make_app(
+    store: Store,
+    stt: Arc<dyn Speech>,
+    reader: Arc<dyn Reader>,
+    bar: Bar,
+) -> Arc<App> {
     let last = storage::read_history(&store.root, 1)
         .first()
         .and_then(|v| v["text"].as_str())
@@ -552,6 +572,16 @@ pub fn run_with(store: Store, stt: Arc<dyn Speech>, reader: Arc<dyn Reader>) -> 
         closing: Default::default(),
     });
     app.reader.attach(Arc::downgrade(&app));
+    app
+}
+pub fn run_with(store: Store, stt: Arc<dyn Speech>, reader: Arc<dyn Reader>) -> Result<()> {
+    let s = store.settings();
+    let pos = match s.bar_position.as_slice() {
+        [x, y] => Some((*x, *y)),
+        _ => None,
+    };
+    let (bar, actions) = Bar::start(pos, s.show_bar)?;
+    let app = make_app(store, stt, reader, bar);
     // Snapshot before exposing start controls. Recovery must never race a live session.
     let dirs = storage::unfinished_meetings(Path::new(&s.meetings_dir));
     let a = app.clone();
@@ -618,9 +648,7 @@ pub fn run_with(store: Store, stt: Arc<dyn Speech>, reader: Arc<dyn Reader>) -> 
                     .as_mut()
                     .and_then(|c| matches!(c.try_wait(), Ok(None)).then_some(c))
                 {
-                    if !page.is_empty() {
-                        *app.page.lock().unwrap() = page
-                    }
+                    app.request_page(page);
                     window::focus_process(c.id());
                 } else {
                     app.page.lock().unwrap().clear();
@@ -748,4 +776,137 @@ pub fn run_with(store: Store, stt: Arc<dyn Speech>, reader: Arc<dyn Reader>) -> 
     }
     app.bar.send(Command::Close);
     Ok(())
+}
+
+#[cfg(test)]
+mod integration {
+    use super::*;
+    fn setup() -> (tempfile::TempDir, Arc<App>, Receiver<Command>) {
+        let d = tempfile::tempdir().unwrap();
+        let store = Store::with_vault(
+            d.path(),
+            Vault(format!("AppTest-{}", rand::random::<u64>())),
+        )
+        .unwrap();
+        store
+            .update_settings(|s| s.use_llm_cleanup = false)
+            .unwrap();
+        let (bar, rx) = Bar::detached();
+        let f = Arc::new(Fixture::default());
+        (d, make_app(store, f.clone(), f, bar), rx)
+    }
+    #[test]
+    fn queued_target() {
+        let (d, app, rx) = setup();
+        for (current, enabled) in [(12, true), (13, true), (0, true), (12, false)] {
+            app.store
+                .update_settings(|s| s.learn_from_edits = enabled)
+                .unwrap();
+            let (tx, parts) = mpsc::channel();
+            tx.send(Ok("words".into())).unwrap();
+            drop(tx);
+            let mut watched = false;
+            app.finish(
+                parts,
+                12,
+                None,
+                Instant::now(),
+                1.,
+                (
+                    |text: &str, target| {
+                        assert_eq!(text, "Words");
+                        assert_eq!(target, Some(12));
+                        target == Some(current)
+                    },
+                    |text: String, target| {
+                        assert_eq!(text, "Words");
+                        assert_eq!(target, 12);
+                        watched = true
+                    },
+                ),
+            )
+            .unwrap();
+            assert_eq!(watched, current == 12 && enabled);
+            assert_eq!(*app.last.lock().unwrap(), "Words");
+            let row = &storage::read_history(d.path(), 1)[0];
+            assert_eq!(row["pasted"], current == 12);
+            assert_eq!(row["text"], "Words");
+            assert_eq!(row["method"], "rules");
+            let Command::Toast(msg, _, _) = rx.recv().unwrap() else {
+                panic!()
+            };
+            assert!(msg.contains(if current == 12 {
+                "Pasted 1 word"
+            } else {
+                "Alt+Shift+Z"
+            }));
+        }
+    }
+    #[test]
+    fn context_and_announcements() {
+        let (_d, app, rx) = setup();
+        for on in [false, true] {
+            app.store
+                .update_settings(|s| {
+                    s.screen_context = on;
+                    s.show_bar = on
+                })
+                .unwrap();
+            let mut read = false;
+            app.prepare_context(|| read = true);
+            assert_eq!(read, on);
+            let mut observe = app.observer("Thanks Brian.".into());
+            assert!(observe("Thanks Brian."));
+            assert!(observe("Thanks Bryan."));
+            match rx.recv().unwrap() {
+                Command::Toast(m, _, Some(button)) => {
+                    assert!(on);
+                    assert_eq!(button, "Undo");
+                    assert_eq!(m, "Added Bryan to dictionary");
+                    let Some(Click::Undo(session, id)) = app.click.lock().unwrap().take() else {
+                        panic!()
+                    };
+                    session.lock().unwrap().undo(id, &app.store).unwrap();
+                }
+                Command::Balloon(m, _) => {
+                    assert!(!on);
+                    assert_eq!(m, "Added Bryan to dictionary");
+                    app.store.save_dictionary(vec![]).unwrap();
+                }
+                _ => panic!(),
+            }
+            assert!(app.store.dictionary().is_empty());
+        }
+        app.store
+            .update_settings(|s| s.learn_from_edits = false)
+            .unwrap();
+        assert!(!app.observer("Thanks Brian.".into())("Thanks Brian."));
+        assert!(rx.try_recv().is_err());
+    }
+    #[test]
+    fn empty_and_idle() {
+        let (d, app, rx) = setup();
+        let (tx, empty) = mpsc::channel();
+        drop(tx);
+        app.finish(
+            empty,
+            12,
+            None,
+            Instant::now(),
+            0.,
+            (|_: &str, _| panic!(), |_, _| panic!()),
+        )
+        .unwrap();
+        assert!(matches!(rx.recv().unwrap(),Command::Toast(m,_,_) if m=="Didn't catch that"));
+        assert!(storage::read_history(d.path(), 1).is_empty());
+        app.pending.store(1, SeqCst);
+        app.idle();
+        assert!(matches!(
+            rx.recv().unwrap(),
+            Command::State(State::Processing)
+        ));
+        app.pending.store(0, SeqCst);
+        app.idle();
+        assert!(matches!(rx.recv().unwrap(), Command::State(State::Idle)));
+    }
 }

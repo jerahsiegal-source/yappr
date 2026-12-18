@@ -65,6 +65,18 @@ pub struct Bar {
     level: Arc<AtomicU32>,
 }
 impl Bar {
+    #[cfg(test)]
+    pub(crate) fn detached() -> (Self, mpsc::Receiver<Command>) {
+        let (tx, rx) = mpsc::channel();
+        (
+            Self {
+                hwnd: 0,
+                tx,
+                level: Default::default(),
+            },
+            rx,
+        )
+    }
     pub fn start(
         position: Position,
         visible: bool,
@@ -79,7 +91,7 @@ impl Bar {
         Ok((Self { hwnd, tx, level }, events))
     }
     pub fn send(&self, cmd: Command) {
-        if self.tx.send(cmd).is_ok() {
+        if self.tx.send(cmd).is_ok() && self.hwnd != 0 {
             unsafe {
                 PostMessageW(self.hwnd as _, UPDATE, 0, 0);
             }
@@ -690,6 +702,21 @@ fn positions() {
     assert_eq!(origin(r, 200, 40, None, 10), (400, 750));
     assert_eq!(origin(r, 200, 40, Some((0.25, 0.5)), 10), (150, 360));
     assert_eq!(origin(r, 200, 40, Some((0.99, 0.01)), 10), (800, 0));
+    assert_eq!(
+        origin(
+            RECT {
+                left: 100,
+                right: 1100,
+                ..r
+            },
+            200,
+            40,
+            Some((0., 1.)),
+            10
+        ),
+        (100, 760)
+    );
+    assert_eq!(countdown("Design sync", 18), "Design sync in 18 min");
     assert_eq!(countdown("Design sync", 0), "Design sync now");
     assert_eq!(
         countdown("A very long meeting title indeed", 5),

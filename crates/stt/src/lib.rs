@@ -210,8 +210,10 @@ mod tests {
     fn numpy_features() {
         let read = |path| {
             std::fs::read(path).map(|v| {
-                v.chunks_exact(4)
-                    .map(|b| f32::from_le_bytes(b.try_into().unwrap()))
+                v.as_chunks::<4>()
+                    .0
+                    .iter()
+                    .map(|b| f32::from_le_bytes(*b))
                     .collect::<Vec<_>>()
             })
         };

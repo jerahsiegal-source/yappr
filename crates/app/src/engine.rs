@@ -169,9 +169,20 @@ impl Playback {
             native("PORTAUDIO_DLL", bin.join("libportaudio64bit.dll")),
             move |result| {
                 if let Err(e) = result {
-                    write_log(&log, format!("read aloud failed: {e:#}"));
+                    let (context, message) = if e.to_string() == "Voice synthesis failed" {
+                        (
+                            "voice model load failed",
+                            "Couldn't load the voice \u{2014} see the log",
+                        )
+                    } else {
+                        (
+                            "could not open the audio output",
+                            "Couldn't play sound \u{2014} check your speakers",
+                        )
+                    };
+                    write_log(&log, format!("{context}: {e:#}"));
                     if let Some(app) = ui.get().and_then(Weak::upgrade) {
-                        app.toast("Couldn't read that", 4.)
+                        app.toast(message, 4.)
                     }
                 }
             },

@@ -91,6 +91,24 @@ pub(crate) fn state(d: &Path) -> Value {
         .filter(Value::is_object)
         .unwrap_or(json!({}))
 }
+pub(crate) fn summary_prompt(store: &Store, info: &Value) -> String {
+    let mut terms = vec![];
+    for name in store
+        .dictionary()
+        .into_iter()
+        .map(|e| e.word)
+        .chain(attendee_names(info))
+    {
+        if !terms.contains(&name) {
+            terms.push(name)
+        }
+    }
+    let mut prompt = include_str!("summary.txt").to_owned();
+    if !terms.is_empty() {
+        prompt += &format!("\nCorrect spellings of names/terms: {}", terms.join(", "))
+    }
+    prompt
+}
 pub fn summarize(d: &Path, store: &Store) -> Result<()> {
     let text = fs::read_to_string(d.join("transcript.md"))?.replace("\r\n", "\n");
     let info = &state(d)["event"];
@@ -110,21 +128,7 @@ pub fn summarize(d: &Path, store: &Store) -> Result<()> {
         "_No AI key set, so there's no summary yet. The full transcript is in transcript.md._\n"
             .into()
     } else {
-        let mut terms = vec![];
-        for name in store
-            .dictionary()
-            .into_iter()
-            .map(|e| e.word)
-            .chain(attendee_names(info))
-        {
-            if !terms.contains(&name) {
-                terms.push(name)
-            }
-        }
-        let mut prompt = include_str!("summary.txt").to_owned();
-        if !terms.is_empty() {
-            prompt += &format!("\nCorrect spellings of names/terms: {}", terms.join(", "))
-        }
+        let prompt = summary_prompt(store, info);
         let model = store.settings().llm_summary_model;
         let result = llm.chat(
             System::Text(&prompt),

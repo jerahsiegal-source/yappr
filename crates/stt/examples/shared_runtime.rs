@@ -39,7 +39,9 @@ fn main() -> Result<()> {
     // Generate a reproducible clip without a microphone or a separate corpus.
     // Linear interpolation from 24 kHz to 16 kHz.
     let clip: Vec<_> = speak(&voice, "The quick brown fox jumps over the lazy dog.")?
-        .chunks_exact(3)
+        .as_chunks::<3>()
+        .0
+        .iter()
         .flat_map(|x| [x[0], (x[1] + x[2]) * 0.5])
         .collect();
     memory("clip ready")?;

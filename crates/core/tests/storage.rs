@@ -81,7 +81,7 @@ fn zero_retention_and_recovery() {
     }
     fs::rename(b.join(MEETING_MARKER), b.join(".murmur-meeting")).unwrap();
     assert_eq!(meeting_marker(&b), Some(b.join(".murmur-meeting")));
-    assert_eq!(unfinished_meetings(p), [b.clone()]);
+    assert_eq!(unfinished_meetings(p), std::slice::from_ref(&b));
     fs::write(b.join("state.json"), r#"{"finished":true}"#).unwrap();
     assert!(unfinished_meetings(p).is_empty());
     fs::create_dir(b.join("audio")).unwrap();

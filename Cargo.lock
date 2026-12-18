@@ -4588,8 +4588,6 @@ dependencies = [
  "parking_lot",
  "rustfft",
  "serde_json",
- "tempfile",
- "ureq 3.6.0",
  "windows-sys 0.61.2",
  "yappr-ort",
  "yappr-tts",

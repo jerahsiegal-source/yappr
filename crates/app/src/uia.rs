@@ -205,8 +205,7 @@ impl Watcher {
                 return;
             }
             let start = Instant::now();
-            let mut changed = start;
-            let mut judged = last.clone();
+            let mut edits = Settling::new(std::mem::take(&mut last), start);
             while alive() && start.elapsed().as_secs() < 120 {
                 thread::sleep(Duration::from_millis(if start.elapsed().as_secs() < 20 {
                     600
@@ -214,26 +213,8 @@ impl Watcher {
                     1500
                 }));
                 let left = !a.focused().is_some_and(|e| a.same(&e, &el));
-                if !left {
-                    let Some(text) = a.element_text(&el) else {
-                        return;
-                    };
-                    if text != last {
-                        last = text;
-                        changed = Instant::now();
-                        continue;
-                    }
-                }
-                if !alive() {
-                    return;
-                }
-                if last != judged && changed.elapsed().as_secs() >= 3 {
-                    if !observe(&last) {
-                        return;
-                    }
-                    judged.clone_from(&last)
-                }
-                if left {
+                let text = if left { None } else { a.element_text(&el) };
+                if !alive() || !edits.poll(text, Instant::now(), &mut observe) {
                     return;
                 }
             }
@@ -256,5 +237,81 @@ mod tests {
         assert!(!use_frame(false, 1));
         assert!(!use_frame(true, 1));
         assert!(use_frame(false, 0))
+    }
+}
+
+struct Settling {
+    last: String,
+    judged: String,
+    changed: Instant,
+    ended: bool,
+}
+impl Settling {
+    fn new(last: String, changed: Instant) -> Self {
+        Self {
+            judged: last.clone(),
+            last,
+            changed,
+            ended: false,
+        }
+    }
+    fn poll(
+        &mut self,
+        text: Option<String>,
+        now: Instant,
+        observe: &mut impl FnMut(&str) -> bool,
+    ) -> bool {
+        if self.ended {
+            return false;
+        }
+        match text {
+            Some(text) if text != self.last => {
+                self.last = text;
+                self.changed = now;
+                return true;
+            }
+            None => self.ended = true,
+            _ => {}
+        }
+        if self.last != self.judged && now.duration_since(self.changed) >= Duration::from_secs(3) {
+            if !observe(&self.last) {
+                self.ended = true
+            }
+            self.judged.clone_from(&self.last)
+        }
+        !self.ended
+    }
+}
+#[test]
+fn settling_and_focus_loss() {
+    for left in [true, false] {
+        let start = Instant::now();
+        let mut s = Settling::new("Brian".into(), start);
+        let mut results = vec![];
+        for (ms, text) in [
+            (600, Some("B")),
+            (700, Some("Bry")),
+            (800, if left { None } else { Some("Bryan") }),
+            (3799, Some("Bryan")),
+            (3800, Some("Bryan")),
+            (6000, Some("Bryan")),
+        ] {
+            s.poll(
+                text.map(String::from),
+                start + Duration::from_millis(ms),
+                &mut |v| {
+                    results.push(v.to_owned());
+                    true
+                },
+            );
+            if ms < 3800 {
+                assert!(results.is_empty())
+            }
+        }
+        if left {
+            assert!(results.is_empty())
+        } else {
+            assert_eq!(results, ["Bryan"])
+        }
     }
 }
