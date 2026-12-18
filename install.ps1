@@ -1,107 +1,149 @@
-# Yappr installer: creates a local Python environment, installs dependencies, downloads the
-# speech and voice models (~750 MB, one time), and optionally adds a Start Menu shortcut.
-#
-#   powershell -ExecutionPolicy Bypass -File install.ps1            # install + Start Menu shortcut, then start Yappr
-#   powershell -ExecutionPolicy Bypass -File install.ps1 -NoShortcut -NoStart
-#   powershell -ExecutionPolicy Bypass -File install.ps1 -Channel main     # follow every change to main
-#
-# Updates: Yappr updates itself from GitHub (see yappr/updater.py). -Channel picks how, and is saved in
-# .yappr-update in this folder: "releases" (the default: each published release), "main" (every change
-# merged to main) or "off". Without -Channel, an existing choice is kept. A development folder (git hooks
-# set up, or branches besides main) starts with "off", so the updater never moves work in progress.
-param([switch]$NoShortcut, [switch]$NoStart, [ValidateSet("releases", "main", "off")][string]$Channel)
-$ErrorActionPreference = "Stop"
-$root = $PSScriptRoot
+# Windows PowerShell 5.1. Dot-sourced by the updater for the same verification and staging rules.
+param([switch]$NoShortcut,[switch]$NoStart,[switch]$FromSource,
+    [ValidateSet('releases','main','off')][string]$Channel,
+    [string]$InstallDir = $env:YAPPR_INSTALL_DIR,
+    [string]$PrepareBridge,[string]$ActivateBridge,[string]$Tag)
+$ErrorActionPreference = 'Stop'
+$ProgressPreference = 'SilentlyContinue'
+$utf8 = New-Object System.Text.UTF8Encoding($false)
+$api = 'https://api.github.com/repos/jerahsiegal-source/yappr/releases'
+$asset = 'yappr-windows-x64.zip'
 
-function Step($n, $text) { Write-Host ""; Write-Host "  [$n/4] $text" -ForegroundColor Yellow }
-function Ok($text) { Write-Host "        $([char]0x2713) $text" -ForegroundColor Green }
-
-Write-Host ""
-Write-Host "  Yappr: talk instead of type. Setting things up (about 5 minutes, mostly downloads)." -ForegroundColor White
-
-# Python 3.10-3.13 (3.14 may lack audio wheels)
-$py = $null
-foreach ($v in "3.12", "3.13", "3.11", "3.10") {
-  try { & py "-$v" -c "import sys" 2>$null; if ($LASTEXITCODE -eq 0) { $py = @("py", "-$v"); break } } catch {}
+function Write-Atomic($path,[string]$text) {
+    $tmp = "$path.$([guid]::NewGuid()).tmp"
+    [IO.File]::WriteAllText($tmp,$text,$utf8)
+    if ([IO.File]::Exists($path)) { [IO.File]::Replace($tmp,$path,"$tmp.bak"); [IO.File]::Delete("$tmp.bak") }
+    else { [IO.File]::Move($tmp,$path) }
 }
-if (-not $py) { throw "Python 3.10-3.13 not found. Install Python 3.12 from python.org (tick 'Add to PATH'), then rerun." }
-Step 1 "Setting up Python"
-Ok "Using Python $($py[1].TrimStart('-'))"
-
-if (-not (Test-Path "$root\.venv")) { & $py[0] $py[1] -m venv "$root\.venv" }
-$venvPy = "$root\.venv\Scripts\python.exe"
-& $venvPy -m pip install --quiet --upgrade pip
-# The app used to be called Murmur: drop its old package entry from this environment if present.
-try { & $venvPy -m pip uninstall --quiet -y murmur-dictation 2>$null } catch {}  # stderr only says "not installed"
-# How this folder updates (yappr/updater.py). Decided before installing, so a fresh copy that moves to the
-# latest release installs that release's dependencies.
-$channelFile = Join-Path $root ".yappr-update"
-$firstTime = -not (Test-Path $channelFile)
-# git is only asked about a git clone (a zip download has no .git, and may have no git installed), and a git
-# message on stderr must not stop the install
-$isClone = (Test-Path (Join-Path $root ".git")) -and (Get-Command git -ErrorAction SilentlyContinue)
-$eap = $ErrorActionPreference
-$ErrorActionPreference = "Continue"
-if ($Channel) { Set-Content -Path $channelFile -Value $Channel -Encoding ascii }
-elseif ($firstTime -and -not $isClone) { Set-Content -Path $channelFile -Value "releases" -Encoding ascii }
-elseif ($firstTime) {
-  $hooks = git -C $root config --get core.hooksPath 2>$null
-  $branches = @(git -C $root for-each-ref --format="%(refname:short)" refs/heads 2>$null | Where-Object { $_ -ne "main" })
-  if ($hooks -or $branches.Count -gt 0) {
-    Set-Content -Path $channelFile -Value "off" -Encoding ascii
-    Write-Host "        This looks like a development folder, so automatic updates are off here. -Channel releases turns them on."
-  } else { Set-Content -Path $channelFile -Value "releases" -Encoding ascii }
+function Get-Download([uri]$url,$path) {
+    if ($url.IsFile -and $env:YAPPR_UPDATE_RELEASES_URL) { [IO.File]::Copy($url.LocalPath,$path); return }
+    if ($url.Scheme -ne 'https' -and !($url.IsLoopback -and $env:YAPPR_UPDATE_RELEASES_URL)) { throw 'Unsafe download URL' }
+    curl.exe --fail --silent --show-error --location --proto-redir '=https' --max-time 900 --retry 2 --output $path $url.AbsoluteUri
+    if ($LASTEXITCODE) { throw "Download failed for $url" }
 }
-$chosen = (Get-Content $channelFile -TotalCount 1).Trim()
-if ($chosen -eq "releases" -and $firstTime -and $isClone) {
-  # A new copy starts from the latest release, not from unreleased work on main. Only an exact copy of its
-  # remote branch (no edits, no commits of its own) is moved, and only back to a release it already contains.
-  $api = if ($env:YAPPR_UPDATE_RELEASES_URL) { $env:YAPPR_UPDATE_RELEASES_URL } else { "https://api.github.com/repos/jerahsiegal-source/yappr/releases/latest" }
-  $upstream = if ($env:YAPPR_UPDATE_URL) { $env:YAPPR_UPDATE_URL } else { "https://github.com/jerahsiegal-source/yappr.git" }
-  try {
-    $tag = (Invoke-RestMethod -Uri $api -TimeoutSec 15).tag_name
-    $clean = -not (git -C $root status --porcelain --untracked-files=no)
-    $exact = (git -C $root rev-parse HEAD) -eq (git -C $root rev-parse --verify -q "@{u}" 2>$null)
-    if ($tag -and $clean -and $exact) {
-      git -C $root fetch --quiet --no-tags $upstream "refs/tags/${tag}:refs/tags/${tag}"
-      git -C $root merge-base --is-ancestor $tag HEAD
-      if ($LASTEXITCODE -eq 0) { git -C $root reset --quiet --keep $tag; Ok "Starting from the latest release, $tag" }
+function Get-Release($version) {
+    $url = if ($env:YAPPR_UPDATE_RELEASES_URL) { $env:YAPPR_UPDATE_RELEASES_URL } elseif ($version) { "$api/tags/$version" } else { "$api/latest" }
+    if (([uri]$url).IsFile) { $r = Get-Content -LiteralPath ([uri]$url).LocalPath -Encoding UTF8 -Raw | ConvertFrom-Json }
+    else {
+        try { $r = Invoke-RestMethod $url -TimeoutSec 15 -UserAgent Yappr-updater }
+        catch { if ($_.Exception.Response.StatusCode -eq 404) { return }; throw }
     }
-  } catch { Write-Host "        No published release found yet; staying on this version." }
+    if ($version -and $r.tag_name -cne $version) { throw 'Release tag mismatch' }
+    if ($r.tag_name -match '^v[0-9][0-9A-Za-z.+-]*$') { return $r }
 }
-$ErrorActionPreference = $eap
-& $venvPy -m pip install --quiet -e "$root"
-if ($LASTEXITCODE -ne 0) { throw "Installing Yappr failed. The error above says why." }
-Ok "Yappr and its parts are installed"
-Ok "Updates: $chosen"
-
-Step 2 "Downloading the speech engine (one time, about 650 MB). It runs on this PC, so your voice never leaves it."
-& $venvPy -c "from yappr.stt import Transcriber; import numpy as np; t = Transcriber('nemo-parakeet-tdt-0.6b-v2', 'int8', 4, 0); t.ensure_loaded(); t.transcribe_segments(np.zeros(16000, np.float32)); print('models ready')"
-if ($LASTEXITCODE -ne 0) { throw "model download failed" }
-Step 3 "Downloading the read-aloud voice (one time, about 100 MB)"
-& $venvPy -c "from yappr.config import data_dir; from yappr.tts import Voice; Voice(data_dir()).ensure_loaded(); print('voice ready')"
-if ($LASTEXITCODE -ne 0) { throw "voice download failed" }
-
-Step 4 "Adding Yappr to the Start Menu"
-if (-not $NoShortcut) {
-  $programs = [Environment]::GetFolderPath("Programs")
-  $old = Join-Path $programs "Murmur.lnk"  # old name; its command no longer works
-  if (Test-Path $old) { Remove-Item $old; Write-Host "Removed the old Murmur shortcut." }
-  $lnk = Join-Path $programs "Yappr.lnk"
-  $s = (New-Object -ComObject WScript.Shell).CreateShortcut($lnk)
-  $s.TargetPath = "$root\.venv\Scripts\pythonw.exe"
-  $s.Arguments = "-m yappr"
-  $s.WorkingDirectory = $root
-  $s.Description = "Yappr - hotkey dictation, read-aloud and meeting notes"
-  $s.IconLocation = "$root\yappr\assets\yappr.ico,0"
-  $s.Save()
-  Ok "Start Menu shortcut created"
-} else { Ok "Skipped (-NoShortcut)" }
-Write-Host ""
-Write-Host "  All set." -ForegroundColor Green
-Write-Host "  Yappr lives in the bar at the bottom of your screen and the tray icon by the clock."
-Write-Host "  Hold Ctrl+Win in any text box and talk. Next time, start it from the Start Menu."
-if (-not $NoStart) {
-  Start-Process -FilePath "$root\.venv\Scripts\pythonw.exe" -ArgumentList "-m", "yappr" -WorkingDirectory $root
-  Write-Host "  Starting Yappr now: a welcome window will show you around." -ForegroundColor White
+function New-Version($root,$release,$source) {
+    $id = [guid]::NewGuid().ToString('N')
+    $dir = "$root\versions\$id"
+    $work = "$root\staging\$id"
+    New-Item -ItemType Directory -Force $work | Out-Null
+    $zip = "$work\$asset"
+    try {
+        if ($source) {
+            & "$source\packaging\build.ps1" -Output $work | Out-Host
+        } else {
+            foreach ($name in $asset,"$asset.sha256") {
+                $file = @($release.assets | Where-Object name -eq $name)
+                if ($file.Count -ne 1) { throw "Missing or duplicate asset $name" }
+                Get-Download $file[0].browser_download_url "$work\$name"
+            }
+        }
+        $hash = ((Get-Content "$zip.sha256" -Raw).Trim() -split '\s+')[0]
+        if ($hash -notmatch '^[a-f0-9]{64}$' -or $hash -ne (Get-FileHash $zip).Hash) { throw 'SHA-256 mismatch' }
+        Add-Type -AssemblyName System.IO.Compression.FileSystem
+        [IO.Compression.ZipFile]::ExtractToDirectory($zip,$dir)
+        foreach ($name in 'yappr.exe','launcher.exe') {
+            if (!(Test-Path "$dir\$name" -PathType Leaf)) { throw "Package lacks $name" }
+        }
+        Write-Atomic "$dir\tag" $release.tag_name
+        return $id
+    } finally {
+        foreach ($file in $zip,"$zip.sha256") { [IO.File]::Delete($file) }
+    }
 }
+function Install-Models($root) {
+    $hub = if ($env:HF_HUB_CACHE) { $env:HF_HUB_CACHE } elseif ($env:HF_HOME) { "$env:HF_HOME\hub" } else { "$HOME\.cache\huggingface\hub" }
+    function Install-Snapshot($repo,$rev,$files) {
+        $cache = "$hub\models--$($repo.Replace('/','--'))"
+        foreach ($name in $files) {
+            $dest = "$cache\snapshots\$rev\$name"
+            if (Test-Path -LiteralPath $dest -PathType Leaf) { continue }
+            New-Item -ItemType Directory -Force (Split-Path $dest) | Out-Null
+            $tmp = "$dest.$([guid]::NewGuid())"
+            Get-Download "https://huggingface.co/$repo/resolve/$rev/$name" $tmp
+            [IO.File]::Move($tmp,$dest)
+        }
+        New-Item -ItemType Directory -Force "$cache\refs" | Out-Null
+        if (!(Test-Path "$cache\refs\main")) { Write-Atomic "$cache\refs\main" $rev }
+    }
+    Install-Snapshot istupakov/parakeet-tdt-0.6b-v2-onnx 0bbb45a3365852604aef28b538a8f066f4ccaa85 @('config.json','decoder_joint-model.int8.onnx','encoder-model.int8.onnx','vocab.txt')
+    Install-Snapshot istupakov/silero-vad-onnx b3e3ee3cce4c11ceb63b1a0b229d916069c1ddf6 @('config.json','silero_vad.onnx')
+    $voices = 'af_heart','af_bella','af_nicole','am_michael','am_fenrir','am_puck','bf_emma','bm_george' | ForEach-Object { "voices/$_.bin" }
+    Install-Snapshot onnx-community/Kokoro-82M-v1.0-ONNX 1939ad2a8e416c0acfeecc08a694d14ef25f2231 (@('onnx/model_quantized.onnx') + $voices)
+    if (!(Test-Path "$root\espeak-ng.dll") -or !(Test-Path "$root\espeak-ng-data\phontab")) {
+        $work = "$root\staging\$([guid]::NewGuid())"
+        New-Item -ItemType Directory -Force $work | Out-Null
+        Get-Download https://github.com/espeak-ng/espeak-ng/releases/download/1.52.0/espeak-ng.msi "$work\speech.msi"
+        if ((Get-FileHash "$work\speech.msi").Hash -ne '7F673C709EA5DD579D3B5EBB98688CC575328A6AB7438D2BC405B88CEDAEAFB9') { throw 'eSpeak SHA-256 mismatch' }
+        $proc = Start-Process msiexec.exe -ArgumentList ('/a "{0}\speech.msi" /qn TARGETDIR="{0}\expanded"' -f $work) -WindowStyle Hidden -PassThru -Wait
+        if ($proc.ExitCode) { throw "eSpeak extraction failed $($proc.ExitCode)" }
+        $speech = "$work\expanded\eSpeak NG"
+        Copy-Item "$speech\libespeak-ng.dll" "$root\espeak-ng.dll" -Force
+        Copy-Item "$speech\espeak-ng-data" $root -Recurse -Force
+    }
+}
+function Enable-Version($root,$id,$channelName,$clone) {
+    if ($id -notmatch '^[a-f0-9]{32}$') { throw 'Invalid version' }
+    $exe = "$root\yappr.exe"
+    if (!(Test-Path $exe)) { Copy-Item "$root\versions\$id\launcher.exe" $exe }
+    if ($clone) { Write-Atomic "$root\source.txt" $clone }
+    Write-Atomic "$root\.yappr-update" $channelName
+    Write-Atomic "$root\current.txt" $id
+    if (!$NoShortcut) {
+        $menu = if ($env:YAPPR_START_MENU) { $env:YAPPR_START_MENU } else { [Environment]::GetFolderPath('Programs') }
+        New-Item -ItemType Directory -Force $menu | Out-Null
+        $shortcut = (New-Object -ComObject WScript.Shell).CreateShortcut("$menu\Yappr.lnk")
+        $shortcut.TargetPath = $exe
+        $shortcut.WorkingDirectory = $root
+        $shortcut.Arguments = ''
+        $shortcut.IconLocation = "$exe,0"
+        $shortcut.Save()
+        [IO.File]::Delete("$menu\Murmur.lnk")
+    }
+    if ($env:YAPPR_RUN_FILE) {
+        if (Test-Path $env:YAPPR_RUN_FILE) { Write-Atomic $env:YAPPR_RUN_FILE ('"'+$exe+'"') }
+    } else {
+        $key = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run'
+        $run = Get-ItemProperty $key -ErrorAction SilentlyContinue
+        if ($run.Yappr -or $run.Murmur) {
+            Set-ItemProperty $key Yappr ('"'+$exe+'"')
+            if ($run.Murmur) { Remove-ItemProperty $key Murmur }
+        }
+    }
+}
+if ($MyInvocation.InvocationName -eq '.') { return }
+if (!$InstallDir) { $InstallDir = "$env:LOCALAPPDATA\Programs\Yappr" }
+$InstallDir = [IO.Path]::GetFullPath($InstallDir)
+if (!$Channel) {
+    $Channel = 'releases'
+    foreach ($file in "$InstallDir\.yappr-update","$PSScriptRoot\.yappr-update") {
+        if (Test-Path $file) { $Channel = (Get-Content $file -Raw).Trim(); break }
+    }
+}
+$clone = if (($FromSource -or $Channel -eq 'main' -or $ActivateBridge) -and (Test-Path "$PSScriptRoot\.git")) { $PSScriptRoot }
+if ($ActivateBridge) { Enable-Version $InstallDir $ActivateBridge $Channel $clone; return }
+if ($FromSource) {
+    $id = New-Version $InstallDir $null $PSScriptRoot
+} else {
+    $release = Get-Release $Tag
+    if (!$release) { throw 'No published release' }
+    $id = New-Version $InstallDir $release $null
+}
+Install-Models $InstallDir
+$dir = "$InstallDir\versions\$id"
+$check = Start-Process "$dir\yappr.exe" -ArgumentList '--selfcheck' -WorkingDirectory $dir -PassThru -WindowStyle Hidden
+if (!$check.WaitForExit(120000)) { $check.Kill(); throw 'Self-check timed out' }
+if ($check.ExitCode) { throw 'Self-check failed' }
+if ($PrepareBridge) { Write-Atomic $PrepareBridge $id; return }
+Enable-Version $InstallDir $id $Channel $clone
+Write-Host "Yappr installed in $InstallDir ($Channel)"
+if (!$NoStart) { Start-Process "$InstallDir\yappr.exe" -WindowStyle Hidden }
