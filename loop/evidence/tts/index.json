@@ -1,0 +1,146 @@
+[
+  {
+    "text": "When the rain finally stopped, we walked down to the river. In the distance, a little boy was flying a red kite, and his sister was trying to catch its shadow.",
+    "file": "target\\tts-samples\\prose-1.0-python.wav",
+    "seconds": 8.788,
+    "rms": 0.07
+  },
+  {
+    "text": "When the rain finally stopped, we walked down to the river. In the distance, a little boy was flying a red kite, and his sister was trying to catch its shadow.",
+    "file": "target\\tts-samples\\prose-1.0-rust.wav",
+    "seconds": 8.48925,
+    "rms": 0.07
+  },
+  {
+    "text": "Are you still there? Did you find what you were looking for, or should we try another way? What if we started again tomorrow?",
+    "file": "target\\tts-samples\\questions-1.0-python.wav",
+    "seconds": 6.808,
+    "rms": 0.07
+  },
+  {
+    "text": "Are you still there? Did you find what you were looking for, or should we try another way? What if we started again tomorrow?",
+    "file": "target\\tts-samples\\questions-1.0-rust.wav",
+    "seconds": 6.506208333333333,
+    "rms": 0.07
+  },
+  {
+    "text": "Dr. Maya Patel met George Washington and Maria Garcia in New York. James and Elizabeth took the train from London to Oxford.",
+    "file": "target\\tts-samples\\names-1.0-python.wav",
+    "seconds": 8.386666666666667,
+    "rms": 0.07
+  },
+  {
+    "text": "Dr. Maya Patel met George Washington and Maria Garcia in New York. James and Elizabeth took the train from London to Oxford.",
+    "file": "target\\tts-samples\\names-1.0-rust.wav",
+    "seconds": 7.857666666666667,
+    "rms": 0.07
+  },
+  {
+    "text": "The total was $42.50 on 11/23/2026. Your train leaves at 9:05 AM on the 21st. The next stop is 12 km away.",
+    "file": "target\\tts-samples\\numbers-1.0-python.wav",
+    "seconds": 13.598666666666666,
+    "rms": 0.07
+  },
+  {
+    "text": "The total was $42.50 on 11/23/2026. Your train leaves at 9:05 AM on the 21st. The next stop is 12 km away.",
+    "file": "target\\tts-samples\\numbers-1.0-rust.wav",
+    "seconds": 12.019666666666666,
+    "rms": 0.07
+  },
+  {
+    "text": "## What changed\nI updated \"C:\\Projects\\demo\\settings.json\" and checked https://www.python.org/downloads/.\n- **Next step**: run the API test.\n- See [the guide](https://example.org/guide) for details.",
+    "file": "target\\tts-samples\\technical-1.0-python.wav",
+    "seconds": 8.721333333333334,
+    "rms": 0.07
+  },
+  {
+    "text": "## What changed\nI updated \"C:\\Projects\\demo\\settings.json\" and checked https://www.python.org/downloads/.\n- **Next step**: run the API test.\n- See [the guide](https://example.org/guide) for details.",
+    "file": "target\\tts-samples\\technical-1.0-rust.wav",
+    "seconds": 8.385791666666666,
+    "rms": 0.07
+  },
+  {
+    "text": "On Monday morning, the first boat left the harbor just as the sun came up. I was standing on the wooden bridge with a cup of coffee in my hand. The air smelled of salt and fresh bread. Across the water, a line of birds rose from the reeds and turned toward the hills. For a few minutes, I forgot about the train I had to catch. A dog ran past me with a stick. By the time I reached the station, the town was wide awake.\n\nOn Tuesday morning, the first boat left the harbor just as the sun came up. I was standing on the wooden bridge with a cup of coffee in my hand. The air smelled of salt and fresh bread. Across the water, a line of birds rose from the reeds and turned toward the hills. For a few minutes, I forgot about the train I had to catch. Someone waved from the deck. By the time I reached the station, the town was wide awake.\n\nOn Wednesday morning, the first boat left the harbor just as the sun came up. I was standing on the wooden bridge with a cup of coffee in my hand. The air smelled of salt and fresh bread. Across the water, a line of birds rose from the reeds and turned toward the hills. For a few minutes, I forgot about the train I had to catch. The baker opened his blue door. By the time I reached the station, the town was wide awake.\n\nOn Thursday morning, the first boat left the harbor just as the sun came up. I was standing on the wooden bridge with a cup of coffee in my hand. The air smelled of salt and fresh bread. Across the water, a line of birds rose from the reeds and turned toward the hills. For a few minutes, I forgot about the train I had to catch. Two children raced down the path. By the time I reached the station, the town was wide awake.\n\nOn Friday morning, the first boat left the harbor just as the sun came up. I was standing on the wooden bridge with a cup of coffee in my hand. The air smelled of salt and fresh bread. Across the water, a line of birds rose from the reeds and turned toward the hills. For a few minutes, I forgot about the train I had to catch. I heard music from an open window. By the time I reached the station, the town was wide awake.\n\nOn Saturday morning, the first boat left the harbor just as the sun came up. I was standing on the wooden bridge with a cup of coffee in my hand. The air smelled of salt and fresh bread. Across the water, a line of birds rose from the reeds and turned toward the hills. For a few minutes, I forgot about the train I had to catch. The market was already crowded. By the time I reached the station, the town was wide awake.\n\nOn Sunday morning, the first boat left the harbor just as the sun came up. I was standing on the wooden bridge with a cup of coffee in my hand. The air smelled of salt and fresh bread. Across the water, a line of birds rose from the reeds and turned toward the hills. For a few minutes, I forgot about the train I had to catch. I decided to walk home instead. By the time I reached the station, the town was wide awake.",
+    "file": "target\\tts-samples\\sustained-1.0-python.wav",
+    "seconds": 174.67066666666668,
+    "rms": 0.07
+  },
+  {
+    "text": "On Monday morning, the first boat left the harbor just as the sun came up. I was standing on the wooden bridge with a cup of coffee in my hand. The air smelled of salt and fresh bread. Across the water, a line of birds rose from the reeds and turned toward the hills. For a few minutes, I forgot about the train I had to catch. A dog ran past me with a stick. By the time I reached the station, the town was wide awake.\n\nOn Tuesday morning, the first boat left the harbor just as the sun came up. I was standing on the wooden bridge with a cup of coffee in my hand. The air smelled of salt and fresh bread. Across the water, a line of birds rose from the reeds and turned toward the hills. For a few minutes, I forgot about the train I had to catch. Someone waved from the deck. By the time I reached the station, the town was wide awake.\n\nOn Wednesday morning, the first boat left the harbor just as the sun came up. I was standing on the wooden bridge with a cup of coffee in my hand. The air smelled of salt and fresh bread. Across the water, a line of birds rose from the reeds and turned toward the hills. For a few minutes, I forgot about the train I had to catch. The baker opened his blue door. By the time I reached the station, the town was wide awake.\n\nOn Thursday morning, the first boat left the harbor just as the sun came up. I was standing on the wooden bridge with a cup of coffee in my hand. The air smelled of salt and fresh bread. Across the water, a line of birds rose from the reeds and turned toward the hills. For a few minutes, I forgot about the train I had to catch. Two children raced down the path. By the time I reached the station, the town was wide awake.\n\nOn Friday morning, the first boat left the harbor just as the sun came up. I was standing on the wooden bridge with a cup of coffee in my hand. The air smelled of salt and fresh bread. Across the water, a line of birds rose from the reeds and turned toward the hills. For a few minutes, I forgot about the train I had to catch. I heard music from an open window. By the time I reached the station, the town was wide awake.\n\nOn Saturday morning, the first boat left the harbor just as the sun came up. I was standing on the wooden bridge with a cup of coffee in my hand. The air smelled of salt and fresh bread. Across the water, a line of birds rose from the reeds and turned toward the hills. For a few minutes, I forgot about the train I had to catch. The market was already crowded. By the time I reached the station, the town was wide awake.\n\nOn Sunday morning, the first boat left the harbor just as the sun came up. I was standing on the wooden bridge with a cup of coffee in my hand. The air smelled of salt and fresh bread. Across the water, a line of birds rose from the reeds and turned toward the hills. For a few minutes, I forgot about the train I had to catch. I decided to walk home instead. By the time I reached the station, the town was wide awake.",
+    "file": "target\\tts-samples\\sustained-1.0-rust.wav",
+    "seconds": 172.780875,
+    "rms": 0.07
+  },
+  {
+    "text": "When the rain finally stopped, we walked down to the river. In the distance, a little boy was flying a red kite, and his sister was trying to catch its shadow.",
+    "file": "target\\tts-samples\\prose-1.3-python.wav",
+    "seconds": 7.27025,
+    "rms": 0.07
+  },
+  {
+    "text": "When the rain finally stopped, we walked down to the river. In the distance, a little boy was flying a red kite, and his sister was trying to catch its shadow.",
+    "file": "target\\tts-samples\\prose-1.3-rust.wav",
+    "seconds": 6.99375,
+    "rms": 0.07
+  },
+  {
+    "text": "Are you still there? Did you find what you were looking for, or should we try another way? What if we started again tomorrow?",
+    "file": "target\\tts-samples\\questions-1.3-python.wav",
+    "seconds": 5.730791666666667,
+    "rms": 0.07
+  },
+  {
+    "text": "Are you still there? Did you find what you were looking for, or should we try another way? What if we started again tomorrow?",
+    "file": "target\\tts-samples\\questions-1.3-rust.wav",
+    "seconds": 5.421958333333333,
+    "rms": 0.07
+  },
+  {
+    "text": "Dr. Maya Patel met George Washington and Maria Garcia in New York. James and Elizabeth took the train from London to Oxford.",
+    "file": "target\\tts-samples\\names-1.3-python.wav",
+    "seconds": 6.925458333333333,
+    "rms": 0.07
+  },
+  {
+    "text": "Dr. Maya Patel met George Washington and Maria Garcia in New York. James and Elizabeth took the train from London to Oxford.",
+    "file": "target\\tts-samples\\names-1.3-rust.wav",
+    "seconds": 6.59925,
+    "rms": 0.07
+  },
+  {
+    "text": "The total was $42.50 on 11/23/2026. Your train leaves at 9:05 AM on the 21st. The next stop is 12 km away.",
+    "file": "target\\tts-samples\\numbers-1.3-python.wav",
+    "seconds": 10.998666666666667,
+    "rms": 0.07
+  },
+  {
+    "text": "The total was $42.50 on 11/23/2026. Your train leaves at 9:05 AM on the 21st. The next stop is 12 km away.",
+    "file": "target\\tts-samples\\numbers-1.3-rust.wav",
+    "seconds": 9.797291666666666,
+    "rms": 0.07
+  },
+  {
+    "text": "## What changed\nI updated \"C:\\Projects\\demo\\settings.json\" and checked https://www.python.org/downloads/.\n- **Next step**: run the API test.\n- See [the guide](https://example.org/guide) for details.",
+    "file": "target\\tts-samples\\technical-1.3-python.wav",
+    "seconds": 7.109041666666666,
+    "rms": 0.07
+  },
+  {
+    "text": "## What changed\nI updated \"C:\\Projects\\demo\\settings.json\" and checked https://www.python.org/downloads/.\n- **Next step**: run the API test.\n- See [the guide](https://example.org/guide) for details.",
+    "file": "target\\tts-samples\\technical-1.3-rust.wav",
+    "seconds": 6.881958333333333,
+    "rms": 0.07
+  },
+  {
+    "text": "On Monday morning, the first boat left the harbor just as the sun came up. I was standing on the wooden bridge with a cup of coffee in my hand. The air smelled of salt and fresh bread. Across the water, a line of birds rose from the reeds and turned toward the hills. For a few minutes, I forgot about the train I had to catch. A dog ran past me with a stick. By the time I reached the station, the town was wide awake.\n\nOn Tuesday morning, the first boat left the harbor just as the sun came up. I was standing on the wooden bridge with a cup of coffee in my hand. The air smelled of salt and fresh bread. Across the water, a line of birds rose from the reeds and turned toward the hills. For a few minutes, I forgot about the train I had to catch. Someone waved from the deck. By the time I reached the station, the town was wide awake.\n\nOn Wednesday morning, the first boat left the harbor just as the sun came up. I was standing on the wooden bridge with a cup of coffee in my hand. The air smelled of salt and fresh bread. Across the water, a line of birds rose from the reeds and turned toward the hills. For a few minutes, I forgot about the train I had to catch. The baker opened his blue door. By the time I reached the station, the town was wide awake.\n\nOn Thursday morning, the first boat left the harbor just as the sun came up. I was standing on the wooden bridge with a cup of coffee in my hand. The air smelled of salt and fresh bread. Across the water, a line of birds rose from the reeds and turned toward the hills. For a few minutes, I forgot about the train I had to catch. Two children raced down the path. By the time I reached the station, the town was wide awake.\n\nOn Friday morning, the first boat left the harbor just as the sun came up. I was standing on the wooden bridge with a cup of coffee in my hand. The air smelled of salt and fresh bread. Across the water, a line of birds rose from the reeds and turned toward the hills. For a few minutes, I forgot about the train I had to catch. I heard music from an open window. By the time I reached the station, the town was wide awake.\n\nOn Saturday morning, the first boat left the harbor just as the sun came up. I was standing on the wooden bridge with a cup of coffee in my hand. The air smelled of salt and fresh bread. Across the water, a line of birds rose from the reeds and turned toward the hills. For a few minutes, I forgot about the train I had to catch. The market was already crowded. By the time I reached the station, the town was wide awake.\n\nOn Sunday morning, the first boat left the harbor just as the sun came up. I was standing on the wooden bridge with a cup of coffee in my hand. The air smelled of salt and fresh bread. Across the water, a line of birds rose from the reeds and turned toward the hills. For a few minutes, I forgot about the train I had to catch. I decided to walk home instead. By the time I reached the station, the town was wide awake.",
+    "file": "target\\tts-samples\\sustained-1.3-python.wav",
+    "seconds": 142.82254166666667,
+    "rms": 0.07
+  },
+  {
+    "text": "On Monday morning, the first boat left the harbor just as the sun came up. I was standing on the wooden bridge with a cup of coffee in my hand. The air smelled of salt and fresh bread. Across the water, a line of birds rose from the reeds and turned toward the hills. For a few minutes, I forgot about the train I had to catch. A dog ran past me with a stick. By the time I reached the station, the town was wide awake.\n\nOn Tuesday morning, the first boat left the harbor just as the sun came up. I was standing on the wooden bridge with a cup of coffee in my hand. The air smelled of salt and fresh bread. Across the water, a line of birds rose from the reeds and turned toward the hills. For a few minutes, I forgot about the train I had to catch. Someone waved from the deck. By the time I reached the station, the town was wide awake.\n\nOn Wednesday morning, the first boat left the harbor just as the sun came up. I was standing on the wooden bridge with a cup of coffee in my hand. The air smelled of salt and fresh bread. Across the water, a line of birds rose from the reeds and turned toward the hills. For a few minutes, I forgot about the train I had to catch. The baker opened his blue door. By the time I reached the station, the town was wide awake.\n\nOn Thursday morning, the first boat left the harbor just as the sun came up. I was standing on the wooden bridge with a cup of coffee in my hand. The air smelled of salt and fresh bread. Across the water, a line of birds rose from the reeds and turned toward the hills. For a few minutes, I forgot about the train I had to catch. Two children raced down the path. By the time I reached the station, the town was wide awake.\n\nOn Friday morning, the first boat left the harbor just as the sun came up. I was standing on the wooden bridge with a cup of coffee in my hand. The air smelled of salt and fresh bread. Across the water, a line of birds rose from the reeds and turned toward the hills. For a few minutes, I forgot about the train I had to catch. I heard music from an open window. By the time I reached the station, the town was wide awake.\n\nOn Saturday morning, the first boat left the harbor just as the sun came up. I was standing on the wooden bridge with a cup of coffee in my hand. The air smelled of salt and fresh bread. Across the water, a line of birds rose from the reeds and turned toward the hills. For a few minutes, I forgot about the train I had to catch. The market was already crowded. By the time I reached the station, the town was wide awake.\n\nOn Sunday morning, the first boat left the harbor just as the sun came up. I was standing on the wooden bridge with a cup of coffee in my hand. The air smelled of salt and fresh bread. Across the water, a line of birds rose from the reeds and turned toward the hills. For a few minutes, I forgot about the train I had to catch. I decided to walk home instead. By the time I reached the station, the town was wide awake.",
+    "file": "target\\tts-samples\\sustained-1.3-rust.wav",
+    "seconds": 141.08041666666668,
+    "rms": 0.07
+  }
+]

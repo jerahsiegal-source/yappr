@@ -1,0 +1,10 @@
+{"model_load_s":5.5874119}
+{"samples":15099,"voice":"af_heart"}
+{"samples":12904,"voice":"af_bella"}
+{"samples":17642,"voice":"af_nicole"}
+{"samples":15605,"voice":"am_michael"}
+{"samples":13253,"voice":"am_fenrir"}
+{"samples":13791,"voice":"am_puck"}
+{"samples":26961,"voice":"bf_emma"}
+{"samples":19216,"voice":"bm_george"}
+{"cancel_s":0.0588744,"error":"Exiting due to terminate flag being set to true."}
