@@ -221,6 +221,6 @@ fn normalization() {
     );
     assert_eq!(
         normalize("Dr. Ali sent sam@example.com a 1 MB PDF"),
-        "Doctor Ali sent sam at example dot org a 1 megabyte P D F"
+        "Doctor Ali sent sam at example dot com a 1 megabyte P D F"
     );
 }
