@@ -147,7 +147,9 @@ impl GoogleAccount {
         timeout: Duration,
         open: impl FnOnce(&str) -> Result<()>,
     ) -> Result<String> {
-        let(id,secret)=load_client(&self.root).ok_or_else(||anyhow!("Google sign-in isn't set up in this copy of Yappr yet. See the README, under Google Calendar."))?;
+        let (id, secret) = load_client(&self.root).ok_or_else(|| {
+            anyhow!("Google sign-in isn't set up in this copy of Yappr yet. See the README, under Google Calendar.")
+        })?;
         let (verifier, challenge) = pkce_pair()?;
         let state = random::<24>()?;
         self.cancelled.store(false, Ordering::Release);
@@ -330,7 +332,13 @@ impl GoogleAccount {
                 .query("maxResults", "50")
                 .set("Authorization", &format!("Bearer {}", self.access_token()?))
                 .call();
-            match res{Ok(r) if r.status()<300=>return Ok(r.into_json()?),Err(ureq::Error::Status(401,_))if attempt==0=>self.state.lock().unwrap().access=None,Err(ureq::Error::Status(403,_))=>bail!("Google says Yappr can't read this calendar. Click Connect and allow calendar access."),Err(ureq::Error::Status(n,_))=>bail!("Google Calendar answered with an error (HTTP {n})."),_=>bail!(OFFLINE)}
+            match res {
+                Ok(r) if r.status()<300 => return Ok(r.into_json()?),
+                Err(ureq::Error::Status(401,_)) if attempt==0 => self.state.lock().unwrap().access=None,
+                Err(ureq::Error::Status(403,_)) => bail!("Google says Yappr can't read this calendar. Click Connect and allow calendar access."),
+                Err(ureq::Error::Status(n,_)) => bail!("Google Calendar answered with an error (HTTP {n})."),
+                _ => bail!(OFFLINE),
+            }
         }
         bail!("Google didn't accept Yappr's sign-in.")
     }

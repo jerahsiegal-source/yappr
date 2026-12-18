@@ -255,3 +255,38 @@ fn python_compat() {
     crate::storage::append_history(p, json!({"text":"Rust"})).unwrap();
     python("read")
 }
+#[test]
+fn connection_test_and_timeout() {
+    let t = tempdir().unwrap();
+    let store = Store::with_vault(
+        t.path(),
+        Vault(format!(
+            "connection-test-{}",
+            t.path().file_name().unwrap().to_string_lossy()
+        )),
+    )
+    .unwrap();
+    let mut s = Settings {
+        llm_provider: "openai".into(),
+        ..Default::default()
+    };
+    let mut c = make_llm(&s, "test".into(), t.path().join("usage.jsonl"));
+    let srv = server(&mut c, 200, reply());
+    s.llm_base_url = c.base.clone();
+    let result = test_connection(&store, &s, "test");
+    assert_eq!(result["ok"], true);
+    assert_eq!(result["sample"], "Ok.");
+    let req = srv.join().unwrap();
+    assert_eq!(
+        req["messages"][1]["content"],
+        "<transcript>um so this is uh a quick test of the the cleanup</transcript>"
+    );
+    let slow = Server::http("127.0.0.1:0").unwrap();
+    c.base = format!("http://{}", slow.server_addr());
+    let now = Instant::now();
+    assert!(c
+        .chat(System::Text("s"), "u", "dictation", 0.1, None, None)
+        .is_err());
+    assert!(now.elapsed() < Duration::from_secs(5));
+    assert_eq!(usage_summary(&t.path().join("usage.jsonl"), 30)["calls"], 1)
+}

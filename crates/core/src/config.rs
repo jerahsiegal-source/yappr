@@ -5,9 +5,8 @@ use std::{
     path::{Path, PathBuf},
     sync::Mutex,
 };
-mod settings {
-    include!("settings.rs");
-}
+#[path = "settings.rs"]
+mod settings;
 pub use settings::Settings;
 pub fn getenv(name: &str) -> Option<String> {
     let get = |k: &str| env::var(k).ok().filter(|s| !s.is_empty());
