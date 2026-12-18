@@ -3,7 +3,7 @@ use std::{
     cell::RefCell,
     ptr::null_mut,
     sync::{
-        atomic::{AtomicBool, Ordering::*},
+        atomic::{AtomicBool, AtomicU32, Ordering::*},
         mpsc, Arc,
     },
     thread,
@@ -235,64 +235,125 @@ unsafe extern "system" fn callback(code: i32, w: WPARAM, l: LPARAM) -> LRESULT {
     CallNextHookEx(null_mut(), code, w, l)
 }
 pub struct Hook {
-    tid: u32,
+    tid: Arc<AtomicU32>,
+    stopped: Arc<AtomicBool>,
     held: Arc<[AtomicBool; 256]>,
 }
 impl Hook {
     pub fn start(handler: impl Fn(Event) + Send + 'static) -> anyhow::Result<Self> {
-        let machine =
-            Machine::new(&std::env::var("YAPPR_TEST_CHORD").unwrap_or_else(|_| "ctrl+win".into()))?;
+        let chord = std::env::var("YAPPR_TEST_CHORD").unwrap_or_else(|_| "ctrl+win".into());
+        Machine::new(&chord)?;
         let (tx, rx) = mpsc::channel();
         let (ready, id) = mpsc::channel();
         let held = Arc::new([const { AtomicBool::new(false) }; 256]);
         let keys = held.clone();
-        thread::spawn(move || unsafe {
-            SetThreadPriority(GetCurrentThread(), THREAD_PRIORITY_HIGHEST);
-            let mut msg = MSG::default();
-            PeekMessageW(&mut msg, null_mut(), 0, 0, PM_NOREMOVE);
-            STATE.with(|s| {
-                s.replace(Some(State {
-                    machine,
-                    tx,
-                    held: keys,
-                    clock: Instant::now(),
-                    since: [0; 256],
-                    stale: [false; 256],
-                    heal: [None; 256],
-                }))
-            });
-            let hook = SetWindowsHookExW(
-                WH_KEYBOARD_LL,
-                Some(callback),
-                GetModuleHandleW(std::ptr::null()),
-                0,
-            );
-            if hook.is_null() {
-                let _ = ready.send(Err(std::io::Error::last_os_error()));
-                return;
-            }
-            let timer = SetTimer(null_mut(), 0, 100, None);
-            if ready.send(Ok(GetCurrentThreadId())).is_ok() {
-                while GetMessageW(&mut msg, null_mut(), 0, 0) > 0 {
+        let tid = Arc::new(AtomicU32::new(0));
+        let stopped = Arc::new(AtomicBool::new(false));
+        let (current, stop) = (tid.clone(), stopped.clone());
+        thread::spawn(move || {
+            while !stop.load(Acquire) {
+                let (ready, events, state_keys, current_id, stop_flag) = (
+                    ready.clone(),
+                    tx.clone(),
+                    keys.clone(),
+                    current.clone(),
+                    stop.clone(),
+                );
+                let machine = Machine::new(&chord).unwrap();
+                let worker = thread::spawn(move || unsafe {
+                    SetThreadPriority(GetCurrentThread(), THREAD_PRIORITY_HIGHEST);
+                    let mut msg = MSG::default();
+                    PeekMessageW(&mut msg, null_mut(), 0, 0, PM_NOREMOVE);
                     STATE.with(|s| {
-                        let mut s = s.borrow_mut();
-                        let s = s.as_mut().unwrap();
-                        match msg.message {
-                            WM_TIMER => s.tick(),
-                            WM_APP => s.machine.reset(),
-                            x if x == WM_APP + 1 => {
-                                s.heal[msg.wParam & 255] =
-                                    Some(s.clock.elapsed().as_millis() as u64 + 150)
+                        s.replace(Some(State {
+                            machine,
+                            tx: events,
+                            held: state_keys,
+                            clock: Instant::now(),
+                            since: [0; 256],
+                            stale: [false; 256],
+                            heal: [None; 256],
+                        }))
+                    });
+                    let install = || {
+                        SetWindowsHookExW(
+                            WH_KEYBOARD_LL,
+                            Some(callback),
+                            GetModuleHandleW(std::ptr::null()),
+                            0,
+                        )
+                    };
+                    let mut hook = install();
+                    if hook.is_null() {
+                        let _ = ready.send(Err(std::io::Error::last_os_error()));
+                        return;
+                    }
+                    let timer = SetTimer(null_mut(), 0, 100, None);
+                    let mut checked = Instant::now();
+                    current_id.store(GetCurrentThreadId(), Release);
+                    let _ = ready.send(Ok(()));
+                    if !stop_flag.load(Acquire) {
+                        while GetMessageW(&mut msg, null_mut(), 0, 0) > 0 {
+                            // There is no hook-liveness query. Replace first, then
+                            // retire the previous handle on this same message thread.
+                            // This preserves chord state and avoids injecting probe keys.
+                            #[cfg(test)]
+                            if msg.message == WM_APP + 2 {
+                                UnhookWindowsHookEx(hook);
                             }
-                            _ => {}
+                            if msg.message == WM_TIMER
+                                && checked.elapsed() >= Duration::from_millis(750)
+                            {
+                                checked = Instant::now();
+                                let next = install();
+                                if !next.is_null() {
+                                    if UnhookWindowsHookEx(hook) == 0 {
+                                        hook_log("keyboard hook removed; reinstalled");
+                                    }
+                                    hook = next;
+                                } else {
+                                    hook_log("keyboard hook renewal failed; retrying");
+                                }
+                            }
+                            STATE.with(|s| {
+                                let mut s = s.borrow_mut();
+                                let s = s.as_mut().unwrap();
+                                match msg.message {
+                                    WM_TIMER => s.tick(),
+                                    WM_APP => s.machine.reset(),
+                                    x if x == WM_APP + 1 => {
+                                        s.heal[msg.wParam & 255] =
+                                            Some(s.clock.elapsed().as_millis() as u64 + 150)
+                                    }
+                                    _ => {}
+                                }
+                            })
                         }
-                    })
+                    }
+                    KillTimer(null_mut(), timer);
+                    UnhookWindowsHookEx(hook);
+                });
+                let _ = worker.join();
+                current.store(0, Release);
+                if stop.load(Acquire) {
+                    break;
                 }
+                hook_log("keyboard hook thread exited; restarting");
+                for key in keys.iter() {
+                    key.store(false, Release)
+                }
+                let _ = tx.send("cancel");
+                thread::sleep(Duration::from_millis(250));
             }
-            KillTimer(null_mut(), timer);
-            UnhookWindowsHookEx(hook);
         });
-        let tid = id.recv_timeout(Duration::from_secs(5))??;
+        if let Err(e) = id
+            .recv_timeout(Duration::from_secs(5))
+            .map_err(anyhow::Error::from)
+            .and_then(|r| r.map_err(Into::into))
+        {
+            stopped.store(true, Release);
+            return Err(e);
+        }
         thread::spawn(move || {
             for e in rx {
                 if e == "mask" {
@@ -302,11 +363,11 @@ impl Hook {
                 }
             }
         });
-        Ok(Self { tid, held })
+        Ok(Self { tid, held, stopped })
     }
     pub fn reset(&self) {
         unsafe {
-            PostThreadMessageW(self.tid, WM_APP, 0, 0);
+            PostThreadMessageW(self.tid.load(Acquire), WM_APP, 0, 0);
         }
     }
     pub fn copy(&self, key: u8) {
@@ -317,7 +378,7 @@ impl Hook {
         let mut restore = vec![];
         for k in still_down(release, down) {
             unsafe {
-                PostThreadMessageW(self.tid, WM_APP + 1, k.into(), 0);
+                PostThreadMessageW(self.tid.load(Acquire), WM_APP + 1, k.into(), 0);
             }
             restore.push((k, false));
         }
@@ -329,6 +390,38 @@ impl Hook {
 }
 fn still_down(keys: Vec<u8>, down: impl Fn(u8) -> bool) -> impl Iterator<Item = u8> {
     keys.into_iter().filter(move |&k| down(k))
+}
+#[test]
+#[ignore = "requires exclusive interactive Alt+Win test desktop"]
+fn watchdog_recovery() {
+    assert_eq!(std::env::var("YAPPR_TEST_CHORD").unwrap(), "alt+win");
+    assert!(std::env::var_os("YAPPR_DATA_DIR").is_some());
+    use windows_sys::Win32::UI::Input::KeyboardAndMouse::keybd_event;
+    let (tx, rx) = mpsc::channel();
+    let hook = Hook::start(move |e| {
+        let _ = tx.send(e);
+    })
+    .unwrap();
+    for msg in [WM_APP + 2, WM_QUIT] {
+        let before = hook.tid.load(Acquire);
+        assert_ne!(unsafe { PostThreadMessageW(before, msg, 0, 0) }, 0);
+        thread::sleep(Duration::from_millis(1050));
+        if msg == WM_QUIT {
+            assert_ne!(before, hook.tid.load(Acquire))
+        }
+        let _ = rx.try_iter().count();
+        unsafe {
+            keybd_event(164, 0, 0, 0);
+            keybd_event(91, 0, 0, 0);
+            thread::sleep(Duration::from_millis(400));
+            keybd_event(91, 0, 2, 0);
+            keybd_event(164, 0, 2, 0);
+        }
+        for event in ["start", "stop"] {
+            assert_eq!(rx.recv_timeout(Duration::from_secs(2)).unwrap(), event)
+        }
+        println!("message {msg} recovered, Alt+Win start/stop received");
+    }
 }
 #[test]
 fn copy_does_not_restore_released_alt() {
@@ -352,10 +445,16 @@ pub(crate) fn copy_keys(key: u8, down: impl Fn(u8) -> bool) -> (Vec<(u8, bool)>,
     }
     (seq, release)
 }
+fn hook_log(msg: &str) {
+    if let Ok(root) = yappr_core::config::data_dir() {
+        crate::runtime::write_log(&root, msg)
+    }
+}
 impl Drop for Hook {
     fn drop(&mut self) {
+        self.stopped.store(true, Release);
         unsafe {
-            PostThreadMessageW(self.tid, WM_QUIT, 0, 0);
+            PostThreadMessageW(self.tid.load(Acquire), WM_QUIT, 0, 0);
         }
     }
 }
