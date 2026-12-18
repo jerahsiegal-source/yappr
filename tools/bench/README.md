@@ -70,7 +70,7 @@ Each app, in each round, gets a fresh temp data folder and two launches:
 | metric | how |
 |---|---|
 | `warm_start_s` | As above. |
-| `dictation_<clip>_external_s` | Hold Ctrl+Shift for clip length + 0.3 s, then release. The value is the paste target's first text change (Tk text box polled every 5 ms, wall clock) minus the release. |
+| `dictation_<clip>_external_s` | Hold Alt+Shift for clip length + 0.3 s, then release. The value is the paste target's first text change (Tk text box polled every 5 ms, wall clock) minus the release. |
 | `dictation_<clip>_internal_ready_s` | `ready in` from the log line. The row also carries `stt_s`, `audio_s`, the method and `words_pasted`. |
 | `mem_peak_dictation_<clip>_*`, `cpu_s_dictation_<clip>`, `cpu_s_after_release_<clip>` | Peak tree memory from press to paste + 0.5 s, sampled at `--hz` (20); the row has the real `rate_hz`. Tree CPU seconds over the same span, and from release only. |
 | `mem_idle_after_dictation_*` | 5 s after the first dictation (speech model loaded). |
@@ -109,7 +109,7 @@ sizes.
 ## Safety (the owner is using this PC)
 
 - Every instance has its own temp `YAPPR_DATA_DIR`, so it gets its own single-instance mutex and runs
-  next to the owner's Yappr. Each instance also gets `YAPPR_TEST_CHORD=ctrl+shift`, so dictation never
+  next to the owner's Yappr. Each instance also gets `YAPPR_TEST_CHORD=alt+shift`, so dictation never
   triggers Wispr Flow or the owner's Ctrl+Win. The harness never sends Ctrl+Win.
 - Only processes this harness started are killed: their pids and creation times are tracked from
   launch. The owner's Yappr, Wispr Flow and other agents' processes are never touched.
@@ -117,8 +117,8 @@ sizes.
   The harness never inspects, signals or waits on processes it didn't start. It only counts them by
   image name (`foreign_app_procs`: yappr.exe / python.exe / pythonw.exe not in our tree), before and
   after every measurement.
-- **Another app on the same Ctrl+Shift test chord can interfere.** Another experiment's Yappr test
-  instance with `YAPPR_TEST_CHORD=ctrl+shift` would also start dictating when we hold Ctrl+Shift, and its
+- **Another app on the same Alt+Shift test chord can interfere.** Another experiment's Yappr test
+  instance with `YAPPR_TEST_CHORD=alt+shift` would also start dictating when we hold Alt+Shift, and its
   harness's presses would also start ours. Both apps could then paste into whichever window has focus.
   So every hotkey-driven result is checked to come from **our** instance and **our** key press:
   - dictation: our data folder's log has the `dictation ... ready in` line after our release; its
@@ -171,7 +171,7 @@ opens the Yappr window instead (`window opened` in the log), the harness closes 
 
 ## Contract the Rust build must keep for this harness
 
-Environment: `YAPPR_DATA_DIR`, `YAPPR_TEST_CHORD=ctrl+shift`, `YAPPR_FAKE_MIC=<wav>`, `YAPPR_API_KEY`,
+Environment: `YAPPR_DATA_DIR`, `YAPPR_TEST_CHORD=alt+shift`, `YAPPR_FAKE_MIC=<wav>`, `YAPPR_API_KEY`,
 `YAPPR_FAKE_MEETING=<folder>` and `YAPPR_FAKE_MEETING_SPEED=<x>`.
 - `YAPPR_FAKE_MIC` must be read **again at every dictation start**. The harness swaps the file behind
   that path between clips; Python and the current Rust capture code both do this.

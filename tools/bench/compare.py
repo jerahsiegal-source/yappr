@@ -18,7 +18,7 @@ Per app and round (apps interleaved A B, B A, A B, ...):
                   a recorded meeting played in at --meeting-speed, stopped from the bar (stop -> notes).
 Raw samples -> <out>/raw.jsonl; summary table -> <out>/summary.md; redacted app logs -> <out>/logs/.
 
-Safety: every instance gets its own temp YAPPR_DATA_DIR and YAPPR_TEST_CHORD=ctrl+shift; only processes
+Safety: every instance gets its own temp YAPPR_DATA_DIR and YAPPR_TEST_CHORD=alt+shift; only processes
 this harness started (tracked by pid + creation time) are ever killed; one instance at a time; the fake
 LLM on 127.0.0.1 stands in for any AI provider (YAPPR_API_KEY=test). See README.md.
 """
@@ -38,6 +38,8 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 
+sys.path.insert(1, str(HERE.parent))
+import alone  # noqa: E402
 import apps  # noqa: E402
 import scenarios as sc  # noqa: E402
 import summarize  # noqa: E402
@@ -275,13 +277,19 @@ def main() -> None:
             "args": {k: v for k, v in vars(a).items() if not k.startswith("_")},
             "loopback": getattr(lb, "name", None),
             "settings_note": f"cleanup={a.cleanup}, stt_idle_unload_min={a.unload_min}, meeting={a.meeting}@{a.meeting_speed}x, "
-                             f"test chord ctrl+shift, fake LLM on 127.0.0.1, auto_update off"}
+                             f"test chord alt+shift, fake LLM on 127.0.0.1, auto_update off"}
     (run_dir / "run.json").write_text(json.dumps(meta, indent=2, default=str), encoding="utf-8")
     print(f"output: {run_dir}\norder: {meta['order']}", flush=True)
     try:
         for rnd, spec in order:
-            print(f"== round {rnd}: {spec.label}", flush=True)
+            waited = alone.wait({os.getpid()})
+            print(f"== round {rnd}: {spec.label} (waited {waited:.0f} s for other copies)", flush=True)
+            w = alone.Watch({os.getpid()})
             run_app_round(a, spec, rnd, out, llm, lb, run_dir)
+            met = w.stop()
+            out({"app": spec.label, "round": rnd, "kind": "note", "ts": time.time(), "other_copy_seen": met})
+            if met:
+                print("  another copy of Yappr ran during this round", flush=True)
             time.sleep(3)
     finally:
         raw.close()

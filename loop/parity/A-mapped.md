@@ -19,7 +19,7 @@ Uncommitted edits made during this review already fixed two gaps, and the table 
 | A009 | hotkeys | Space without the chord is untouched | crates/yappr-win/src/hotkeys.rs:216 | space_without_chord_is_untouched | none | MATCH |
 | A010 | hotkeys | Win auto-repeats after a mask are swallowed until the real Win key-up | crates/yappr-win/src/hotkeys.rs:161 | win_repeat_cannot_unmask_start | none | MATCH |
 | A011 | hotkeys | A fresh Win press after release goes to Windows unchanged | crates/yappr-win/src/hotkeys.rs:167 | win_repeat_cannot_unmask_start | none | MATCH |
-| A012 | hotkeys | Mask taps VK 0xE8 immediately, independently of the app's event handlers | crates/yappr-win/src/hotkeys.rs:404 | none (only that the event is emitted) | none | GAP |
+| A012 | hotkeys | Mask taps VK 0xE8 immediately, independently of the app's event handlers | crates/yappr-win/src/hotkeys.rs:404 | none (only that the event is emitted) | none | MATCH after a fix; proven by `a_mask_is_sent_at_once_while_a_handler_is_busy` |
 | A013 | hotkeys | Alt+Shift+Z emits mask, paste_last; Z down and up suppressed | crates/yappr-win/src/hotkeys.rs:257 | alt_shift_z_pastes_last_and_is_suppressed | c_paste_last | MATCH |
 | A014 | hotkeys | Plain Z, or Z with Ctrl or Win, is never intercepted | crates/yappr-win/src/hotkeys.rs:254 | plain_z_untouched | none | MATCH |
 | A015 | hotkeys | Holding Alt+Shift+Z pastes again on every Z auto-repeat | crates/yappr-win/src/hotkeys.rs:254 | none | none | MATCH |
@@ -41,7 +41,7 @@ Uncommitted edits made during this review already fixed two gaps, and the table 
 | A031 | dictation | Start: sets target, stops learner and reader, preloads STT, opens mic, shows listening | crates/yappr/src/app.rs:705 | none | a, e | MATCH |
 | A032 | dictation | A new dictation may start while earlier ones finish; pasted in order | crates/yappr/src/app.rs:329 | none | d (2/2 at 23:31; later runs 1/2 on a shared clipboard) | MATCH |
 | A033 | dictation | Mic open failure resets the hook and toasts "Microphone unavailable" | crates/yappr/src/app.rs:731 | none | none | MATCH |
-| A034 | dictation | Stop: 15 s or less is one pass, longer uses queued segments plus tail | crates/yappr/src/app.rs:751, crates/yappr/src/app.rs:737 | none | a (31.5 s), d (4.6 s) | GAP |
+| A034 | dictation | Stop: 15 s or less is one pass, longer uses queued segments plus tail | crates/yappr/src/app.rs:751, crates/yappr/src/app.rs:737 | none | a (31.5 s), d (4.6 s) | MATCH after a fix; proven by `stopping_while_a_phrase_is_handed_over_does_not_hang` |
 | A035 | dictation | Cancel discards audio; bar returns to processing, meeting or idle | crates/yappr/src/app.rs:784 | none | c_cancel | MATCH |
 | A036 | dictation | The handsfree event changes the bar only while recording | crates/yappr/src/app.rs:589 | none | b (log only) | MATCH |
 | A037 | dictation | Clicking Stop resets the hook and stops dictation on another thread | crates/yappr/src/app.rs:743 | none | none | MATCH |
@@ -51,7 +51,7 @@ Uncommitted edits made during this review already fixed two gaps, and the table 
 | A041 | dictation | Success toasts the pasted word count for 1.6 s and starts the learner | crates/yappr/src/app.rs:843 | none | d (learner log only) | MATCH |
 | A042 | dictation | A failed paste toasts the Alt+Shift+Z hint for 5 s; learner not started | crates/yappr/src/app.rs:840 | none | none | MATCH |
 | A043 | dictation | Each non-empty dictation appends one history line after the paste attempt | crates/yappr/src/app.rs:835, crates/yappr-core/src/storage.rs:29 | history_roundtrip | a | MATCH |
-| A044 | dictation | Any failure while finishing toasts, decrements pending, and returns the bar to idle | crates/yappr/src/app.rs:850, crates/yappr/src/app.rs:54 | none | none | GAP |
+| A044 | dictation | Any failure while finishing toasts, decrements pending, and returns the bar to idle | crates/yappr/src/app.rs:850, crates/yappr/src/app.rs:54 | none | none | MATCH after a fix; proven by `a_crash_in_one_job_does_not_end_the_worker` |
 | A045 | dictation | One log line per dictation with audio, ready, STT time and method | crates/yappr/src/app.rs:838 | none | a, b, d | MATCH |
 | A046 | dictation | While closing for an update the start hotkey is ignored | crates/yappr/src/app.rs:106 | once_an_update_begins_nothing_new_starts | none | MATCH |
 | A047 | paste/clipboard | Alt+Shift+Z pastes last text into the focused window, or "Nothing to paste yet" | crates/yappr/src/app.rs:597 | original_window_and_explicit_paste_last | c_paste_last | MATCH |
@@ -84,7 +84,7 @@ Uncommitted edits made during this review already fixed two gaps, and the table 
 | A074 | read-aloud | Speed keys change by 0.1 within 0.8–2.0, save, apply and toast | crates/yappr/src/app.rs:685 | speed_is_clamped | e (1.3 to 1.5 saved) | MATCH |
 | A075 | read-aloud | Starting a dictation stops read-aloud first | crates/yappr/src/app.rs:705 | stop_silences_and_stops_producing | e | MATCH |
 | A076 | dictation | Mic is 16 kHz mono in 100 ms blocks, open only while dictating | crates/yappr-win/src/capture.rs:725 | live_mic_records_three_seconds (ignored by default) | none (journeys used a WAV file) | DIFF-OK: WASAPI plus resampler replaces PortAudio MME; same blocks and lifetime |
-| A077 | dictation | Saved mic is used strictly; if missing, dictation fails with a toast | crates/yappr-win/src/capture.rs:443 | saved_mme_names_match_wasapi_endpoints (name matching only) | none | GAP |
+| A077 | dictation | Saved mic is used strictly; if missing, dictation fails with a toast | crates/yappr-win/src/capture.rs:443 | saved_mme_names_match_wasapi_endpoints (name matching only) | none | DIFF-OK after a fix: uses the default microphone, like Python's fallback, and now says so; `another_microphone_than_the_chosen_one_is_noticed` (the toast itself not seen in the app) |
 | A078 | dictation | The mic list is MME inputs as "name, MME", sorted and unique | crates/yappr-win/src/capture.rs:300 | input_devices_match_python_sounddevice | none | MATCH |
 | A079 | dictation | At 15 s or more a phrase is cut mid-pause and transcribed in background | crates/yappr-win/src/capture.rs:59 | cuts_in_middle_of_real_pause; short_gap_is_not_a_pause; no_cut_before_min_len; prefers_longest_pause; find_cut_matches_python | a, b | MATCH |
 | A080 | dictation | Early cuts are rejected; a forced cut comes past four times the minimum | crates/yappr-win/src/capture.rs:619 | recorder_cuts_a_breathless_run_anyway | none | MATCH |
@@ -133,14 +133,14 @@ Uncommitted edits made during this review already fixed two gaps, and the table 
 | A123 | meetings | Calendar prompt card: text, buttons, place, 300 s timeout, only starts | crates/yappr/src/ui.rs:931, crates/yappr/src/app.rs:870 | calendar_start_never_stops_a_running_meeting; creating_windows_from_a_posted_job_does_not_reenter_the_state (creation only) | none | MATCH |
 | A124 | meetings | YAPPR_FAKE_MEETING replaces capture with recorded files | crates/yappr/src/app.rs:900 | file_capture_plays_both_tracks | g | MATCH |
 | A125 | updates/install | Quit waits for meetings to finish notes, then closes everything | crates/yappr/src/app.rs:491 | none | none | MATCH |
-| A126 | updates/install | busy() and begin_update refuse while in use; closing blocks new work | crates/yappr/src/app.rs:143 | an_update_never_begins_while_yappr_is_in_use; once_an_update_begins_nothing_new_starts | none | GAP |
+| A126 | updates/install | busy() and begin_update refuse while in use; closing blocks new work | crates/yappr/src/app.rs:143 | an_update_never_begins_while_yappr_is_in_use; once_an_update_begins_nothing_new_starts | none | MATCH after a fix; proven by `an_update_never_begins_while_yappr_is_in_use` |
 | A127 | updates/install | idle_for is 0 with the window open, else since the last hotkey | crates/yappr/src/app.rs:511 | none | none | MATCH |
 | A128 | updates/install | Closing for an update toasts 10 s and exits 1.5 s later | crates/yappr/src/app.rs:527 | none | none | DIFF-OK: the tray icon leaves at exit, 1.5 s later; otherwise the same |
 | A129 | updates/install | Update result reported 3 s after start, waiting up to 30 s | crates/yappr/src/app.rs:435 | python_helper_result_counts_for_this_version | d7 | DIFF-OK: matches release and commit ids instead of running git |
 | A130 | updates/install | Single-instance mutex, hashed per data folder; second launch exits silently | crates/yappr-win/src/system.rs:88 | instance_names; mutex_excludes_a_second_instance; single_instance_interoperates_with_python | j | MATCH |
 | A131 | updates/install | Start with Windows through the HKCU Run value "Yappr" | crates/yappr-win/src/system.rs:235 | startup_toggle_writes_and_removes_run_value; startup_command_is_the_quoted_running_exe | none | DIFF-OK: the command is the quoted yappr.exe instead of pythonw -m yappr |
 | A132 | data/storage/retention/migration | Murmur Run value and Startup shortcut move to Yappr | crates/yappr-win/src/system.rs:283 | migrate_moves_the_murmur_run_value; migrate_replaces_the_murmur_startup_folder_shortcut; migrate_leaves_an_unrelated_shortcut_and_startup_off | none | DIFF-OK: the log says "moved to Yappr" without "from Murmur" |
-| A133 | data/storage/retention/migration | Murmur data migration at launch; any failure is logged and retried | crates/yappr-core/src/config.rs:134 | copies_settings_history_and_keys_without_touching_murmur (success only) | none | GAP |
+| A133 | data/storage/retention/migration | Murmur data migration at launch; any failure is logged and retried | crates/yappr-core/src/config.rs:134 | copies_settings_history_and_keys_without_touching_murmur (success only) | none | MATCH after a fix; proven by `a_murmur_file_that_cannot_be_copied_is_tried_again_next_time` |
 | A134 | data/storage/retention/migration | getenv falls back to MURMUR_ names, except test chord and fake mic | crates/yappr-core/src/config.rs:43 | old_env_var_names_still_work | none | DIFF-OK: the fallback also covers those two test-only variables |
 | A135 | data/storage/retention/migration | yappr.log rotates at 1,000,000 bytes with 2 backups, INFO, debug stderr | crates/yappr/src/logging.rs:9 | rotates_at_one_megabyte | a (log lines) | DIFF-OK: lines drop milliseconds and logger name; WARN for WARNING |
 | A136 | data/storage/retention/migration | Housekeeping recovers meetings at start, then purges every 6 h | crates/yappr/src/app.rs:559 | purge_removes_old_history_and_meetings_only; interrupted_call_is_finished_and_its_audio_deleted | k | MATCH |

@@ -1,7 +1,7 @@
 """End-to-end journeys against the real yappr.exe (the Rust port), driven by real keys, the real window and files.
 
     python tools/e2e_rust/run.py [journey ...]      # default: all
-    journeys: dictation (a,b,c,i)  cancel_b2b (c-cancel,d)  read (e)  window_meeting (f,g,j)  first_run (h)  recovery (k)  actions (l)  app (m)
+    journeys: dictation (a,b,c,i)  cancel_b2b (c-cancel,d)  read (e)  window_meeting (f,g,j)  first_run (h)  recovery (k)  actions (l)  app (m)  context (n)
 
 Every instance gets a fresh data folder under E2E_ROOT, a test chord (never Ctrl+Win), a test credential prefix,
 dead update URLs and tools/fake_llm.py as its AI service. Only processes this script started are ever killed.
@@ -29,6 +29,7 @@ HERE = Path(__file__).resolve().parent
 TOOLS = HERE.parent
 REPO = TOOLS.parent
 sys.path.insert(0, str(TOOLS))
+import alone  # noqa: E402
 import winkeys  # noqa: E402
 
 EXE = Path(os.environ.get("YAPPR_E2E_EXE", REPO / "target" / "app" / "release" / "yappr.exe"))
@@ -119,11 +120,13 @@ def kill_tree(pid: int) -> None:
     psutil.wait_procs(procs, timeout=10)
 
 
-def focus(hwnd: int, tries: int = 30) -> bool:
+def focus(hwnd: int, tries: int = 30, tap: bool = True) -> bool:
+    """`tap=False` while the dictation keys are held: an ordinary key means "a shortcut, not dictation" and cancels it."""
     for _ in range(tries):
         if user32.GetForegroundWindow() == hwnd:
             return True
-        key(VK["MASK"]); key(VK["MASK"], True)  # unassigned key: lets this process hand focus over
+        k = VK["MASK"] if tap else 0xA3  # right Ctrl: one more modifier doesn't end a dictation
+        key(k); key(k, True)  # unassigned key: lets this process hand focus over
         user32.ShowWindow(hwnd, 9)
         user32.SetForegroundWindow(hwnd)
         time.sleep(0.1)
@@ -970,7 +973,7 @@ def j_actions():
     rows = [{"ts": "2026-01-05T09:00:00", "raw": "old one", "text": "Old one.", "method": "rules", "pasted": True},
             {"ts": now, "raw": "um hello there", "text": "Hello there.", "method": "llm", "pasted": True}]
     (inst.data / "history.jsonl").write_text("".join(json.dumps(r) + "\n" for r in rows), encoding="utf-8")
-    md = inst.meetings / f"{time.strftime('%Y-%m-%d_%H%M')}_Roadmap call"
+    md = inst.meetings / f"{time.strftime('%Y-%m-%d %H%M')} Roadmap call"
     md.mkdir(parents=True)
     (md / ".yappr-meeting").write_text(now, encoding="utf-8")
     (md / "transcript.md").write_text("# Roadmap call\n\nToday\n\n[0:00:01] **Me:** we ship on Friday\n\n[0:07:10] **Others:** agreed\n\n", encoding="utf-8")
@@ -1195,7 +1198,8 @@ def j_app():
     inst.cleanup()
 
     # 2. focus moves away while text is being prepared; two dictations queued into two windows
-    inst = Instance("app2", mic="short.wav", extra_env={"YAPPR_DEBUG": "1", "YAPPR_FAKE_MEETING": str(fake), "YAPPR_FAKE_MEETING_SPEED": "4"})
+    # Alt+Shift: with the Ctrl+Alt test chord, Ctrl+Alt+X would be a dictation cut short, not the read key
+    inst = Instance("app2", mic="short.wav", chord_name="alt+shift", extra_env={"YAPPR_DEBUG": "1", "YAPPR_FAKE_MEETING": str(fake), "YAPPR_FAKE_MEETING_SPEED": "4"})
     a = b = None
     saved = winkeys.snapshot_clipboard(budget_s=2.0)
     try:
@@ -1203,14 +1207,22 @@ def j_app():
             raise RuntimeError("no 'Yappr started'")
         time.sleep(4)
         a = Target("appA")
+        b = Target("appB")
+        for x in (b, a):
+            if not focus(x.hwnd):
+                raise RuntimeError("the test window didn't get the focus")  # never dictate into someone else's window
         m0 = inst.mark()
-        hold(inst, 4.9)
-        b = Target("appB")  # takes the focus before the first text is ready
+        inst.press_chord_down(); time.sleep(2.5)
+        if not focus(b.hwnd, tap=False):  # moves away while still talking: a short dictation is ready 0.2 s after letting go
+            raise RuntimeError("the second test window didn't get the focus")
+        time.sleep(2.4); inst.press_chord_up()
+        time.sleep(0.05)
         hold(inst, 4.9)
         inst.wait_log(r"(?s)dictation [\d.]+s audio.*dictation [\d.]+s audio", 240, since=m0)
         time.sleep(2.5)
         h = inst.history()
-        check("a dictation never lands in a window it wasn't for", "Maria" not in a.text() and [x.get("pasted") for x in h] == [False, True], [x.get("pasted") for x in h])
+        check("a dictation never lands in a window it wasn't for", "Maria" not in a.text() and sorted(x.get("pasted") for x in h) == [False, True],
+              ([x.get("pasted") for x in h], a.text(), b.text()))
         check("it says how to paste it", "toast: Click where you want the text, then press Alt+Shift+Z" in inst.log()[m0:])
         check("the second goes to its own window, once", b.text().count("Maria") == 1, b.text())
         check("success says how many words", re.search(r"toast: ✓ Pasted \d+ words", inst.log()[m0:]))
@@ -1258,8 +1270,201 @@ def j_app():
            "\n".join(seen) + "\n\nLOG:\n" + logs[-7000:], load)
 
 
+class EditTarget(Target):
+    """edit_target.ps1: a standard Windows text box, which the spelling features can read."""
+
+    def __init__(self, tag: str, above: str = ""):
+        self.out = E2E_ROOT / f"edit_{tag}_{os.getpid()}.json"
+        self.out.unlink(missing_ok=True)
+        self.p = subprocess.Popen(["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(HERE / "edit_target.ps1"), str(self.out), above],
+                                  creationflags=0x08000000)
+        MY_PIDS.add(self.p.pid)
+        self.hwnd = 0
+        for _ in range(400):
+            time.sleep(0.05)
+            for h, t, _, vis in windows_of(tree(self.p.pid)):
+                if t == "Yappr edit target" and vis:
+                    self.hwnd = h
+            if self.hwnd:
+                break
+        time.sleep(0.6)
+        self.focused = bool(self.hwnd) and focus(self.hwnd)
+
+    def select(self, word: str):
+        Path(str(self.out) + ".sel").write_text(f"{self.text().index(word)} {len(word)}")
+        time.sleep(0.3)
+
+
+def click_window(hwnd: int, x: float, y: float):
+    """Post a click at (x, y) pixels inside one of our own windows; the real mouse stays where it is."""
+    lp = (int(y) << 16) | (int(x) & 0xFFFF)
+    user32.PostMessageW(wintypes.HWND(hwnd), 0x0201, 1, lp)
+    time.sleep(0.05)
+    user32.PostMessageW(wintypes.HWND(hwnd), 0x0202, 0, lp)
+
+
+def j_context():
+    """n: learned words with Undo, spellings from the screen, the calendar prompt, and page requests to an open window."""
+    import http.server
+    import threading
+    from datetime import datetime, timedelta, timezone
+
+    load = cpu_load()
+    checks: dict[str, bool] = {}
+    seen: list[str] = []
+    logs = ""
+
+    def check(name: str, ok: bool, got=""):
+        checks[name] = bool(ok)
+        seen.append(f"{'ok  ' if ok else 'FAIL'} {name}: {got!r}"[:600])
+
+    def dictate(inst: Instance, t: Target) -> str:
+        if not focus(t.hwnd):
+            raise RuntimeError("the test window didn't get the focus")
+        m = inst.mark()
+        inst.press_chord_down(); time.sleep(4.9); inst.press_chord_up()
+        inst.wait_log(r"dictation [\d.]+s audio", 120, since=m)
+        t.wait_text(lambda s: "Friday" in s, 10)
+        return t.text()
+
+    words = lambda inst: json.loads((inst.data / "dictionary.json").read_text(encoding="utf-8")) if (inst.data / "dictionary.json").exists() else []
+
+    # 1. learned words
+    for show_bar in (True, False):
+        tag = "bar" if show_bar else "bar hidden"
+        inst = Instance(f"learn{int(show_bar)}", mic="short.wav", extra_env={"YAPPR_DEBUG": "1"}, settings={"show_bar": show_bar})
+        t = None
+        try:
+            if not inst.launch():
+                raise RuntimeError("no 'Yappr started'")
+            t = EditTarget(f"learn{int(show_bar)}")
+            txt = dictate(inst, t)
+            time.sleep(1.2)
+            m0 = inst.mark()
+            t.select("Maria")
+            key(VK["LSHIFT"]); key(ord("M")); key(ord("M"), True); key(VK["LSHIFT"], True)
+            for c in "ARIAH":
+                key(ord(c)); key(ord(c), True); time.sleep(0.08)
+            a = inst.wait_log(r"(toast|notify): Added Mariah to dictionary[^\n]*", 40, since=m0)
+            check(f"a corrected name is learned ({tag})", a is not None and any(w["word"] == "Mariah" for w in words(inst)), (t.text(), a and a.group(0), words(inst)))
+            check(f"it is announced ({tag})", a is not None and a.group(1) == ("toast" if show_bar else "notify"), a and a.group(0))
+            if show_bar:
+                time.sleep(0.4)
+                h, r, _ = inst.bar()
+                click_window(h, r[2] - r[0] - 24, (r[3] - r[1]) / 2)  # Undo: the button at the bar's right end
+                time.sleep(1.5)
+                check("Undo takes the word back", not any(w["word"] == "Mariah" for w in words(inst)), words(inst))
+            check(f"what's in the box stays out of the log ({tag})", "send the report" not in inst.log())
+        except Exception:  # noqa: BLE001
+            import traceback
+            check(f"harness learn ({tag})", False, traceback.format_exc()[-500:])
+        if t:
+            t.close()
+        logs += f"\n==== learn, {tag}\n" + inst.log()
+        inst.cleanup()
+
+    # 2. names on the screen: used when switched on, never kept
+    above = "To: Mariah Okonkwo-Vantongeren"
+    for on in (False, True):
+        inst = Instance(f"screen{int(on)}", mic="short.wav", extra_env={"YAPPR_DEBUG": "1"}, settings={"screen_context": on})
+        t = None
+        try:
+            if not inst.launch():
+                raise RuntimeError("no 'Yappr started'")
+            t = EditTarget(f"screen{int(on)}", above)
+            txt = dictate(inst, t)
+            check(f"screen spellings {'on: the name on the screen is used' if on else 'off: the screen changes nothing'}",
+                  ("Mariah" in txt) == on and "Friday" in txt, txt)
+            kept = [p.name for p in inst.data.rglob("*") if p.is_file() and b"Vantongeren" in p.read_bytes()]
+            check(f"nothing read from the screen is saved ({'on' if on else 'off'})", not kept, kept)
+        except Exception:  # noqa: BLE001
+            import traceback
+            check(f"harness screen {on}", False, traceback.format_exc()[-500:])
+        if t:
+            t.close()
+        logs += f"\n==== screen {on}\n" + inst.log()
+        inst.cleanup()
+
+    # 3. the calendar prompt, and 4. page requests while the window is open
+    start = datetime.now(timezone.utc) + timedelta(minutes=3)
+    fmt = lambda d: d.strftime("%Y%m%dT%H%M%SZ")
+    ics = ("BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//t//EN\r\nBEGIN:VEVENT\r\nUID:e2e-1@local\r\nDTSTAMP:" + fmt(start)
+           + "\r\nDTSTART:" + fmt(start) + "\r\nDTEND:" + fmt(start + timedelta(minutes=30))
+           + "\r\nSUMMARY:Client call - Northwind\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n").encode()
+
+    class H(http.server.BaseHTTPRequestHandler):
+        def log_message(self, *a):
+            pass
+
+        def do_GET(self):
+            self.send_response(200); self.send_header("Content-Length", str(len(ics))); self.end_headers(); self.wfile.write(ics)
+
+    srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), H)
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    inst = Instance("calendar", mic="short.wav", settings={"calendar_ics_url": f"http://127.0.0.1:{srv.server_port}/cal.ics", "calendar_prompt_min_before": 2.0},
+                    extra_env={"YAPPR_DEBUG": "1", "YAPPR_FAKE_MEETING": str(make_fake_meeting()), "YAPPR_FAKE_MEETING_SPEED": "4", "YAPPR_TEST_OPEN_WINDOW": "today"})
+    card = lambda: next(((h, r) for h, title, r, vis in windows_of(inst.pids()) if title == "Yappr meeting" and vis), None)
+    page = "return document.querySelector('#main h1').textContent;"
+    try:
+        if not inst.launch():
+            raise RuntimeError("no 'Yappr started'")
+        inst.wait_log(r"window opened", 60)
+        for _ in range(60):
+            try:
+                if inst.js("document.readyState + '|' + (document.querySelector('#main h1')||{}).textContent", 10).startswith("complete|"):
+                    break
+            except TimeoutError:
+                pass
+            time.sleep(1)
+        check("Today shows the next meeting", "Client call - Northwind" in inst.ajs("await go('today'); await new Promise(r=>setTimeout(r,800)); return document.querySelector('#main').innerText;"))
+        tray_menu(inst, "Settings"); time.sleep(2.5)
+        p1 = inst.ajs(page)
+        tray_menu(inst, "Open Yappr"); time.sleep(2.5)
+        p2 = inst.ajs(page)
+        tray_menu(inst, "Meeting notes"); time.sleep(2.5)
+        p3 = inst.ajs(page)
+        check("the tray's Settings and Meeting notes move an open window; Open Yappr doesn't", p1 == "Settings" and p2 == p1 and p3 not in (p1, ""), (p1, p2, p3))
+        check("still one window", inst.log().count("window opened") == 1)
+        c, t_card = None, 0.0
+        for _ in range(400):
+            c = card()
+            if c:
+                t_card = (start - datetime.now(timezone.utc)).total_seconds()
+                break
+            time.sleep(0.5)
+        check("the prompt comes at the chosen time", c is not None and 60 < t_card <= 121, t_card)
+        if c:
+            h, r = c
+            sc = (r[3] - r[1]) / 112
+            click_window(h, 64 * sc + 20, 84 * sc)  # Take notes
+            for _ in range(60):
+                time.sleep(0.5)
+                if meeting_dirs(inst):
+                    break
+            time.sleep(8)
+            d = meeting_dirs(inst)
+            check("Take notes starts notes named after the event", len(d) == 1 and "Client call" in d[0].name and card() is None, [x.name for x in d])
+            tray_menu(inst, "Stop meeting notes")
+            for _ in range(240):
+                time.sleep(0.5)
+                if d and json.loads((d[0] / "state.json").read_text(encoding="utf-8")).get("finished"):
+                    break
+            check("the notes are written", d and (d[0] / "summary.md").exists())
+            time.sleep(20)
+            check("the same event doesn't ask twice", card() is None)
+        check("no crashes or page errors", not log_lines(inst, r"window page:|crash in thread"))
+    except Exception:  # noqa: BLE001
+        import traceback
+        check("harness calendar", False, traceback.format_exc()[-500:])
+    srv.shutdown()
+    logs += "\n==== calendar\n" + inst.log()
+    inst.cleanup(keep=os.environ.get("YAPPR_E2E_KEEP") == "1")
+    bad = [k for k, v in checks.items() if not v]
+    record("n_context", not bad, f"{len(checks) - len(bad)}/{len(checks)} behaviours work; failing={bad}", "\n".join(seen) + "\n\nLOG:\n" + logs[-9000:], load)
+
+
 JOURNEYS = {"dictation": j_dictation, "cancel_b2b": j_cancel_b2b, "read": j_read, "window_meeting": j_window_meeting,
-            "first_run": j_first_run, "recovery": j_recovery, "actions": j_actions, "app": j_app}
+            "first_run": j_first_run, "recovery": j_recovery, "actions": j_actions, "app": j_app, "context": j_context}
 
 
 def write_results():
@@ -1283,12 +1488,24 @@ def main():
     try:
         for n in names:
             print(f"=== {n} ({time.strftime('%H:%M:%S')})", flush=True)
-            try:
-                JOURNEYS[n]()
-            except Exception as e:  # noqa: BLE001
-                import traceback
-                traceback.print_exc()
-                RESULTS.append((n, "FAIL", f"harness error: {e}"))
+            for attempt in range(6):
+                alone.wait(MY_PIDS)
+                before = len(RESULTS)
+                w = alone.Watch(lambda: MY_PIDS)
+                try:
+                    JOURNEYS[n]()
+                except Exception as e:  # noqa: BLE001
+                    import traceback
+                    traceback.print_exc()
+                    RESULTS.append((n, "FAIL", f"harness error: {e}"))
+                if not w.stop():
+                    break
+                # whatever the result was, it doesn't count: both copies saw the same keys
+                print(f"another copy of Yappr ran during {n}; running it again", flush=True)
+                if attempt < 5:
+                    del RESULTS[before:]
+                else:
+                    RESULTS[before:] = [(j, "SKIP", "never ran without another copy of Yappr") for j, _, _ in RESULTS[before:]]
             write_results()
     finally:
         kill_tree(llm.pid)

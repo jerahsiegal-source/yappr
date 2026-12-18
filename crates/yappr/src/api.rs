@@ -20,8 +20,10 @@ fn words(text: &str) -> usize {
     text.split_whitespace().count()
 }
 
+/// A time from the history file, in this PC's time zone. One without a zone is local time already, like Python.
 fn local(ts: &str) -> Option<chrono::DateTime<chrono::Local>> {
-    yappr_core::pyfmt::fromisoformat(ts)?.aware().map(|d| d.with_timezone(&chrono::Local))
+    let secs = yappr_core::pyfmt::fromisoformat(ts)?.timestamp()?;
+    Some(chrono::DateTime::from_timestamp(secs.floor() as i64, 0)?.with_timezone(&chrono::Local))
 }
 
 pub use yappr_core::meeting_text::parse_summary;
@@ -592,6 +594,15 @@ mod tests {
         apply_settings(&store, next).unwrap();
         assert_eq!(store.settings().show_bar, !before);
         let _ = std::fs::remove_dir_all(&t);
+    }
+
+    #[test]
+    fn history_times_without_a_zone_are_local() {
+        let f = |ts: &str| local(ts).map(|d| d.format("%Y-%m-%d %H:%M").to_string());
+        assert_eq!(f("2026-12-18T09:05:00").as_deref(), Some("2026-12-18 09:05"));
+        let now = chrono::Local::now();
+        assert_eq!(f(&now.to_utc().to_rfc3339()), Some(now.format("%Y-%m-%d %H:%M").to_string()));
+        assert_eq!(f("not a time"), None);
     }
 
     #[test]

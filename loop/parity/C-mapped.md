@@ -16,7 +16,7 @@ Test names are functions in the crates. "core copy" = the test runs an unused du
 | C010 | read-aloud | Read dropped silently if recording starts during the copy | crates/yappr/src/app.rs:647-649 | none | none | MATCH |
 | C011 | read-aloud | Nothing readable selected: toast "Highlight some text first" | crates/yappr/src/app.rs:640-643 | none | none | MATCH |
 | C012 | read-aloud | Model not loaded: toast "Loading voice…", then reads anyway | crates/yappr/src/app.rs:644-646 | none | none | MATCH |
-| C013 | read-aloud | Unexpected failure shows "Couldn't read that" and taps the mask key | crates/yappr/src/app.rs:598-652 | none | none | GAP |
+| C013 | read-aloud | Unexpected failure shows "Couldn't read that" and taps the mask key | crates/yappr/src/app.rs:598-652 | none | none | fixed by reading only: no test makes the read fail unexpectedly |
 | C014 | read-aloud | While closing for an update, Ctrl+Alt+X only taps the mask key | crates/yappr/src/app.rs:612-615 | none | none | MATCH |
 | C015 | read-aloud | Starting dictation stops the reading | crates/yappr/src/app.rs:690-692 | none | e_read_aloud (23:35 run) | MATCH |
 | C016 | read-aloud | Pause toggles only while reading, toast "Paused"/"Reading" 1.2 s | crates/yappr/src/app.rs:584-589; crates/yappr-tts/src/reader.rs:242 | pause_outputs_silence_and_resumes_where_it_was | e_read_aloud (23:35 run) | MATCH |
@@ -43,7 +43,7 @@ Test names are functions in the crates. "core copy" = the test runs an unused du
 | C037 | read-aloud | New read replaces the old; text without chunks leaves it playing | crates/yappr-tts/src/reader.rs:170-175 | none | none | MATCH |
 | C038 | bar/prompt/tray | Tray shows "Stop reading aloud" only while reading | crates/yappr/src/app.rs:1047-1049 | none | none | MATCH |
 | C039 | updates/install | Reading blocks an update; quitting stops the reader | crates/yappr/src/app.rs:120-159,472 | an_update_never_begins_while_yappr_is_in_use | none | MATCH |
-| C040 | performance | One statistics log line per read, including device underflows | crates/yappr-tts/src/reader.rs:452-471 | none | e_read_aloud (23:35 run) | GAP |
+| C040 | performance | One statistics log line per read, including device underflows | crates/yappr-tts/src/reader.rs:452-471 | none | e_read_aloud (23:35 run) | MATCH after a fix; l_actions log line ends in "device underflows 0" |
 | C041 | read-aloud | Only the first 100,000 characters are used | crates/yappr-tts/src/speech_text.rs:258,293-295 | huge_selections_clean_quickly | none | MATCH |
 | C042 | read-aloud | Lines over 2,000 chars wrapped at sentence, space, or hard | crates/yappr-tts/src/speech_text.rs:262-284 | huge_selections_clean_quickly, matches_python_on_corpus | none | MATCH |
 | C043 | read-aloud | CRLF and CR become LF, tabs become spaces | crates/yappr-tts/src/speech_text.rs:297 | matches_python_on_corpus | none | MATCH |
@@ -111,7 +111,7 @@ Test names are functions in the crates. "core copy" = the test runs an unused du
 | C105 | meetings | Every 3 s follows a changed speaker or mic and notes it | crates/yappr/src/meeting.rs:424-460; crates/yappr-win/src/capture.rs:328-337 | default_devices_signature_is_stable (id lookup only) | none | MATCH |
 | C106 | meetings | Failed reopen adds one note, a toast, and 30 s retry wait | crates/yappr/src/meeting.rs:428-433,462-471; crates/yappr/src/app.rs:945 | none | none | MATCH |
 | C107 | meetings | Test recordings via YAPPR_FAKE_MEETING turn device following off | crates/yappr/src/app.rs:884-891; crates/yappr/src/meeting.rs:297; crates/yappr-win/src/capture.rs:906-986 | file_capture_plays_both_tracks | g_meeting | MATCH |
-| C108 | meetings | Background transcription; silence skipped; boundary speech carried to next piece | crates/yappr/src/meeting.rs:530-581 | segments_match_python_meeting (speech model only) | g_meeting (one piece, no boundary) | GAP |
+| C108 | meetings | Background transcription; silence skipped; boundary speech carried to next piece | crates/yappr/src/meeting.rs:530-581 | segments_match_python_meeting (speech model only) | g_meeting (one piece, no boundary) | MATCH after a fix; proven by `speech_held_over_a_boundary_survives_a_piece_that_fails` |
 | C109 | meetings | Mic speech echoing the speakers is dropped | crates/yappr-core/src/meeting_text.rs:34-64 | echo_of_speakers_dropped_from_mic | g_meeting | MATCH |
 | C110 | meetings | Same speaker joined into paragraphs; speaker change starts a new one | crates/yappr-core/src/meeting_text.rs:34-64 | same_speaker_segments_joined, speaker_change_breaks_paragraph | g_meeting | MATCH |
 | C111 | data/storage | transcript.md header, [h:mm:ss] rows, My words on speech only | crates/yappr/src/meeting.rs:342,590-605; crates/yappr-core/src/meeting_text.rs:25-28 | timestamps | g_meeting | MATCH |

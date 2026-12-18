@@ -126,7 +126,7 @@ def wait_voice_ready(ctx: Ctx, inst: apps.Instance) -> None:
 
 
 def foreign_activity(ctx: Ctx, inst: apps.Instance) -> int:
-    """Hotkey starts / dictations in OUR log that we didn't drive (another app on the Ctrl+Shift chord)."""
+    """Hotkey starts / dictations in OUR log that we didn't drive (another app on the Alt+Shift chord)."""
     hits = inst.log.find(r"hotkey start\b|" + apps.RX["dictation"], since=inst.t_launch)
     return sum(1 for t, _ in hits if not any(a - 0.5 <= t <= b + 1.0 for a, b in ctx.presses))
 
@@ -188,7 +188,7 @@ def dictate(ctx: Ctx, inst: apps.Instance, tgt: PasteTarget, clip: str, wav: Pat
         return None
     before = tgt.read()
     chars0 = before["chars"]
-    CTRL, SHIFT = winsys.VK["lctrl"], winsys.VK["lshift"]
+    CTRL, SHIFT = winsys.VK["lalt"], winsys.VK["lshift"]  # the test chord, Alt+Shift: Ctrl+Alt+X must stay free to read
     t_press = time.perf_counter()
     winsys.key(CTRL)
     time.sleep(0.05)
@@ -229,7 +229,7 @@ def dictate(ctx: Ctx, inst: apps.Instance, tgt: PasteTarget, clip: str, wav: Pat
     stt_load = inst.log.find(apps.RX["stt_loaded"], since=t_press, until=t_done + 0.1)
     peak = inst.mon.peak(t_press, t_done + 0.5)
     cpu_rel = inst.mon.window(t_rel, t_done + 0.5)
-    # Did this result come from OUR instance and OUR key press? Another app on the same Ctrl+Shift chord
+    # Did this result come from OUR instance and OUR key press? Another app on the same Alt+Shift chord
     # (another experiment's test instance) could paste into our window, or make ours record.
     held = secs + 0.35
     audio_s = float(line.group(1)) if line is not None else None

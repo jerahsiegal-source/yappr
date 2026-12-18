@@ -1,7 +1,7 @@
 # yappr.exe end-to-end journeys
 
-exe: %USERPROFILE%\Documents\Projects\Yappr-claude-work-loop\target\app\release\yappr.exe (Thu Dec 17 22:48:41 2026)
-last run: Fri Dec 18 00:15:46 2026
+exe: %USERPROFILE%\AppData\Local\Temp\claude\48bf43ee6d78f00c\19a4cd32-40b4-45ac-9947-94626051dc62\scratchpad\bin\yappr.exe (Fri Dec 18 02:10:56 2026)
+last run: Fri Dec 18 02:22:03 2026
 
 - PASS a_hold_dictate: pasted 139 chars (~79s after release); history pasted=True; log line=yes (CPU load 85%)
 - PASS b_handsfree: pasted 139 chars ~2s after stop; new history rows=1; space leaked into target=False (CPU load 73%)
@@ -15,3 +15,5 @@ last run: Fri Dec 18 00:15:46 2026
 - PASS i_bar_tray: bar window=visible; tray icon=True; mean pixel change idle->listening 99.00, listening->processing 3.90, listening->idle-after 99.00, idle->idle-after 0.00 (CPU load 85%)
 - PASS j_single_instance: second launch exit code=0; first still alive=True; 'already running' logged=True (CPU load 77%)
 - PASS k_recovery: meeting folder=yes; 'recovering meeting' logged=True; finished after relaunch=True; recovered note in transcript=True; summary.md=True (CPU load 67%)
+- PASS l_actions: 20/20 window actions work; failing=[] (CPU load 0%)
+- FAIL m_app: 5/6 app behaviours work; failing=['harness 2'] (CPU load 76%)

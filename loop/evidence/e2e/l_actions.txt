@@ -1,0 +1,33 @@
+l_actions: PASS
+CPU load: 0%
+20/20 window actions work; failing=[]
+
+ok   today counts only today: 'Today\nFriday, December 18\nNo meetings coming up\nConnect your calendar and Yappr will offer to take notes when one starts.\nTake notes now\n2\nwords dictated\n1\ndictation\n1\nmeeting noted\n02:10\nSaid\n“Hello there.”\n02:10\nNotes\nRoadmap call · 7 min · 2 next steps\nGet set up · 2 of 3\n✓\nTry a dictation · done\n✓\nAdd an AI helper · done\nConnect your calendar\nSo Yappr can offer to take notes when a meeting sta'
+ok   today lists the meeting: 'notes now\n2\nwords dictated\n1\ndictation\n1\nmeeting noted\n02:10\nSaid\n“Hello there.”\n02:10\nNotes\nRoadmap call · 7 min · 2 next steps\nGet set up · 2 of 3\n✓\nTry a dictation · done\n✓\nAdd an AI helper · done\nConnect your calendar\nSo Yappr can offer to take notes when a meeting starts.\nConnect\nHide this list'
+ok   set-up list shown: ''
+ok   set-up list hidden for good: ''
+ok   meetings list and reader: 'Meetings\nDictations\nTODAY\nRoadmap call\n02:10 · 7 min · 2 next steps'
+ok   full transcript opens: '# Roadmap call\n\nToday\n\n[0:00:01] **Me:** we ship on Friday\n\n[0:07:10] **Others:** agreed\n\n'
+ok   write the summary again: 'Summary updated'
+ok   Open folder opens the meeting's folder: ['2026-12-18 0210 Roadmap call']
+ok   dictation reader, and Copy text copies: ['Today · 02:10 · tidied up by your AI helper\nDictation\nHello there.\nWhat you actually said\nCopy text', 'Copied']
+ok   lowering retention asks first; Cancel restores: [['Keep notes and dictations for 30 days? Anything older is deleted for good.', 'Keep notes and dictations for 300 days? Anything older is deleted for good.'], '400']
+ok   Test connection: '✓ Connected. Replied in 0.0 s It tidied the test to: “um so this is uh a quick test of the the cleanup”'
+ok   switching AI keeps a model the user chose: 'fake'
+ok   Check now answers: "notify: Couldn't check for updates | Check your internet connection and try again."
+ok   Hear sample plays, and keeps the voice and speed: 'read finished at 1.6x: 107 chars, 3 chunks, first audio 0.711s (first synth 0.528s), gaps 0 (0.00s), device underflows 0'
+ok   Show the bar acts at once: (True, False, True)
+ok   Show the welcome again: "Step 1 of 3\nHi, I'm Yappr. Let's try it.\n\nClick in the box below, then hold Ctrl + Win and say something, like what you "
+ok   one window: 1
+ok   F5 doesn't reload the page: ''
+ok   closing the window ends its processes, Yappr stays: (8, 1)
+ok   no page errors or crashes: ''
+
+LOG:
+2026-12-18 02:11:01 WARN updates come from YAPPR_UPDATE_RELEASES_URL=http://127.0.0.1:9/none, not GitHub
+2026-12-18 02:11:01 WARN updates come from YAPPR_UPDATE_EDGE_URL=http://127.0.0.1:9/none, not GitHub
+2026-12-18 02:11:02 INFO window opened (today)
+2026-12-18 02:11:23 WARN update check failed: io: No connection could be made because the target machine actively refused it. (os error 10061)
+2026-12-18 02:11:23 INFO notify: Couldn't check for updates | Check your internet connection and try again.
+2026-12-18 02:11:28 INFO read finished at 1.6x: 107 chars, 3 chunks, first audio 0.711s (first synth 0.528s), gaps 0 (0.00s), device underflows 0
+2026-12-18 02:11:36 DEBUG window connection ended: failed to fill whole buffer

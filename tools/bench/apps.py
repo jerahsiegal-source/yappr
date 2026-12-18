@@ -5,7 +5,7 @@ App spec (command line `--app`):
     python=<checkout>;venv=<dir> same, with another venv
     rust=<path to yappr.exe>     runs yappr.exe with cwd = its folder
 
-Every instance gets a fresh YAPPR_DATA_DIR (a temp folder this harness made), YAPPR_TEST_CHORD=ctrl+shift,
+Every instance gets a fresh YAPPR_DATA_DIR (a temp folder this harness made), YAPPR_TEST_CHORD=alt+shift,
 YAPPR_FAKE_MIC pointing at a file in that temp folder (swapped between dictations), and the fake LLM.
 Inherited YAPPR_*/MURMUR_* variables and API keys are dropped, so no real key is ever used.
 """
@@ -207,7 +207,7 @@ class Instance:
                if not k.upper().startswith(("YAPPR_", "MURMUR_")) and "API_KEY" not in k.upper()}
         env.update({
             "YAPPR_DATA_DIR": str(prof.data),
-            "YAPPR_TEST_CHORD": "ctrl+shift",
+            "YAPPR_TEST_CHORD": "alt+shift",
             "YAPPR_FAKE_MIC": str(prof.mic),
             "YAPPR_API_KEY": "test",
         })

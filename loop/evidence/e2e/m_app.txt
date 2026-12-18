@@ -1,0 +1,30 @@
+m_app: FAIL
+CPU load: 76%
+5/6 app behaviours work; failing=['harness 2']
+
+ok   startup deletes dictations past their keep time: ''
+ok   usage history is kept: ''
+ok   silence says Didn't catch that and leaves no history: ''
+ok   tray menu items: ['Open Yappr', 'Take meeting notes', 'Paste last dictation', 'Hide the bar', '-', 'Meeting notes', 'Settings', 'Check for updates now', '-', 'Quit Yappr']
+ok   tray hides and shows the bar, and it is saved: ['Open Yappr', 'Take meeting notes', 'Paste last dictation', 'Show the bar', '-', 'Meeting notes', 'Settings', 'Check for updates now', '-', 'Quit Yappr']
+FAIL harness 2: 'Traceback (most recent call last):\n  File "%USERPROFILE%\\Documents\\Projects\\Yappr-claude-work-loop\\tools\\e2e_rust\\run.py", line 1217, in j_app\n    raise RuntimeError("the second test window didn\'t get the focus")\nRuntimeError: the second test window didn\'t get the focus\n'
+
+LOG:
+2026-12-18 02:21:34 INFO Yappr started
+2026-12-18 02:21:34 WARN updates come from YAPPR_UPDATE_RELEASES_URL=http://127.0.0.1:9/none, not GitHub
+2026-12-18 02:21:34 WARN updates come from YAPPR_UPDATE_EDGE_URL=http://127.0.0.1:9/none, not GitHub
+2026-12-18 02:21:34 INFO retention purge: {'history': 1, 'meetings': 0}
+2026-12-18 02:21:36 INFO hotkey start (recording=False, pending=0)
+2026-12-18 02:21:38 INFO hotkey stop (recording=True, pending=0)
+2026-12-18 02:21:38 INFO toast: Didn't catch that
+2026-12-18 02:21:40 INFO voice model loaded in 3.4s
+2026-12-18 02:21:40 INFO STT model loaded in 4.5s
+
+======== second instance
+2026-12-18 02:21:46 INFO Yappr started
+2026-12-18 02:21:46 WARN updates come from YAPPR_UPDATE_RELEASES_URL=http://127.0.0.1:9/none, not GitHub
+2026-12-18 02:21:46 WARN updates come from YAPPR_UPDATE_EDGE_URL=http://127.0.0.1:9/none, not GitHub
+2026-12-18 02:21:53 INFO voice model loaded in 3.2s
+2026-12-18 02:21:54 INFO hotkey start (recording=False, pending=0)
+2026-12-18 02:21:59 INFO STT model loaded in 5.1s
+
