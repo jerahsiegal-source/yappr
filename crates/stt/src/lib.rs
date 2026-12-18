@@ -1,1 +1,224 @@
-//! yappr-stt (see crates/README.md)
+//! Local CPU transcription for mono 16 kHz audio.
+mod audio;
+mod features;
+mod model;
+mod vad;
+use anyhow::Result;
+pub use audio::*;
+use model::Model;
+pub use model::MODEL;
+use parking_lot::{Mutex, MutexGuard};
+use std::{
+    sync::Arc,
+    thread,
+    time::{Duration, Instant},
+};
+
+pub fn fix_spacing(s: &str) -> String {
+    let mut text = String::new();
+    let mut letter = false;
+    for c in s.trim().chars() {
+        if letter && matches!(c, '$' | '€' | '£') {
+            text.push(' ')
+        }
+        text.push(c);
+        letter = c.is_ascii_alphabetic();
+    }
+    text
+}
+
+struct State {
+    model: Option<Model>,
+    users: usize,
+    last: Instant,
+}
+struct Inner {
+    name: String,
+    q: String,
+    threads: usize,
+    state: Mutex<State>,
+}
+#[derive(Clone)]
+pub struct Transcriber(Arc<Inner>);
+pub type Segment = (f64, f64, String);
+impl Transcriber {
+    pub fn new(
+        model: impl Into<String>,
+        quantization: impl Into<String>,
+        threads: usize,
+        idle_unload_min: f64,
+    ) -> Self {
+        let inner = Arc::new(Inner {
+            name: model.into(),
+            q: quantization.into(),
+            threads,
+            state: Mutex::new(State {
+                model: None,
+                users: 0,
+                last: Instant::now(),
+            }),
+        });
+        if idle_unload_min > 0. {
+            let weak = Arc::downgrade(&inner);
+            thread::spawn(move || loop {
+                thread::sleep(Duration::from_secs(15));
+                let Some(inner) = weak.upgrade() else { break };
+                let mut state = inner.state.lock();
+                if state.users == 0 && state.last.elapsed().as_secs_f64() > idle_unload_min * 60. {
+                    state.model = None;
+                }
+            });
+        }
+        Self(inner)
+    }
+    fn with_model<T>(&self, f: impl FnOnce(&mut Model) -> Result<T>) -> Result<T> {
+        let mut state = self.0.state.lock();
+        if state.model.is_none() {
+            state.model = Some(Model::load(&self.0.name, &self.0.q, self.0.threads)?);
+        }
+        let out = f(state.model.as_mut().unwrap());
+        state.last = Instant::now();
+        MutexGuard::unlock_fair(state);
+        out
+    }
+    pub fn ensure_loaded(&self) -> Result<()> {
+        self.with_model(|_| Ok(()))
+    }
+    pub fn preload_async(&self) -> thread::JoinHandle<Result<()>> {
+        let this = self.clone();
+        thread::spawn(move || this.ensure_loaded())
+    }
+    pub fn loaded(&self) -> bool {
+        self.0.state.lock().model.is_some()
+    }
+    pub fn pin(&self) {
+        self.0.state.lock().users += 1;
+    }
+    pub fn unpin(&self) {
+        let mut state = self.0.state.lock();
+        state.users = state.users.saturating_sub(1);
+        state.last = Instant::now();
+    }
+    pub fn unload(&self) {
+        self.0.state.lock().model = None;
+    }
+    pub fn transcribe(&self, x: &[f32]) -> Result<String> {
+        let x = trim_silence(x);
+        if x.len() < SR / 4 {
+            return Ok(String::new());
+        }
+        self.with_model(|m| m.run(x))
+    }
+    pub fn transcribe_segments(&self, x: &[f32]) -> Result<Vec<Segment>> {
+        if x.len() < SR / 4 {
+            return Ok(Vec::new());
+        }
+        let mut out = Vec::new();
+        for (a, b) in self.with_model(|m| m.boundaries(x))? {
+            let text = self.with_model(|m| m.run(&x[a..b.min(x.len())]))?;
+            if !text.is_empty() {
+                out.push((a as f64 / SR as f64, b as f64 / SR as f64, text));
+            }
+        }
+        Ok(out)
+    }
+}
+
+static DEPTH: Mutex<usize> = Mutex::new(0);
+#[must_use]
+pub struct BackgroundPriority(());
+pub fn background_priority() -> BackgroundPriority {
+    let mut depth = DEPTH.lock();
+    if *depth == 0 {
+        set_priority(0x4000)
+    }
+    *depth += 1;
+    BackgroundPriority(())
+}
+impl Drop for BackgroundPriority {
+    fn drop(&mut self) {
+        let mut depth = DEPTH.lock();
+        *depth -= 1;
+        if *depth == 0 {
+            set_priority(0x20)
+        }
+    }
+}
+fn set_priority(_class: u32) {
+    #[cfg(windows)]
+    unsafe {
+        use windows_sys::Win32::System::Threading::{GetCurrentProcess, SetPriorityClass};
+        if SetPriorityClass(GetCurrentProcess(), _class) == 0 {
+            eprintln!("STT priority: {}", std::io::Error::last_os_error());
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn spacing() {
+        assert_eq!(fix_spacing(" we agreed on$42,000 "), "we agreed on $42,000");
+        assert_eq!(fix_spacing("x£3 y€5 4$"), "x £3 y €5 4$");
+    }
+    #[test]
+    fn skips_short_and_silent_audio() -> Result<()> {
+        let t = Transcriber::new(MODEL, "int8", 4, 0.);
+        assert_eq!(t.transcribe(&[0.1; 3999])?, "");
+        assert_eq!(t.transcribe(&[0.; 16000])?, "");
+        assert!(t.transcribe_segments(&[0.; 3999])?.is_empty());
+        assert!(!t.loaded());
+        Ok(())
+    }
+    #[test]
+    fn model_lifecycle() -> Result<()> {
+        let asr = model::cache(model::ASR)?;
+        if !model::dll()?.is_file()
+            || !model::cache(model::VAD)?.join("silero_vad.onnx").is_file()
+            || [
+                "encoder-model.int8.onnx",
+                "decoder_joint-model.int8.onnx",
+                "vocab.txt",
+            ]
+            .iter()
+            .any(|f| !asr.join(f).is_file())
+        {
+            eprintln!("Skipping lifecycle test: cached Parakeet, Silero, or ONNX Runtime missing");
+            return Ok(());
+        }
+        let t = Transcriber::new(MODEL, "int8", 4, 0.);
+        t.pin();
+        t.preload_async().join().unwrap()?;
+        assert!(t.loaded());
+        assert!(t.transcribe_segments(&[0.; 16000])?.is_empty());
+        t.unpin();
+        t.unpin();
+        t.unload();
+        assert!(!t.loaded());
+        Ok(())
+    }
+    #[test]
+    fn numpy_features() {
+        let read = |path| {
+            std::fs::read(path).map(|v| {
+                v.chunks_exact(4)
+                    .map(|b| f32::from_le_bytes(b.try_into().unwrap()))
+                    .collect::<Vec<_>>()
+            })
+        };
+        let Ok(reference) = read("../../target/reference_features.f32") else {
+            eprintln!("Skipping NumPy check: run tests/features.py");
+            return;
+        };
+        let actual = features::features(&read("../../target/corpus/005.f32").unwrap());
+        assert_eq!(actual.len(), reference.len());
+        let max = actual
+            .iter()
+            .zip(reference)
+            .map(|(a, b)| (a - b).abs())
+            .fold(0f32, f32::max);
+        eprintln!("Max absolute feature error {max}");
+        assert!(max < 0.0001);
+    }
+}
