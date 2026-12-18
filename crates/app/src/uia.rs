@@ -196,12 +196,15 @@ impl Watcher {
             if !alive() || paste::foreground() != hwnd {
                 return;
             }
-            let Ok(a) = Automation::new() else { return };
-            let Some(el) = a.focused() else { return };
-            let Some(mut last) = a.element_text(&el) else {
+            let Some((a, el, mut last)) = Automation::new().ok().and_then(|a| {
+                let el = a.focused()?;
+                let text = a.element_text(&el)?;
+                Some((a, el, text))
+            }) else {
+                observe("");
                 return;
             };
-            if last.is_empty() || !alive() || !observe(&last) {
+            if !alive() || !observe(&last) || last.is_empty() {
                 return;
             }
             let start = Instant::now();

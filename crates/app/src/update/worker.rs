@@ -423,6 +423,17 @@ impl Worker {
         skipped: bool,
         back: bool,
     ) -> Result<()> {
+        use std::io::Write;
+        if let Ok(mut log) = fs::OpenOptions::new()
+            .create(true)
+            .append(true)
+            .open(self.state().join("helper.log"))
+        {
+            let _ = writeln!(
+                log,
+                "install complete: ok={ok} skipped={skipped} rolled_back={back}"
+            );
+        }
         atomic(&self.state().join("last-update.json"),&json!({"ok":ok,"reason":reason,"skipped":skipped,"rolled_back":back,"old":p["old"],"new":p["target"],"label":p["label"],"notes":p["notes"],"at":std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH)?.as_secs()}).to_string())
     }
     pub(super) fn result(&self, app: &impl App) {

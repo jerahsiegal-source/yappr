@@ -352,7 +352,11 @@ impl App {
             }
             if before.is_empty() {
                 before = after.into();
-                return learn::locate(&learn::tokens(&pasted), &learn::tokens(after)).is_some();
+                let found = learn::locate(&learn::tokens(&pasted), &learn::tokens(after)).is_some();
+                if !found {
+                    app.log("can't see the pasted text in this app");
+                }
+                return found;
             }
             let Ok(notices) =
                 session
@@ -469,7 +473,12 @@ impl App {
                     });
                 }
             }
-            thread::sleep(Duration::from_secs(5));
+            for _ in 0..15 {
+                thread::sleep(Duration::from_secs(1));
+                if self.refresh.load(SeqCst) {
+                    break;
+                }
+            }
         }
     }
 }

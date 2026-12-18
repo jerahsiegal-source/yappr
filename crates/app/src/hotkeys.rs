@@ -211,22 +211,29 @@ impl State {
     }
 }
 thread_local! {static STATE:RefCell<Option<State>>=const{RefCell::new(None)};}
+static CALLBACK_ERROR: AtomicBool = AtomicBool::new(false);
 unsafe extern "system" fn callback(code: i32, w: WPARAM, l: LPARAM) -> LRESULT {
     if code == 0 {
         let kb = &*(l as *const KBDLLHOOKSTRUCT);
         if kb.dwExtraInfo != TAG
-            && STATE.with(|s| {
-                s.try_borrow_mut()
-                    .ok()
-                    .and_then(|mut s| {
-                        s.as_mut().map(|s| {
-                            s.feed(
-                                kb.vkCode as u8,
-                                matches!(w as u32, WM_KEYDOWN | WM_SYSKEYDOWN),
-                            )
+            && std::panic::catch_unwind(|| {
+                STATE.with(|s| {
+                    s.try_borrow_mut()
+                        .ok()
+                        .and_then(|mut s| {
+                            s.as_mut().map(|s| {
+                                s.feed(
+                                    kb.vkCode as u8,
+                                    matches!(w as u32, WM_KEYDOWN | WM_SYSKEYDOWN),
+                                )
+                            })
                         })
-                    })
-                    .unwrap_or(false)
+                        .unwrap_or(false)
+                })
+            })
+            .unwrap_or_else(|_| {
+                CALLBACK_ERROR.store(true, Release);
+                false
             })
         {
             return 1;
@@ -305,6 +312,9 @@ impl Hook {
                                 && checked.elapsed() >= Duration::from_millis(750)
                             {
                                 checked = Instant::now();
+                                if CALLBACK_ERROR.swap(false, Acquire) {
+                                    hook_log("keyboard hook callback failed; key passed through");
+                                }
                                 let next = install();
                                 if !next.is_null() {
                                     if UnhookWindowsHookEx(hook) == 0 {
