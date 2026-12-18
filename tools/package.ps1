@@ -14,7 +14,10 @@ Copy-Item $Exe (Join-Path $stage "yappr.exe")
 foreach ($f in "install.ps1", "LICENSE", "THIRD-PARTY-NOTICES.md", "README.md", "SECURITY.md", "CHANGELOG.md") {
   Copy-Item (Join-Path $repo $f) $stage
 }
-if (Test-Path (Join-Path $repo "lexicons")) { Copy-Item (Join-Path $repo "lexicons") $stage -Recurse }
+# the misaki pronunciation lexicons the read-aloud voice uses (without them it falls back to espeak, less natural)
+$lex = Join-Path $repo "crates\yappr-tts\data\lexicon"
+if (-not (Test-Path (Join-Path $lex "us_gold.lex"))) { throw "lexicons missing: $lex" }
+Copy-Item $lex (Join-Path $stage "lexicons") -Recurse
 
 # yappr.exe is a windowed program: Start-Process -Wait is what waits for it and gives its exit code.
 $check = Join-Path $Out "selfcheck-data"

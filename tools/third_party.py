@@ -20,13 +20,14 @@ ALLOWED = {"MIT", "Apache-2.0", "BSD-2-Clause", "BSD-3-Clause", "ISC", "Zlib", "
            "BSL-1.0", "0BSD", "CC0-1.0", "MPL-2.0", "Unlicense", "CDLA-Permissive-2.0", "OFL-1.1", "MIT-0"}
 
 DOWNLOADED = """\
-## Downloaded at install time (not part of yappr.exe)
+## Shipped next to yappr.exe or downloaded at install time (not compiled into yappr.exe)
 
 | What | Used for | Licence | Source |
 |---|---|---|---|
 | Parakeet TDT 0.6B v2 (int8 ONNX export) | speech-to-text | CC-BY-4.0 (NVIDIA) | huggingface.co/istupakov/parakeet-tdt-0.6b-v2-onnx |
 | Silero VAD (ONNX) | finding speech in meetings | MIT | huggingface.co/istupakov/silero-vad-onnx |
 | Kokoro 82M v1.0 (ONNX) and its voices | read-aloud | Apache-2.0 | huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX |
+| misaki pronunciation lexicons (gold and silver, US and UK), converted to `lexicons/*.lex` | read-aloud pronunciation | Apache-2.0 | github.com/hexgrad/misaki |
 | espeak-ng (from the espeakng_loader 0.2.4 wheel on PyPI) | pronunciation of words not in the dictionary | GPL-3.0-or-later | github.com/espeak-ng/espeak-ng |
 
 espeak-ng is a separate program that Yappr loads at run time; it is downloaded from its own package, not
