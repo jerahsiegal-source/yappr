@@ -383,6 +383,29 @@ fn success(detached: bool) {
     )
 }
 #[test]
+fn fixes1_rollback_metadata_failure() {
+    let a = World::new();
+    a.plan();
+    fixture(&a.w, "badcheck");
+    fs::create_dir(a.w.state().join("bad-versions.json")).unwrap();
+    assert!(a.w.apply().is_err());
+    assert_eq!(a.head(), a.old);
+    ran(&a.w, "old");
+}
+#[test]
+fn fixes1_update_launcher() {
+    let a = World::new();
+    a.plan();
+    fixture(&a.w, "new");
+    let versions = a.w.root.join("versions");
+    let stale = versions.join("b".repeat(32));
+    fs::create_dir(&stale).unwrap();
+    fs::write(versions.join(ID).join("launcher.exe"), "fresh").unwrap();
+    a.w.apply().unwrap();
+    assert_eq!(fs::read(a.w.root.join("yappr.exe")).unwrap().len(), 5);
+    assert!(!stale.exists());
+}
+#[test]
 fn starts_new() {
     success(false)
 }

@@ -182,8 +182,12 @@ impl App {
             "dictations" => json!(notes::dictations(store, limit())),
             "resummarize" => {
                 let _guard = self.gate.lock().unwrap();
-                if !self.closing.load(std::sync::atomic::Ordering::SeqCst) {
-                    meeting::summarize(&dir()?, store)?;
+                if !self.closing.load(SeqCst) {
+                    self.finishing.fetch_add(1, SeqCst);
+                    drop(_guard);
+                    let result = dir().and_then(|path| meeting::summarize(&path, store));
+                    self.finishing.fetch_sub(1, SeqCst);
+                    result?;
                 }
                 ok
             }
@@ -270,8 +274,8 @@ impl App {
             "microphones" => json!(audio::microphones().unwrap_or_default()),
             "hear_sample" => {
                 let r = self.save(&json!({"read_voice":a,"read_speed":args.get(1)}))?;
-                let _guard = self.gate.lock().unwrap();
-                if !self.closing.load(std::sync::atomic::Ordering::SeqCst)
+                let _guard = self.read_lock.lock().unwrap();
+                if !self.closing.load(SeqCst)
                     && r["ok"] == true
                     && !self.recording()
                     && !self.in_call()

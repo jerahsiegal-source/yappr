@@ -28,7 +28,7 @@ install = work / "install"
 state = data / "update" / hashlib.sha1(str(clone).lower().encode()).hexdigest()[:10]
 for d in (state, menu, clone):
     d.mkdir(exist_ok=True, parents=True)
-os.environ.update(YAPPR_DATA_DIR=str(data), YAPPR_START_MENU=str(menu), YAPPR_RUN_FILE=str(run),
+os.environ.update(YAPPR_TEST_VAULT=f"YapprFixture-{os.getpid()}", YAPPR_DATA_DIR=str(data), YAPPR_START_MENU=str(menu), YAPPR_RUN_FILE=str(run),
                   YAPPR_INSTALL_DIR=str(install), YAPPR_TEST_CHORD="alt+win",
                   YAPPR_UPDATE_RELEASES_URL=(work / "latest.json").as_uri(),
                   YAPPR_UPDATE_HEALTHY_WAIT_S="90", BRIDGE_STATE=str(state))

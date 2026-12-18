@@ -19,7 +19,7 @@ pointer = app/'current.txt'
 old = pointer.read_text()
 feed = work/'feed.json'
 archive = repo/'dist/yappr-windows-x64.zip'
-env = dict(os.environ,YAPPR_API_KEY='fixture-key',YAPPR_INSTALL_DIR=str(app),YAPPR_DATA_DIR=str(data),YAPPR_START_MENU=str(work/'menu'),
+env = dict(os.environ,YAPPR_API_KEY='fixture-key',YAPPR_INSTALL_DIR=str(app),YAPPR_TEST_VAULT=f"YapprFixture-{os.getpid()}", YAPPR_DATA_DIR=str(data),YAPPR_START_MENU=str(work/'menu'),
     YAPPR_RUN_FILE=str(work/'run'),YAPPR_TEST_CHORD='alt+win',YAPPR_UPDATE_RELEASES_URL=feed.as_uri(),
     YAPPR_UPDATE_FIRST_CHECK_S='12',YAPPR_UPDATE_IDLE_S='0',YAPPR_UPDATE_POLL_S='.25',
     YAPPR_UPDATE_HEALTHY_WAIT_S='60',YAPPR_WINDOW_TEST_DIR=str(data),

@@ -6,6 +6,8 @@ from pathlib import Path
 import psutil, numpy as np, soundfile as sf
 from PIL import ImageGrab
 root=Path(os.environ['YAPPR_DATA_DIR']).resolve()
+import hashlib
+os.environ["YAPPR_TEST_VAULT"] = "YapprFixture-" + hashlib.sha1(str(root.resolve()).lower().encode()).hexdigest()[:10]
 root.mkdir(parents=True,exist_ok=False)
 out=Path('loop/evidence/app')
 out.mkdir(parents=True,exist_ok=True)

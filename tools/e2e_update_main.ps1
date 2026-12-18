@@ -10,6 +10,7 @@ $upstream = "$work\up"
 $mine = "$work\checkout"
 $app = "$work\install"
 $state = "$work\state"
+$env:YAPPR_TEST_VAULT = "YapprFixture-$([guid]::NewGuid())"
 $env:YAPPR_DATA_DIR = "$work\data"
 $env:YAPPR_UPDATE_ROOT = $app
 $env:YAPPR_UPDATE_URL = $upstream

@@ -71,7 +71,7 @@ pub struct App {
     recording: AtomicBool,
     pending: AtomicUsize,
     last: Mutex<String>,
-    read_lock: Mutex<()>,
+    pub(crate) read_lock: Mutex<()>,
     click: Mutex<Option<Click>>,
     pub(crate) gate: Mutex<()>,
     pub(crate) closing: AtomicBool,
@@ -83,6 +83,9 @@ pub struct App {
     finish_worker: Sender<Job>,
 }
 pub(crate) fn write_log(root: &Path, msg: impl AsRef<str>) {
+    write_level(root, "INFO", msg.as_ref());
+}
+fn write_level(root: &Path, level: &str, msg: &str) {
     static LOCK: Mutex<()> = Mutex::new(());
     let _l = LOCK.lock().unwrap();
     let p = root.join("yappr.log");
@@ -93,9 +96,9 @@ pub(crate) fn write_log(root: &Path, msg: impl AsRef<str>) {
     if let Ok(mut f) = fs::OpenOptions::new().append(true).create(true).open(p) {
         let _ = writeln!(
             f,
-            "{} INFO yappr: {}\r",
+            "{} {level} yappr: {}\r",
             Local::now().format("%Y-%m-%d %H:%M:%S,%3f"),
-            msg.as_ref()
+            msg
         );
     }
 }
@@ -290,20 +293,25 @@ impl App {
         }));
     }
     fn stop(self: &Arc<Self>, mut rec: Recording, cancel: bool) -> Result<()> {
-        let duration = rec.mic.duration();
         let tail = rec.mic.stop();
+        let duration = rec.mic.duration();
+        let failed = tail.is_err();
+        let tail = tail.unwrap_or_else(|e| {
+            self.log(format!("microphone stopped: {e}"));
+            rec.mic.tail()
+        });
         let _gate = self.gate.lock().unwrap();
         self.recording.store(false, SeqCst);
-        if cancel || tail.is_err() {
+        if cancel {
             self.idle();
-            return tail.map(|_| ());
+            return Ok(());
         }
         let now = Instant::now();
         if duration <= 15. {
             (rec.send, rec.parts) = mpsc::channel();
             self.submit(rec.mic.full_audio(), rec.send)
         } else {
-            self.submit(tail?, rec.send)
+            self.submit(tail, rec.send)
         }
         self.pending.fetch_add(1, SeqCst);
         self.idle();
@@ -320,6 +328,9 @@ impl App {
                 ) {
                     app.log(format!("dictation failed: {e}"));
                     app.toast("Something went wrong. Please try again", 3.);
+                }
+                if failed {
+                    app.toast("The microphone stopped during dictation", 4.);
                 }
                 app.pending.fetch_sub(1, SeqCst);
                 app.idle();
@@ -361,7 +372,9 @@ impl App {
             entries: &self.store.dictionary(),
             llm: Some(&*llm),
         }
-        .clean(raw, terms.as_ref());
+        .clean_logged(raw, terms.as_ref(), |msg| {
+            write_level(&self.store.root, "WARNING", msg)
+        });
         if text.is_empty() {
             self.toast("Didn't catch that", 2.);
             return Ok(());
@@ -645,20 +658,62 @@ fn housekeeping_interval() {
     assert_eq!(purge_interval(true).as_secs(), 2);
 }
 
+#[test]
+fn fixes1_vault() {
+    assert_eq!(
+        profile_vault(true, None, false).unwrap().0,
+        Vault::default().0
+    );
+    assert!(profile_vault(true, None, true).is_err());
+    for reserved in ["yappr", "MURMUR", " "] {
+        assert!(profile_vault(true, Some(reserved.into()), true).is_err());
+    }
+    assert_eq!(
+        profile_vault(true, Some("Fixture-only".into()), true)
+            .unwrap()
+            .0,
+        "Fixture-only"
+    );
+}
+fn profile_vault(custom: bool, service: Option<String>, hooks: bool) -> Result<Vault> {
+    if let Some(name) = service {
+        anyhow::ensure!(
+            custom
+                && !name.trim().is_empty()
+                && !["Yappr", "Murmur"]
+                    .iter()
+                    .any(|s| name.trim().eq_ignore_ascii_case(s)),
+            "YAPPR_TEST_VAULT needs a scratch service and YAPPR_DATA_DIR"
+        );
+        return Ok(Vault(name));
+    }
+    anyhow::ensure!(
+        !custom || !hooks,
+        "Set YAPPR_TEST_VAULT to a scratch credential service before running test hooks"
+    );
+    Ok(Vault::default())
+}
 pub fn run() -> Result<()> {
     let root = config::data_dir()?;
     let custom = config::getenv("YAPPR_DATA_DIR").is_some();
-    let vault = if custom {
-        Vault(format!(
-            "YapprFixture-{}",
-            startup::instance_name().split('-').next_back().unwrap()
-        ))
-    } else {
-        Vault::default()
-    };
-    // A redirected profile never reads the live Murmur folder or service.
-    // The isolated driver may supply a synthetic predecessor inside its own root.
-    let fixture = custom
+    let service = std::env::var("YAPPR_TEST_VAULT").ok();
+    let isolated = service.is_some();
+    let hooks = std::env::vars_os().any(|(k, _)| {
+        let key = k.to_string_lossy().to_ascii_uppercase();
+        [
+            "YAPPR_TEST_",
+            "YAPPR_FAKE_",
+            "MURMUR_TEST_",
+            "MURMUR_FAKE_",
+            "YAPPR_WINDOW_TEST_DIR",
+        ]
+        .iter()
+        .any(|prefix| key.starts_with(prefix))
+    });
+    let vault =
+        profile_vault(custom, service, hooks).inspect_err(|e| write_log(&root, e.to_string()))?;
+    // Custom profiles skip legacy migration, just as in Python.
+    let fixture = isolated
         && config::getenv("YAPPR_WINDOW_TEST_DIR").is_some()
         && config::getenv("YAPPR_TEST_MIGRATION").as_deref() == Some("1");
     if !custom || fixture {
@@ -698,11 +753,11 @@ pub fn run() -> Result<()> {
             ),
             _ => {}
         }
-    } else if store.settings().meetings_dir == config::default_meetings_dir() {
+    } else if isolated && store.settings().meetings_dir == config::default_meetings_dir() {
         store
             .update_settings(|s| s.meetings_dir = root.join("Meetings").to_string_lossy().into())?
     }
-    if let Some(text) = config::getenv("YAPPR_FAKE_STT").filter(|t| custom && !t.is_empty()) {
+    if let Some(text) = config::getenv("YAPPR_FAKE_STT").filter(|t| isolated && !t.is_empty()) {
         let f = Arc::new(Fixture(text, AtomicBool::new(false)));
         return run_with(store, f.clone(), f);
     }
@@ -809,7 +864,7 @@ pub fn run_with(store: Store, stt: Arc<dyn Speech>, reader: Arc<dyn Reader>) -> 
                 _ => {}
             }
             thread::sleep(purge_interval(
-                config::getenv("YAPPR_DATA_DIR").is_some()
+                config::getenv("YAPPR_TEST_VAULT").is_some()
                     && config::getenv("YAPPR_TEST_PURGE").as_deref() == Some("1"),
             ))
         }
@@ -848,142 +903,165 @@ pub fn run_with(store: Store, stt: Arc<dyn Speech>, reader: Arc<dyn Reader>) -> 
     }
     let mut child: Option<Child> = None;
     let mut rec = None;
+    let saved = |result: std::io::Result<()>| {
+        if let Err(e) = result {
+            app.log(format!("save failed: {}", e.kind()));
+            app.toast("Couldn't save that change", 3.);
+            false
+        } else {
+            true
+        }
+    };
     let mut reading = false;
-    loop {
-        if app.updating.get().is_some() {
-            break;
-        }
-        if child
-            .as_mut()
-            .is_some_and(|c| matches!(c.try_wait(), Ok(Some(_))))
-        {
-            child = None;
-            app.window_open.store(false, SeqCst);
-        }
-        if reading != app.reader.active() {
-            reading = !reading;
-            app.bar.send(Command::Reading(reading))
-        }
-        let Ok(input) = rx.recv_timeout(Duration::from_millis(500)) else {
-            continue;
-        };
-        if app.closing.load(SeqCst) {
-            continue;
-        }
-        match input {
-            Input::Open(page) => {
-                let _gate = app.gate.lock().unwrap();
-                if app.closing.load(SeqCst) {
-                    continue;
-                }
-                if let Some(c) = child
-                    .as_mut()
-                    .and_then(|c| matches!(c.try_wait(), Ok(None)).then_some(c))
-                {
-                    app.request_page(page);
-                    window::focus_process(c.id());
-                } else {
-                    app.page.lock().unwrap().clear();
-                    let page = if page.is_empty() { "today" } else { &page };
-                    child = app.window_started(page, server.spawn_window(page));
-                }
+    let result = (|| -> Result<()> {
+        loop {
+            if app.updating.get().is_some() {
+                break;
             }
-            Input::Bar(action) => match action {
-                Action::Quit => break,
-                Action::Settings | Action::Notes | Action::Open => tx.send(Input::Open(
-                    match action {
-                        Action::Settings => "settings",
-                        Action::Notes => "notes",
-                        _ => "",
+            if child
+                .as_mut()
+                .is_some_and(|c| matches!(c.try_wait(), Ok(Some(_))))
+            {
+                child = None;
+                app.window_open.store(false, SeqCst);
+            }
+            if reading != app.reader.active() {
+                reading = !reading;
+                app.bar.send(Command::Reading(reading))
+            }
+            let Ok(input) = rx.recv_timeout(Duration::from_millis(500)) else {
+                continue;
+            };
+            if app.closing.load(SeqCst) {
+                continue;
+            }
+            match input {
+                Input::Open(page) => {
+                    let _gate = app.gate.lock().unwrap();
+                    if app.closing.load(SeqCst) {
+                        continue;
                     }
-                    .into(),
-                ))?,
-                Action::Meeting => app.toggle(None),
-                Action::PasteLast(target) => tx.send(Input::Key("tray_paste_last", target))?,
-                Action::StopDictation => {
-                    hook.reset();
-                    tx.send(Input::Key("stop", 0))?
+                    if let Some(c) = child
+                        .as_mut()
+                        .and_then(|c| matches!(c.try_wait(), Ok(None)).then_some(c))
+                    {
+                        app.request_page(page);
+                        window::focus_process(c.id());
+                    } else {
+                        app.page.lock().unwrap().clear();
+                        let page = if page.is_empty() { "today" } else { &page };
+                        child = app.window_started(page, server.spawn_window(page));
+                    }
                 }
-                Action::Visible(v) => {
-                    app.store.update_settings(|s| s.show_bar = v)?;
-                    app.bar.send(Command::Visible(v))
-                }
-                Action::Moved(pos) => app.store.update_settings(|s| {
-                    s.bar_position = pos.map(|(x, y)| vec![x, y]).unwrap_or_default()
-                })?,
-                Action::StopReading => app.reader.stop(),
-                Action::Update => app.check_updates(),
-                Action::Toast => {
-                    let c = app.click.lock().unwrap().take();
-                    match c {
-                        Some(Click::Undo(session, id)) => {
-                            session.lock().unwrap().undo(id, &app.store)?
+                Input::Bar(action) => match action {
+                    Action::Quit => break,
+                    Action::Settings | Action::Notes | Action::Open => tx.send(Input::Open(
+                        match action {
+                            Action::Settings => "settings",
+                            Action::Notes => "notes",
+                            _ => "",
                         }
-                        None => {}
+                        .into(),
+                    ))?,
+                    Action::Meeting => app.toggle(None),
+                    Action::PasteLast(target) => tx.send(Input::Key("tray_paste_last", target))?,
+                    Action::StopDictation => {
+                        hook.reset();
+                        tx.send(Input::Key("stop", 0))?
                     }
-                }
-            },
-            Input::Key(k, target) => {
-                let _gate = app.gate.lock().unwrap();
-                if !app.accept_key(k, rec.is_some()) {
-                    continue;
-                }
-                app.log(format!(
-                    "hotkey {k} (recording={}, pending={})",
-                    if rec.is_some() { "True" } else { "False" },
-                    app.pending.load(SeqCst)
-                ));
-                match k {
-                    "start" => rec = app.start_dictation(target, || hook.reset()),
-                    "handsfree" if rec.is_some() => app.bar.send(Command::State(State::Handsfree)),
-                    "stop" | "cancel" => {
-                        drop(_gate);
-                        if let Some(r) = rec.take() {
-                            if let Err(e) = app.stop(r, k == "cancel") {
-                                app.log(format!("mic stop failed: {e}"))
+                    Action::Visible(v) => {
+                        if !saved(app.store.update_settings(|s| s.show_bar = v)) {
+                            continue;
+                        }
+                        app.bar.send(Command::Visible(v))
+                    }
+                    Action::Moved(pos) => {
+                        saved(app.store.update_settings(|s| {
+                            s.bar_position = pos.map(|(x, y)| vec![x, y]).unwrap_or_default()
+                        }));
+                    }
+                    Action::StopReading => app.reader.stop(),
+                    Action::Update => app.check_updates(),
+                    Action::Toast => {
+                        let c = app.click.lock().unwrap().take();
+                        match c {
+                            Some(Click::Undo(session, id)) => {
+                                saved(session.lock().unwrap().undo(id, &app.store));
+                            }
+                            None => {}
+                        }
+                    }
+                },
+                Input::Key(k, target) => {
+                    let _gate = app.gate.lock().unwrap();
+                    if !app.accept_key(k, rec.is_some()) {
+                        continue;
+                    }
+                    app.log(format!(
+                        "hotkey {k} (recording={}, pending={})",
+                        if rec.is_some() { "True" } else { "False" },
+                        app.pending.load(SeqCst)
+                    ));
+                    match k {
+                        "start" => rec = app.start_dictation(target, || hook.reset()),
+                        "handsfree" if rec.is_some() => {
+                            app.bar.send(Command::State(State::Handsfree))
+                        }
+                        "stop" | "cancel" => {
+                            drop(_gate);
+                            if let Some(r) = rec.take() {
+                                if let Err(e) = app.stop(r, k == "cancel") {
+                                    app.log(format!("mic stop failed: {e}"))
+                                }
                             }
                         }
+                        "paste_last" => app.paste_last(None),
+                        "tray_paste_last" => app.paste_last(Some(target)),
+                        "read" => {
+                            let a = app.clone();
+                            let h = hook.clone();
+                            let start = Instant::now();
+                            thread::spawn(move || {
+                                a.read(
+                                    start,
+                                    || paste::copy_selection(Some(&h)),
+                                    || {
+                                        paste::send_keys(&[(232, false), (232, true)]);
+                                    },
+                                )
+                            });
+                        }
+                        "read_pause" if app.reader.active() => app.toast(
+                            if app.reader.toggle_pause() {
+                                "Paused"
+                            } else {
+                                "Reading"
+                            },
+                            1.2,
+                        ),
+                        "read_faster" | "read_slower" => {
+                            let speed = ((app.store.settings().read_speed * 10.
+                                + if k == "read_faster" { 1. } else { -1. })
+                            .round()
+                                / 10.)
+                                .clamp(0.8, 2.);
+                            if !saved(app.store.update_settings(|s| s.read_speed = speed)) {
+                                continue;
+                            }
+                            app.reader.set_speed(speed);
+                            app.toast(&format!("Speed {speed:.1}×"), 1.2)
+                        }
+                        _ => {}
                     }
-                    "paste_last" => app.paste_last(None),
-                    "tray_paste_last" => app.paste_last(Some(target)),
-                    "read" => {
-                        let a = app.clone();
-                        let h = hook.clone();
-                        let start = Instant::now();
-                        thread::spawn(move || {
-                            a.read(
-                                start,
-                                || paste::copy_selection(Some(&h)),
-                                || {
-                                    paste::send_keys(&[(232, false), (232, true)]);
-                                },
-                            )
-                        });
-                    }
-                    "read_pause" if app.reader.active() => app.toast(
-                        if app.reader.toggle_pause() {
-                            "Paused"
-                        } else {
-                            "Reading"
-                        },
-                        1.2,
-                    ),
-                    "read_faster" | "read_slower" => {
-                        let speed = ((app.store.settings().read_speed * 10.
-                            + if k == "read_faster" { 1. } else { -1. })
-                        .round()
-                            / 10.)
-                            .clamp(0.8, 2.);
-                        app.store.update_settings(|s| s.read_speed = speed)?;
-                        app.reader.set_speed(speed);
-                        app.toast(&format!("Speed {speed:.1}×"), 1.2)
-                    }
-                    _ => {}
                 }
             }
         }
+        Ok(())
+    })();
+    {
+        let _gate = app.gate.lock().unwrap();
+        app.closing.store(true, SeqCst);
     }
-    app.closing.store(true, SeqCst);
     drop(hook);
     app.reader.stop();
     if let Some(mut c) = child {
@@ -1005,7 +1083,7 @@ pub fn run_with(store: Store, stt: Arc<dyn Speech>, reader: Arc<dyn Reader>) -> 
         thread::sleep(Duration::from_millis(100))
     }
     app.bar.send(Command::Close);
-    Ok(())
+    result
 }
 
 #[cfg(test)]
@@ -1037,6 +1115,7 @@ mod integration {
                     "runtime::integration::capture_failures_and_recovery",
                 ])
                 .env("YAPPR_CAPTURE_CHILD", "1")
+                .env("YAPPR_TEST_VAULT", &app.store.vault.0)
                 .env("YAPPR_RUN_FILE", d.path().join("run"))
                 .env("YAPPR_DATA_DIR", d.path())
                 .env("YAPPR_FAKE_MIC", d.path().join("mic.wav"))
@@ -1152,6 +1231,25 @@ mod integration {
         meeting::Notes::new(folder.clone(), &app.store, &healthy).recover()?;
         assert!(!audio.exists());
         assert!(fs::read_to_string(folder.join("transcript.md"))?.contains("restored"));
+        let broken = d.path().join("broken");
+        let blocked = broken.join("mic_0000.flac");
+        fs::create_dir_all(&blocked)?;
+        let (tx, rx) = mpsc::channel();
+        let mut capture = Meeting::start(broken.clone(), String::new(), 1, move |event| {
+            if matches!(event, crate::audio::MeetingEvent::WriteError) {
+                let _ = tx.send(());
+            }
+        })?;
+        rx.recv_timeout(Duration::from_secs(3))?;
+        fs::remove_dir(&blocked)?;
+        let deadline = Instant::now() + Duration::from_secs(3);
+        while !blocked.is_file() && Instant::now() < deadline {
+            thread::sleep(Duration::from_millis(25));
+        }
+        capture
+            .stop()
+            .expect("F8 capture must survive a temporary write failure");
+        assert!(blocked.is_file());
         fs::remove_file(path)?;
         Ok(())
     }

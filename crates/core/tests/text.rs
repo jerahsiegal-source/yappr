@@ -98,6 +98,34 @@ fn clean(
     (t, m, fake.calls.into_inner())
 }
 #[test]
+fn fixes1_private_warnings() {
+    for (reply, expected) in [
+        ("", "LLM cleanup failed (provider error), using rules"),
+        ("secret reply", "LLM output rejected, using rules"),
+    ] {
+        let fake = Fake {
+            reply: Some(reply),
+            ..Default::default()
+        };
+        let warnings = RefCell::new(Vec::new());
+        let (_, method) = Cleaner {
+            settings: &Settings {
+                llm_timeout_s: 3.,
+                ..Default::default()
+            },
+            entries: &[],
+            llm: Some(&fake),
+        }
+        .clean_logged(
+            "uh send the private report to akmi today please",
+            None,
+            |x| warnings.borrow_mut().push(x.to_owned()),
+        );
+        assert_eq!(method, "rules");
+        assert_eq!(warnings.into_inner(), [expected]);
+    }
+}
+#[test]
 fn fallback() {
     let c = cleanup();
     let (t, m, _) = clean(

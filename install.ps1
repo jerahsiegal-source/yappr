@@ -100,13 +100,54 @@ function Install-Speech($root) {
         Copy-Item "$speech\espeak-ng-data" $root -Recurse -Force
     }
 }
+function Test-UnusedTree($dir) {
+    if ($dir.Attributes -band [IO.FileAttributes]::ReparsePoint) { return $false }
+    foreach ($item in Get-ChildItem -LiteralPath $dir.FullName -Force) {
+        if ($item.Attributes -band [IO.FileAttributes]::ReparsePoint) { return $false }
+        if ($item.PSIsContainer) {
+            if (!(Test-UnusedTree $item)) { return $false }
+        } else {
+            [IO.File]::Open($item.FullName,'Open','Write','None').Dispose()
+        }
+    }
+    return $true
+}
 function Enable-Version($root,$id,$channelName,$clone) {
     if ($id -notmatch '^[a-f0-9]{32}$') { throw 'Invalid version' }
     $exe = "$root\yappr.exe"
-    if (!(Test-Path $exe)) { Copy-Item "$root\versions\$id\launcher.exe" $exe }
+    $previous = if (Test-Path "$root\current.txt") { (Get-Content "$root\current.txt" -Raw).Trim() }
+    $source = "$root\versions\$id\launcher.exe"
+    if (!(Test-Path $exe) -or (Get-FileHash $source).Hash -ne (Get-FileHash $exe).Hash) {
+        $tmp = "$exe.$([guid]::NewGuid()).tmp"
+        [IO.File]::Copy($source,$tmp)
+        try {
+            for ($attempt=0; ; $attempt++) {
+                try {
+                    if ([IO.File]::Exists($exe)) { [IO.File]::Replace($tmp,$exe,"$tmp.bak") }
+                    else { [IO.File]::Move($tmp,$exe) }
+                    break
+                } catch {
+                    if ($attempt -ge 19) { throw }
+                    Start-Sleep -Milliseconds 100
+                }
+            }
+        } finally { [IO.File]::Delete($tmp); [IO.File]::Delete("$tmp.bak") }
+    }
     if ($clone) { Write-Atomic "$root\source.txt" $clone }
     Write-Atomic "$root\.yappr-update" $channelName
     Write-Atomic "$root\current.txt" $id
+    $versions = Get-Item -LiteralPath "$root\versions"
+    if (!($versions.Attributes -band [IO.FileAttributes]::ReparsePoint)) {
+        foreach ($dir in Get-ChildItem -Directory -LiteralPath $versions.FullName) {
+            if ($dir.Name -notmatch '^[a-f0-9]{32}$' -or $dir.Name -in $id,$previous) { continue }
+            try {
+                if ($dir.Parent.FullName -eq $versions.FullName -and (Test-UnusedTree $dir) -and
+                    (Get-Content "$root\current.txt" -Raw).Trim() -eq $id) {
+                    Remove-Item -LiteralPath $dir.FullName -Recurse -Force
+                }
+            } catch { Write-Verbose "Keeping unavailable version $($dir.Name)" }
+        }
+    }
     if (!$NoShortcut) {
         $menu = if ($env:YAPPR_START_MENU) { $env:YAPPR_START_MENU } else { [Environment]::GetFolderPath('Programs') }
         New-Item -ItemType Directory -Force $menu | Out-Null

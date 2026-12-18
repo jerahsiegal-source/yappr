@@ -28,6 +28,7 @@ fn main() -> anyhow::Result<()> {
                 for path in [
                     root.join("espeak-ng.dll"),
                     root.join("espeak-ng-data/phontab"),
+                    bin.with_file_name("libportaudio64bit.dll"),
                     bin.with_file_name("update-assets.exe"),
                 ] {
                     anyhow::ensure!(path.is_file(), "Missing {}", path.display());

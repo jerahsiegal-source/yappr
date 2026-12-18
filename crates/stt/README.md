@@ -29,6 +29,7 @@ and the first 300 seconds of the mixed recording. The full five-minute clip is
 evaluated through the meeting API and the 25 shorter ones through dictation.
 
 ```powershell
+$env:YAPPR_TEST_VAULT = "YapprFixture-$([guid]::NewGuid())"
 $env:YAPPR_DATA_DIR="$pwd/target/scratch"
 $env:PYTHONPATH="$pwd/target/base"
 $env:HF_HUB_OFFLINE="1"

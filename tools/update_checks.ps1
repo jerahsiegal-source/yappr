@@ -1,6 +1,7 @@
 $ErrorActionPreference = 'Stop'
 $root = "$env:TEMP\update-check-$([guid]::NewGuid())"
 $env:YAPPR_UPDATE_ROOT = $root
+$env:YAPPR_TEST_VAULT = "YapprFixture-$([guid]::NewGuid())"
 $env:YAPPR_DATA_DIR = "$root\data"
 $env:YAPPR_CURRENT_VERSION = '0.2.0'
 $env:YAPPR_UPDATE_RELEASES_URL = ([uri]"$root\rel.json").AbsoluteUri

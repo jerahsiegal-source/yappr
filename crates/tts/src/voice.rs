@@ -197,12 +197,24 @@ pub struct Voice {
     pub model_file: PathBuf,
     pub threads: usize,
     model: Mutex<Option<Model>>,
+    ready: std::sync::atomic::AtomicBool,
     cancel: Mutex<(u64, Option<Arc<RunOptions>>)>,
 }
 const WARM_AFTER: Duration = Duration::from_secs(600);
 #[test]
 fn warm_interval() {
     assert_eq!(WARM_AFTER, Duration::from_secs(10 * 60));
+}
+#[test]
+fn fixes1_loading_status() {
+    let voice = Arc::new(Voice::new("", ""));
+    let _guard = voice.model.lock().unwrap();
+    let v = voice.clone();
+    let (tx, rx) = std::sync::mpsc::channel();
+    thread::spawn(move || {
+        let _ = tx.send(v.loaded());
+    });
+    assert_eq!(rx.recv_timeout(Duration::from_secs(1)), Ok(false));
 }
 impl Voice {
     pub fn new(snapshot: impl Into<PathBuf>, espeak: impl Into<PathBuf>) -> Self {
@@ -213,6 +225,7 @@ impl Voice {
             model_file: MODEL_FILE.into(),
             threads: 6,
             model: Mutex::new(None),
+            ready: Default::default(),
             cancel: Mutex::new((0, None)),
         }
     }
@@ -267,12 +280,13 @@ impl Voice {
         if slot.is_none() {
             let mut model = self.load()?;
             self.run(&mut model, "Ready.", DEFAULT_VOICE, 1., &RunOptions::new()?)?;
-            *slot = Some(model)
+            *slot = Some(model);
+            self.ready.store(true, std::sync::atomic::Ordering::Release);
         }
         Ok(())
     }
     pub fn loaded(&self) -> bool {
-        self.model.lock().unwrap().is_some()
+        self.ready.load(std::sync::atomic::Ordering::Acquire)
     }
     pub fn keepalive(&self) -> Result<()> {
         if self

@@ -21,6 +21,9 @@ fn warm_poll() {
 }
 pub const AHEAD_S: usize = 20;
 pub trait Synthesis: Send + Sync + 'static {
+    fn loaded(&self) -> bool {
+        true
+    }
     fn sequence(&self) -> u64;
     fn cancel(&self);
     fn synth_at(&self, text: &str, id: &str, speed: f32, seq: u64) -> Result<Vec<f32>>;
@@ -29,6 +32,9 @@ pub trait Synthesis: Send + Sync + 'static {
     }
 }
 impl Synthesis for Voice {
+    fn loaded(&self) -> bool {
+        self.loaded()
+    }
     fn sequence(&self) -> u64 {
         self.sequence()
     }
@@ -316,6 +322,17 @@ impl Shared {
             }
             let mut audio = match result {
                 Ok(a) => a,
+                Err(_) if self.voice.loaded() => {
+                    // Keep one queue entry per source chunk for speed changes.
+                    s.next += 1;
+                    s.queue.push_back(Vec::new());
+                    let snapshot = (s.speed, s.stats.clone());
+                    drop(s);
+                    if let Some(report) = &*self.report.lock().unwrap() {
+                        report("skipped failed chunk", snapshot.0, snapshot.1)
+                    }
+                    continue;
+                }
                 Err(e) => {
                     drop(s);
                     self.finish(gen, Err(e.context("Voice synthesis failed")));

@@ -5,6 +5,8 @@ from ctypes import wintypes as w
 from PIL import Image, ImageGrab
 import psutil
 root = Path(os.environ["YAPPR_DATA_DIR"])
+import hashlib
+os.environ["YAPPR_TEST_VAULT"] = "YapprFixture-" + hashlib.sha1(str(root.resolve()).lower().encode()).hexdigest()[:10]
 sys.path.insert(0, str(root / "base"))
 out = Path("loop/evidence/platform")
 out.mkdir(parents=True,exist_ok=True)

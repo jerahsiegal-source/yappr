@@ -78,6 +78,7 @@ TODO(bench) — Add paired release measurements for startup, dictation, playback
 Use stable Rust for x64 MSVC, Visual Studio C++ Build Tools with the Windows SDK, Git and PowerShell. From the repository root run the following commands. The last one installs the local build for your Windows account.
 
 ```powershell
+$env:YAPPR_TEST_VAULT = "YapprFixture-$([guid]::NewGuid())"
 $env:YAPPR_DATA_DIR = Join-Path $env:TEMP ("yappr-test-" + [guid]::NewGuid())
 $env:YAPPR_TEST_CHORD = "ctrl+shift"
 cargo test --workspace --locked
@@ -86,7 +87,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\packaging\build.ps1
 powershell -NoProfile -ExecutionPolicy Bypass -File .\install.ps1 -FromSource -Channel off -NoStart
 ```
 
-The scratch variables isolate app tests only. The installer still changes your installation and shortcuts. Use a disposable Windows account for installation tests. See the [workspace guide](crates/README.md) for baseline comparisons and [packaging notes](packaging/README.md) for update checks.
+A custom `YAPPR_DATA_DIR` alone keeps the normal Windows credential service and meetings setting. Set `YAPPR_TEST_VAULT` to a unique scratch service for tests. This also redirects the default meetings folder and startup entry. The scratch variables isolate app tests only. The installer still changes your installation and shortcuts. Use a disposable Windows account for installation tests. See the [workspace guide](crates/README.md) for baseline comparisons and [packaging notes](packaging/README.md) for update checks.
 
 ### Releasing
 

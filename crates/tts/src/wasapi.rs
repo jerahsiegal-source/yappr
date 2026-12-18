@@ -170,16 +170,13 @@ impl Drop for Speakers {
 }
 
 #[test]
+#[ignore = "requires a working default Windows speaker endpoint"]
 fn pause_resume_and_stop_wake_the_speakers() {
     use std::{
         sync::{atomic::*, Arc},
         thread,
         time::{Duration, Instant},
     };
-    if Speakers::open().is_err() {
-        eprintln!("Skipping playback control test: no speakers");
-        return;
-    }
     let state = Arc::new((
         AtomicBool::new(true),
         AtomicBool::new(false),

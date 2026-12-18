@@ -4,6 +4,7 @@ Run from the workspace root in PowerShell with a disposable data directory.
 Keep Wispr Flow running and use the alternate chord.
 
 ```powershell
+$env:YAPPR_TEST_VAULT = "YapprFixture-$([guid]::NewGuid())"
 $env:YAPPR_DATA_DIR = Join-Path $env:TEMP ("platform-" + [guid]::NewGuid())
 $env:YAPPR_TEST_CHORD = "ctrl+shift"
 New-Item -ItemType Directory -Path $env:YAPPR_DATA_DIR

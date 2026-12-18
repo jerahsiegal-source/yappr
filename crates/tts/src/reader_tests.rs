@@ -17,6 +17,7 @@ struct Fake {
     delay: AtomicU64,
     serial: Mutex<()>,
     entered: AtomicU64,
+    fail_second: bool,
 }
 impl Synthesis for Fake {
     fn sequence(&self) -> u64 {
@@ -39,6 +40,7 @@ impl Synthesis for Fake {
         }
         let mut calls = self.calls.lock().unwrap();
         calls.push((text.into(), speed));
+        ensure!(!self.fail_second || calls.len() != 2, "bad chunk");
         Ok(vec![calls.len() as f32; 2400])
     }
 }
@@ -72,6 +74,23 @@ fn pump(r: &Reader, n: usize) -> (Vec<usize>, bool) {
     }
     v.dedup();
     (v, more)
+}
+#[test]
+fn fixes1_skip_chunk() {
+    let (_, _, t) = make();
+    let v = Arc::new(Fake {
+        fail_second: true,
+        ..Default::default()
+    });
+    let r = Reader::manual(v.clone());
+    let n = chunks(&t).len();
+    assert!(r.speak(&t, DEFAULT_VOICE, 1.));
+    wait(|| r.error().is_some() || v.calls.lock().unwrap().len() == n);
+    assert_eq!(
+        pump(&r, 100),
+        ((1..=n).filter(|i| *i != 2).collect(), false)
+    );
+    assert!(r.error().is_none());
 }
 #[test]
 fn ordered() {

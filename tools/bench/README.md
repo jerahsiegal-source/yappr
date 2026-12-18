@@ -19,6 +19,7 @@ dependencies). Prepopulate the model cache. Offline mode is deliberate.
 
 ```powershell
 $py = "C:/Users/<user>/Documents/Projects/Voice-to-text/.venv/Scripts/python.exe"
+$env:YAPPR_TEST_VAULT = "YapprFixture-$([guid]::NewGuid())"
 $env:YAPPR_DATA_DIR = "$PWD/tools/bench/data"
 & $py tools/bench/test_bench.py -v
 & $py tools/bench/run.py startup
