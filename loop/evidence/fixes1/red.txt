@@ -1,0 +1,76 @@
+cargo test --workspace --no-fail-fast --lib -- fixes1 paste::tests::roundtrip
+test paste::tests::roundtrip ... FAILED
+thread 'paste::tests::roundtrip' (70912) panicked at crates\app\src\paste.rs:591:9:
+assertion `left == right` failed: F12 failed reopen
+  left: Some("words")
+ right: Some("new copy")
+test paste::tests::roundtrip ... FAILED
+test update::tests::fixes1_rollback_metadata_failure ... FAILED
+thread 'paste::tests::roundtrip' (55068) panicked at crates\app\src\paste.rs:510:13:
+assertion failed: std::process::Command::new(std::env::current_exe().unwrap()).args(["--exact",
+thread 'update::tests::fixes1_rollback_metadata_failure' (39736) panicked at crates\app\src\update\tests.rs:390:2:
+assertion `left == right` failed
+  left: "81eb7a3ec3ddbc5de6a1ed21c7dadcf48a148c09"
+ right: "c7662d93a0575c9681d26ef4f9d9a15cd4ac9984"
+test reader_tests::fixes1_skip_chunk ... FAILED
+test voice::fixes1_loading_status ... FAILED
+thread 'reader_tests::fixes1_skip_chunk' (57808) panicked at crates\tts\src\reader_tests.rs:85:2:
+assertion `left == right` failed
+  left: ([], false)
+ right: ([1, 3, 4, 5], false)
+thread 'voice::fixes1_loading_status' (44888) panicked at crates\tts\src\voice.rs:213:2:
+assertion `left == right` failed
+  left: Err(Timeout)
+ right: Ok(false)
+
+cargo test --workspace --no-fail-fast -- fixes1_vault fixes1_private_warnings capture_failures_and_recovery
+test runtime::fixes1_vault ... FAILED
+test runtime::integration::capture_failures_and_recovery ... FAILED
+thread 'runtime::integration::capture_failures_and_recovery' (78572) panicked at crates\app\src\runtime.rs:1173:24:
+F8 capture must survive a temporary write failure: Access is denied. (os error 5)
+test runtime::integration::capture_failures_and_recovery ... FAILED
+thread 'runtime::fixes1_vault' (78764) panicked at crates\app\src\runtime.rs:650:2:
+assertion `left == right` failed
+  left: "YapprFixture-ac3c5c5fa8"
+ right: "Yappr"
+thread 'runtime::integration::capture_failures_and_recovery' (78768) panicked at crates\app\src\runtime.rs:1056:13:
+assertion failed: status.success()
+test fixes1_private_warnings ... FAILED
+thread 'fixes1_private_warnings' (70584) panicked at crates\core\tests\text.rs:107:2:
+assertion `left == right` failed
+  left: []
+ right: ["LLM cleanup failed (provider error), using rules"]
+
+cargo test --workspace --lib fixes1_update_launcher
+test update::tests::fixes1_update_launcher ... FAILED
+thread 'update::tests::fixes1_update_launcher' (86000) panicked at crates\app\src\update\tests.rs:400:2:
+assertion `left == right` failed
+  left: 175616
+ right: 5
+
+cargo test -p yappr-tts --lib -- --ignored --list
+0 tests, 0 benchmarks
+
+powershell -NoProfile -ExecutionPolicy Bypass -File tools/fixes1_upgrade.ps1
+launcher 79B4EA69D555D93BD52DC00B664A1EB59887F43C458C51FC2C67B2D3B26F426C -> 79B4EA69D555D93BD52DC00B664A1EB59887F43C458C51FC2C67B2D3B26F426C
+powershell : F15 launcher stale
+
+python tools/app4_probe.py --keys --fixes1
+binary sha256 7cf0b8eba541bb57567fbccc3bc0ed16c05b1308b600e164b0419c6e80ad2345
+F1 dictation started before AI returned False
+F3 truncated WAV retained and pasted False records 1
+F2 read-only speed survived False
+2026-12-18 08:36:30,549 INFO yappr: hotkey start (recording=False, pending=0)
+2026-12-18 08:36:30,551 INFO yappr: hotkey stop (recording=True, pending=0)
+2026-12-18 08:36:32,990 INFO yappr: hotkey start (recording=False, pending=0)
+2026-12-18 08:36:34,093 INFO yappr: hotkey stop (recording=True, pending=0)
+2026-12-18 08:36:36,092 INFO yappr: hotkey read_faster (recording=False, pending=0)
+AssertionError
+job before cleanup [80280, 80936, 80968, 81212, 81220, 81324, 81484]
+job survivors []
+
+python tools/app4_probe.py --mme
+binary sha256 7cf0b8eba541bb57567fbccc3bc0ed16c05b1308b600e164b0419c6e80ad2345
+AssertionError: F5 missing fallback
+job before cleanup []
+job survivors []
