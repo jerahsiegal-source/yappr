@@ -1,0 +1,9 @@
+2026-12-18 02:08:41,347 INFO yappr: Yappr started
+2026-12-18 02:08:42,277 INFO yappr: window opened (welcome)
+2026-12-18 02:08:42,570 INFO yappr: hotkey read (recording=False, pending=0)
+2026-12-18 02:08:45,499 INFO yappr: voice model loaded in 1.2s
+2026-12-18 02:08:46,205 INFO yappr: hotkey start (recording=False, pending=0)
+2026-12-18 02:08:49,206 INFO yappr: hotkey stop (recording=True, pending=0)
+2026-12-18 02:08:49,368 INFO yappr: dictation 2.9s audio -> ready in 0.12s (stt 0.12s, rules)
+2026-12-18 02:08:49,751 INFO yappr: can't see the pasted text in this app
+2026-12-18 02:08:51,744 INFO yappr: meeting chunk 0 transcribed

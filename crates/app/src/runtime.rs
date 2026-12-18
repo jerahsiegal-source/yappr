@@ -108,6 +108,19 @@ impl App {
             *self.page.lock().unwrap() = page
         }
     }
+    fn window_started(&self, page: &str, result: std::io::Result<Child>) -> Option<Child> {
+        match result {
+            Ok(child) => {
+                self.window_open.store(true, SeqCst);
+                self.log(format!("window opened ({page})"));
+                Some(child)
+            }
+            Err(_) => {
+                self.toast("Couldn't open Yappr. Try again from the tray icon", 4.);
+                None
+            }
+        }
+    }
     pub fn recording(&self) -> bool {
         self.recording.load(SeqCst)
     }
@@ -212,6 +225,32 @@ impl App {
     fn prepare_context<T>(&self, read: impl FnOnce() -> T) -> Option<T> {
         self.watcher.cancel();
         self.store.settings().screen_context.then(read)
+    }
+    fn start_dictation(self: &Arc<Self>, target: usize, reset: impl FnOnce()) -> Option<Recording> {
+        match self.begin(target) {
+            Ok(r) => Some(r),
+            Err(e) => {
+                self.log(format!("mic start failed: {e}"));
+                self.recording.store(false, SeqCst);
+                reset();
+                self.toast("Microphone unavailable", 2.);
+                None
+            }
+        }
+    }
+    fn paste_last(self: &Arc<Self>) {
+        let t = self.last.lock().unwrap().clone();
+        if t.is_empty() {
+            self.toast("Nothing to paste yet", 2.)
+        } else {
+            let a = self.clone();
+            a.pending.fetch_add(1, SeqCst);
+            thread::spawn(move || {
+                paste::paste_text(&t, None);
+                a.pending.fetch_sub(1, SeqCst);
+                a.idle();
+            });
+        }
     }
     fn begin(self: &Arc<Self>, target: usize) -> Result<Recording> {
         self.recording.store(true, SeqCst);
@@ -801,16 +840,7 @@ pub fn run_with(store: Store, stt: Arc<dyn Speech>, reader: Arc<dyn Reader>) -> 
                 } else {
                     app.page.lock().unwrap().clear();
                     let page = if page.is_empty() { "today" } else { &page };
-                    match server.spawn_window(page) {
-                        Ok(c) => {
-                            app.window_open.store(true, SeqCst);
-                            child = Some(c);
-                            app.log(format!("window opened ({page})"))
-                        }
-                        Err(_) => {
-                            app.toast("Couldn't open Yappr. Try again from the tray icon", 4.)
-                        }
-                    }
+                    child = app.window_started(page, server.spawn_window(page));
                 }
             }
             Input::Bar(action) => match action {
@@ -860,15 +890,7 @@ pub fn run_with(store: Store, stt: Arc<dyn Speech>, reader: Arc<dyn Reader>) -> 
                     app.pending.load(SeqCst)
                 ));
                 match k {
-                    "start" if rec.is_none() => match app.begin(target) {
-                        Ok(r) => rec = Some(r),
-                        Err(e) => {
-                            app.log(format!("mic start failed: {e}"));
-                            app.recording.store(false, SeqCst);
-                            hook.reset();
-                            app.toast("Microphone unavailable", 2.)
-                        }
-                    },
+                    "start" if rec.is_none() => rec = app.start_dictation(target, || hook.reset()),
                     "handsfree" if rec.is_some() => app.bar.send(Command::State(State::Handsfree)),
                     "stop" | "cancel" => {
                         drop(_gate);
@@ -878,20 +900,7 @@ pub fn run_with(store: Store, stt: Arc<dyn Speech>, reader: Arc<dyn Reader>) -> 
                             }
                         }
                     }
-                    "paste_last" => {
-                        let t = app.last.lock().unwrap().clone();
-                        if t.is_empty() {
-                            app.toast("Nothing to paste yet", 2.)
-                        } else {
-                            let a = app.clone();
-                            a.pending.fetch_add(1, SeqCst);
-                            thread::spawn(move || {
-                                paste::paste_text(&t, None);
-                                a.pending.fetch_sub(1, SeqCst);
-                                a.idle();
-                            });
-                        }
-                    }
+                    "paste_last" => app.paste_last(),
                     "read" => {
                         let a = app.clone();
                         let h = hook.clone();
@@ -970,6 +979,118 @@ mod integration {
         let (bar, rx) = Bar::detached();
         let f = Arc::new(Fixture("test".into(), Default::default()));
         (d, make_app(store, f.clone(), f, bar), rx)
+    }
+    #[test]
+    fn capture_failures_and_recovery() -> Result<()> {
+        // The fixture environment belongs only to the child. No real microphone,
+        // hotkey, clipboard, credential or model is used by either process.
+        let (d, mut app, rx) = setup();
+        if std::env::var_os("YAPPR_CAPTURE_CHILD").is_none() {
+            let status = std::process::Command::new(std::env::current_exe()?)
+                .args([
+                    "--exact",
+                    "runtime::integration::capture_failures_and_recovery",
+                ])
+                .env("YAPPR_CAPTURE_CHILD", "1")
+                .env("YAPPR_DATA_DIR", d.path())
+                .env("YAPPR_FAKE_MIC", d.path().join("mic.wav"))
+                .env("YAPPR_FAKE_MEETING", d.path())
+                .status()?;
+            assert!(status.success());
+            return Ok(());
+        }
+        let toast = |expected: &str, seconds| {
+            let end = Instant::now() + Duration::from_secs(5);
+            loop {
+                if let Command::Toast(m, duration, _) = rx
+                    .recv_timeout(end.saturating_duration_since(Instant::now()))
+                    .unwrap()
+                {
+                    assert_eq!(m, expected);
+                    assert_eq!(duration, Duration::from_secs(seconds));
+                    break;
+                }
+            }
+        };
+        assert!(app
+            .window_started("today", Err(std::io::ErrorKind::NotFound.into()))
+            .is_none());
+        toast("Couldn't open Yappr. Try again from the tray icon", 4);
+        assert!(!app.window_open.load(SeqCst));
+        app.paste_last();
+        toast("Nothing to paste yet", 2);
+        let mut reset = false;
+        assert!(app.start_dictation(0, || reset = true).is_none());
+        assert!(reset && !app.recording());
+        toast("Microphone unavailable", 2);
+        let calls = d.path().join("calls");
+        app.store
+            .update_settings(|s| s.meetings_dir = calls.to_string_lossy().into())?;
+        app.start_toggle(None).unwrap().join().unwrap();
+        toast("Couldn't start recording. Check your microphone.", 4);
+        assert!(!app.in_call() && !app.switching.load(SeqCst));
+        assert_eq!(fs::read_dir(&calls)?.count(), 0);
+        let path = std::env::var_os("YAPPR_FAKE_MIC").unwrap();
+        let mut wav = hound::WavWriter::create(
+            &path,
+            hound::WavSpec {
+                channels: 1,
+                sample_rate: 16000,
+                bits_per_sample: 16,
+                sample_format: hound::SampleFormat::Int,
+            },
+        )?;
+        for _ in 0..16000 {
+            wav.write_sample(16384_i16)?;
+        }
+        wav.finalize()?;
+        Arc::get_mut(&mut app).unwrap().stt = Arc::new(Fixture::default());
+        let mut rec = app.start_dictation(0, || panic!()).unwrap();
+        let deadline = Instant::now() + Duration::from_secs(5);
+        while rec.mic.duration() == 0. && Instant::now() < deadline {
+            thread::sleep(Duration::from_millis(5));
+        }
+        assert!(app.recording());
+        assert_eq!(rec.mic.full_audio()[..1600], [0.5; 1600]);
+        assert_eq!(app.bar.meter(), 0.5);
+        assert_eq!(rec.mic.full_audio().len() % 1600, 0);
+        app.stop(rec, false)?;
+        assert_eq!(app.bar.meter(), 0.);
+        toast("Something went wrong. Please try again", 3);
+        assert!(matches!(
+            rx.recv_timeout(Duration::from_secs(2))?,
+            Command::State(State::Idle)
+        ));
+        assert!(!app.recording() && app.pending.load(SeqCst) == 0);
+        rec = app.start_dictation(0, || panic!()).unwrap();
+        app.stop(rec, true)?;
+        assert!(!app.recording());
+        fs::copy(&path, Path::new(&path).with_file_name("sys.wav"))?;
+        app.start_toggle(None).unwrap().join().unwrap();
+        assert!(app.in_call());
+        let folder = fs::read_dir(&calls)?.next().unwrap()?.path();
+        let audio = folder.join("audio/mic_0000.flac");
+        let deadline = Instant::now() + Duration::from_secs(5);
+        while !audio.is_file() && Instant::now() < deadline {
+            thread::sleep(Duration::from_millis(10));
+        }
+        assert!(audio.is_file());
+        app.end_call();
+        toast("Finishing your notes\u{2026}", 4);
+        toast("Writing your meeting notes\u{2026}", 6);
+        toast("\u{2713} Meeting notes ready. Open Yappr to read them", 4);
+        let state: serde_json::Value =
+            serde_json::from_slice(&fs::read(folder.join("state.json"))?)?;
+        assert_eq!(state["failed_chunks"], json!([0]));
+        assert!(audio.is_file());
+        assert!(fs::read_to_string(folder.join("transcript.md"))?
+            .contains("its audio is kept and Yappr retries it next time it starts"));
+        let healthy = Fixture("restored".into(), Default::default());
+        meeting::Notes::new(folder.clone(), &app.store, &healthy).recover()?;
+        assert!(!audio.exists());
+        assert!(fs::read_to_string(folder.join("transcript.md"))?.contains("restored"));
+        fs::remove_file(path)?;
+        Ok(())
     }
     #[test]
     fn update_exclusion() {
@@ -1056,7 +1177,12 @@ mod integration {
                 })
                 .unwrap();
             let mut read = false;
-            app.prepare_context(|| read = true);
+            let previous = app.watcher.generation();
+            app.prepare_context(|| {
+                assert_ne!(app.watcher.generation(), previous);
+                read = true;
+            });
+            assert_ne!(app.watcher.generation(), previous);
             assert_eq!(read, on);
             let mut observe = app.observer("Thanks Brian.".into());
             assert!(observe("Thanks Brian."));
@@ -1113,6 +1239,16 @@ mod integration {
         assert!(matches!(rx.recv().unwrap(), Command::State(State::Idle)));
     }
 
+    #[test]
+    fn reader_failure_toasts() {
+        let (_d, mut app, rx) = setup();
+        Arc::get_mut(&mut app).unwrap().reader = Arc::new(Fixture::default());
+        app.read(Instant::now(), || Some("private".into()), || panic!());
+        for expected in ["Loading voice\u{2026}", "Couldn't read that"] {
+            assert!(matches!(rx.try_recv(), Ok(Command::Toast(msg, _, _)) if msg == expected));
+        }
+        assert!(!app.reader.active());
+    }
     #[test]
     fn selection_gates() {
         let (_d, app, rx) = setup();

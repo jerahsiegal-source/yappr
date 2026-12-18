@@ -1,0 +1,89 @@
+Today
+Notes
+My words
+Settings
+Settings
+AI helper
+Spelling
+Meetings
+Read aloud
+General
+Shortcuts
+AI helper
+Tidy up my dictation with AI
+Fixes punctuation, “um”s and repeated words. Only the text is sent to the AI, never your voice. When this is off, Yappr tidies up on this PC with simple rules.
+Which AI
+Claude is the default: fast, and about a cent a day. Pick the other option to use OpenAI, OpenRouter, Groq, Gemini or one running on this PC.
+Claude (Anthropic)
+Another AI service (OpenAI-compatible)
+Your key
+Get one from your AI service's website. It's kept in Windows Credential Manager, never in a file, and only sent to the service you picked.
+✓ Key saved
+Save
+Check it works
+Sends a short test sentence and shows what comes back.
+Test connection
+More AI options
+Spelling
+Learn from my fixes
+When you fix a word Yappr just typed (say “Brian” to “Bryan”), Yappr adds your spelling to My words and shows Undo on the bar. Only the word you changed is kept.
+Use spellings from my screen
+Names and email addresses you say come out spelled exactly as they are in the window you're dictating into. Yappr reads that window when you start talking (never password boxes), keeps only the names and addresses for that one dictation, and saves nothing. With AI tidy-up on, the few that match what you said go to your AI along with your text.
+Meetings
+Notes folder
+Where meeting notes are saved, as plain files you can open, search and back up. Tip: a folder inside Google Drive backs them up automatically.
+Browse…
+Calendar link
+Lets Yappr offer to take notes when a meeting starts. In Google Calendar: Settings → your calendar → “Secret address in iCal format”. Yappr only reads it.
+Ask me
+How many minutes before a meeting starts to offer to take notes.
+min before
+Keep notes and dictations for
+Older ones are deleted automatically. At least 1 day.
+days
+Read aloud
+
+Highlight text anywhere and press Ctrl + Alt + X. The voice runs on this PC, so it's free and what you highlight never leaves it.
+
+Voice
+Bella (US, female)
+Heart (US, female)
+Nicole (US, female, soft)
+Fenrir (US, male)
+Michael (US, male)
+Puck (US, male)
+Emma (UK, female)
+George (UK, male)
+Speed
+Also: Ctrl+Alt+] faster, Ctrl+Alt+[ slower.
+2.0×
+Hear it
+Plays a short sample with the voice and speed above.
+Hear sample
+General
+Start Yappr when Windows starts
+Show the bar on screen
+Drag the bar to move it anywhere, or right-click it to hide it. Hotkeys work either way, and you can always open Yappr from the tray icon by the clock.
+Update Yappr automatically
+Checks GitHub every few hours and installs new versions when you're not using Yappr. You have version 2e871b9.
+Check for updates
+Also in the tray icon's menu. If there's a new version, it installs as soon as you're not dictating, reading aloud or taking notes.
+Check now
+Microphone
+Windows default
+Microphone Array (Intel® Smart
+Microsoft Sound Mapper - Input
+Free up memory after
+Yappr unloads its speech engine when you haven't dictated for a while; the next dictation then takes a second longer. 0 keeps it ready.
+min idle
+Shortcuts
+Ctrl + Win (hold)
+Talk while held. Let go to paste.
+Ctrl + Win, then Space
+Hands-free: keeps listening. Ctrl + Win again to stop.
+Alt + Shift + Z
+Paste the last dictation again.
+Ctrl + Alt + X
+Read the highlighted text aloud (again to stop). P instead of X pauses.
+
+Show the welcome again

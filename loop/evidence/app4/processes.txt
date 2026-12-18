@@ -1,0 +1,6 @@
+2026-12-18T02:42:04.1366536-05:00 Get-CimInstance Win32_Process excluding the querying PID
+ExecutablePath under this checkout target or CommandLine containing its absolute target or real_probe.py path
+ProcessId ParentProcessId Name
+
+count=0
+supervised trials=43 empty job lists=43

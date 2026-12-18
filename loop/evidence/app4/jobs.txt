@@ -1,0 +1,365 @@
+trial-1797577665293781100 ['--speed'] 1323172 exit 0
+job before cleanup []
+job survivors []
+trial-1797577697794514700 ['--read'] 1073392 exit 0
+job before cleanup []
+job survivors []
+trial-1797577719824631100 ['--during'] 1320460 exit 0
+job before cleanup []
+job survivors []
+trial-1797577736420892300 ['--fixture'] 987980 exit 0
+job before cleanup []
+job survivors []
+trial-1797577771667273100 ['--read', '--long'] 1161788 exit 0
+job before cleanup []
+job survivors []
+trial-1797577805884086400 ['--speed', '--baseline'] 1242528 exit 0
+job before cleanup []
+job survivors []
+trial-1797577845833456300 ['--read', '--long', '--baseline'] 1020940 exit 1
+  File "<string>", line 1, in <module>
+  File "<frozen runpy>", line 287, in run_path
+  File "<frozen runpy>", line 98, in _run_module_code
+  File "<frozen runpy>", line 88, in _run_code
+  File "crates/app/examples/real_probe.py", line 598, in <module>
+    assert js("$('#try').focus();$('#try').select();$('#try').selectionEnd-$('#try').selectionStart")==756
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "crates/app/examples/real_probe.py", line 44, in wait
+    raise TimeoutError(f)
+TimeoutError: <function <lambda> at 0x000001C3F7181F80>
+job before cleanup []
+job survivors []
+trial-1797577945958155600 ['--voices'] 1099732 exit 0
+job before cleanup []
+job survivors []
+trial-1797578101574010800 ['--keys'] 1165680 exit 0
+job before cleanup []
+job survivors []
+trial-1797578121592673700 ['--fields'] 1155524 exit 0
+job before cleanup []
+job survivors []
+trial-1797578132431258500 ['--pages'] 1294168 exit 1
+  File "crates/app/examples/real_probe.py", line 154, in <module>
+    if '--baseline' not in sys.argv:log("binary sha256",hashlib.sha256(exe.read_bytes()).hexdigest())
+    ^^^^^^^
+  File "crates/app/examples/real_probe.py", line 95, in start
+    return next((hwnd for p in psutil.Process(proc.pid).children() if (hwnd:=window(p.pid))),None)
+  ^^^^^^^^^^^^^
+  File "crates/app/examples/real_probe.py", line 48, in wait
+    time.sleep(.15)
+^^^^^^^^^^^^^^^^^^^^
+TimeoutError: <function start.<locals>.visible at 0x000001FEB17F1D00>
+job before cleanup []
+job survivors []
+trial-1797578224518899400 ['--ui'] 960264 exit 0
+job before cleanup []
+job survivors []
+trial-1797578247994564900 ['--tray'] 1097792 exit 0
+job before cleanup []
+job survivors []
+trial-1797578258088351800 ['--bar'] 1166936 exit 0
+job before cleanup []
+job survivors []
+trial-1797578265497220600 ['--button'] 990796 exit 0
+job before cleanup []
+job survivors []
+trial-1797578275013614700 ['--learn'] 1181416 exit 1
+  File "<string>", line 1, in <module>
+  File "<frozen runpy>", line 287, in run_path
+  File "<frozen runpy>", line 98, in _run_module_code
+  File "<frozen runpy>", line 88, in _run_code
+  File "crates/app/examples/real_probe.py", line 590, in <module>
+    words=wait(lambda:rpc('state')['dictionary'],10)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "crates/app/examples/real_probe.py", line 49, in wait
+    raise TimeoutError(f)
+TimeoutError: <function <lambda> at 0x000002157E7E1F80>
+job before cleanup []
+job survivors []
+trial-1797578296158986500 ['--errors'] 1076688 exit 0
+job before cleanup []
+job survivors []
+trial-1797578306683175500 ['--settings'] 1284564 exit 0
+job before cleanup []
+job survivors []
+trial-1797578322072002200 ['--failures'] 1151940 exit 1
+    row=wait(lambda:next((m for m in rpc('meetings') if m['ready']),None))
+    ^^^^^^
+  File "crates/app/examples/real_probe.py", line 108, in stop
+    assert not alive,alive
+           ^^^^^^^^^
+AssertionError: [psutil.Process(pid=1248776, name='msedgewebview2.exe', status='running', started='02:18:45'),
+psutil.Process(pid=1255084, name='msedgewebview2.exe', status='running', started='02:18:46'),
+psutil.Process(pid=1136200, name='msedgewebview2.exe', status='running', started='02:18:46'),
+psutil.Process(pid=1172576, name='msedgewebview2.exe', status='running', started='02:18:46'),
+psutil.Process(pid=1080548, name='msedgewebview2.exe', status='running', started='02:18:46')]
+job before cleanup [1248776, 1136200, 1080548, 1172576, 1255084]
+job survivors []
+trial-1797578350123840300 ['--extended'] 1062812 exit 1
+
+  File "<string>", line 1, in <module>
+  File "<frozen runpy>", line 287, in run_path
+  File "<frozen runpy>", line 98, in _run_module_code
+  File "<frozen runpy>", line 88, in _run_code
+  File "crates/app/examples/real_probe.py", line 553, in <module>
+    wait(lambda:js("$('#try').value.toLowerCase().split('report').length===5"),10)
+  File "crates/app/examples/real_probe.py", line 49, in wait
+    raise TimeoutError(f)
+TimeoutError: <function <lambda> at 0x0000024D0C3C2020>
+job before cleanup []
+job survivors []
+trial-1797578385770800000 ['--quit'] 1295452 exit 1
+
+  File "<string>", line 1, in <module>
+  File "<frozen runpy>", line 287, in run_path
+  File "<frozen runpy>", line 98, in _run_module_code
+  File "<frozen runpy>", line 88, in _run_code
+  File "crates/app/examples/real_probe.py", line 218, in <module>
+    wait(lambda:rpc('state')['meeting_active'])
+  File "crates/app/examples/real_probe.py", line 49, in wait
+    raise TimeoutError(f)
+TimeoutError: <function <lambda> at 0x0000016839A58EA0>
+job before cleanup []
+job survivors []
+trial-1797578428732646400 ['--read', '--long', '--baseline'] 1033340 exit 1
+  File "<string>", line 1, in <module>
+  File "<frozen runpy>", line 287, in run_path
+  File "<frozen runpy>", line 98, in _run_module_code
+  File "<frozen runpy>", line 88, in _run_code
+  File "crates/app/examples/real_probe.py", line 698, in <module>
+    wait(focused,10)
+    ^^^^^^^^^^^^^^^^^
+  File "crates/app/examples/real_probe.py", line 49, in wait
+    raise TimeoutError(f)
+TimeoutError: <function <lambda> at 0x000001C952412160>
+job before cleanup []
+job survivors []
+trial-1797578860951124300 ['--pages'] 1216188 exit 1
+    + FullyQualifiedErrorId : NativeCommandError
+
+  File "<string>", line 1, in <module>
+  File "<frozen runpy>", line 287, in run_path
+  File "<frozen runpy>", line 98, in _run_module_code
+  File "<frozen runpy>", line 88, in _run_code
+  File "crates/app/examples/real_probe.py", line 925, in <module>
+    assert js("document.querySelector('.more pre').innerText")=='Um, synthetic draft.'
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError
+job before cleanup []
+job survivors []
+trial-1797578885932340500 ['--retention'] 1042560 exit 0
+job before cleanup []
+job survivors []
+trial-1797578892050965600 ['--models'] 1198376 exit 0
+job before cleanup []
+job survivors []
+trial-1797578904750152500 ['--failures'] 1203860 exit 0
+job before cleanup []
+job survivors []
+trial-1797578920294981200 ['--extended'] 1259172 exit 1
+  File "<string>", line 1, in <module>
+  File "<frozen runpy>", line 287, in run_path
+  File "<frozen runpy>", line 98, in _run_module_code
+  File "<frozen runpy>", line 88, in _run_code
+  File "crates/app/examples/real_probe.py", line 617, in <module>
+    row=wait(lambda:rpc('last_dictation'))
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "crates/app/examples/real_probe.py", line 50, in wait
+    raise TimeoutError(f)
+TimeoutError: <function <lambda> at 0x00000257FCCA9E40>
+job before cleanup []
+job survivors []
+trial-1797578981093454500 ['--learn', '--native'] 1174696 exit 1
+
+  File "<string>", line 1, in <module>
+  File "<frozen runpy>", line 287, in run_path
+  File "<frozen runpy>", line 98, in _run_module_code
+  File "<frozen runpy>", line 88, in _run_code
+  File "crates/app/examples/real_probe.py", line 688, in <module>
+    wait(lambda:content()=='Please send the report today.',8)
+  File "crates/app/examples/real_probe.py", line 50, in wait
+    raise TimeoutError(f)
+TimeoutError: <function <lambda> at 0x0000028D981CA020>
+job before cleanup []
+job survivors []
+trial-1797578998994481300 ['--quit'] 1244040 exit 0
+job before cleanup [1128528, 1069016, 1198908, 1078744, 1234340, 1181104]
+job survivors []
+trial-1797579008856496500 ['--quit', '--menu'] 1153816 exit 0
+job before cleanup []
+job survivors []
+trial-1797579029957034500 ['--tray', '--refresh'] 925468 exit 0
+job before cleanup [1325916, 1104356]
+job survivors []
+trial-1797579041896529800 ['--memory'] 1326132 exit 1
+  File "<frozen runpy>", line 98, in _run_module_code
+  File "<frozen runpy>", line 88, in _run_code
+  File "crates/app/examples/real_probe.py", line 573, in <module>
+    rpc('toggle_meeting')
+  File "crates/app/examples/real_probe.py", line 83, in rpc
+    r=wait(lambda:js("window.probe"))
+      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "crates/app/examples/real_probe.py", line 52, in wait
+    raise TimeoutError(f)
+TimeoutError: <function rpc.<locals>.<lambda> at 0x000001A1B3869DA0>
+job before cleanup []
+job survivors []
+trial-1797579082751923300 ['--updates'] 1185164 exit -1
+update-11b3cd27
+PASS window opened
+PASS automatic check
+PASS open window deferred automatic install
+PASS window running
+PASS window void window.pywebview.api.call('toggle_m
+job before cleanup [1329716, 1158604, 1234456, 1194828, 1000748, 1020588, 1050424, 1279276]
+job survivors []
+trial-1797579182660471000 ['--learn', '--native'] 1081392 exit 0
+job before cleanup []
+job survivors []
+trial-1797579204693102900 ['--extended'] 1137788 exit 0
+job before cleanup []
+job survivors []
+trial-1797579236430364400 ['--pages'] 986592 exit 1
+
+  File "<string>", line 1, in <module>
+  File "<frozen runpy>", line 287, in run_path
+  File "<frozen runpy>", line 98, in _run_module_code
+  File "<frozen runpy>", line 88, in _run_code
+  File "crates/app/examples/real_probe.py", line 909, in <module>
+    wait(lambda:js('window.pageDone'))
+  File "crates/app/examples/real_probe.py", line 52, in wait
+    raise TimeoutError(f)
+TimeoutError: <function <lambda> at 0x00000171A2E2A3E0>
+job before cleanup []
+job survivors []
+trial-1797579292007153900 ['--credentials'] 1314852 exit 1
+    log('end cpu',psutil.cpu_percent(interval=.5))
+    ^^^^^^
+  File "crates/app/examples/real_probe.py", line 110, in stop
+    assert not alive,alive
+           ^^^^^^^^^
+AssertionError: [psutil.Process(pid=1187740, name='msedgewebview2.exe', status='running', started='02:34:55'),
+psutil.Process(pid=1230148, name='msedgewebview2.exe', status='running', started='02:34:55'),
+psutil.Process(pid=1085832, name='msedgewebview2.exe', status='running', started='02:34:55'),
+psutil.Process(pid=1305812, name='msedgewebview2.exe', status='running', started='02:34:55'),
+psutil.Process(pid=1338140, name='msedgewebview2.exe', status='running', started='02:34:55')]
+job before cleanup [969712, 1338140, 1214120, 1187740, 1305812, 1085832, 1230148]
+job survivors []
+trial-1797579373525967300 ['--memory'] 983916 exit 1
+  File "<frozen runpy>", line 287, in run_path
+  File "<frozen runpy>", line 98, in _run_module_code
+  File "<frozen runpy>", line 88, in _run_code
+  File "crates/app/examples/real_probe.py", line 1032, in <module>
+    stop()
+  File "crates/app/examples/real_probe.py", line 110, in stop
+    assert not alive,alive
+           ^^^^^^^^^
+AssertionError: [psutil.Process(pid=1205016, name='msedgewebview2.exe', status='running', started='02:36:16'),
+psutil.Process(pid=1318352, name='msedgewebview2.exe', status='running', started='02:36:16')]
+job before cleanup [1171444, 1318352, 1014552]
+job survivors []
+trial-1797579421837854600 ['--updates', '--drop-relaunch'] 1313228 exit 0
+update-f6e5d27b
+PASS couldn't update to 0.6.0
+PASS automatic retry after intentionally lost launcher start
+2026-12-18 02:37:06,425 INFO yappr: Yappr started
+2026-12-18 02:37:06,427 INFO yappr: WARNING: update URL override configured
+2026-12-18 02:37:08,723 INFO yappr: Updating Yappr
+2026-12-18 02:37:10,419 INFO yappr: voice model loaded in 1.0s
+2026-12-18 02:37:37,456 INFO yappr: Yappr started
+2026-12-18 02:37:37,458 INFO yappr: WARNING: update URL override configured
+2026-12-18 02:37:37,458 INFO yappr: notification: Yappr couldn't update to 0.6.0
+
+job before cleanup []
+job survivors []
+trial-1797579468381894600 ['--updates'] 1291640 exit 0
+update-6a7a9871
+PASS window opened
+PASS automatic check
+PASS open window deferred automatic install
+PASS window running
+PASS window void window.pywebview.api.call('toggle_m
+PASS recording
+PASS window running
+PASS window void window.pywebview.api.call('check_up
+PASS 0.3.0 is ready
+PASS manual check deferred during meeting
+PASS window running
+PASS window void window.pywebview.api.call('toggle_m
+PASS post-update restart
+PASS healthy nonce, launcher pointer, result consumed
+PASS window running
+PASS window void window.pywebview.api.call('save_set
+PASS disabled automatic updates
+PASS window running
+PASS window void window.pywebview.api.call('check_up
+PASS 0.4.0 is ready
+PASS couldn't update to 0.4.0
+PASS rollback badcheck
+PASS window running
+PASS window void window.pywebview.api.call('check_up
+PASS 0.5.0 is ready
+PASS couldn't update to 0.5.0
+PASS rollback crash
+PASS window running
+PASS window void window.pywebview.api.call('check_up
+PASS 0.6.0 is ready
+PASS couldn't update to 0.6.0
+PASS rollback hang
+PASS window running
+PASS window void window.pywebview.api.call('check_up
+PASS Yappr is up to date
+PASS window running
+PASS window void window.pywebview.api.call('check_up
+PASS Couldn't check for updates
+PASS window running
+PASS window void window.pywebview.api.call('check_up
+PASS 0.7.0 is out
+2026-12-18 02:37:50,722 INFO yappr: Yappr started
+2026-12-18 02:37:50,724 INFO yappr: WARNING: update URL override configured
+2026-12-18 02:37:51,578 INFO yappr: window opened (settings)
+2026-12-18 02:37:54,863 INFO yappr: voice model loaded in 1.1s
+2026-12-18 02:38:11,030 INFO yappr: notification: Yappr 0.3.0 is ready
+2026-12-18 02:38:14,506 INFO yappr: meeting chunk 0 transcribed
+2026-12-18 02:38:16,247 INFO yappr: Updating Yappr
+2026-12-18 02:38:19,553 INFO yappr: Yappr started
+2026-12-18 02:38:19,554 INFO yappr: WARNING: update URL override configured
+2026-12-18 02:38:19,817 INFO yappr: notification: Yappr updated to 0.3.0
+2026-12-18 02:38:20,430 INFO yappr: window opened (settings)
+2026-12-18 02:38:23,828 INFO yappr: voice model loaded in 1.3s
+2026-12-18 02:38:25,039 INFO yappr: notification: Yappr 0.4.0 is ready
+2026-12-18 02:38:25,940 INFO yappr: Updating Yappr
+2026-12-18 02:38:28,895 INFO yappr: Yappr started
+2026-12-18 02:38:28,897 INFO yappr: WARNING: update URL override configured
+2026-12-18 02:38:28,899 INFO yappr: notification: Yappr couldn't update to 0.4.0
+2026-12-18 02:38:29,814 INFO yappr: window opened (settings)
+2026-12-18 02:38:31,750 INFO yappr: notification: Yappr 0.5.0 is ready
+2026-12-18 02:38:32,082 INFO yappr: Updating Yappr
+2026-12-18 02:38:33,041 INFO yappr: voice model loaded in 1.1s
+2026-12-18 02:38:35,721 INFO yappr: Yappr started
+2026-12-18 02:38:35,722 INFO yappr: WARNING: update URL override configured
+2026-12-18 02:38:35,723 INFO yappr: notification: Yappr couldn't update to 0.5.0
+2026-12-18 02:38:36,625 INFO yappr: window opened (settings)
+2026-12-18 02:38:38,557 INFO yappr: notification: Yappr 0.6.0 is ready
+2026-12-18 02:38:38,969 INFO yappr: Updating Yappr
+2026-12-18 02:38:39,937 INFO yappr: voice model loaded in 1.2s
+2026-12-18 02:39:41,797 INFO yappr: Yappr started
+2026-12-18 02:39:41,798 INFO yappr: WARNING: update URL override configured
+2026-12-18 02:39:41,799 INFO yappr: notification: Yappr couldn't update to 0.6.0
+2026-12-18 02:39:42,713 INFO yappr: window opened (settings)
+2026-12-18 02:39:44,473 INFO yappr: notification: Yappr is up to date
+2026-12-18 02:39:45,904 INFO yappr: voice model loaded in 1.1s
+2026-12-18 02:39:46,026 INFO yappr: notification: Couldn't check for updates
+2026-12-18 02:39:47,500 INFO yappr: notification: Yappr 0.7.0 is out
+
+job before cleanup [1318108, 1180760, 1175380, 1210248, 1160600, 1279984, 1289976]
+job survivors []
+trial-1797579605339801900 ['--pages', '--history'] 948752 exit 0
+job before cleanup []
+job survivors []
+trial-1797579625438455300 ['--credentials'] 1047816 exit 0
+job survivors []
+scratch provider credential absent
+trial-1797579641116916400 ['--memory'] 1304460 exit 0
+job before cleanup []
+job survivors []

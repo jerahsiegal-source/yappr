@@ -182,6 +182,10 @@ impl Drop for Watcher {
     }
 }
 impl Watcher {
+    #[cfg(test)]
+    pub(crate) fn generation(&self) -> usize {
+        self.0.load(Ordering::SeqCst)
+    }
     pub fn cancel(&self) {
         self.0.fetch_add(1, Ordering::SeqCst);
     }

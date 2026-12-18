@@ -79,6 +79,9 @@ function Install-Models($root) {
     Install-Snapshot istupakov/silero-vad-onnx b3e3ee3cce4c11ceb63b1a0b229d916069c1ddf6 @('config.json','silero_vad.onnx')
     $voices = 'af_heart','af_bella','af_nicole','am_michael','am_fenrir','am_puck','bf_emma','bm_george' | ForEach-Object { "voices/$_.bin" }
     Install-Snapshot onnx-community/Kokoro-82M-v1.0-ONNX 1939ad2a8e416c0acfeecc08a694d14ef25f2231 (@('onnx/model_quantized.onnx') + $voices)
+    Install-Speech $root
+}
+function Install-Speech($root) {
     if (!(Test-Path "$root\espeak-ng.dll") -or !(Test-Path "$root\espeak-ng-data\phontab")) {
         $work = "$root\staging\$([guid]::NewGuid())"
         New-Item -ItemType Directory -Force $work | Out-Null

@@ -13,20 +13,17 @@ the same API.
 ## Native files on Windows x64
 
 Use absolute paths to trusted, installer-controlled DLLs. Do not search PATH or
-the current directory. The Rust program uses no Python interpreter. On the
-build machine extract these native files from the corresponding Windows x64
-wheel archives (ZIP format), or use the same upstream native releases.
+the current directory. The Rust program uses no Python interpreter.
 
-* onnxruntime 1.32.0 CPU package, onnxruntime/capi/onnxruntime.dll and
-  onnxruntime_providers_shared.dll, plus LICENSE and ThirdPartyNotices.txt.
-  Install the Microsoft Visual C++ x64 runtime. Initialize all ort consumers
-  with the same DLL before the first inference session.
-* sounddevice 0.5.6, _sounddevice_data/portaudio-binaries/libportaudio64bit.dll
+* Packaging uses Microsoft's pinned onnxruntime-win-x64-1.32.0 CPU ZIP
+  with its license, notices and app-local Microsoft Visual C++ runtime.
+  Initialize all ort consumers with the same DLL before the first session.
+* Optional development fallback only: sounddevice 0.5.6, _sounddevice_data/portaudio-binaries/libportaudio64bit.dll
   (non-ASIO build), plus PortAudio notices. Pass this file to Reader::new as a fallback. The primary output uses
   Windows shared-mode WASAPI directly, resolving the current default
   multimedia endpoint on each read.
-* Install eSpeak NG separately. The tested espeakng-loader 0.2.4 archive
-  contains espeakng_loader/espeak-ng.dll and the adjacent espeak-ng-data tree.
+* Install eSpeak NG separately. The installer extracts version 1.52.0 to
+  espeak-ng.dll and the adjacent espeak-ng-data tree.
   Keep the GPL component outside the application payload. Supply that parent
   directory to Voice::new. eSpeak uses process-global state, so changes to
   this location take effect on restart.
