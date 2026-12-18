@@ -1,4 +1,4 @@
-commit 4aa2ffb4245c79181cac6cd45d09862ab1b1599e
+commit af7c05d0a5bd5fa994a9e0676804418862d367f0
 launcher.exe -> KERNEL32.dll (Windows)
 launcher.exe -> ntdll.dll (Windows)
 launcher.exe -> api-ms-win-core-synch-l1-2-0.dll (Windows)

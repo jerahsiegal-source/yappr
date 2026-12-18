@@ -1,8 +1,8 @@
-commit 4aa2ffb4245c79181cac6cd45d09862ab1b1599e
+commit af7c05d0a5bd5fa994a9e0676804418862d367f0
    Compiling yappr v0.2.0 (C:\Users\<user>\Documents\Projects\Yappr-t3-loop\crates\app)
-   Compiling yappr-stt v0.2.0 (C:\Users\<user>\Documents\Projects\Yappr-t3-loop\crates\stt)
-    Finished `release` profile [optimized] target(s) in 50.77s
-    Finished `release` profile [optimized] target(s) in 0.18s
+   Compiling yappr-tts v0.2.0 (C:\Users\<user>\Documents\Projects\Yappr-t3-loop\crates\tts)
+    Finished `release` profile [optimized] target(s) in 56.99s
+    Finished `release` profile [optimized] target(s) in 0.21s
 launcher.exe -> KERNEL32.dll (Windows)
 launcher.exe -> ntdll.dll (Windows)
 launcher.exe -> api-ms-win-core-synch-l1-2-0.dll (Windows)
@@ -89,38 +89,11 @@ yappr.exe -> advapi32.dll (Windows)
 yappr.exe -> dwmapi.dll (Windows)
 yappr.exe -> comctl32.dll (Windows)
 yappr.exe -> shlwapi.dll (Windows)
-yappr.exe -> winmm.dll (Windows)
-yappr.exe -> bcryptprimitives.dll (Windows)
-yappr.exe -> ADVAPI32.dll (Windows)
-yappr.exe -> bcrypt.dll (Windows)
-yappr.exe -> ws2_32.dll (Windows)
-yappr.exe -> VCRUNTIME140.dll (local)
-yappr.exe -> VCRUNTIME140_1.dll (local)
-yappr.exe -> api-ms-win-crt-string-l1-1-0.dll (Windows)
-yappr.exe -> api-ms-win-crt-math-l1-1-0.dll (Windows)
-yappr.exe -> api-ms-win-crt-convert-l1-1-0.dll (Windows)
-yappr.exe -> api-ms-win-crt-runtime-l1-1-0.dll (Windows)
-yappr.exe -> api-ms-win-crt-environment-l1-1-0.dll (Windows)
-yappr.exe -> api-ms-win-crt-stdio-l1-1-0.dll (Windows)
-yappr.exe -> api-ms-win-crt-heap-l1-1-0.dll (Windows)
-yappr.exe -> api-ms-win-crt-utility-l1-1-0.dll (Windows)
-yappr.exe -> api-ms-win-crt-locale-l1-1-0.dll (Windows)
-espeak-ng.dll -> KERNEL32.dll (Windows)
-espeak-ng.dll -> ADVAPI32.dll (Windows)
-espeak-ng.dll -> ole32.dll (Windows)
-espeak-ng.dll -> MSVCP140.dll (local)
-espeak-ng.dll -> VCRUNTIME140.dll (local)
-espeak-ng.dll -> VCRUNTIME140_1.dll (local)
-espeak-ng.dll -> api-ms-win-crt-stdio-l1-1-0.dll (Windows)
-espeak-ng.dll -> api-ms-win-crt-string-l1-1-0.dll (Windows)
-espeak-ng.dll -> api-ms-win-crt-filesystem-l1-1-0.dll (Windows)
-espeak-ng.dll -> api-ms-win-crt-runtime-l1-1-0.dll (Windows)
-espeak-ng.dll -> api-ms-win-crt-heap-l1-1-0.dll (Windows)
-espeak-ng.dll -> api-ms-win-crt-utility-l1-1-0.dll (Windows)
-espeak-ng.dll -> api-ms-win-crt-convert-l1-1-0.dll (Windows)
-espeak-ng.dll -> api-ms-win-crt-math-l1-1-0.dll (Windows)
-espeak-ng.dll -> api-ms-win-crt-locale-l1-1-0.dll (Windows)
-espeak-ng.dll -> api-ms-win-crt-time-l1-1-0.dll (Windows)
-espeak-ng.dll -> api-ms-win-crt-environment-l1-1-0.dll (Windows)
-Created C:\Users\<user>\Documents\Projects\Yappr-t3-loop\dist\yappr-windows-x64.zip
-exit 0
+Unresolved import avrt.dll in yappr.exe
+At C:\Users\<user>\Documents\Projects\Yappr-t3-loop\packaging\check-imports.ps1:35 char:13
++             throw "Unresolved import $name in $file"
++             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : OperationStopped: (Unresolved import avrt.dll in yappr.exe:String) [], RuntimeException
+    + FullyQualifiedErrorId : Unresolved import avrt.dll in yappr.exe
+ 
+exit 1
