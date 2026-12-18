@@ -1,19 +1,16 @@
 # Now
 
 - Brief: INTENT.md (worktree root). Base f8eef60 (main). Branch rust/claude-work-loop.
-- Phase: build. Items: D1/D2 e2e (helper running), D7 upgrade e2e (running bg), then D5/D6 bench on a quiet machine.
-- Done since last card: crash fix (UI re-entry), ORT single env, YAPPR_TEST_CREDENTIALS, bridge shortcut guard,
-  start-with-Windows adoption, yappr/ -> bridge package, README. All with fail-before/pass-after evidence.
-- Running: tools/e2e_upgrade.py (scratch up1, exe copy in scratchpad/bin) -> loop/evidence/d7/upgrade-from-python.txt.
-  Then run it with --bad (rollback).
-- Helpers running: e2e journeys a23e8034b3bebdf2d (uses target/app/release/yappr.exe: don't rebuild while it runs;
-  copy exe instead), ASR a62b22e8a027b9b15, TTS+A/B aa55e8c6c189d6b11, inventory aa3a47100420893dc.
-  Bench harness done (tools/bench, uncommitted; smoke contended). Core done.
-- TODO later: CHANGELOG 0.2.0 lines (after numbers), README "Resource use" with measured Rust numbers,
-  regenerate THIRD-PARTY-NOTICES.md at the end, commit ASR/TTS crates + .gitignore exception for
-  crates/yappr-asr/tests/data (SAPI clips), Rust->Rust update e2e (busy deferral, rollback, channels, manual check),
-  release packaging dry run, bench on quiet machine (use ctrl+alt chord), 90-min meeting.
-- Regression: `cargo test --workspace -- --test-threads=1` (YAPPR_TEST_CHORD=ctrl+shift) + `python -m pytest tests`.
-- Gotchas: cargo at ~/.cargo/bin; CARGO_TARGET_DIR=$PWD/target/app. Disk ~3 GB free (shared machine; once hit 0).
+- Phase: build. Code complete; working through evidence: D7 upgrade rerun, D2 parity mapping, then D3/D5/D6 on a quiet machine.
+- Last done: 172768a bridge no longer lingers (running-<nonce> marker), fail-before/pass-after saved. App 41 tests, bridge 13.
+- Running: tools/e2e_upgrade.py (scratchpad/up3) -> loop/evidence/d7/upgrade-from-python.txt; expect RESULT: PASS. Then --bad.
+- Parity: loop/parity/{A,B,C,D}.md = 590 baseline behaviours (python ref, python test, manual check). Reviewers write
+  loop/parity/{A,B,C,D}-mapped.md (rust code, rust test, e2e evidence, verdict). Then: fix GAPs, merge to loop/parity-inventory.md.
+- Next: fresh install via install.ps1 -FromZip (temp folder, APPDATA temp); real-exe Rust->Rust update; rerun read-aloud
+  (dictation chord alt+shift) and back-to-back; bench A/B (tools/bench/compare.py, chord ctrl+alt); 90-min meeting;
+  CHANGELOG, README "Resource use", THIRD-PARTY-NOTICES --check; reviewer; handoff; run report; push + draft PR.
+- Regression: `cargo test --workspace -- --test-threads=1` (YAPPR_TEST_CHORD=ctrl+shift, YAPPR_TEST_PYTHON) + `python -m pytest tests`.
+- Gotchas: cargo at ~/.cargo/bin; CARGO_TARGET_DIR=$PWD/target/app; `--bin yappr` skips the stub example (run `-p yappr` whole).
+  mv/cp can restore an old mtime and cargo won't rebuild: touch. Disk ~8 GB free, shared. Machine 60-100% CPU from other runs.
   Never touch owner's Yappr (PID 15940), its Run entry/shortcut, Wispr Flow, other experiments' processes.
-  Test instances: YAPPR_TEST_CHORD=ctrl+alt, YAPPR_TEST_CREDENTIALS=..., own YAPPR_DATA_DIR, APPDATA temp for installs.
+  Test instances: own YAPPR_DATA_DIR, YAPPR_TEST_CREDENTIALS, YAPPR_FAKE_MIC, chord ctrl+alt (driven) or win+shift (not driven).
