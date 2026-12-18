@@ -7,6 +7,9 @@ import shutil
 import subprocess
 import sys
 import uuid
+import zipfile
+
+installed = "--installed" in sys.argv
 
 import keyring
 
@@ -26,7 +29,7 @@ state = data / "update" / hashlib.sha1(str(clone).lower().encode()).hexdigest()[
 for d in (state, menu, clone):
     d.mkdir(exist_ok=True, parents=True)
 os.environ.update(YAPPR_DATA_DIR=str(data), YAPPR_START_MENU=str(menu), YAPPR_RUN_FILE=str(run),
-                  YAPPR_INSTALL_DIR=str(install), YAPPR_TEST_CHORD="ctrl+shift",
+                  YAPPR_INSTALL_DIR=str(install), YAPPR_TEST_CHORD="alt+win",
                   YAPPR_UPDATE_RELEASES_URL=(work / "latest.json").as_uri(),
                   YAPPR_UPDATE_HEALTHY_WAIT_S="90", BRIDGE_STATE=str(state))
 
@@ -67,7 +70,7 @@ for name in ["install.ps1", "Cargo.toml", "pyproject.toml", "yappr/__init__.py",
              "yappr/__main__.py", "yappr/update_helper.py"]:
     shutil.copyfile(repo / name, clone / name)
     git("add", name)
-git("-c", "user.name=test", "-c", "user.email=test@example.com", "commit", "-qm", "native handoff")
+git("-c", "user.name=test", "-c", "user.email=test@localhost", "commit", "-qm", "native handoff")
 new = git("rev-parse", "HEAD")
 git("reset", "--keep", base)
 plan = dict(root=str(clone), state_dir=str(state), old=base, new=new, branch="main", label="0.2.0",
@@ -86,14 +89,31 @@ keyring.set_password(service, "test", "fixture")
 try:
     for broken in [True, False]:
         mode = "badcheck" if broken else "native"
-        cmd = """. ./tools/e2e_update_rust.ps1 -Work $env:BRIDGE_WORK -FixturesOnly
+        cmd = """
+if (!$env:BRIDGE_NATIVE) { . ./tools/e2e_update_rust.ps1 -Work $env:BRIDGE_WORK -FixturesOnly }
 $s=(New-Object -ComObject WScript.Shell).CreateShortcut("$env:YAPPR_START_MENU\\Yappr.lnk")
 $s.TargetPath=$env:BRIDGE_PY
 $s.Arguments='-m yappr'
 $s.Save()
-Publish-Fixture 'v0.2.0' $env:BRIDGE_MODE"""
+if (!$env:BRIDGE_NATIVE) { Publish-Fixture 'v0.2.0' $env:BRIDGE_MODE }"""
         if (work / "v0.2.0").exists():
             (work / "v0.2.0").rename(work / uuid.uuid4().hex)
+        if installed:
+            archive = repo / "dist/yappr-windows-x64.zip"
+            if broken:
+                bad = work / archive.name
+                with zipfile.ZipFile(archive) as src, zipfile.ZipFile(bad, "w") as dest:
+                    for n in src.namelist():
+                        if n != "onnxruntime.dll":
+                            dest.writestr(n, src.read(n))
+                archive = bad
+            digest = work / (archive.name + ".sha256")
+            digest.write_text(hashlib.sha256(archive.read_bytes()).hexdigest())
+            assets = [dict(name=f.name, browser_download_url=f.as_uri()) for f in (archive, digest)]
+            (work / "latest.json").write_text(json.dumps(dict(tag_name="v0.2.0", assets=assets)))
+            (data / ".onboarded").touch()
+            os.environ.update(BRIDGE_NATIVE="1", YAPPR_API_KEY="fixture-key",
+                              YAPPR_FAKE_MIC=str(work / "missing.wav"))
         subprocess.run(["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-Command", cmd],
                        cwd=repo, check=True, env=dict(os.environ, BRIDGE_MODE=mode, BRIDGE_WORK=str(work), BRIDGE_PY=str(pyw)))
         rc = subprocess.call([py, "-I", helper, state / "plan.json"], cwd=state)
@@ -109,8 +129,19 @@ Publish-Fixture 'v0.2.0' $env:BRIDGE_MODE"""
             assert run.read_text() == old and Path(target) == pyw
         else:
             assert rc == 0 and result["ok"] and git("rev-parse", "HEAD") == new
-            assert (data / "ran").read_text() == "native"
+            if installed:
+                assert "Yappr started" in (data / "yappr.log").read_text(encoding="utf8")
+            else:
+                assert (data / "ran").read_text() == "native"
             assert run.read_text() == f'"{install / "yappr.exe"}"' and Path(target) == install / "yappr.exe"
         print("PASS", mode, "settings dictionary history usage credential shortcut Run", flush=True)
 finally:
     keyring.delete_password(service, "test")
+    if installed:
+        import psutil
+        for proc in psutil.process_iter(["name"]):
+            try:
+                if proc.info["name"] == "yappr.exe" and Path(proc.exe()).is_relative_to(install):
+                    proc.terminate()
+            except psutil.Error:
+                pass

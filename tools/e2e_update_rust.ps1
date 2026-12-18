@@ -1,13 +1,18 @@
-param([string]$Work = "$env:TEMP\yappr-$([guid]::NewGuid())",[switch]$FixturesOnly)
+param([string]$Work = "$env:TEMP\yappr-$([guid]::NewGuid())",[switch]$FixturesOnly,[string]$InstalledPython)
 $ErrorActionPreference = 'Stop'
 $repo = (Resolve-Path "$PSScriptRoot\..").Path
+if ($InstalledPython) {
+    & $InstalledPython -u "$PSScriptRoot\app3_update.py"
+    if ($LASTEXITCODE) { throw 'Installed app update failed' }
+    return
+}
 $app = "$Work\install"
 $data = "$Work\profile"
 $env:YAPPR_INSTALL_DIR = $app
 $env:YAPPR_DATA_DIR = $data
 $env:YAPPR_START_MENU = "$Work\menu"
 $env:YAPPR_RUN_FILE = "$Work\run"
-$env:YAPPR_TEST_CHORD = 'ctrl+shift'
+$env:YAPPR_TEST_CHORD = 'alt+win'
 $env:YAPPR_UPDATE_RELEASES_URL = ([uri]"$Work\latest.json").AbsoluteUri
 $env:YAPPR_UPDATE_FIRST_CHECK_S = '0'
 $env:YAPPR_UPDATE_POLL_S = '0.25'
