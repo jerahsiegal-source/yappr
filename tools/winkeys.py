@@ -1,4 +1,7 @@
-"""Clipboard + synthetic keystrokes (Windows only, no extra dependencies)."""
+"""Test helper: clipboard + synthetic keystrokes for the tools/ e2e scripts (Windows, stdlib only).
+
+A copy of the clipboard code of the Python Yappr (v0.1, yappr/paste.py), kept so the e2e scripts can drive
+yappr.exe without the old Python package."""
 from __future__ import annotations
 
 import ctypes
@@ -8,17 +11,9 @@ import time
 from ctypes import wintypes
 from typing import Callable
 
-from .hotkeys import (
-    YAPPR_TAG,
-    VK_LCONTROL,
-    VK_LMENU,
-    VK_LSHIFT,
-    VK_LWIN,
-    VK_RCONTROL,
-    VK_RMENU,
-    VK_RSHIFT,
-    VK_RWIN,
-)
+VK_LSHIFT, VK_RSHIFT, VK_LCONTROL, VK_RCONTROL, VK_LMENU, VK_RMENU = 0xA0, 0xA1, 0xA2, 0xA3, 0xA4, 0xA5
+VK_LWIN, VK_RWIN = 0x5B, 0x5C
+YAPPR_TAG = 0x59415052  # "YAPR": keys Yappr sends carry this tag
 
 log = logging.getLogger(__name__)
 

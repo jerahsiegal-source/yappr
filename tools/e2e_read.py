@@ -24,7 +24,7 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from yappr.paste import get_clipboard_text, set_clipboard_text  # noqa: E402
+from winkeys import get_clipboard_text, set_clipboard_text  # noqa: E402
 
 user32 = ctypes.WinDLL("user32", use_last_error=True)
 ULONG_PTR = ctypes.c_size_t

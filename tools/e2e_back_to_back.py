@@ -14,7 +14,7 @@ import time
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from e2e_dictation import VK_LCONTROL, VK_LWIN, key, user32  # noqa: E402
-from yappr import paste  # noqa: E402
+import winkeys as paste  # noqa: E402
 
 secs = float(sys.argv[1])
 expect = sys.argv[2] if len(sys.argv) > 2 else "Priya"  # a word the fake-mic clip says once
