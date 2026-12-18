@@ -1240,6 +1240,16 @@ mod integration {
     }
 
     #[test]
+    fn reader_failure_toasts() {
+        let (_d, mut app, rx) = setup();
+        Arc::get_mut(&mut app).unwrap().reader = Arc::new(Fixture::default());
+        app.read(Instant::now(), || Some("private".into()), || panic!());
+        for expected in ["Loading voice\u{2026}", "Couldn't read that"] {
+            assert!(matches!(rx.try_recv(), Ok(Command::Toast(msg, _, _)) if msg == expected));
+        }
+        assert!(!app.reader.active());
+    }
+    #[test]
     fn selection_gates() {
         let (_d, app, rx) = setup();
         let blocked = || {

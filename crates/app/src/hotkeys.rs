@@ -566,6 +566,20 @@ impl Drop for Hook {
 mod tests {
     use super::*;
     #[test]
+    fn watchdog_requires_a_fresh_sustained_miss() {
+        let mut watch = Watch {
+            previous: 1,
+            missing: 0,
+        };
+        // Already held at installation, a late callback and a quick release.
+        for (physical, known) in [(1, 0), (1, 0), (3, 0), (3, 2), (7, 2), (3, 2)] {
+            assert_eq!(watch.observe(physical, known), 0);
+        }
+        assert_eq!(watch.observe(11, 2), 0);
+        assert_eq!(watch.observe(11, 2), 8);
+        assert_eq!(watch.observe(11, 10), 0);
+    }
+    #[test]
     fn startup_errors() {
         for timeout in [true, false] {
             let stopped = AtomicBool::new(false);
