@@ -4,6 +4,7 @@ import json
 import re
 import subprocess
 import sys
+import threading
 import time
 from contextlib import contextmanager
 from pathlib import Path
@@ -28,6 +29,12 @@ def editor(run, read=False):
         try:
             hwnd = wait(lambda: user.FindWindowW(None, run.folder.name), 20)
             time.sleep(.35)
+            for _ in range(15):
+                if user.GetForegroundWindow()==hwnd:
+                    break
+                press(0xE8)
+                user.SetForegroundWindow(ctypes.c_void_p(hwnd))
+                time.sleep(.15)
             def focused():
                 if user.GetForegroundWindow()!=hwnd:
                     raise RuntimeError("editor lost focus")
@@ -155,7 +162,7 @@ def playback(run):
             lb.pa.terminate()
 
 
-def js(run, code):
+def js(run, code, retries=5):
     p = run.folder/f"{time.time_ns()}.js"
     tmp = p.with_suffix(".tmp")
     tmp.write_text(code)
@@ -163,6 +170,10 @@ def js(run, code):
     wait(lambda: not p.exists(),30)
     result = json.loads(p.with_suffix(".out").read_text())
     if not result["ok"]:
+        if retries and "Permission denied" in result["value"] and p.name in result["value"]:
+            # Driver could not read the file, so the operation did not run.
+            time.sleep(.3)
+            return js(run,code,retries-1)
         raise RuntimeError(result["value"])
     return result["value"]
 
@@ -171,6 +182,8 @@ def window(run):
     run.event("window opened")
     wait(lambda: js(run,"Boolean(window.pywebview && window.pywebview.api && document.querySelector('#mt'))"), 35,.2)
     time.sleep(2)
+    if not any(name.lower()=="msedgewebview2.exe" for name in run.row["processes"].values()):
+        raise RuntimeError("missing WebView2 in measured tree")
     run.memory("open")
 
 
@@ -191,26 +204,64 @@ def meeting(run):
     with timing.open("w") as f, subprocess.Popen([sys.executable,"-u","-c",LOOP],stdout=f,
                                                   creationflags=subprocess.CREATE_NO_WINDOW) as loop:
         try:
+            wait(lambda: timing.stat().st_size>0,30)
             time.sleep(2)
             js(run,"void api('toggle_meeting')")
             state = wait(lambda: next((folder/"notes").glob("*/state.json"),None))
             start = now()
-            if run.suite=="concurrent":
-                with editor(run) as focused:
-                    dictate(run,1,focused)
+            if run.suite=="long":
+                trace = []
+                run.row["chunk_trace"] = trace
+
+                def observe():
+                    # A new file means the previous 300 s are complete.
+                    # One row per boundary, including queueing under load.
+                    boundaries = {}
+                    while not run.tree.done.wait(.1):
+                        t = now()-start
+                        for p in (state.parent/"audio").glob("mic_*.flac"):
+                            i = int(p.stem.split("_")[1])-1
+                            if i>=0:
+                                boundaries.setdefault(i,t)
+                        log = run.read()
+                        while f"meeting chunk {len(trace)} transcribed" in log:
+                            i = len(trace)
+                            boundary = boundaries.get(i)
+                            trace.append(dict(chunk=i, boundary_s=boundary, done_s=t,
+                                              latency_s=t-boundary if boundary is not None else None))
+                        if len(trace)>=18:
+                            return
+
+                observer = threading.Thread(target=observe, daemon=True)
+                observer.start()
             next_file = state.parent/"audio/mic_0001.flac"
-            wait(next_file.exists, 90)
-            boundary = now()
-            run.begin = max(0,len(run.row["samples"])-1)
-            chunk_cpu = run.tree.cpu()
-            run.event("meeting chunk 0 transcribed", 300)
-            done = now()
-            run.metrics["chunk_cpu_s"] = run.tree.cpu()-chunk_cpu
-            run.metrics["chunk_s"] = done-boundary
-            run.memory("chunk_peak",True)
+            def first_chunk():
+                wait(next_file.exists, 90)
+                boundary = now()
+                run.begin = max(0,len(run.row["samples"])-1)
+                chunk_cpu = run.tree.cpu()
+                run.event("meeting chunk 0 transcribed", 1200)
+                done = now()
+                run.metrics["chunk_cpu_s"] = run.tree.cpu()-chunk_cpu
+                run.metrics["chunk_s"] = done-boundary
+                run.memory("chunk_peak",True)
+                return boundary,done
+
+            if run.suite=="concurrent":
+                from concurrent.futures import ThreadPoolExecutor
+                with ThreadPoolExecutor(1) as worker:
+                    observed = worker.submit(first_chunk)
+                    with editor(run) as focused:
+                        dictate(run,1,focused)
+                    boundary,done = observed.result()
+            else:
+                boundary,done = first_chunk()
         finally:
             loop.terminate()
-    stamps = [tuple(map(float,line.split())) for line in timing.read_text().splitlines() if len(line.split())==2]
+    stamps = [tuple(map(float,line.split())) for line in timing.read_text().splitlines(keepends=True)
+              if line.endswith("\n") and len(line.split())==2]
+    run.row["throughput_batches"] = [sum(a<=x<y<=b for x,y in stamps)
+                                     for a,b in ((start-1.5,start-.3),(boundary,done))]
     def throughput(a,b):
         inside = [y-x for x,y in stamps if a<=x<y<=b]
         return len(inside)/sum(inside)
@@ -227,12 +278,19 @@ def meeting(run):
             return data if data.get("finished") else None
         except (ValueError,PermissionError):
             return None
-    status = wait(finalized,1800,.05)
+    status = wait(finalized,10800 if run.suite=="long" else 1200,.1)
     run.metrics["finalize_s"] = now()-stop
     run.metrics["finalize_cpu_s"] = run.tree.cpu()-final_cpu
     run.row.update(recording_s=stop-start,status=status)
     chunks = re.findall(r"meeting chunk (\d+) transcribed \((\d+)\+(\d+) segments\)",run.read())
     run.row["chunks"] = chunks
+    if run.suite=="long":
+        observer.join(2)
+        if len(trace)<18 or any(r["latency_s"] is None for r in trace[:18]):
+            raise RuntimeError("incomplete chunk trace")
+        latencies = sorted(r["latency_s"] for r in trace[:18])
+        run.metrics["within_call_median_s"] = sum(latencies[8:10])/2
+        run.metrics["within_call_p95_s"] = latencies[-1]
     run.row["transcript_sha256"] = digest(state.parent/"transcript.md")
     if (status.get("error") or status["failed_chunks"] or len(chunks)!=run.row["seconds"]//300+1
             or any(not int(a) or not int(b) for _,a,b in chunks[:-1])

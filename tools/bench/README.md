@@ -6,6 +6,12 @@ test chords. Do not type, change focus or play other audio during a trial.
 The harness sends real keys to a synthetic Tk editor, plays real speech,
 and uses the app's normal clipboard restoration. It never stops unrelated
 processes. It refuses to launch if legacy Murmur autorun migration is possible.
+Passive idle, window, meeting and long trials use a separate Windows desktop
+without switching the visible desktop. The runner verifies its app windows
+by PID, uses a silent fake dictation microphone in passive and startup trials
+and rejects unexpected hotkeys during passive trials. This prevents ordinary
+typing from contaminating idle runs. The meeting capture files are unchanged.
+The interactive concurrent suite uses the visible desktop.
 
 From the repository root, use the existing baseline virtual environment
 (Python 3.11+, Tk, psutil, soundfile, PyAudioWPatch and the Python app's
@@ -92,7 +98,10 @@ and external workload equivalence require operator review.
   The long call includes 18 full chunks and a tail. This tests audio volume
   and queueing, not 90 minutes of wall-clock drift. The first chunk is timed
   from next-file creation through the completion log. The app has no explicit
-  chunk-start event. Finalization starts at the stop file request and ends at
+  chunk-start event. The long trial tracks each subsequent boundary and
+  includes queue delay. Stop is requested after both the first full chunk
+  and the accelerated input have completed, with one second of feed margin.
+  Finalization starts at the stop file request and ends at
   successful state.json. Check segment counts and summary output. Concurrent
   also dictates while the meeting is active. Window and meeting include the
   open Today WebView, verified via its test bridge.

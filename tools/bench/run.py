@@ -50,6 +50,7 @@ def prepare():
     mic, rate = sf.read(SOURCE / "mic.wav", frames=16000 * 12)
     sys_audio, _ = sf.read(SOURCE / "sys.wav", frames=len(mic))
     sf.write(DATA / "utterance.wav", mic + sys_audio, rate)
+    sf.write(DATA / "silent.wav", mic * 0, rate)
 
 
 def tracks(seconds):
@@ -163,6 +164,9 @@ class Run:
                         PYTHONPATH=str(BASE), HF_HUB_OFFLINE="1", HF_HUB_DISABLE_TELEMETRY="1",
                         CUDA_VISIBLE_DEVICES="-1", NO_PROXY="127.0.0.1,localhost")
         self.env[config["data_env"]] = str(folder)
+        if suite not in ("rules","llm","back_to_back","interrupt","concurrent"):
+            self.env["YAPPR_FAKE_MIC"] = str(DATA / "silent.wav")
+            self.row["input_sha256"] = digest(DATA / "silent.wav")
         self.requests = DATA/f"requests-{server}.jsonl"
         self.before = self.requests.stat().st_size if self.requests.exists() else 0
         settings = dict(auto_update=False, llm_provider="openai", llm_model="bench",
@@ -211,10 +215,17 @@ class Run:
         busy = machine()
         t = now()
         self.row.setdefault("origin", t)
-        proc = subprocess.Popen(cmd, cwd=self.config["cwd"].format(**args), env=self.env,
-                                creationflags=subprocess.CREATE_NO_WINDOW)
+        passive = self.suite in ("idle","window","meeting","long")
+        cwd = self.config["cwd"].format(**args)
+        if passive:
+            from private_desktop import Passive
+            proc = Passive(cmd,cwd,self.env)
+        else:
+            proc = subprocess.Popen(cmd, cwd=cwd, env=self.env, creationflags=subprocess.CREATE_NO_WINDOW)
         self.tree = Tree(proc, self.row)
         try:
+            if passive:
+                proc.resume()
             self.event("Yappr started")
             if self.suite=="startup":
                 self.metrics[phase+".started_s"] = now()-t
@@ -224,6 +235,8 @@ class Run:
             else:
                 self.event("voice model loaded in ")
                 time.sleep(1)
+                if passive:
+                    self.row["desktop_pids"] = proc.verify(self.row["processes"])
                 self.begin = len(self.row["samples"])
                 cpu = self.tree.cpu()
                 start = now()
@@ -266,6 +279,8 @@ def run(suite, app, config, out, i, port):
             obj.launch("warm")
         else:
             obj.launch(suite)
+        if suite in ("idle","meeting","long","window") and "hotkey " in obj.read():
+            raise RuntimeError("unexpected desktop hotkey during passive trial")
         requests = []
         if obj.requests.exists():
             with obj.requests.open("rb") as log:

@@ -97,6 +97,22 @@ def report(baseline, candidate=None):
         for (suite,i),r in sorted(rows.items()):
             for phase,load in r["load"].items():
                 lines.append(f"| {r['app']} | {phase} | {i} | {load['other_cpu_pct']:.2f} | {load['wall_s']:.2f} |")
+    for rows in (a,b):
+        for (suite,i),r in sorted(rows.items()):
+            if suite!="long":
+                continue
+            lines.extend(["",f"## {r['app']} long call, trial {i}","",
+                          "Each interval shows the peak sampled tree memory since launch.",
+                          "", "| Elapsed s | Working set MiB | Private MiB |",
+                          "|---:|---:|---:|"])
+            for start in range(0, math.ceil(r["samples"][-1][0]),30):
+                samples = [s for s in r["samples"] if start<=s[0]<start+30]
+                if samples:
+                    lines.append(f"| {start}–{start+30} | {max(s[1] for s in samples):.1f} | {max(s[2] for s in samples):.1f} |")
+            lines.extend(["","| Chunk | Boundary s | Completion s | Latency s |",
+                          "|---:|---:|---:|---:|"])
+            for t in r.get("chunk_trace",[])[:18]:
+                lines.append(f"| {t['chunk']} | {t['boundary_s']:.2f} | {t['done_s']:.2f} | {t['latency_s']:.2f} |")
     if errors:
         lines.extend(["","## Incomplete evidence",""]+["- "+e for e in errors])
     return "\n".join(lines)+"\n"
