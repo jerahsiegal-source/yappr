@@ -449,7 +449,9 @@ try:
                 snap('dictations')
 
         sys.exit(0)
-    duration=sample()
+    # Exercise recovery independently if the desktop audio device is unavailable.
+    fixture='--fixture' in sys.argv
+    duration=sf.info(root/'sys.wav').duration if fixture else sample()
     rpc('toggle_meeting')
     wait(lambda:rpc('state')['meeting_active'])
     time.sleep(duration+1)
@@ -462,7 +464,8 @@ try:
     log('round trip',transcript)
     # STT may split at a pause and emit another timestamp and speaker label.
     spoken=' '.join(line.split('**Others:** ',1)[1] for line in transcript.splitlines() if '**Others:** ' in line)
-    assert "This is how I'll sound when I read to you. Highlight any text, press Control Alt X, and I'll read it aloud." in spoken.replace('Control-Alt','Control Alt'), spoken
+    expected="Please send the report today." if fixture else "This is how I'll sound when I read to you. Highlight any text, press Control Alt X, and I'll read it aloud."
+    assert expected in spoken.replace('Control-Alt','Control Alt'), spoken
     assert 'fake summary' in (folder/'summary.md').read_text()
     shutil.copytree(folder,out/'meeting',dirs_exist_ok=True)
     state_file=folder/'state.json'
