@@ -1,0 +1,21 @@
+[package]
+name = "yappr"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Local-first hotkey dictation, meeting notes and read-aloud for Windows."
+
+[[bin]]
+name = "yappr"
+path = "src/main.rs"
+
+[dependencies]
+anyhow.workspace = true
+log.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+parking_lot.workspace = true
+yappr-core.workspace = true
+yappr-asr.workspace = true
+yappr-tts.workspace = true
+yappr-win.workspace = true

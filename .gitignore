@@ -24,3 +24,5 @@ client_secret*.json
 
 # local check screenshots can show other windows: never commit them
 loop-*/evidence/*.png
+# Rust
+/target/
