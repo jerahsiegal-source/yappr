@@ -655,26 +655,41 @@ impl RecInner {
     }
 }
 
-/// Mono f32 samples of a WAV file (channels averaged) and its rate.
+/// Mono f32 samples of a WAV file (channels averaged), read a block at a time.
+struct WavBlocks {
+    r: hound::WavReader<std::io::BufReader<std::fs::File>>,
+}
+
+impl WavBlocks {
+    fn open(path: &Path) -> anyhow::Result<Self> {
+        Ok(Self { r: hound::WavReader::open(path)? })
+    }
+
+    /// Length in samples per channel.
+    fn len(&self) -> usize {
+        self.r.duration() as usize
+    }
+
+    /// The next `n` samples; fewer (or none) at the end.
+    fn next(&mut self, n: usize) -> anyhow::Result<Vec<f32>> {
+        let spec = self.r.spec();
+        let ch = spec.channels.max(1) as usize;
+        let raw: Vec<f32> = match spec.sample_format {
+            hound::SampleFormat::Float => self.r.samples::<f32>().take(n * ch).collect::<Result<_, _>>()?,
+            hound::SampleFormat::Int => {
+                let scale = (1i64 << (spec.bits_per_sample - 1)) as f32;
+                self.r.samples::<i32>().take(n * ch).map(|s| s.map(|v| v as f32 / scale)).collect::<Result<_, _>>()?
+            }
+        };
+        Ok(raw.chunks(ch).map(|c| c.iter().sum::<f32>() / c.len() as f32).collect())
+    }
+}
+
+/// Mono f32 samples of a whole WAV file (channels averaged) and its rate.
 pub fn read_wav(path: &Path) -> anyhow::Result<(Vec<f32>, u32)> {
-    let mut r = hound::WavReader::open(path)?;
-    let spec = r.spec();
-    let ch = spec.channels.max(1) as usize;
-    let raw: Vec<f32> = match spec.sample_format {
-        hound::SampleFormat::Float => r.samples::<f32>().collect::<Result<_, _>>()?,
-        hound::SampleFormat::Int => {
-            let scale = (1i64 << (spec.bits_per_sample - 1)) as f32;
-            r.samples::<i32>()
-                .map(|s| s.map(|v| v as f32 / scale))
-                .collect::<Result<_, _>>()?
-        }
-    };
-    Ok((
-        raw.chunks(ch)
-            .map(|c| c.iter().sum::<f32>() / c.len() as f32)
-            .collect(),
-        spec.sample_rate,
-    ))
+    let mut w = WavBlocks::open(path)?;
+    let n = w.len();
+    Ok((w.next(n)?, w.r.spec().sample_rate))
 }
 
 /// Records one dictation at a time (port of audio.MicRecorder).
@@ -916,7 +931,7 @@ impl Drop for MeetingCapture {
 /// sys.wav>): plays the two recorded 16 kHz tracks into the meeting at `speed` x real time.
 pub struct FileCapture {
     tracks: [Arc<dyn TrackSink>; 2],
-    audio: Arc<[Vec<f32>; 2]>,
+    files: Option<[WavBlocks; 2]>, // read as it plays: a long call must not count as the app's memory
     speed: f64,
     stop: Arc<AtomicBool>,
     thread: Option<JoinHandle<()>>,
@@ -929,11 +944,10 @@ impl FileCapture {
         folder: &Path,
         speed: f64,
     ) -> anyhow::Result<Self> {
-        let (m, _) = read_wav(&folder.join("mic.wav"))?;
-        let (s, _) = read_wav(&folder.join("sys.wav"))?;
+        let files = [WavBlocks::open(&folder.join("mic.wav"))?, WavBlocks::open(&folder.join("sys.wav"))?];
         Ok(Self {
             tracks: [mic, sys],
-            audio: Arc::new([m, s]),
+            files: Some(files),
             speed,
             stop: Arc::new(AtomicBool::new(false)),
             thread: None,
@@ -948,18 +962,14 @@ impl FileCapture {
 
 impl MeetingSource for FileCapture {
     fn start(&mut self) -> anyhow::Result<()> {
-        let (tracks, audio, speed, stop) = (
-            self.tracks.clone(),
-            self.audio.clone(),
-            self.speed,
-            self.stop.clone(),
-        );
+        let mut files = self.files.take().ok_or_else(|| anyhow::anyhow!("already started"))?;
+        let (tracks, speed, stop) = (self.tracks.clone(), self.speed, self.stop.clone());
         self.thread = Some(
             std::thread::Builder::new()
                 .name("file-capture".into())
                 .spawn(move || {
                     let blk = SR / 10;
-                    let n = audio.iter().map(Vec::len).max().unwrap_or(0);
+                    let n = files.iter().map(WavBlocks::len).max().unwrap_or(0);
                     let t0 = crate::monotonic();
                     let mut i = 0;
                     while i < n {
@@ -967,8 +977,7 @@ impl MeetingSource for FileCapture {
                             break;
                         }
                         for (k, tr) in tracks.iter().enumerate() {
-                            let a = &audio[k];
-                            tr.write(&a[i.min(a.len())..(i + blk).min(a.len())]);
+                            tr.write(&files[k].next(blk).unwrap_or_default());
                         }
                         crate::sleep_s(
                             t0 + (i + blk) as f64 / SR as f64 / speed - crate::monotonic(),
