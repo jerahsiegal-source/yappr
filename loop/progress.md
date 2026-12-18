@@ -59,3 +59,5 @@
 - Started app4 (blockers, hook recovery on evidence, installed acceptance) and docs (retire Python modules, docs, PR text; no builds or desktop use so it cannot disturb app4).
 - app4 and docs builders started from 9965946 (ids in now.md).
 - app4 first start failed while creating its checkout (git timeout on the loaded PC, no work done); retried once, running as 2a3664ce. Bench now uses Alt+Win and the installed package.
+- docs merged (61dbacd): 23 Python app modules, 19 test files, 26 old tools removed; bridge, web, assets, bench kept; README/SECURITY/CHANGELOG/licences/PR text rewritten. Orchestrator checked statically: every include_str!/include_bytes! path exists, no build references to removed files. Deferred until app4's timed trials end (they need CPU): secret scan, 3 kept bridge tests, full build/tests.
+- After app4: README "Install" must drop the "Visual C++ runtime" prerequisite if app4 ships it; fix stale comment in crates/app/src/window.rs (e2e_window.py) and crates/tts/README.md comparison path; fill README TODO(bench).
