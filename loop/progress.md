@@ -97,3 +97,5 @@
 - Decision: the paired benchmark starts when the reviewers have finished, so their work does not run beside it.
 - F3 (samples outside the branch): partly fixed. The audio cannot be committed: .gitignore and the repo privacy scan reject all audio, and that check will not be weakened. loop/evidence/tts/samples.md now gives file list, SHA-256, build identities and the command to recreate them. Word errors on the final speech code: 8/1448 against 21/1448 for Python.
 - F4: no change needed; the disclosure is already in run-report.md and stays there. Opus audit of all inventory pass rows running (F2), output target/audit.md.
+- Review round 1, Opus: CHANGES 5/10, 16 findings (loop/evidence/review/round1-opus.md). Every behaviour finding confirmed by reading the code and the Python version. F16 declined with reason. Builders: fixes1 (rust/t3-loop-fixes1, loop/briefs/fixes1.md) and calendar (rust/t3-loop-calendar, loop/briefs/calendar.md), no shared files. F6 waits for the row audit.
+- Decision: benchmark after these fixes merge, because they change audio, reading and cleanup code.
