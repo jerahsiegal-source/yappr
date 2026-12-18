@@ -13,10 +13,29 @@ permissions:
 jobs:
   tests:
     runs-on: windows-latest
+    env:
+      YAPPR_TEST_CHORD: ctrl+shift
+      CARGO_TERM_COLOR: always
     steps:
       - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
+      - uses: Swatinem/rust-cache@v2
+      - name: ONNX Runtime
+        shell: pwsh
+        run: ./tools/get_onnxruntime.ps1
+      - name: Build
+        run: cargo build --workspace --all-targets --locked
+      - name: Tests
+        # tests that need the 750 MB of models or real audio devices skip themselves when those aren't there
+        run: cargo test --workspace --locked -- --test-threads=1
+      - name: Clippy
+        run: cargo clippy --workspace --all-targets --locked -- -D clippy::correctness -D clippy::suspicious
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: python -m pip install -e ".[dev]"
-      - run: python -m pytest -q
+      - name: Bridge for Python installs
+        run: |
+          python -m pip install --quiet pytest
+          python -m pytest -q tests

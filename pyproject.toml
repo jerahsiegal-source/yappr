@@ -1,45 +1,25 @@
+# Yappr is now one Rust program, yappr.exe (see crates/ and README.md). This Python package is only the
+# upgrade bridge: an older Python install that pulls this version runs `pythonw -m yappr`, which fetches
+# yappr.exe into the install folder and hands over to it. It uses the standard library only.
 [build-system]
 requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "yappr"
-version = "0.1.0"
-description = "Local-first hotkey dictation, meeting notes and read-aloud for Windows. Bring your own API key."
+version = "0.2.0"
+description = "Upgrade bridge from the Python Yappr to yappr.exe. Standard library only."
 readme = "README.md"
 requires-python = ">=3.10"
 license = "MIT"
 license-files = ["LICENSE"]
-dependencies = [
-  "numpy>=1.26,<3",
-  "sounddevice>=0.4.6",
-  "soundfile>=0.12",
-  "onnx-asr[cpu,hub]>=0.12,<0.13",
-  "onnxruntime>=1.20",
-  "anthropic>=2.13,<3",
-  "PyAudioWPatch>=0.2.12",
-  "pystray>=0.19",
-  "pillow>=10",
-  "keyring>=24",
-  "icalendar>=5",
-  "recurring-ical-events>=3",
-  "kokoro-onnx>=0.6.1,<0.7",
-  "pywebview>=6,<7",  # the Yappr window (uses the Edge WebView2 that comes with Windows)
-  "comtypes>=1.4",  # Windows UI Automation: learn respellings, read names from the active window
-]
+dependencies = []
 
 [project.optional-dependencies]
-dev = ["pytest", "psutil"]
-
-[project.scripts]
-yappr = "yappr.app:main"
+dev = ["pytest"]
 
 [tool.setuptools]
-packages = ["yappr", "yappr.assets", "yappr.web"]
-
-[tool.setuptools.package-data]
-"yappr.assets" = ["*.ico", "*.png", "*.svg"]
-"yappr.web" = ["*.html", "*.css", "*.js"]
+packages = ["yappr"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

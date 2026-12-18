@@ -1,0 +1,4 @@
+tests\test_release_check.py:22: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/test_release_check.py::test_this_version_has_notes_and_they_print_on_windows
+1 failed, 1 passed in 0.79s

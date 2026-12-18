@@ -1,0 +1,22 @@
+c_paste_last: PASS
+CPU load: 6%
+live paste-last matches last dictation=True; after restart=True; literal Z typed=False
+
+LAST: 'Hi Jonathan, the meeting with Preyurum on moved to March 14 at 3:30 p.m. The budget is $42,500, up 12% from last year. Call me at 555-0137-'
+LIVE: 'Hi Jonathan, the meeting with Preyurum on moved to March 14 at 3:30 p.m. The budget is $42,500, up 12% from last year. Call me at 555-0137-'
+AFTER RESTART: 'Hi Jonathan, the meeting with Preyurum on moved to March 14 at 3:30 p.m. The budget is $42,500, up 12% from last year. Call me at 555-0137-'
+
+LOG:
+2026-12-18 10:30:13 INFO Yappr started
+2026-12-18 10:30:13 WARN updates come from YAPPR_UPDATE_RELEASES_URL=http://127.0.0.1:9/none, not GitHub
+2026-12-18 10:30:13 WARN updates come from YAPPR_UPDATE_EDGE_URL=http://127.0.0.1:9/none, not GitHub
+2026-12-18 10:30:17 INFO hotkey start (recording=False, pending=0)
+2026-12-18 10:30:35 INFO hotkey stop (recording=True, pending=0)
+2026-12-18 10:30:42 INFO hotkey start (recording=False, pending=0)
+2026-12-18 10:30:42 INFO hotkey handsfree (recording=True, pending=0)
+2026-12-18 10:31:01 INFO hotkey stop (recording=True, pending=0)
+2026-12-18 10:31:05 INFO hotkey paste_last (recording=False, pending=0)
+2026-12-18 10:31:08 INFO Yappr started
+2026-12-18 10:31:08 WARN updates come from YAPPR_UPDATE_RELEASES_URL=http://127.0.0.1:9/none, not GitHub
+2026-12-18 10:31:08 WARN updates come from YAPPR_UPDATE_EDGE_URL=http://127.0.0.1:9/none, not GitHub
+2026-12-18 10:31:11 INFO hotkey paste_last (recording=False, pending=0)

@@ -1,0 +1,16 @@
+d_back_to_back: PASS
+CPU load: 34%
+dictations pasted 2/2; non-text clipboard item restored=True; history rows=2 pasted=[True, True]
+
+TARGET TEXT: 'Please send the report to Maria by Friday.Please send the report to Maria by Friday.'
+clipboard formats after: [49467]
+
+LOG:
+2026-12-18 10:31:57 INFO hotkey start (recording=False, pending=0)
+2026-12-18 10:32:02 INFO hotkey stop (recording=True, pending=0)
+2026-12-18 10:32:02 INFO hotkey start (recording=False, pending=1)
+2026-12-18 10:32:07 INFO hotkey stop (recording=True, pending=1)
+2026-12-18 10:32:07 INFO dictation 5.0s audio -> ready in 0.69s (stt 0.68s, rules)
+2026-12-18 10:32:08 INFO dictation 5.2s audio -> ready in 0.38s (stt 0.38s, rules)
+2026-12-18 10:32:08 INFO learn: can't see the pasted text in this app; not watching
+2026-12-18 10:32:08 INFO learn: can't see the pasted text in this app; not watching

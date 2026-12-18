@@ -1,0 +1,51 @@
+[package]
+name = "yappr"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Local-first hotkey dictation, meeting notes and read-aloud for Windows."
+
+[[bin]]
+name = "yappr"
+path = "src/main.rs"
+
+[dependencies]
+anyhow.workspace = true
+log = { workspace = true, features = ["std"] }
+serde.workspace = true
+serde_json.workspace = true
+parking_lot.workspace = true
+yappr-core.workspace = true
+yappr-asr.workspace = true
+yappr-tts.workspace = true
+yappr-win.workspace = true
+chrono.workspace = true
+regex.workspace = true
+fancy-regex.workspace = true
+base64.workspace = true
+rand.workspace = true
+sha1.workspace = true
+sha2.workspace = true
+ureq.workspace = true
+crossbeam-channel.workspace = true
+wry = "0.58"
+tao = "0.38"
+
+claxon = "0.4"
+zip = { version = "2", default-features = false, features = ["deflate"] }
+image = { version = "0.25", default-features = false, features = ["png"] }
+tiny-skia = "0.11"
+webview2-com = "0.39"
+windows-core = "0.62"
+
+[dependencies.windows]
+workspace = true
+features = [
+  "Win32_Foundation", "Win32_Security", "Win32_System_Pipes", "Win32_Storage_FileSystem", "Win32_System_IO",
+  "Win32_System_Threading", "Win32_UI_WindowsAndMessaging", "Win32_Graphics_Gdi", "Win32_UI_Shell",
+  "Win32_UI_HiDpi", "Win32_System_LibraryLoader", "Win32_UI_Input_KeyboardAndMouse", "Win32_System_Com",
+  "Win32_System_ProcessStatus", "Win32_System_Diagnostics_ToolHelp", "Win32_System_Console",
+]
+
+[build-dependencies]
+winresource = "0.1"

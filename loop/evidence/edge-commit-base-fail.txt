@@ -1,0 +1,3 @@
+test updater::tests::edge_commit_matches_short_or_upper_case ... FAILED
+thread 'updater::tests::edge_commit_matches_short_or_upper_case' (1165468) panicked at crates\yappr\src\updater.rs:577:9:
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 39 filtered out; finished in 0.00s

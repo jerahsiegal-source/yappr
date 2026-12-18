@@ -1,0 +1,28 @@
+^[[36;1m  if [[ Windows == macOS ]]; then^[[0m
+^[[36;1m  while [[ $toolchain == *$delimiter* ]]; do delimiter+=_; done^[[0m
+^[[36;1mif [[ $toolchain == nightly && -n $components ]]; then flags+=(--allow-downgrade); fi^[[0m
+^[[36;1m  if [[ $attempt == 5 ]] || ! grep -Fq 'checksum failed for ' "$log" \^[[0m
+== Windows: Microsoft Windows Server 2025 Datacenter 10.0.26100.0
+== hiding every Python on this PC
+ok   no Python can be started on this PC
+== install.ps1 as shipped in the zip
+ok   install.ps1 finished (11 s, with the model downloads)
+ok   the installer started Yappr
+ok   the welcome window opened
+ok   Start Menu shortcut made
+ok   it starts C:\Yappr\yappr.exe
+ok   updates follow published releases
+ok   yappr.exe is running
+ok   no Python is running
+ok   the test driver's own Python copy is there
+=== clean_pc (10:29:43)
+=== dictation (10:30:08)
+=== cancel_b2b (10:31:12)
+=== window_meeting (10:32:11)
+=== first_run (10:33:23)
+=== recovery (10:33:39)
+=== actions (10:34:19)
+=== app (10:34:54)
+=== context (10:35:48)
+=== states (10:38:09)
+=== update (10:39:05)

@@ -1,0 +1,392 @@
+[
+{
+"text": "I read the book last night, and I'll read it again tomorrow.",
+"us": "ˌI ɹˈɛd ðə bˈʊk lˈæst nˈIt, ænd ˌIl ɹˈid ɪt əɡˈɛn təmˈɑɹO.",
+"gb": "ˌI ɹˈɛd ðə bˈʊk lˈɑːst nˈIt, and ˌIl ɹˈiːd ɪt əɡˈɛn tʊmˈɒɹQ."
+},
+{
+"text": "We live in a small town where they broadcast live music every Friday.",
+"us": "wˌi lˈɪv ɪn ɐ smˈɔl tˈWn wˌɛɹ ðA bɹˈɔdkˌæst lˈIv mjˈuzɪk ˈɛvəɹi fɹˈIdˌA.",
+"gb": "wˌiː lˈɪv ɪn ɐ smˈɔːl tˈWn wˌɛː ðA bɹˈɔːdkɑːst lˈIv mjˈuːzɪk ˈɛvəɹi fɹˈIdA."
+},
+{
+"text": "Please record the meeting so we can listen to the record later.",
+"us": "plˈiz ɹəkˈɔɹd ðə mˈiTɪŋ sˌO wi kæn lˈɪsᵊn tə ðə ɹˈɛkəɹd lˈATəɹ.",
+"gb": "plˈiːz ɹɪkˈɔːd ðə mˈiːtɪŋ sˌQ wiː kan lˈɪsᵊn tə ðə ɹˈɛkɔːd lˈAtə."
+},
+{
+"text": "The wind was so strong that we had to wind the rope around the post.",
+"us": "ðə wˈɪnd wʌz sˌO stɹˈɔŋ ðæt wi hæd tə wˈInd ðə ɹˈOp əɹˈWnd ðə pˈOst.",
+"gb": "ðə wˈɪnd wɒz sˌQ stɹˈɒŋ ðat wiː had tə wˈInd ðə ɹˈQp əɹˈWnd ðə pˈQst."
+},
+{
+"text": "She wound the bandage around the wound carefully.",
+"us": "ʃˌi wˈWnd ðə bˈændɪʤ əɹˈWnd ðə wˈund kˈɛɹfᵊli.",
+"gb": "ʃˌiː wˈWnd ðə bˈandɪʤ əɹˈWnd ðə wˈuːnd kˈɛːfʊli."
+},
+{
+"text": "He used to live in Boston, but now he's used to the cold in Montreal.",
+"us": "hˌi jˈust tə lˈɪv ɪn bˈɔstən, bˌʌt nˈW hiz jˈuzd tə ðə kˈOld ɪn mˌɑntɹiˈɔl.",
+"gb": "hˌiː jˈuːst tə lˈɪv ɪn bˈɒstən, bˌʌt nˈW hiːz jˈuːzd tə ðə kˈQld ɪn mɒntɹɪˈɔːl."
+},
+{
+"text": "Can you close the door? The store is close to the station.",
+"us": "kˌæn ju klˈOz ðə dˈɔɹ? ðə stˈɔɹ ɪz klˈOs tə ðə stˈAʃən.",
+"gb": "kˌan juː klˈQz ðə dˈɔː? ðə stˈɔː ɪz klˈQs tə ðə stˈAʃᵊn."
+},
+{
+"text": "They refuse to collect the refuse on Sundays.",
+"us": "ðˌA ɹəfjˈuz tə kəlˈɛkt ðə ɹˈɛfjˌus ˌɔn sˈʌndˌAz.",
+"gb": "ðˌA ɹɪfjˈuːz tə kəlˈɛkt ðə ɹˈɛfjuːs ˌɒn sˈʌndAz."
+},
+{
+"text": "The project will present the present situation to the board.",
+"us": "ðə pɹˈɑʤˌɛkt wɪl pɹizˈɛnt ðə pɹˈɛzᵊnt sˌɪʧəwˈAʃən tə ðə bˈɔɹd.",
+"gb": "ðə pɹˈɒʤɛkt wɪl pɹɪzˈɛnt ðə pɹˈɛzᵊnt sˌɪtjʊˈAʃᵊn tə ðə bˈɔːd."
+},
+{
+"text": "Does the dove know where the does went?",
+"us": "dˈʌz ðə dˈʌv nˈO wˌɛɹ ðə dˈʌz wˈɛnt?",
+"gb": "dˈʌz ðə dˈʌv nˈQ wˌɛː ðə dˈʌz wˈɛnt?"
+},
+{
+"text": "I object to that object being placed on my desk.",
+"us": "ˌI əbʤˈɛkt tə ðˈæt ˈɑbʤəkt bˈiɪŋ plˈAst ˌɔn mI dˈɛsk.",
+"gb": "ˌI əbʤˈɛkt tə ðˈat ˈɒbʤɛkt bˈiːɪŋ plˈAst ˌɒn mI dˈɛsk."
+},
+{
+"text": "Let's lead the team, not stand there like a lump of lead.",
+"us": "lˈɛts lˈid ðə tˈim, nˌɑt stˈænd ðɛɹ lˈIk ɐ lˈʌmp ʌv lˈid.",
+"gb": "lˈɛts lˈiːd ðə tˈiːm, nˌɒt stˈand ðɛː lˈIk ɐ lˈʌmp ɒv lˈiːd."
+},
+{
+"text": "The contract says we can't contract the work to another firm.",
+"us": "ðə kˈɑntɹˌækt sˈɛz wi kˈænt kəntɹˈækt ðə wˈɜɹk tʊ ənˈʌðəɹ fˈɜɹm.",
+"gb": "ðə kˈɒntɹakt sˈɛz wiː kˈɑːnt kəntɹˈakt ðə wˈɜːk tʊ ənˈʌðə fˈɜːm."
+},
+{
+"text": "Make sure the minute details are checked within a minute.",
+"us": "mˌAk ʃˈʊɹ ðə mˈɪnət dətˈAlz ɑɹ ʧˈɛkt wɪðˈɪn ɐ mˈɪnət.",
+"gb": "mˌAk ʃˈʊə ðə mˈɪnɪt dˈiːtAlz ɑː ʧˈɛkt wɪðˈɪn ɐ mˈɪnɪt."
+},
+{
+"text": "That is exactly what I meant, and I think that we should go.",
+"us": "ðˈæt ɪz ɪɡzˈæktli wˌʌt ˌI mˈɛnt, ænd ˌI θˈɪŋk ðæt wi ʃˌʊd ɡˌO.",
+"gb": "ðˈat ɪz ɪɡzˈaktli wˌɒt ˌI mˈɛnt, and ˌI θˈɪŋk ðat wiː ʃˌʊd ɡˌQ."
+},
+{
+"text": "Is that the one you wanted, or is this better?",
+"us": "ˌɪz ðˈæt ðə wˈʌn ju wˈɑntᵻd, ɔɹ ɪz ðɪs bˈɛTəɹ?",
+"gb": "ˌɪz ðˈat ðə wˈʌn juː wˈɒntɪd, ɔː ɪz ðɪs bˈɛtə?"
+},
+{
+"text": "Our Q3 revenue grew 23% year-over-year to $4.2M.",
+"us": "ˌWəɹ kjˈu θɹˈi ɹˈɛvənˌu ɡɹˈu twˈɛnti θɹˈi pəɹsˈɛnt jˌɪɹˈOvəɹjˈɪɹ tə fˈɔɹ pYnt tˈu ˈɛm",
+"gb": "ˌWə kjˈuː θɹˈiː ɹˈɛvɪnjuː ɡɹˈuː twˈɛnti θɹˈiː pəsˈɛnt jˌɪəˈQvəjˈɪə tə fˈɔː pYnt tˈuː ˈɛm"
+},
+{
+"text": "The meeting is at 3:30 PM on Tuesday, March 4th, 2025.",
+"us": "ðə mˈiTɪŋ ɪz æt θɹˈi:θˈɜɹTi pˌiˈɛm ˌɔn tˈuzdˌA, mˈɑɹʧ fˈɔɹθ, twˈɛnti twˈɛnti fˈIv.",
+"gb": "ðə mˈiːtɪŋ ɪz at θɹˈiː:θˈɜːti pˌiːˈɛm ˌɒn tjˈuːzdA, mˈɑːʧ fˈɔːθ, twˈɛnti twˈɛnti fˈIv."
+},
+{
+"text": "It costs $19.99 plus tax, or about £15.50 in London.",
+"us": "ˌɪt kˈɔsts nˌIntˈin dˈɑləɹz ænd nˈIndi nˈIn sˈɛnts plˈʌs tˈæks, ɔɹ əbˈWt fˌɪftˈin pˈWndz ænd fˈɪfti pˈɛns ɪn lˈʌndən.",
+"gb": "ˌɪt kˈɒsts nˌIntˈiːn dˈɒləz and nˈInti nˈIn sˈɛnts plˈʌs tˈaks, ɔː əbˈWt fˌɪftˈiːn pˈWndz and fˈɪfti pˈɛns ɪn lˈʌndən."
+},
+{
+"text": "Call me at 555-0123 or email jane.doe@example.com.",
+"us": "kˈɔl mˌi æt fˈIv hˈʌndɹəd fˈɪfti fˈIvwˌʌn twˌɛnti θɹˌi ɔɹ ˈimˌAl ʤˈAn dˈO æt ɪɡzˈæmpəl kˈɑm.",
+"gb": "kˈɔːl mˌiː at fˈIv hˈʌndɹəd fˈɪfti fˈIvwˌʌn twˌɛnti θɹˌiː ɔː ˈiːmAl ʤˈAn dˈQ at ɪɡzˈɑːmpᵊl kˈɒm."
+},
+{
+"text": "In 1999 the population was 6,042,118; by 2020 it was 7.8 billion.",
+"us": "ɪn nˌIntˈin nˈIndi nˈIn ðə pˌɑpjəlˈAʃən wʌz sˈɪks mˈɪljᵊn fˈɔɹTi tˈu θˈWzᵊnd wˈʌn hˈʌndɹəd ˌAtˈin; bI twˈɛnti twˈɛnti ɪt wʌz sˈɛvən pYnt ˈAt bˈɪljən.",
+"gb": "ɪn nˌIntˈiːn nˈInti nˈIn ðə pˌɒpjʊlˈAʃᵊn wɒz sˈɪks mˈɪljən fˈɔːti tˈuː θˈWzᵊnd wˈʌn hˈʌndɹəd ˌAtˈiːn; bI twˈɛnti twˈɛnti ɪt wɒz sˈɛvᵊn pYnt ˈAt bˈɪljən."
+},
+{
+"text": "She finished 1st, he came 2nd, and I was 23rd out of 100.",
+"us": "ʃˌi fˈɪnəʃt fˈɜɹst, hi kˈAm sˈɛkənd, ænd ˌI wʌz twˈɛnti θˈɜɹd ˈWt ʌv wˈʌn hˈʌndɹəd.",
+"gb": "ʃˌiː fˈɪnɪʃt fˈɜːst, hiː kˈAm sˈɛkᵊnd, and ˌI wɒz twˈɛnti θˈɜːd ˈWt ɒv wˈʌn hˈʌndɹəd."
+},
+{
+"text": "The temperature dropped to -5 degrees, a 12.5% change.",
+"us": "ðə tˈɛmpɹəʧəɹ dɹˈɑpt tə mˈInəs fˈIv dəɡɹˈiz, ɐ twˈɛlv pYnt fˈIv pəɹsˈɛnt ʧˈAnʤ.",
+"gb": "ðə tˈɛmpɹɪʧə dɹˈɒpt tə mˈInəs fˈIv dɪɡɹˈiːz, ɐ twˈɛlv pYnt fˈIv pəsˈɛnt ʧˈAnʤ."
+},
+{
+"text": "Version 2.0 shipped on 01/15/2024 with 3 new features.",
+"us": "vˈɜɹʒən tˈu ʃˈɪpt ˌɔn wˈʌn fˌɪftˈin twˈɛnti twˈɛnti fˈɔɹ wɪð θɹˈi nˈu fˈiʧəɹz.",
+"gb": "vˈɜːʃᵊn tˈuː ʃˈɪpt ˌɒn wˈʌn fˌɪftˈiːn twˈɛnti twˈɛnti fˈɔː wɪð θɹˈiː njˈuː fˈiːʧəz."
+},
+{
+"text": "Dr. Smith and Mr. Johnson met Ms. Garcia at St. Mary's hospital.",
+"us": "dˈɑktəɹ smˈɪθ ænd mˈɪstəɹ ʤˈɑnsᵊn mˈɛt mˈɪz ɡɑɹsˈiə æt sənt. mˈɛɹiz hˈɑspˌɪTᵊl.",
+"gb": "dˈɒktə smˈɪθ and mˈɪstə ʤˈɒnsᵊn mˈɛt mˈɪz ɡˈɑːsiə at sənt. mˈɛːɹiz hˈɒspɪtᵊl."
+},
+{
+"text": "Hermione, Siobhan and Nguyen went to Worcester and Leicester.",
+"us": "hɜɹmˈIəni, ʃɪvˈɔn ænd nˈujɛn wˈɛnt tə wˈʊstəɹ ænd lˈɛstəɹ.",
+"gb": "hɜːmˈIəni, ʃɪvˈɔːn and nˈuːjɛn wˈɛnt tə wˈʊstə and lˈɛstə."
+},
+{
+"text": "Kubernetes, PostgreSQL and TypeScript are popular tools.",
+"us": "kˌubəɹnˈɛTiz, pˈOstɡəɹɹ ˌɛskjˌuˈɛl ænd tˌIpskɹˈɪpt ɑɹ pˈɑpjələɹ tˈulz.",
+"gb": "kˌuːbənˈɛtiːz, pˈQstɡəɹ ˌɛskjˌuːˈɛl and tˌIpskɹˈɪpt ɑː pˈɒpjʊlə tˈuːlz."
+},
+{
+"text": "NASA and the FBI both use AI and ML tools.",
+"us": "nˈæsə ænd ði ˌɛfbˌiˈI bˈOθ jˈuz ˈAˌI ænd ˌɛmˈɛl tˈulz.",
+"gb": "nˈasə and ði ˌɛfbˌiːˈI bˈQθ jˈuːz ˈAˌI and ˌɛmˈɛl tˈuːlz."
+},
+{
+"text": "Here's a quick summary of the changes I made to the code.",
+"us": "hˈɪɹz ɐ kwˈɪk sˈʌməɹi ʌv ðə ʧˈAnʤᵻz ˌI mˌAd tə ðə kˈOd.",
+"gb": "hˈɪəz ɐ kwˈɪk sˈʌməɹi ɒv ðə ʧˈAnʤɪz ˌI mˌAd tə ðə kˈQd."
+},
+{
+"text": "First, I updated the config file so the server starts on port 8080.",
+"us": "fˈɜɹst, ˌI ˈʌpdˌATᵻd ðə kənfˈɪɡ fˈIl sˌO ðə sˈɜɹvəɹ stˈɑɹts ˌɔn pˈɔɹt ˈATi ˈATi.",
+"gb": "fˈɜːst, ˌI ˌʌpdˈAtɪd ðə kənfˈɪɡ fˈIl sˌQ ðə sˈɜːvə stˈɑːts ˌɒn pˈɔːt ˈAti ˈAti."
+},
+{
+"text": "Next, run the tests again and check that nothing else broke.",
+"us": "nˈɛkst, ɹˈʌn ðə tˈɛsts əɡˈɛn ænd ʧˈɛk ðæt nˈʌθɪŋ ˈɛls bɹˈOk.",
+"gb": "nˈɛkst, ɹˈʌn ðə tˈɛsts əɡˈɛn and ʧˈɛk ðat nˈʌθɪŋ ˈɛls bɹˈQk."
+},
+{
+"text": "If the build still fails, delete the cache folder and try once more.",
+"us": "ˌɪf ðə bˈɪld stˈɪl fˈAlz, dəlˈit ðə kˈæʃ fˈOldəɹ ænd tɹˈI wˈʌns mˈɔɹ.",
+"gb": "ˌɪf ðə bˈɪld stˈɪl fˈAlz, dɪlˈiːt ðə kˈaʃ fˈQldə and tɹˈI wˈʌns mˈɔː."
+},
+{
+"text": "You're right, I should have caught that bug earlier.",
+"us": "jˌʊɹ ɹˈIt, ˌI ʃˌʊd hæv kˈɔt ðˈæt bˈʌɡ ˈɜɹliəɹ.",
+"gb": "jˌɔː ɹˈIt, ˌI ʃˌʊd hav kˈɔːt ðˈat bˈʌɡ ˈɜːlɪə."
+},
+{
+"text": "Honestly, I don't know why it worked yesterday but not today.",
+"us": "ˈɑnəstli, ˌI dˈOnt nˈO wˌI ɪt wˈɜɹkt jˈɛstəɹdˌA bˌʌt nˌɑt tədˈA.",
+"gb": "ˈɒnɪstli, ˌI dˈQnt nˈQ wˌI ɪt wˈɜːkt jˈɛstədA bˌʌt nˌɒt tədˈA."
+},
+{
+"text": "What time does the train leave, and how long does it take?",
+"us": "wˌʌt tˈIm dˈʌz ðə tɹˈAn lˈiv, ænd hˌW lˈɔŋ dˈʌz ɪt tˈAk?",
+"gb": "wˌɒt tˈIm dˈʌz ðə tɹˈAn lˈiːv, and hˌW lˈɒŋ dˈʌz ɪt tˈAk?"
+},
+{
+"text": "Would you like tea or coffee?",
+"us": "wˌʊd ju lˈIk tˈi ɔɹ kˈɔfi?",
+"gb": "wˌʊd juː lˈIk tˈiː ɔː kˈɒfi?"
+},
+{
+"text": "Wait, are you serious? That's incredible!",
+"us": "wˈAt, ɑɹ ju sˈɪɹiəs? ðˈæts ɪnkɹˈɛdəbᵊl!",
+"gb": "wˈAt, ɑː juː sˈɪəɹɪəs? ðˈats ɪnkɹˈɛdɪbᵊl!"
+},
+{
+"text": "Hmm, let me think about it for a second.",
+"us": "hmm, lˈɛt mˌi θˈɪŋk əbˈWt ɪt fɔɹ ɐ sˈɛkənd.",
+"gb": "hmm, lˈɛt mˌiː θˈɪŋk əbˈWt ɪt fɔː ɐ sˈɛkᵊnd."
+},
+{
+"text": "The quick brown fox jumps over the lazy dog.",
+"us": "ðə kwˈɪk bɹˈWn fˈɑks ʤˈʌmps ˈOvəɹ ðə lˈAzi dˈɔɡ.",
+"gb": "ðə kwˈɪk bɹˈWn fˈɒks ʤˈʌmps ˈQvə ðə lˈAzi dˈɒɡ."
+},
+{
+"text": "A journey of a thousand miles begins with a single step.",
+"us": "ɐ ʤˈɜɹni ʌv ɐ θˈWzᵊnd mˈIlz bəɡˈɪnz wɪð ɐ sˈɪŋɡᵊl stˈɛp.",
+"gb": "ɐ ʤˈɜːni ɒv ɐ θˈWzᵊnd mˈIlz bɪɡˈɪnz wɪð ɐ sˈɪŋɡᵊl stˈɛp."
+},
+{
+"text": "It was the best of times, it was the worst of times.",
+"us": "ˌɪt wʌz ðə bˈɛst ʌv tˈImz, ɪt wʌz ðə wˈɜɹst ʌv tˈImz.",
+"gb": "ˌɪt wɒz ðə bˈɛst ɒv tˈImz, ɪt wɒz ðə wˈɜːst ɒv tˈImz."
+},
+{
+"text": "The committee's decision, announced on Monday, surprised everyone.",
+"us": "ðə kəmˈɪTiz dəsˈɪʒᵊn, ənˈWnst ˌɔn mˈʌndˌA, səɹpɹˈIzd ˈɛvɹiwən.",
+"gb": "ðə kəmˈɪtiz dɪsˈɪʒᵊn, ənˈWnst ˌɒn mˈʌndA, səpɹˈIzd ˈɛvɹɪwʌn."
+},
+{
+"text": "After a long pause, she said, \"I'm not going back.\"",
+"us": "ˈæftəɹ ɐ lˈɔŋ pˈɔz, ʃi sˈɛd, “ˌIm nˌɑt ɡˈOɪŋ bˈæk.”",
+"gb": "ˈɑːftə ɐ lˈɒŋ pˈɔːz, ʃiː sˈɛd, “ˌIm nˌɒt ɡˈQɪŋ bˈak.”"
+},
+{
+"text": "The children's toys were scattered across the living room floor.",
+"us": "ðə ʧˈɪldɹᵊnz tˈYz wɜɹ skˈæTəɹd əkɹˈɔs ðə lˈɪvɪŋ ɹˈum flˈɔɹ.",
+"gb": "ðə ʧˈɪldɹᵊnz tˈYz wɜː skˈatəd əkɹˈɒs ðə lˈɪvɪŋ ɹˈuːm flˈɔː."
+},
+{
+"text": "Photosynthesis converts light energy into chemical energy.",
+"us": "fˌOTəsˈɪnθəsɪs kˈɑnvˌɜɹts lˈIt ˈɛnəɹʤi ˈɪntu kˈɛməkᵊl ˈɛnəɹʤi.",
+"gb": "fˌQtQsˈɪnθɪsɪs kˈɒnvəːts lˈIt ˈɛnəʤi ˈɪntuː kˈɛmɪkᵊl ˈɛnəʤi."
+},
+{
+"text": "The algorithm runs in O of n log n time, which is fast enough.",
+"us": "ði ˈælɡəɹˌɪðəm ɹˈʌnz ɪn ˈO ʌv ˈɛn lˈɔɡ ˈɛn tˈIm, wˌɪʧ ɪz fˈæst ɪnˈʌf.",
+"gb": "ði ˈalɡəɹɪðəm ɹˈʌnz ɪn ˈQ ɒv ˈɛn lˈɒɡ ˈɛn tˈIm, wˌɪʧ ɪz fˈɑːst ɪnˈʌf."
+},
+{
+"text": "Please don't hesitate to reach out if you have any questions.",
+"us": "plˈiz dˈOnt hˈɛzətˌAt tə ɹˈiʧ ˈWt ɪf ju hæv ˈɛni kwˈɛsʧᵊnz.",
+"gb": "plˈiːz dˈQnt hˈɛzɪtAt tə ɹˈiːʧ ˈWt ɪf juː hav ˈɛni kwˈɛsʧᵊnz."
+},
+{
+"text": "I'm going to the store; do you need anything?",
+"us": "ˌIm ɡˈOɪŋ tə ðə stˈɔɹ; dˈu ju nˈid ˈɛniθˌɪŋ?",
+"gb": "ˌIm ɡˈQɪŋ tə ðə stˈɔː; dˈuː juː nˈiːd ˈɛnɪθɪŋ?"
+},
+{
+"text": "He'd already left by the time we'd arrived.",
+"us": "hˌid ˌɔlɹˈɛdi lˈɛft bI ðə tˈIm wid əɹˈIvd.",
+"gb": "hˌiːd ɔːlɹˈɛdi lˈɛft bI ðə tˈIm wiːd əɹˈIvd."
+},
+{
+"text": "They've been working on this for weeks, and it's finally done.",
+"us": "ðˌAv bɪn wˈɜɹkɪŋ ˌɔn ðɪs fɔɹ wˈiks, ænd ɪts fˈInᵊli dˈʌn.",
+"gb": "ðˌAv biːn wˈɜːkɪŋ ˌɒn ðɪs fɔː wˈiːks, and ɪts fˈInəli dˈʌn."
+},
+{
+"text": "We'll see whether the new approach actually improves accuracy.",
+"us": "wˌil sˈi wˈɛðəɹ ðə nˈu əpɹˈOʧ ˈækʧəwəli ɪmpɹˈuvz ˈækjəɹəsi.",
+"gb": "wˌiːl sˈiː wˈɛðə ðə njˈuː əpɹˈQʧ ˈakʧʊəli ɪmpɹˈuːvz ˈakjʊɹəsi."
+},
+{
+"text": "The data shows a clear trend: usage doubles every six months.",
+"us": "ðə dˈATə ʃˈOz ɐ klˈɪɹ tɹˈɛnd: jˈusɪʤ dˈʌbᵊlz ˈɛvəɹi sˈɪks mˈʌnθs.",
+"gb": "ðə dˈAtə ʃˈQz ɐ klˈɪə tɹˈɛnd: jˈuːsɪʤ dˈʌbᵊlz ˈɛvəɹi sˈɪks mˈʌnθs."
+},
+{
+"text": "In short, the fix is simple, but finding it took hours.",
+"us": "ɪn ʃˈɔɹt, ðə fˈɪks ɪz sˈɪmpəl, bˌʌt fˈIndɪŋ ɪt tˈʊk ˈWəɹz.",
+"gb": "ɪn ʃˈɔːt, ðə fˈɪks ɪz sˈɪmpᵊl, bˌʌt fˈIndɪŋ ɪt tˈʊk ˈWəz."
+},
+{
+"text": "The museum's exhibit features over 200 paintings from the 1800s.",
+"us": "ðə mjuzˈiəmz ɪɡzˈɪbət fˈiʧəɹz ˈOvəɹ tˈu hˈʌndɹəd pˈAntɪŋz fɹʌm ði ˌAtˈin hˈʌndɹədz.",
+"gb": "ðə mjuːzˈiːəmz ɪɡzˈɪbɪt fˈiːʧəz ˈQvə tˈuː hˈʌndɹəd pˈAntɪŋz fɹɒm ði ˌAtˈiːn hˈʌndɹədz."
+},
+{
+"text": "My flight was delayed by two hours because of the storm.",
+"us": "mˌI flˈIt wʌz dəlˈAd bI tˈu ˈWəɹz bəkˈʌz ʌv ðə stˈɔɹm.",
+"gb": "mˌI flˈIt wɒz dɪlˈAd bI tˈuː ˈWəz bɪkˈɒz ɒv ðə stˈɔːm."
+},
+{
+"text": "The 49ers beat the Rams 24 to 17 in overtime.",
+"us": "ðə fˈɔɹTi nˈIn ˈɜɹz bˈit ðə ɹˈæmz twˈɛnti fˈɔɹ tə sˌɛvəntˈin ɪn ˈOvəɹtˌIm.",
+"gb": "ðə fˈɔːti nˈIn ˈɜːz bˈiːt ðə ɹˈamz twˈɛnti fˈɔː tə sˌɛvntˈiːn ɪn ˈQvətIm."
+},
+{
+"text": "About 40 percent of respondents said they'd pay more.",
+"us": "əbˈWt fˈɔɹTi pəɹsˈɛnt ʌv ɹəspˈɑndᵊnts sˈɛd ðAd pˈA mˈɔɹ.",
+"gb": "əbˈWt fˈɔːti pəsˈɛnt ɒv ɹɪspˈɒndᵊnts sˈɛd ðAd pˈA mˈɔː."
+},
+{
+"text": "Turn left at the second light, then continue for half a mile.",
+"us": "tˈɜɹn lˈɛft æt ðə sˈɛkənd lˈIt, ðˈɛn kəntˈɪnju fɔɹ hˈæf ɐ mˈIl.",
+"gb": "tˈɜːn lˈɛft at ðə sˈɛkᵊnd lˈIt, ðˈɛn kəntˈɪnjuː fɔː hˈɑːf ɐ mˈIl."
+},
+{
+"text": "The invoice total was $1,299.00, due within 30 days.",
+"us": "ði ˈɪnvˌYs tˈOTᵊl wʌz wˈʌn θˈWzᵊnd tˈu hˈʌndɹəd nˈIndi nˈIn dˈɑləɹz, dˈu wɪðˈɪn θˈɜɹTi dˈAz.",
+"gb": "ði ˈɪnvYs tˈQtᵊl wɒz wˈʌn θˈWzᵊnd tˈuː hˈʌndɹəd nˈInti nˈIn dˈɒləz, djˈuː wɪðˈɪn θˈɜːti dˈAz."
+},
+{
+"text": "I live on the 3rd floor of a building on 5th Avenue.",
+"us": "ˌI lˈɪv ˌɔn ðə θˈɜɹd flˈɔɹ ʌv ɐ bˈɪldɪŋ ˌɔn fˈɪfθ ˈævənˌu.",
+"gb": "ˌI lˈɪv ˌɒn ðə θˈɜːd flˈɔː ɒv ɐ bˈɪldɪŋ ˌɒn fˈɪfθ ˈavɪnjuː."
+},
+{
+"text": "Read the record, then record the read.",
+"us": "ɹˈid ðə ɹˈɛkəɹd, ðˈɛn ɹəkˈɔɹd ðə ɹˈid.",
+"gb": "ɹˈiːd ðə ɹˈɛkɔːd, ðˈɛn ɹɪkˈɔːd ðə ɹˈiːd."
+},
+{
+"text": "Every morning I go for a run before work.",
+"us": "ˈɛvəɹi mˈɔɹnɪŋ ˌI ɡˌO fɔɹ ɐ ɹˈʌn bəfˈɔɹ wˈɜɹk.",
+"gb": "ˈɛvəɹi mˈɔːnɪŋ ˌI ɡˌQ fɔː ɐ ɹˈʌn bɪfˈɔː wˈɜːk."
+},
+{
+"text": "The bass player caught a huge bass at the lake.",
+"us": "ðə bˈæs plˈAəɹ kˈɔt ɐ hjˈuʤ bˈæs æt ðə lˈAk.",
+"gb": "ðə bˈas plˈAə kˈɔːt ɐ hjˈuːʤ bˈas at ðə lˈAk."
+},
+{
+"text": "The soldier decided to desert his post in the desert.",
+"us": "ðə sˈOlʤəɹ dəsˈIdᵻd tə dəzˈɜɹt hɪz pˈOst ɪn ðə dˈɛzəɹt.",
+"gb": "ðə sˈQlʤə dɪsˈIdɪd tə dɪzˈɜːt hɪz pˈQst ɪn ðə dˈɛzət."
+},
+{
+"text": "Inside the tear in the paper, a single tear had fallen.",
+"us": "ɪnsˈId ðə tˈɪɹ ɪn ðə pˈApəɹ, ɐ sˈɪŋɡᵊl tˈɪɹ hæd fˈɔlən.",
+"gb": "ˌɪnsˈId ðə tˈɪə ɪn ðə pˈApə, ɐ sˈɪŋɡᵊl tˈɪə had fˈɔːlᵊn."
+},
+{
+"text": "I need to update my resume before I resume my search.",
+"us": "ˌI nˈid tʊ ˈʌpdˌAt mI ɹəzˈum bəfˈɔɹ ˌI ɹəzˈum mI sˈɜɹʧ.",
+"gb": "ˌI nˈiːd tʊ ˌʌpdˈAt mI ɹɪzjˈuːm bɪfˈɔː ˌI ɹɪzjˈuːm mI sˈɜːʧ."
+},
+{
+"text": "She will produce the report on the farm's produce.",
+"us": "ʃˌi wɪl pɹədˈus ðə ɹəpˈɔɹt ˌɔn ðə fˈɑɹmz pɹˈOdˌus.",
+"gb": "ʃˌiː wɪl pɹədjˈuːs ðə ɹɪpˈɔːt ˌɒn ðə fˈɑːmz pɹˈɒdjuːs."
+},
+{
+"text": "We must polish the Polish furniture before the guests arrive.",
+"us": "wˌi mˈʌst pˈɑlɪʃ ðə pˈOlɪʃ fˈɜɹnəʧəɹ bəfˈɔɹ ðə ɡˈɛsts əɹˈIv.",
+"gb": "wˌiː mˈʌst pˈɒlɪʃ ðə pˈQlɪʃ fˈɜːnɪʧə bɪfˈɔː ðə ɡˈɛsts əɹˈIv."
+},
+{
+"text": "The nurse wound a bandage around the wound.",
+"us": "ðə nˈɜɹs wˈWnd ɐ bˈændɪʤ əɹˈWnd ðə wˈund.",
+"gb": "ðə nˈɜːs wˈWnd ɐ bˈandɪʤ əɹˈWnd ðə wˈuːnd."
+},
+{
+"text": "After the rain stopped, the streets were wet and quiet.",
+"us": "ˈæftəɹ ðə ɹˈAn stˈɑpt, ðə stɹˈits wɜɹ wˈɛt ænd kwˈIət.",
+"gb": "ˈɑːftə ðə ɹˈAn stˈɒpt, ðə stɹˈiːts wɜː wˈɛt and kwˈIət."
+},
+{
+"text": "Although it was late, the restaurant was still full of people.",
+"us": "ɔlðˈO ɪt wʌz lˈAt, ðə ɹˈɛstəɹənt wʌz stˈɪl fˈʊl ʌv pˈipᵊl.",
+"gb": "ɔːlðˈQ ɪt wɒz lˈAt, ðə ɹˈɛstəɹɒnt wɒz stˈɪl fˈʊl ɒv pˈiːpᵊl."
+},
+{
+"text": "Machine learning models need lots of data to generalize well.",
+"us": "məʃˈin lˈɜɹnɪŋ mˈɑdᵊlz nˈid lˈɑts ʌv dˈATə tə ʤˈɛnəɹəlˌIz wˈɛl.",
+"gb": "məʃˈiːn lˈɜːnɪŋ mˈɒdᵊlz nˈiːd lˈɒts ɒv dˈAtə tə ʤˈɛnəɹəlIz wˈɛl."
+},
+{
+"text": "The CEO said the company would hire 500 engineers next year.",
+"us": "ðə sˌiˌiˈO sˈɛd ðə kˈʌmpᵊni wʊd hˈIəɹ fˈIv hˈʌndɹəd ˌɛnʤənˈɪɹz nˈɛkst jˈɪɹ.",
+"gb": "ðə sˌiːˌiːˈQ sˈɛd ðə kˈʌmpᵊni wʊd hˈIə fˈIv hˈʌndɹəd ˌɛnʤɪnˈɪəz nˈɛkst jˈɪə."
+},
+{
+"text": "Use the API key from your dashboard, not the one in the email.",
+"us": "jˈuz ði ˌApˌiˈI kˈi fɹʌm jʊɹ dˈæʃbˌɔɹd, nˌɑt ðə wˈʌn ɪn ði ˈimˌAl.",
+"gb": "jˈuːz ði ˌApˌiːˈI kˈiː fɹɒm jɔː dˈaʃbɔːd, nˌɒt ðə wˈʌn ɪn ði ˈiːmAl."
+},
+{
+"text": "Click Save, then close the window and restart the app.",
+"us": "klˈɪk sˈAv, ðˈɛn klˈOz ðə wˈɪndO ænd ɹistˈɑɹt ði ˈæp.",
+"gb": "klˈɪk sˈAv, ðˈɛn klˈQz ðə wˈɪndQ and ɹˌiːstˈɑːt ði ˈap."
+},
+{
+"text": "The file is about 2.5 GB, so the download may take a while.",
+"us": "ðə fˈIl ɪz əbˈWt tˈu pYnt fˈIv ʤˌibˈi, sˌO ðə dˈWnlˌOd mˈA tˈAk ɐ wˌIl.",
+"gb": "ðə fˈIl ɪz əbˈWt tˈuː pYnt fˈIv ʤˌiːbˈiː, sˌQ ðə dˈWnlQd mˈA tˈAk ɐ wˌIl."
+},
+{
+"text": "I can't believe it's already December.",
+"us": "ˌI kˈænt bəlˈiv ɪts ˌɔlɹˈɛdi disˈɛmbəɹ.",
+"gb": "ˌI kˈɑːnt bɪlˈiːv ɪts ɔːlɹˈɛdi dɪsˈɛmbə."
+},
+{
+"text": "Thanks for your help, I really appreciate it.",
+"us": "θˈæŋks fɔɹ jʊɹ hˈɛlp, ˌI ɹˈiᵊli əpɹˈiʃiˌAt ɪt.",
+"gb": "θˈaŋks fɔː jɔː hˈɛlp, ˌI ɹˈɪəli əpɹˈiːʃɪAt ɪt."
+}
+]

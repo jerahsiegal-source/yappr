@@ -1,0 +1,286 @@
+### tests/test_app_meeting.py (2)
+
+- test_double_click_creates_one_session
+- test_calendar_start_never_stops_a_running_meeting
+
+### tests/test_audio.py (6)
+
+- test_cuts_in_middle_of_real_pause
+- test_short_gap_is_not_a_pause
+- test_no_cut_before_min_len
+- test_prefers_longest_pause
+- test_trim_silence_keeps_speech_drops_edges
+- test_trim_silence_all_quiet_returns_empty
+
+### tests/test_cleanup.py (13)
+
+- test_fillers_and_stutters_removed
+- test_dictionary_aliases_and_casing
+- test_dictionary_respects_word_boundaries
+- test_grammatical_repeats_kept
+- test_length_guard
+- test_outputs_that_act_on_the_dictation_are_rejected
+- test_real_cleanups_pass_the_guard
+- test_checklist_from_llm_falls_back_to_the_spoken_words
+- test_llm_used_and_dictionary_reapplied
+- test_llm_failure_falls_back_to_rules
+- test_llm_answering_instead_of_cleaning_is_rejected
+- test_short_clean_dictation_skips_llm_but_anything_to_fix_does_not
+- test_short_text_skips_llm
+
+### tests/test_clipboard.py (3)
+
+- test_snapshot_restores_non_text_formats
+- test_password_manager_privacy_marker_survives
+- test_snapshot_over_budget_still_keeps_text
+
+### tests/test_dictation_target.py (5)
+
+- test_no_paste_if_target_missing_or_changed
+- test_unavailable_clipboard_is_left_alone
+- test_focus_changes_during_clipboard_setup
+- test_original_window_and_explicit_paste_last
+- test_queued_dictation_keeps_its_own_window_and_text
+
+### tests/test_google.py (17)
+
+- test_connect_saves_refresh_token_and_uses_pkce
+- test_wrong_state_is_ignored
+- test_cancelled_on_google
+- test_calendar_box_unticked_is_not_kept
+- test_no_client_id_says_so
+- test_client_file_from_google_cloud
+- test_refresh_and_revoked
+- test_offline_is_a_plain_message
+- test_disconnect_revokes_and_forgets
+- test_google_events_skip_what_isnt_a_meeting
+- test_meet_link_from_conference_data
+- test_watcher_prefers_google_when_connected
+- test_watcher_error_is_kept_not_raised
+- test_current_event_for_take_notes_now
+- test_summary_lists_attendees_and_call_and_only_names_go_to_ai
+- test_notes_without_calendar_unchanged
+- test_open_link_only_opens_google_calendar_and_meet
+
+### tests/test_hotkeys.py (24)
+
+- test_hold_to_talk_ctrl_then_win
+- test_hold_win_then_ctrl_release_ctrl_first
+- test_win_repeat_cannot_unmask_start
+- test_handsfree_masks_repeats_until_win_up_even_after_reset
+- test_short_tap_cancels
+- test_handsfree_then_stop_with_chord
+- test_windows_shortcut_cancels_and_passes_through
+- test_space_without_chord_is_untouched
+- test_alt_shift_z_pastes_last_and_is_suppressed
+- test_plain_z_untouched
+- test_ctrl_alt_win_does_not_start
+- test_test_chord_ctrl_alt_and_product_chord_ignored
+- test_bad_chord_rejected
+- test_ctrl_alt_x_reads_and_key_is_swallowed
+- test_pause_and_speed_keys
+- test_read_keys_need_exactly_ctrl_alt
+- test_plain_x_typing_untouched
+- test_altgr_characters_are_not_swallowed
+- test_right_ctrl_right_alt_still_reads
+- test_copy_releases_alt_for_the_app_then_presses_it_back
+- test_copy_does_not_press_back_a_key_the_user_let_go
+- test_heal_releases_a_modifier_left_logically_down
+- test_copy_without_ctrl_held_presses_and_releases_ctrl
+- test_copy_while_holding_right_ctrl_never_leaves_left_ctrl_down
+
+### tests/test_learn.py (18)
+
+- test_respellings_are_learned
+- test_other_edits_teach_nothing
+- test_fixing_my_own_typo_outside_the_paste_teaches_nothing
+- test_paste_not_in_box_teaches_nothing
+- test_learned_spelling_is_used_next_time
+- test_a_name_that_is_an_everyday_word_never_rewrites_that_word
+- test_undo_removes_the_entry_completely
+- test_undo_puts_back_what_it_took_from_a_hand_added_entry
+- test_old_spelling_entry_cannot_undo_the_new_one
+- test_watcher_learns_after_typing_settles_and_undo_works
+- test_half_typed_word_left_to_sit_is_replaced_by_the_finished_one
+- test_a_slip_then_a_fix_never_learns_from_its_own_result
+- test_a_learned_spelling_survives_the_sentence_being_deleted
+- test_undo_then_hand_added_entry_is_never_removed_by_a_later_edit
+- test_a_grammar_fix_first_doesnt_stop_a_name_fix_after_it
+- test_two_fixes_at_once_learn_only_the_name
+- test_watcher_off_switch
+- test_leaving_the_box_stops_watching_it
+
+### tests/test_llm.py (14)
+
+- test_dictation_request_is_fast_and_text_only
+- test_fixed_prompt_is_cached_and_cache_cost_logged
+- test_openai_compatible_joins_prompt_parts
+- test_meeting_summary_keeps_thinking_and_logs_cost
+- test_refusal_raises_so_dictation_falls_back_to_rules
+- test_no_key_means_unavailable
+- test_factory_picks_provider
+- test_new_install_defaults_to_claude_haiku
+- test_settings_saved_before_claude_support_keep_openai
+- test_keys_are_stored_per_provider
+- test_env_key_override_only_applies_to_its_own_provider
+- test_base_url_must_be_https_unless_local
+- test_plain_http_base_url_never_sends_the_key
+- test_redirects_are_not_followed_with_the_key
+
+### tests/test_meeting.py (8)
+
+- test_echo_of_speakers_dropped_from_mic
+- test_same_speaker_segments_joined
+- test_speaker_change_breaks_paragraph
+- test_resampler_48k_to_16k_length_and_tone
+- test_resampler_44k1
+- test_track_rotates_chunks_and_pads
+- test_fix_spacing
+- test_full_chunk_is_closed_and_readable_immediately
+
+### tests/test_migration.py (7)
+
+- test_copies_settings_history_and_keys_without_touching_murmur
+- test_runs_once_and_never_overwrites_yappr_data
+- test_existing_yappr_key_wins
+- test_custom_meetings_folder_kept
+- test_fresh_install_without_murmur
+- test_murmur_meeting_folders_still_recognised
+- test_old_env_var_names_still_work
+
+### tests/test_recovery.py (5)
+
+- test_interrupted_call_is_finished_and_its_audio_deleted
+- test_active_meeting_is_not_recovered
+- test_piece_transcribed_before_crash_is_not_duplicated
+- test_one_broken_folder_does_not_block_the_others
+- test_failed_piece_is_retried_not_deleted_after_a_crash
+
+### tests/test_screen.py (6)
+
+- test_uses_screen_spelling
+- test_never_forces_a_wrong_match
+- test_terms_are_names_emails_and_brands_not_everyday_words
+- test_only_the_spellings_used_go_to_the_ai
+- test_unrelated_screen_changes_nothing_not_even_the_ai_prompt
+- test_cleanup_uses_screen_spelling_with_and_without_ai
+
+### tests/test_speech_text.py (22)
+
+- test_windows_paths_become_file_names
+- test_quoted_paths_with_spaces
+- test_unix_and_relative_paths
+- test_markdown_links_to_files_read_link_text
+- test_words_with_slashes_are_left_alone
+- test_urls_become_site_names
+- test_markdown_symbols_not_read
+- test_code_blocks_skipped_inside_prose_but_read_when_alone
+- test_arrows_emoji_and_snake_case
+- test_file_name_helper
+- test_real_ai_reply
+- test_chunks_short_first_then_sentences
+- test_chunks_cover_long_text_without_loss
+- test_chunks_skip_symbol_only_pieces
+- test_short_opening_sentence_is_joined_with_the_next_words
+- test_chunks_grow_gradually_so_playback_never_waits
+- test_relative_windows_paths_and_dotfiles
+- test_comparisons_and_spaced_slashes
+- test_slash_lists_in_prose_are_kept
+- test_programming_symbols_read_sensibly
+- test_huge_selections_clean_quickly
+- test_digit_heavy_text_grows_slowly
+
+### tests/test_startup.py (5)
+
+- test_startup_toggle_writes_and_removes_run_value
+- test_migrate_moves_the_murmur_run_value
+- test_migrate_replaces_the_murmur_startup_folder_shortcut
+- test_migrate_leaves_an_unrelated_shortcut_and_startup_off
+- test_startup_command_uses_windowless_python
+
+### tests/test_storage.py (4)
+
+- test_purge_removes_old_history_and_meetings_only
+- test_meeting_dir_names_are_safe_and_unique
+- test_history_roundtrip
+- test_zero_retention_is_clamped_and_unfinished_calls_survive
+
+### tests/test_tts_reader.py (10)
+
+- test_reads_every_chunk_in_order_then_finishes
+- test_pause_outputs_silence_and_resumes_where_it_was
+- test_speed_change_redoes_queued_chunks_at_new_speed
+- test_stop_silences_and_stops_producing
+- test_speed_is_clamped
+- test_synthesis_stays_ahead_but_bounded
+- test_stop_cancels_inflight_synthesis_so_next_read_starts_fast
+- test_audio_device_failure_does_not_leave_reader_stuck
+- test_cancel_just_before_synthesis_starts_still_cancels
+- test_falls_back_to_mme_when_wasapi_output_fails
+
+### tests/test_uia.py (3)
+
+- test_a_password_box_is_never_read
+- test_only_the_page_is_read_not_tabs_address_bar_or_passwords
+- test_a_browser_without_its_page_tree_yet_gives_nothing_not_the_frame
+
+### tests/test_updater.py (28)
+
+- test_main_channel_finds_each_change_on_main
+- test_releases_channel_ignores_main_until_a_release
+- test_a_folder_ahead_of_the_release_is_up_to_date
+- test_modified_copies_are_only_told
+- test_a_fork_without_changes_updates_from_the_original
+- test_off_never_checks
+- test_zip_download_gets_a_link
+- test_a_version_that_failed_is_not_tried_again
+- test_helper_installs_and_starts_the_new_version
+- test_helper_goes_back_when_the_new_version_fails
+- test_helper_installs_dependencies_when_they_change
+- test_helper_skips_dependencies_when_they_did_not_change
+- test_helper_goes_back_when_dependencies_fail_to_install
+- test_helper_never_touches_a_folder_edited_after_the_check
+- test_helper_moves_a_detached_release_checkout
+- test_update_never_begins_while_yappr_is_in_use
+- test_once_an_update_begins_nothing_new_starts
+- test_check_now_answers_even_while_a_background_check_runs
+- test_first_automatic_check_runs_soon_after_boot
+- test_helper_ends_a_new_version_that_hangs_and_goes_back
+- test_tray_has_check_for_updates_now
+- test_helper_never_undoes_a_commit_made_after_the_check
+- test_a_commit_or_branch_switch_after_the_check_is_left_alone
+- test_going_forward_is_only_ever_a_fast_forward
+- test_the_real_selfcheck_loads_every_module
+- test_helper_leaves_a_yappr_started_meanwhile_running
+- test_helper_keeps_a_yappr_started_during_the_install
+- test_version_numbers_compare_by_leading_digits
+
+### tests/test_window_api.py (26)
+
+- test_bar_defaults_to_bottom_centre
+- test_bar_goes_where_it_was_dragged
+- test_bar_stays_on_screen_when_screen_shrinks
+- test_countdown_text
+- test_page_is_self_contained
+- test_page_name_is_sanitised
+- test_save_settings_applies_and_coerces
+- test_retention_is_never_quietly_shortened
+- test_a_bad_value_changes_nothing
+- test_connection_errors_are_plain
+- test_save_settings_refuses_plain_http_for_remote_ai
+- test_save_settings_rejects_non_numbers
+- test_words
+- test_parse_summary
+- test_meetings_list_and_reader
+- test_meeting_ids_cannot_escape_the_notes_folder
+- test_today_counts_only_today
+- test_first_run_flags
+- test_people_who_already_dictated_skip_the_welcome
+- test_pipe_round_trip_and_wrong_key
+- test_every_answer_the_page_reads_is_json
+- test_page_requests_reach_an_open_window
+- test_open_yappr_doesnt_move_an_open_window
+- test_spelling_switches_default_and_save
+- test_the_window_is_read_only_when_screen_context_is_on
+- test_a_learned_word_is_always_announced
+

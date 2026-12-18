@@ -13,6 +13,9 @@ measured back to back on the same network:
   python tools/cleanup_eval/run.py history --impl ref:origin/main --label old
   python tools/cleanup_eval/run.py compare old new
 
+Needs the Python Yappr (v0.1.x) on the import path: run it from a checkout of that version. The Rust
+cleanup sends the same prompt and its rules are checked against Python output by yappr-core's parity test.
+
 Uses the API key Yappr already has (Windows Credential Manager). Cost is about $0.0001 per call.
 """
 from __future__ import annotations

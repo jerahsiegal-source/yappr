@@ -1,0 +1,7 @@
+test updater::tests::plain_path_drops_verbatim_prefix ... ok
+test updater::tests::notes_are_short ... ok
+test updater::tests::state_dir_matches_python ... ok
+test updater::tests::versions_compare_like_python ... ok
+test updater::tests::python_helper_result_counts_for_this_version ... ok
+test updater::tests::channel_file ... ok
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 13 filtered out; finished in 0.01s

@@ -1,0 +1,13 @@
+ASR A/B interleaved, 4 threads, Fri Dec 18 03:07:45 EST 2026
+--- python round 1 (load 35%)
+PY load_s=3.98 short_s=0.198 dictation_s=0.911 long5_segments_s=14.08 cpu_short_s=0.55 cpu_dictation_s=2.97 cpu_long5_s=40.1 ws_start_mb=54 private_start_mb=526 ws_loaded_mb=770 private_loaded_mb=1260 ws_after_dictation_mb=779 private_after_dictation_mb=1265 ws_after_segments_mb=793 private_after_segments_mb=1279 peak_ws_mb=882
+--- rust round 1 (load 34%)
+RUST load_s=2.66 short_s=0.147 dictation_s=0.856 long5_segments_s=13.17 cpu_short_s=0.44 cpu_dictation_s=2.81 cpu_long5_s=40.3 ws_start_mb=31 private_start_mb=41 ws_loaded_mb=712 private_loaded_mb=716 ws_after_dictation_mb=714 private_after_dictation_mb=718 ws_after_segments_mb=726 private_after_segments_mb=730 peak_ws_mb=815 (audio: short 4.5s, dictation 17.7s, long5 321.6s)
+--- python round 2 (load 39%)
+PY load_s=2.37 short_s=0.160 dictation_s=0.766 long5_segments_s=14.11 cpu_short_s=0.44 cpu_dictation_s=2.34 cpu_long5_s=40.0 ws_start_mb=54 private_start_mb=526 ws_loaded_mb=770 private_loaded_mb=1260 ws_after_dictation_mb=774 private_after_dictation_mb=1261 ws_after_segments_mb=784 private_after_segments_mb=1280 peak_ws_mb=881
+--- rust round 2 (load 17%)
+RUST load_s=3.00 short_s=0.184 dictation_s=0.777 long5_segments_s=14.75 cpu_short_s=0.48 cpu_dictation_s=2.50 cpu_long5_s=42.8 ws_start_mb=29 private_start_mb=41 ws_loaded_mb=705 private_loaded_mb=716 ws_after_dictation_mb=707 private_after_dictation_mb=718 ws_after_segments_mb=720 private_after_segments_mb=730 peak_ws_mb=808 (audio: short 4.5s, dictation 17.7s, long5 321.6s)
+--- python round 3 (load 31%)
+PY load_s=3.42 short_s=0.212 dictation_s=1.205 long5_segments_s=21.35 cpu_short_s=0.66 cpu_dictation_s=3.39 cpu_long5_s=50.1 ws_start_mb=54 private_start_mb=526 ws_loaded_mb=772 private_loaded_mb=1262 ws_after_dictation_mb=756 private_after_dictation_mb=1262 ws_after_segments_mb=715 private_after_segments_mb=1280 peak_ws_mb=874
+--- rust round 3 (load 39%)
+RUST load_s=3.31 short_s=0.189 dictation_s=0.991 long5_segments_s=14.64 cpu_short_s=0.61 cpu_dictation_s=3.31 cpu_long5_s=43.1 ws_start_mb=29 private_start_mb=41 ws_loaded_mb=711 private_loaded_mb=716 ws_after_dictation_mb=711 private_after_dictation_mb=716 ws_after_segments_mb=726 private_after_segments_mb=731 peak_ws_mb=813 (audio: short 4.5s, dictation 17.7s, long5 321.6s)

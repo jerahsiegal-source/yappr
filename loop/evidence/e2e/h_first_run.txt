@@ -1,0 +1,20 @@
+h_first_run: PASS
+CPU load: 23%
+welcome opened=yes; .onboarded before=False after=True
+
+{
+ "step1": "Step 1 of 3\nHi, I'm Yappr. Let's try it.\n\nClick in the box below, then hold Ctrl + Win and say something, like what you had for breakfast. Let go, and your word",
+ "onboarded_before": false,
+ "step2": "Step 2 of 3\nWant smarter clean-up?\n\nYappr already fixes the basics on this PC. With an AI helper it also fixes punctuati",
+ "step3": "Step 3 of 3\nMeeting notes, when you want them\n\nClick Notes on the bar at the bottom of your screen when a call starts. Y",
+ "after_done": [
+  true,
+  "Today\nFriday, December 18\nNo meetings coming up\nConnect your calendar and Yappr will offer to take n"
+ ],
+ "onboarded_after": true
+}
+
+LOG:
+2026-12-18 02:53:39 WARN updates come from YAPPR_UPDATE_RELEASES_URL=http://127.0.0.1:9/none, not GitHub
+2026-12-18 02:53:39 WARN updates come from YAPPR_UPDATE_EDGE_URL=http://127.0.0.1:9/none, not GitHub
+2026-12-18 02:53:41 INFO window opened (welcome)

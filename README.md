@@ -55,15 +55,15 @@ Pressing Ctrl+Win to dictate stops the reading, so the mic doesn't hear it.
 
 ## Install
 
-Requirements: Windows 10/11, Python 3.10–3.13 (3.12 recommended), about 1 GB of disk.
+Requirements: Windows 10/11 (64-bit), about 1 GB of disk. Nothing else to install: everything Yappr needs is in its own folder.
+
+Download `yappr-windows-x64.zip` from the [latest release](https://github.com/jerahsiegal-source/yappr/releases/latest), unzip it into a folder you'll keep (for example `%LOCALAPPDATA%\Programs\Yappr`), and run:
 
 ```powershell
-git clone https://github.com/jerahsiegal-source/yappr.git
-cd yappr
 powershell -ExecutionPolicy Bypass -File install.ps1
 ```
 
-The installer creates `.venv`, installs dependencies, downloads the speech and voice models once (~750 MB) and adds **Yappr** to the Start Menu. Start it from there. A small pill appears at the bottom-centre of the screen, and a tray icon appears next to the clock.
+The installer downloads the speech and voice models once (~750 MB, skipped if they're already on this PC) and adds **Yappr** to the Start Menu. Start it from there. A small pill appears at the bottom-centre of the screen, and a tray icon appears next to the clock.
 
 ### Updates
 
@@ -73,13 +73,13 @@ Yappr keeps itself up to date. Every few hours it checks GitHub for a new releas
 - **Turn it off:** Settings → General → **Update Yappr automatically**. Check now still works.
 - **Follow every change, not just releases:** run `install.ps1 -Channel main` (or `-Channel releases` to go back, `-Channel off` to never check). The choice is saved in `.yappr-update` in the Yappr folder.
 
-Yappr only updates a folder that is an exact copy of this repository. If you've edited files, committed your own changes, switched to another branch or downloaded a zip, it leaves your copy alone and only tells you that a new version is out. A fork without changes of its own updates normally.
+Each update is the release's `yappr-windows-x64.zip`, checked against its published SHA-256 before anything is replaced. A `yappr.exe` you built yourself only tells you a new version is out; it never replaces itself.
 
-**Installed before automatic updates existed?** Update by hand once, and from then on it happens on its own:
+**Coming from the Python version of Yappr?** Nothing to do: it updates itself to `yappr.exe` like any other update, in the same folder, and keeps your settings, history, dictionary, AI keys, Google connection, meeting notes and start-with-Windows choice. The Start Menu shortcut and the start-with-Windows entry move to `yappr.exe`. Afterwards you can delete the old `.venv` folder inside the Yappr folder to free about 300 MB. If it was installed before automatic updates existed, update it once by hand:
 
 ```powershell
 git pull
-powershell -ExecutionPolicy Bypass -File install.ps1
+.venv\Scripts\pythonw.exe -m yappr
 ```
 
 ### Upgrading from Murmur
@@ -171,11 +171,20 @@ Network use: only the AI endpoint you configure (text only), your calendar (the 
 
 ## Development
 
+Yappr is a Rust workspace (`crates/`, see [docs/rust-architecture.md](docs/rust-architecture.md)): `yappr-core` (settings, cleanup, spelling, learning, storage, AI, calendar, Google, meeting notes), `yappr-asr` (Parakeet speech-to-text and Silero VAD on ONNX Runtime), `yappr-tts` (Kokoro read-aloud), `yappr-win` (hotkeys, clipboard, UI Automation, audio capture, Credential Manager) and `yappr` (the app: bar, tray, window, updater). The window pages are plain HTML/CSS/JS in `yappr/web` and are compiled into the exe.
+
 ```powershell
-.venv\Scripts\python.exe -m pip install -e .[dev]
-.venv\Scripts\python.exe -m pytest -q
-git config core.hooksPath .githooks   # blocks commits that would add a key or personal data
+# Rust stable (rustup.rs) and the Visual Studio C++ build tools
+./tools/get_onnxruntime.ps1                  # the speech engine (ONNX Runtime, pinned by SHA-256) into target\onnxruntime
+cargo build --release                       # target\release\yappr.exe
+powershell -ExecutionPolicy Bypass -File tools\package.ps1 -Exe target\release\yappr.exe   # dist\yappr-windows-x64.zip
+$env:YAPPR_TEST_CHORD = "ctrl+shift"; cargo test --workspace -- --test-threads=1
+python -m pytest -q tests                   # the Python-to-exe upgrade bridge (standard library only)
+python tools\third_party.py --check         # THIRD-PARTY-NOTICES.md is up to date
+git config core.hooksPath .githooks         # blocks commits that would add a key or personal data
 ```
+
+Some tests use the real models when they're on the PC (they skip otherwise): run `yappr.exe --download-models` once. `yappr/` is now only the small upgrade bridge an older Python install runs once to fetch `yappr.exe`.
 
 `tools/` holds the end-to-end checks used during development: real hotkeys with a WAV file standing in for the mic (`YAPPR_FAKE_MIC`), a synthetic two-person meeting generator, a network/privacy logger and resource measurements. Set `YAPPR_TEST_CHORD=ctrl+shift` to run them without colliding with apps bound to Ctrl+Win, and `YAPPR_DATA_DIR` to keep test data separate.
 
@@ -184,11 +193,11 @@ git config core.hooksPath .githooks   # blocks commits that would add a key or p
 People get updates when a release is published, so a release is the moment a change reaches everyone:
 
 1. Move the "Unreleased" notes in `CHANGELOG.md` under a new `## 0.2.0` heading. Those lines become the notification text after an update, so keep them short.
-2. Set the same version in `pyproject.toml` and `yappr/__init__.py`, and commit to `main`.
+2. Set the same version in `Cargo.toml` (`[workspace.package]`), `pyproject.toml` and `yappr/__init__.py`, run `cargo build` so `Cargo.lock` follows, and commit to `main`.
 3. Tag and push: `git tag v0.2.0` then `git push origin v0.2.0`.
 
-`.github/workflows/release.yml` checks that the tag matches the version, runs the full test suite on Windows and only then publishes the release. If anything fails, nothing is published. `tools/e2e_update.py` runs the whole update flow against a throwaway install and a local stand-in for GitHub.
+`.github/workflows/release.yml` checks that the tag matches the version, runs the full test suite on Windows, builds `yappr.exe`, packages `yappr-windows-x64.zip` with its `.sha256`, and only then publishes the release. If anything fails, nothing is published. Every merge to `main` also refreshes the `edge` pre-release, which the `main` update channel follows. `tools/e2e_update.py` runs the whole update flow against a throwaway install and a local stand-in for GitHub.
 
 ## License
 
-MIT. Read-aloud uses the Kokoro voice model (Apache-2.0) through [kokoro-onnx](https://github.com/thewh1teagle/kokoro-onnx) (MIT), which installs [espeak-ng](https://github.com/espeak-ng/espeak-ng) (GPL-3.0) for pronunciation; it is downloaded as a separate package, not bundled in this repo.
+MIT. The open-source crates compiled into `yappr.exe` and the models it downloads are listed with their licences in [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md). Read-aloud uses the Kokoro voice model (Apache-2.0) and [espeak-ng](https://github.com/espeak-ng/espeak-ng) (GPL-3.0) for pronunciation of unusual words; espeak-ng is downloaded as a separate package at install time, not bundled in this repo or the release.

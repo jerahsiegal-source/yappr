@@ -1,0 +1,70 @@
+2026-12-18 03:30:28 INFO Yappr started
+2026-12-18 03:30:34 INFO voice model loaded in 2.8s
+2026-12-18 03:30:43 WARN calendar [redacted: 2 words]
+2026-12-18 03:32:23 INFO Yappr started
+2026-12-18 03:32:28 INFO voice model loaded in 1.4s
+2026-12-18 03:32:38 WARN calendar [redacted: 2 words]
+2026-12-18 03:33:02 INFO hotkey start (recording=False, pending=0)
+2026-12-18 03:33:06 INFO STT model loaded in 3.3s
+2026-12-18 03:33:07 INFO hotkey stop (recording=True, pending=0)
+2026-12-18 03:33:07 INFO dictation 4.8s audio -> ready in 0.17s (stt 0.17s, rules)
+2026-12-18 03:33:08 INFO learn: [redacted: 10 words]
+2026-12-18 03:33:39 INFO STT model unloaded (idle)
+2026-12-18 03:34:22 INFO hotkey start (recording=False, pending=0)
+2026-12-18 03:34:26 INFO STT model loaded in 4.2s
+2026-12-18 03:34:27 INFO hotkey stop (recording=True, pending=0)
+2026-12-18 03:34:27 INFO dictation 4.8s audio -> ready in 0.18s (stt 0.18s, rules)
+2026-12-18 03:34:27 INFO learn: [redacted: 10 words]
+2026-12-18 03:35:09 INFO STT model unloaded (idle)
+2026-12-18 03:35:33 INFO hotkey start (recording=False, pending=0)
+2026-12-18 03:35:37 INFO STT model loaded in 4.5s
+2026-12-18 03:35:38 INFO hotkey stop (recording=True, pending=0)
+2026-12-18 03:35:39 INFO dictation 4.8s audio -> ready in 0.19s (stt 0.19s, rules)
+2026-12-18 03:35:39 INFO learn: [redacted: 10 words]
+2026-12-18 03:35:49 INFO hotkey start (recording=False, pending=0)
+2026-12-18 03:35:54 INFO hotkey stop (recording=True, pending=0)
+2026-12-18 03:35:54 INFO dictation 4.8s audio -> ready in 0.15s (stt 0.15s, rules)
+2026-12-18 03:35:54 INFO learn: [redacted: 10 words]
+2026-12-18 03:35:58 INFO hotkey start (recording=False, pending=0)
+2026-12-18 03:36:16 INFO hotkey stop (recording=True, pending=0)
+2026-12-18 03:36:16 INFO dictation 17.9s audio -> ready in 0.00s (stt 0.00s, rules)
+2026-12-18 03:36:16 INFO learn: [redacted: 10 words]
+2026-12-18 03:36:20 INFO hotkey start (recording=False, pending=0)
+2026-12-18 03:36:38 INFO hotkey stop (recording=True, pending=0)
+2026-12-18 03:36:38 INFO dictation 17.9s audio -> ready in 0.00s (stt 0.00s, rules)
+2026-12-18 03:36:38 INFO learn: [redacted: 10 words]
+2026-12-18 03:36:42 INFO hotkey start (recording=False, pending=0)
+2026-12-18 03:37:00 INFO hotkey stop (recording=True, pending=0)
+2026-12-18 03:37:02 INFO dictation 17.9s audio -> ready in 0.00s (stt 0.00s, rules)
+2026-12-18 03:37:03 INFO learn: [redacted: 10 words]
+2026-12-18 03:37:12 INFO hotkey start (recording=False, pending=0)
+2026-12-18 03:37:30 INFO hotkey stop (recording=True, pending=0)
+2026-12-18 03:37:32 INFO dictation 17.9s audio -> ready in 0.00s (stt 0.00s, rules)
+2026-12-18 03:37:33 INFO learn: [redacted: 10 words]
+2026-12-18 03:37:39 WARN calendar [redacted: 2 words]
+2026-12-18 03:38:09 INFO STT model unloaded (idle)
+2026-12-18 03:38:47 INFO hotkey start (recording=False, pending=0)
+2026-12-18 03:38:51 INFO STT model loaded in 4.3s
+2026-12-18 03:39:05 INFO hotkey stop (recording=True, pending=0)
+2026-12-18 03:39:05 INFO dictation 17.9s audio -> ready in 0.00s (stt 0.00s, rules)
+2026-12-18 03:39:05 INFO learn: [redacted: 10 words]
+2026-12-18 03:39:23 INFO hotkey start (recording=False, pending=0)
+2026-12-18 03:39:23 INFO hotkey cancel (recording=True, pending=0)
+2026-12-18 03:39:54 INFO STT model unloaded (idle)
+2026-12-18 03:40:16 INFO hotkey start (recording=False, pending=0)
+2026-12-18 03:40:17 INFO hotkey stop (recording=True, pending=0)
+2026-12-18 03:40:23 INFO STT model loaded in 6.3s
+2026-12-18 03:40:23 INFO dictation 0.6s audio -> ready in 5.79s (stt 5.78s, rules)
+2026-12-18 03:40:54 INFO STT model unloaded (idle)
+2026-12-18 03:41:34 INFO hotkey read (recording=False, pending=0)
+2026-12-18 03:41:35 INFO read: 114 chars selected, copy 0.037s
+2026-12-18 03:41:41 INFO read finished at 1.3x: 114 chars, 3 chunks, first audio 0.866s (first synth 0.780s), gaps 0 (0.00s), device underflows 0
+2026-12-18 03:41:45 INFO hotkey read (recording=False, pending=0)
+2026-12-18 03:41:45 INFO read: 1449 chars selected, copy 0.031s
+2026-12-18 03:41:48 INFO hotkey read_pause (recording=False, pending=0)
+2026-12-18 03:41:51 INFO hotkey read_pause (recording=False, pending=0)
+2026-12-18 03:41:53 INFO hotkey read (recording=False, pending=0)
+2026-12-18 03:41:53 INFO read stopped at 1.3x: 1449 chars, 14 chunks, first audio 0.645s (first synth 0.611s), gaps 0 (0.00s), device underflows 0
+2026-12-18 03:42:22 INFO STT model loaded in 3.4s
+2026-12-18 03:42:26 INFO meeting chunk 0 transcribed (10+10 segments)
+2026-12-18 03:42:39 WARN calendar [redacted: 2 words]

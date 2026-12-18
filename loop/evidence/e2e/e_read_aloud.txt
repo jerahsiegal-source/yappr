@@ -1,0 +1,24 @@
+e_read_aloud: PASS
+CPU load: 100%
+{"selected_chars": 1060, "clipboard_restored_after_capture": true, "sound_while_reading": 0.8725388601036269, "sound_while_paused": 0.0, "sound_after_resume": 0.93, "read_speed_saved": 1.5, "read_speed_before": 1.3, "sound_after_speed_change": 0.9, "sound_after_stop": 0.0, "read_stats_line": true, "clipboard_after_stop": true, "typed_into_target": false, "sound_during_dictation": 0.0, "playing_before_dictation": 0.9233333333333333, "sound_after_dictation_start_and_release": 0.0, "read_stats_after_interrupt": true}
+
+fractions are the share of 10 ms speaker-loopback blocks above RMS 0.002 (other apps can add sound)
+chord for dictation here: alt+shift (Ctrl+Alt+X is the read key, so ctrl+alt can't be the dictation chord)
+
+LOG:
+2026-12-18 02:51:00 INFO hotkey read (recording=False, pending=0)
+2026-12-18 02:51:01 INFO read: 1060 chars selected, copy 0.027s
+2026-12-18 02:51:11 INFO hotkey read_pause (recording=False, pending=0)
+2026-12-18 02:51:14 INFO hotkey read_pause (recording=False, pending=0)
+2026-12-18 02:51:17 INFO hotkey read_faster (recording=False, pending=0)
+2026-12-18 02:51:18 INFO hotkey read_faster (recording=False, pending=0)
+2026-12-18 02:51:18 INFO hotkey read_faster (recording=False, pending=0)
+2026-12-18 02:51:19 INFO hotkey read_slower (recording=False, pending=0)
+2026-12-18 02:51:25 INFO hotkey read (recording=False, pending=0)
+2026-12-18 02:51:25 INFO read stopped at 1.5x: 1059 chars, 13 chunks, first audio 0.611s (first synth 0.558s), gaps 1 (2.55s), device underflows 0
+2026-12-18 02:51:29 INFO hotkey read (recording=False, pending=0)
+2026-12-18 02:51:29 INFO read: 1060 chars selected, copy 0.027s
+2026-12-18 02:51:34 INFO hotkey start (recording=False, pending=0)
+2026-12-18 02:51:34 INFO read stopped at 1.5x: 1059 chars, 13 chunks, first audio 0.382s (first synth 0.345s), gaps 0 (0.00s), device underflows 0
+2026-12-18 02:51:37 INFO hotkey stop (recording=True, pending=0)
+2026-12-18 02:51:38 INFO dictation 2.6s audio -> ready in 1.18s (stt 1.17s, rules)

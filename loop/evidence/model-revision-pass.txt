@@ -1,0 +1,8 @@
+test models::tests::a_pinned_revision_that_is_gone_is_fetched_from_another_one ... ok
+test models::tests::all_eight_voices_are_listed ... ok
+test models::tests::download_rejects_a_wrong_checksum ... ok
+test models::tests::paths_follow_the_hub_cache_layout ... ok
+test models::tests::the_same_file_from_another_revision_on_this_pc_is_reused ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 58 filtered out; finished in 0.02s
+

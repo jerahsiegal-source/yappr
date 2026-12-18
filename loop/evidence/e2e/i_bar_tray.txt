@@ -1,0 +1,6 @@
+i_bar_tray: PASS
+CPU load: 23%
+bar window=visible; tray icon=True; mean pixel change idle->listening 99.00, listening->processing 99.00, listening->idle-after 99.00, idle->idle-after 0.00
+
+bar: (4348920, (837, 978, 1082, 1022), True)
+windows of app: [(4348920, 'Yappr bar', (837, 978, 1082, 1022), True), (10225492, 'Yappr', (0, 0, 0, 0), False), (3885906, 'Default IME', (0, 0, 0, 0), False)]

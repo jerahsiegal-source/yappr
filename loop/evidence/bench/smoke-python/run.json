@@ -1,0 +1,71 @@
+{
+  "started": "2026-12-17 22:30:35",
+  "rounds": 1,
+  "label": "SMOKE TEST ONLY (contended) - Python baseline, 1 round; Rust compiles and other experiments' Ctrl+Shift test instances share this PC; NOT final numbers",
+  "order": "python1",
+  "apps": [
+    {
+      "label": "python",
+      "kind": "python",
+      "path": "%USERPROFILE%\\Documents\\Projects\\Voice-to-text",
+      "git_head": "f8eef60"
+    }
+  ],
+  "machine": {
+    "logical_cpus": 16
+  },
+  "metrics": [
+    "startup",
+    "idle",
+    "dictation",
+    "foreground",
+    "unload",
+    "read",
+    "meeting"
+  ],
+  "args": {
+    "app": [
+      "python=%USERPROFILE%/Documents/Projects/Voice-to-text"
+    ],
+    "rounds": 1,
+    "out": "loop/evidence/bench/smoke-python",
+    "label": "SMOKE TEST ONLY (contended) - Python baseline, 1 round; Rust compiles and other experiments' Ctrl+Shift test instances share this PC; NOT final numbers",
+    "metrics": [
+      "startup",
+      "idle",
+      "dictation",
+      "foreground",
+      "unload",
+      "read",
+      "meeting"
+    ],
+    "test_dir": "%USERPROFILE%\\Documents\\Projects\\Voice-to-text\\data\\test",
+    "clips": "short",
+    "dictations": 3,
+    "cleanup": "off",
+    "unload_min": 0.5,
+    "meeting": "meet3",
+    "meeting_speed": 8.0,
+    "meeting_bench_s": 60.0,
+    "notes_timeout": 900.0,
+    "idle_after": 12.0,
+    "idle_cpu_s": 30.0,
+    "hz": 20.0,
+    "busy_pct": 15.0,
+    "load_wait": 0.0,
+    "no_loopback": false,
+    "read_pause": true,
+    "allow_real_click": true,
+    "contended": true,
+    "quiet_before_click": 7.0,
+    "start_timeout": 90.0,
+    "voice_timeout": 60.0,
+    "paste_timeout": 60.0,
+    "profile_base": "",
+    "keep_profiles": false
+  },
+  "loopback": "Speakers (Realtek(R) Audio) [Loopback]",
+  "settings_note": "cleanup=off, stt_idle_unload_min=0.5, meeting=meet3@8.0x, test chord ctrl+shift, fake LLM on 127.0.0.1, auto_update off",
+  "finished": "2026-12-17 22:38:55",
+  "fake_llm_requests": {}
+}

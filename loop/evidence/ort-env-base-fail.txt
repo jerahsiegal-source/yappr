@@ -1,0 +1,5 @@
+test voice_loads_after_speech_recognition_started_onnx_runtime ... FAILED
+thread 'voice_loads_after_speech_recognition_started_onnx_runtime' (856976) panicked at crates\yappr-tts\tests\voice.rs:96:48:
+called `Result::unwrap()` on an `Err` value: Failed(onnxruntime init: only one environment is allowed per process)
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.66s
+error: test failed, to rerun pass `-p yappr-tts --test voice`

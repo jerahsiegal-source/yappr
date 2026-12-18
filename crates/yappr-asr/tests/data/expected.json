@@ -1,0 +1,495 @@
+{
+ "short": {
+  "samples": 72000,
+  "trim": [
+   8000,
+   51200
+  ],
+  "transcribe": "Please send the report to Maria by Friday.",
+  "raw": "Please send the report to Maria by Friday."
+ },
+ "dictation": {
+  "samples": 283280,
+  "trim": [
+   4800,
+   257600
+  ],
+  "transcribe": "Hi Jonathan, the meeting with Preyurum on moved to March 14 at 3:30 p.m. The budget is $42,500, up 12% from last year. Call me at 555-0137-",
+  "raw": "Hi Jonathan, the meeting with Preyurum on moved to March 14 at 3:30 p.m. The budget is$42,500, up 12% from last year. Call me at 555-0137."
+ },
+ "meeting": {
+  "samples": 1217680,
+  "trim": [
+   14400,
+   1194400
+  ],
+  "transcribe": "Good morning everyone, thanks for joining the weekly planning call. Thanks, Daniel. Before we start, I want to flag that the Henderson contract is due on the 23rd. Right. Where are we with the legal review? Sophie sent her comments yesterday. There are two open questions about the liability cap and the payment schedule. Okay. Can you set up a call with their team for Thursday afternoon, maybe around 2 o'clock? Sure. I'll also loop in Marcus from Finance, since the payment terms changed from 30 to 45 days. Great. The next item is the website launch. We are still targeting the 1st of June. The design team finished the new landing page, but the checkout flow needs another round of testing. Let's give them until next Wednesday. Anything else before we wrap up? No, that's everything from me. Have a good week.",
+  "raw": "Good morning everyone, thanks for joining the weekly planning call. Thanks, Daniel. Before we start, I want to flag that the Henderson contract is due on the 23rd. Right. Where are we with the legal review? Sophie sent her comments yesterday. There are two open questions about the liability cap and the payment schedule. Can you set up a call with their team for Thursday afternoon, maybe around 2 o'clock? Sure. I'll also loop in Marcus from Finance, since the payment terms changed from 30 to 45 days. Great. The next item is the website launch. We are still targeting the 1st of June. The design team finished the new landing page, but the checkout flow needs another round of testing. Let's give them until next Wednesday. Anything else before we wrap up? That's everything from me. Have a good week.",
+  "segments": [
+   [
+    1.122,
+    4.926,
+    "Good morning everyone, thanks for joining the weekly planning call."
+   ],
+   [
+    6.306,
+    7.774,
+    "Thanks, Daniel."
+   ],
+   [
+    8.546,
+    13.438,
+    "Before we start, I want to flag that the Henderson contract is due on the 23rd."
+   ],
+   [
+    15.394,
+    15.838,
+    "Right."
+   ],
+   [
+    16.642,
+    18.366,
+    "Where are we with the legal review?"
+   ],
+   [
+    19.874,
+    21.886,
+    "Sophie sent her comments yesterday."
+   ],
+   [
+    22.626,
+    26.462,
+    "There are two open questions about the liability cap and the payment schedule."
+   ],
+   [
+    29.698,
+    30.206,
+    "Okay."
+   ],
+   [
+    31.01,
+    35.998,
+    "Can you set up a call with their team for Thursday afternoon, maybe around 2 o'clock?"
+   ],
+   [
+    37.698,
+    38.302,
+    "Sure."
+   ],
+   [
+    39.074,
+    45.246,
+    "I'll also loop in Marcus from Finance, since the payment terms changed from 30 to 45 days."
+   ],
+   [
+    47.65,
+    48.062,
+    "Great."
+   ],
+   [
+    48.866,
+    50.974,
+    "The next item is the website launch."
+   ],
+   [
+    51.746,
+    53.918,
+    "We are still targeting the first of June."
+   ],
+   [
+    55.33,
+    60.798,
+    "The design team finished the new landing page, but the checkout flow needs another round of testing."
+   ],
+   [
+    64.546,
+    66.43,
+    "Let's give them until next Wednesday."
+   ],
+   [
+    67.202,
+    69.054,
+    "Anything else before we wrap up?"
+   ],
+   [
+    70.978,
+    72.926,
+    "No, that's everything from me."
+   ],
+   [
+    73.698,
+    74.622,
+    "Have a good week."
+   ]
+  ]
+ },
+ "long5": {
+  "samples": 5146160,
+  "trim": [
+   14400,
+   5120800
+  ],
+  "segments": [
+   [
+    1.122,
+    4.926,
+    "Good morning everyone, thanks for joining the weekly planning call."
+   ],
+   [
+    6.306,
+    7.774,
+    "Thanks, Daniel."
+   ],
+   [
+    8.546,
+    13.438,
+    "Before we start, I want to flag that the Henderson contract is due on the 23rd."
+   ],
+   [
+    15.394,
+    15.838,
+    "Right."
+   ],
+   [
+    16.642,
+    18.366,
+    "Where are we with the legal review?"
+   ],
+   [
+    19.874,
+    21.886,
+    "Sophie sent her comments yesterday."
+   ],
+   [
+    22.626,
+    26.462,
+    "There are two open questions about the liability cap and the payment schedule."
+   ],
+   [
+    29.698,
+    30.206,
+    "Okay."
+   ],
+   [
+    31.01,
+    35.998,
+    "Can you set up a call with their team for Thursday afternoon, maybe around 2 o'clock?"
+   ],
+   [
+    37.698,
+    38.302,
+    "Sure."
+   ],
+   [
+    39.074,
+    45.246,
+    "I'll also loop in Marcus from Finance, since the payment terms changed from 30 to 45 days."
+   ],
+   [
+    47.65,
+    48.062,
+    "Great."
+   ],
+   [
+    48.866,
+    50.974,
+    "The next item is the website launch."
+   ],
+   [
+    51.746,
+    53.918,
+    "We are still targeting the first of June."
+   ],
+   [
+    55.33,
+    60.798,
+    "The design team finished the new landing page, but the checkout flow needs another round of testing."
+   ],
+   [
+    64.546,
+    66.43,
+    "Let's give them until next Wednesday."
+   ],
+   [
+    67.202,
+    69.054,
+    "Anything else before we wrap up?"
+   ],
+   [
+    70.978,
+    72.926,
+    "No, that's everything from me."
+   ],
+   [
+    73.698,
+    74.622,
+    "Have a good week."
+   ],
+   [
+    77.634,
+    82.846,
+    "Hi Jonathan, the meeting with Priyuraman moved to March 14 at 3.30 p.m."
+   ],
+   [
+    83.682,
+    89.054,
+    "The budget is $42,500, up 12% from last year."
+   ],
+   [
+    89.858,
+    93.086,
+    "Call me at 555-0137."
+   ],
+   [
+    96.546,
+    98.846,
+    "Please send the report to Maria by Friday."
+   ],
+   [
+    102.434,
+    106.238,
+    "Good morning everyone, thanks for joining the weekly planning call."
+   ],
+   [
+    107.618,
+    109.086,
+    "Thanks, Daniel."
+   ],
+   [
+    109.858,
+    114.75,
+    "Before we start, I want to flag that the Henderson contract is due on the 23rd."
+   ],
+   [
+    116.706,
+    117.15,
+    "Right."
+   ],
+   [
+    117.954,
+    119.678,
+    "Where are we with the legal review?"
+   ],
+   [
+    121.186,
+    123.198,
+    "Sophie sent her comments yesterday."
+   ],
+   [
+    123.938,
+    127.774,
+    "There are two open questions about the liability cap and the payment schedule."
+   ],
+   [
+    131.01,
+    131.518,
+    "Okay."
+   ],
+   [
+    132.322,
+    137.31,
+    "Can you set up a call with their team for Thursday afternoon, maybe around 2 o'clock?"
+   ],
+   [
+    139.01,
+    139.614,
+    "Sure."
+   ],
+   [
+    140.354,
+    146.558,
+    "I'll also loop in Marcus from Finance, since the payment terms changed from 30 to 45 days."
+   ],
+   [
+    148.962,
+    149.374,
+    "Great."
+   ],
+   [
+    150.178,
+    152.286,
+    "The next item is the website launch."
+   ],
+   [
+    153.058,
+    155.198,
+    "We are still targeting the 1st of June."
+   ],
+   [
+    156.61,
+    162.11,
+    "The design team finished the new landing page, but the checkout flow needs another round of testing."
+   ],
+   [
+    165.858,
+    167.742,
+    "Let's give them until next Wednesday."
+   ],
+   [
+    168.514,
+    170.366,
+    "Anything else before we wrap up?"
+   ],
+   [
+    172.29,
+    174.238,
+    "No, that's everything from me."
+   ],
+   [
+    175.01,
+    175.934,
+    "Have a good week."
+   ],
+   [
+    178.946,
+    184.158,
+    "Hi Jonathan, the meeting with Priyuraman moved to March 14 at 3.30 p.m."
+   ],
+   [
+    184.994,
+    190.366,
+    "The budget is $42,500, up 12% from last year."
+   ],
+   [
+    191.17,
+    194.398,
+    "Call me at 555-0137."
+   ],
+   [
+    197.858,
+    200.158,
+    "Please send the report to Maria by Friday."
+   ],
+   [
+    203.746,
+    207.55,
+    "Good morning everyone, thanks for joining the weekly planning call."
+   ],
+   [
+    208.93,
+    210.398,
+    "Thanks, Daniel."
+   ],
+   [
+    211.17,
+    216.062,
+    "Before we start, I want to flag that the Henderson contract is due on the 23rd."
+   ],
+   [
+    218.018,
+    218.462,
+    "Right."
+   ],
+   [
+    219.234,
+    220.99,
+    "Where are we with the legal review?"
+   ],
+   [
+    222.498,
+    224.51,
+    "Sophie sent her comments yesterday."
+   ],
+   [
+    225.25,
+    229.086,
+    "There are two open questions about the liability cap and the payment schedule."
+   ],
+   [
+    232.322,
+    232.83,
+    "Okay."
+   ],
+   [
+    233.634,
+    238.622,
+    "Can you set up a call with their team for Thursday afternoon, maybe around 2 o'clock?"
+   ],
+   [
+    240.322,
+    240.926,
+    "Sure."
+   ],
+   [
+    241.666,
+    247.87,
+    "I'll also loop in Marcus from Finance, since the payment terms changed from 30 to 45 days."
+   ],
+   [
+    250.242,
+    250.686,
+    "Great."
+   ],
+   [
+    251.49,
+    253.598,
+    "The next item is the website launch."
+   ],
+   [
+    254.37,
+    256.51,
+    "We are still targeting the 1st of June."
+   ],
+   [
+    257.922,
+    263.422,
+    "The design team finished the new landing page, but the checkout flow needs another round of testing."
+   ],
+   [
+    267.17,
+    269.054,
+    "Let's give them until next Wednesday."
+   ],
+   [
+    269.826,
+    271.678,
+    "Anything else before we wrap up?"
+   ],
+   [
+    273.602,
+    275.55,
+    "No, that's everything from me."
+   ],
+   [
+    276.322,
+    277.246,
+    "Have a good week."
+   ],
+   [
+    280.258,
+    285.47,
+    "Hi Jonathan, the meeting with Preyuraman moved to March 14 at 3.30pm."
+   ],
+   [
+    286.306,
+    291.678,
+    "The budget is $42,500, up 12% from last year."
+   ],
+   [
+    292.482,
+    295.71,
+    "Call me at 555-0137."
+   ],
+   [
+    299.138,
+    301.47,
+    "Please send the report to Maria by Friday."
+   ],
+   [
+    304.45,
+    309.662,
+    "Hi Jonathan, the meeting with Preyuraman moved to March 14 at 3.30 p.m."
+   ],
+   [
+    310.53,
+    315.87,
+    "The budget is $42,500, up 12% from last year."
+   ],
+   [
+    316.674,
+    319.902,
+    "Call me at 555-0137."
+   ]
+  ]
+ }
+}

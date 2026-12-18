@@ -1,0 +1,15 @@
+    |            ^^^^^^^^
+...
+663 |     pub fn has_tray(&self) -> bool {
+    |            ^^^^^^^^
+
+warning: `yappr` (bin "yappr" test) generated 3 warnings
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 44.66s
+     Running unittests src\main.rs (target/app\debug\build\yappr/4867b7a0efae15fc\out\yappr-4867b7a0efae15fc.exe)
+
+running 1 test
+error: test failed, to rerun pass `-p yappr --bin yappr`
+
+Caused by:
+  process didn't exit successfully: `%USERPROFILE%/Documents/Projects/Yappr-claude-work-loop/target/app\debug\build\yappr/4867b7a0efae15fc\out\yappr-4867b7a0efae15fc.exe creating_windows` (exit code: 0xc0000409, STATUS_STACK_BUFFER_OVERRUN)
+note: test exited abnormally; to see the full output pass --no-capture to the harness.

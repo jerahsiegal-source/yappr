@@ -1,0 +1,81 @@
+{
+  "started": "2026-12-18 03:19:31",
+  "rounds": 4,
+  "label": "",
+  "order": "python1 rust1 rust2 python2 python3 rust3 rust4 python4",
+  "apps": [
+    {
+      "label": "python",
+      "kind": "python",
+      "path": "%USERPROFILE%\\Documents\\Projects\\Yappr-claude-baseline",
+      "git_head": "f8eef60"
+    },
+    {
+      "label": "rust",
+      "kind": "rust",
+      "path": "%USERPROFILE%\\AppData\\Local\\Temp\\claude\\48bf43ee6d78f00c\\19a4cd32-40b4-45ac-9947-94626051dc62\\scratchpad\\bin\\yappr.exe",
+      "exe_bytes": 36101632,
+      "exe_mtime": "2026-12-18 03:17:48"
+    }
+  ],
+  "machine": {
+    "logical_cpus": 16
+  },
+  "metrics": [
+    "startup",
+    "idle",
+    "dictation",
+    "foreground",
+    "unload",
+    "read",
+    "meeting"
+  ],
+  "args": {
+    "app": [
+      "python=../Yappr-claude-baseline;venv=%USERPROFILE%/Documents/Projects/Voice-to-text/.venv",
+      "rust=%USERPROFILE%/AppData/Local/Temp/claude/48bf43ee6d78f00c/19a4cd32-40b4-45ac-9947-94626051dc62/scratchpad/bin/yappr.exe"
+    ],
+    "rounds": 4,
+    "out": "loop/evidence/bench/full",
+    "label": "",
+    "metrics": [
+      "startup",
+      "idle",
+      "dictation",
+      "foreground",
+      "unload",
+      "read",
+      "meeting"
+    ],
+    "test_dir": "%USERPROFILE%/AppData/Local/Temp/claude/48bf43ee6d78f00c/19a4cd32-40b4-45ac-9947-94626051dc62/scratchpad/inputs",
+    "clips": "short,dictation30",
+    "dictations": 4,
+    "cleanup": "off",
+    "unload_min": 0.5,
+    "meeting": "call",
+    "meeting_speed": 8.0,
+    "meeting_bench_s": 60.0,
+    "notes_timeout": 900.0,
+    "idle_after": 12.0,
+    "idle_cpu_s": 30.0,
+    "hz": 20.0,
+    "busy_pct": 25.0,
+    "load_wait": 60.0,
+    "no_loopback": false,
+    "read_pause": true,
+    "allow_real_click": true,
+    "contended": false,
+    "quiet_before_click": 7.0,
+    "start_timeout": 90.0,
+    "voice_timeout": 60.0,
+    "paste_timeout": 60.0,
+    "profile_base": "",
+    "keep_profiles": false
+  },
+  "loopback": "Speakers (Realtek(R) Audio) [Loopback]",
+  "settings_note": "cleanup=off, stt_idle_unload_min=0.5, meeting=call@8.0x, test chord alt+shift, fake LLM on 127.0.0.1, auto_update off",
+  "finished": "2026-12-18 04:42:22",
+  "fake_llm_requests": {
+    "summary": 8
+  }
+}

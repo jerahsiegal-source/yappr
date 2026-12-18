@@ -1,0 +1,21 @@
+   Compiling yappr v0.2.0 (%USERPROFILE%\Documents\Projects\Yappr-claude-work-loop\crates\yappr)
+    Finished `release` profile [optimized] target(s) in 35.49s
+     Running unittests src\main.rs (target/app\release\build\yappr/3ec0254e0bb1a942\out\yappr-3ec0254e0bb1a942.exe)
+
+running 13 tests
+test api::tests::meeting_ids_cannot_escape_the_notes_folder ... ok
+test app::update_gate_tests::calendar_start_never_stops_a_running_meeting ... ok
+test meeting::tests::a_call_cut_off_under_murmur_is_still_found ... ok
+test meeting::tests::a_call_cut_off_under_the_python_app_is_finished_from_its_flac_audio ... ok
+test meeting::tests::active_meeting_is_not_recovered ... ok
+test meeting::tests::failed_piece_is_retried_not_deleted_after_a_crash ... ok
+test meeting::tests::interrupted_call_is_finished_and_its_audio_deleted ... ok
+test meeting::tests::notes_that_cannot_start_leave_no_folder ... ok
+test meeting::tests::one_broken_folder_does_not_block_the_others ... ok
+test meeting::tests::piece_transcribed_before_crash_is_not_duplicated ... ok
+test meeting::tests::speech_held_over_a_boundary_survives_a_piece_that_fails ... ok
+test meeting::tests::track_splits_into_chunks_and_pads ... ok
+test meeting::tests::wav_round_trip_and_unfinished_header ... ok
+
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 48 filtered out; finished in 0.20s
+

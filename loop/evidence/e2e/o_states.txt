@@ -1,0 +1,96 @@
+o_states: FAIL
+CPU load: 13%
+27/29 behaviours work; failing=['and leave no folder', "switching AI takes that service's model and prices when they were the defaults"]
+
+ok   reading before the voice is loaded says so, then reads: (True, True)
+ok   the tray offers Stop reading aloud only while reading: (['Open Yappr', 'Take meeting notes', 'Paste last dictation', 'Hide the bar', '-', 'Meeting notes', 'Settings', 'Check for updates now', '-', 'Quit Yappr'], ['Open Yappr', 'Take meeting notes', 'Paste last dictation', 'Hide the bar', 'Stop reading aloud', '-', 'Meeting notes', 'Settings', 'Check for updates now', '-', 'Quit Yappr'])
+ok   and it stops: ''
+ok   reading is refused while dictating: ''
+ok   the bar's Stop ends a hands-free dictation: ''
+ok   the bar's own menu: ['Open Yappr', 'Hide the bar', '-', 'Drag the bar to move it']
+ok   no crashes or page errors (reading): ''
+ok   a microphone that won't open says so: ''
+ok   and the next dictation works: 'Please send the report to Maria by Friday.'
+ok   no crashes or page errors (no-mic): ''
+ok   notes that can't start say so: ''
+FAIL and leave no folder: ['2026-12-18 0303 Meeting']
+ok   and can be tried again: ''
+ok   no crashes or page errors (no-notes): ''
+ok   notes being taken show as being written: 'Meetings\nDictations\nTODAY\nMeeting\n03:04 · writing notes…\nMeeting\n\nNotes are still being written…\n\nFull transcript\nWrite the summary again\nOpen folder'
+ok   a summary that fails says so: ''
+ok   and keeps the transcript: ''
+ok   Write the summary again then works: 'Summary updated'
+ok   no crashes or page errors (no-summary): ''
+ok   a key is saved, never shown to the page, the log or a file: (True, [])
+ok   and can be removed: ''
+FAIL switching AI takes that service's model and prices when they were the defaults: ('claude-haiku-5-5', ['claude', 'claude-haiku-5-5', 0.1, 0.5, ['gpt-4.1-nano', 0.1, 0.4]])
+ok   spelling switches are saved: ''
+ok   a word typed again in another case replaces the first: [{'word': 'kiyosaki', 'sounds_like': []}]
+ok   the page can't set what isn't on it: ''
+ok   no crashes or page errors (keys): ''
+ok   the welcome opens (start 1): ''
+ok   the welcome opens (start 2): ''
+ok   someone who already dictated skips the welcome: ''
+
+LOG:
+
+==== reading
+2026-12-18 03:03:19 WARN updates come from YAPPR_UPDATE_RELEASES_URL=http://127.0.0.1:9/none, not GitHub
+2026-12-18 03:03:19 WARN updates come from YAPPR_UPDATE_EDGE_URL=http://127.0.0.1:9/none, not GitHub
+2026-12-18 03:03:19 INFO Yappr started
+2026-12-18 03:03:22 INFO hotkey read (recording=False, pending=0)
+2026-12-18 03:03:22 INFO toast: Loading voice…
+2026-12-18 03:03:23 INFO read: 1060 chars selected, copy 0.029s
+2026-12-18 03:03:24 INFO voice model loaded in 2.2s
+2026-12-18 03:03:28 INFO read stopped at 1.3x: 1059 chars, 13 chunks, first audio 2.672s (first synth 2.617s), gaps 0 (0.00s), device underflows 0
+2026-12-18 03:03:29 INFO hotkey start (recording=False, pending=0)
+2026-12-18 03:03:30 INFO hotkey handsfree (recording=True, pending=0)
+2026-12-18 03:03:31 INFO hotkey read (recording=True, pending=0)
+2026-12-18 03:03:31 INFO toast: Not while recording
+2026-12-18 03:03:33 INFO STT model loaded in 3.2s
+2026-12-18 03:03:35 INFO dictation 5.5s audio -> ready in 0.16s (stt 0.15s, rules)
+2026-12-18 03:03:35 INFO toast: ✓ Pasted 8 words
+2026-12-18 03:03:36 INFO learn: can't see the pasted text in this app; not watching
+
+==== no-mic
+2026-12-18 03:03:38 WARN updates come from YAPPR_UPDATE_RELEASES_URL=http://127.0.0.1:9/none, not GitHub
+2026-12-18 03:03:38 INFO Yappr started
+2026-12-18 03:03:38 WARN updates come from YAPPR_UPDATE_EDGE_URL=http://127.0.0.1:9/none, not GitHub
+2026-12-18 03:03:39 INFO hotkey start (recording=False, pending=0)
+2026-12-18 03:03:39 ERROR mic start failed: fake mic file must be 16 kHz
+2026-12-18 03:03:39 INFO toast: Microphone unavailable
+2026-12-18 03:03:40 INFO hotkey start (recording=False, pending=0)
+2026-12-18 03:03:42 INFO STT model loaded in 2.7s
+2026-12-18 03:03:43 INFO voice model loaded in 2.4s
+2026-12-18 03:03:45 INFO hotkey stop (recording=True, pending=0)
+2026-12-18 03:03:45 INFO dictation 5.0s audio -> ready in 0.19s (stt 0.18s, rules)
+2026-12-18 03:03:45 INFO toast: ✓ Pasted 8 words
+2026-12-18 03:03:46 INFO learn: can't see the pasted text in this app; not watching
+
+==== no-notes
+2026-12-18 03:03:48 INFO Yappr started
+2026-12-18 03:03:48 WARN updates come from YAPPR_UPDATE_RELEASES_URL=http://127.0.0.1:9/none, not GitHub
+2026-12-18 03:03:48 WARN updates come from YAPPR_UPDATE_EDGE_URL=http://127.0.0.1:9/none, not GitHub
+2026-12-18 03:03:48 ERROR meeting start failed: The system cannot find the path specified. (os error 3)
+2026-12-18 03:03:48 INFO toast: Couldn't start recording. Check your microphone.
+
+==== no-summary
+2026-12-18 03:03:59 INFO Yappr started
+2026-12-18 03:03:59 WARN updates come from YAPPR_UPDATE_RELEASES_URL=http://127.0.0.1:9/none, not GitHub
+2026-12-18 03:03:59 WARN updates come from YAPPR_UPDATE_EDGE_URL=http://127.0.0.1:9/none, not GitHub
+2026-12-18 03:04:02 INFO window opened (today)
+2026-12-18 03:04:05 INFO voice model loaded in 2.5s
+2026-12-18 03:04:15 INFO toast: Finishing your notes…
+2026-12-18 03:04:18 INFO STT model loaded in 3.5s
+2026-12-18 03:04:21 INFO meeting chunk 0 transcribed (10+8 segments)
+2026-12-18 03:04:21 INFO toast: Writing your meeting notes…
+2026-12-18 03:04:23 ERROR meeting summary failed: <urlopen error io: No connection could be made because the target machine actively refused it. (os error 10061)>
+2026-12-18 03:04:23 INFO toast: Couldn't finish the notes. Try again in Yappr → Notes
+
+==== keys
+2026-12-18 03:04:28 WARN updates come from YAPPR_UPDATE_RELEASES_URL=http://127.0.0.1:9/none, not GitHub
+2026-12-18 03:04:28 INFO Yappr started
+2026-12-18 03:04:28 WARN updates come from YAPPR_UPDATE_EDGE_URL=http://127.0.0.1:9/none, not GitHub
+2026-12-18 03:04:30 INFO window opened (today)
+2026-12-18 03:04:34 INFO voice model loaded in 3.0s
+

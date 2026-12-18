@@ -1,0 +1,50 @@
+g_meeting: PASS
+CPU load: 0%
+meeting folder finished=True; files=['.yappr-meeting', 'state.json', 'summary.md', 'transcript.md']; transcript has speech=True; both speakers=True; summary.md from fake LLM=True; meeting_active while recording=True; LLM calls=1
+
+STATE mid: {"title": "Meeting", "started": "2026-12-18T10:32:45", "chunk_s": 300, "failed_chunks": [], "finished": false}
+STATE end: {"title": "Meeting", "started": "2026-12-18T10:32:45", "chunk_s": 300, "failed_chunks": [], "finished": true, "error": null}
+
+TRANSCRIPT (first 1500):
+# Meeting
+
+Friday, December 18, 2026 at 10:32
+
+[0:00:01] **Me:** Good morning everyone, thanks for joining the weekly planning call. Thanks, Daniel. Before we start, I want to flag that the Henderson contract is due on the 23rd.
+
+[0:00:15] **Me:** Right. Where are we with the legal review?
+
+[0:00:19] **Me:** Sophie sent her comments yesterday. There are two open questions about the liability cap and the payment schedule.
+
+[0:00:29] **Me:** Okay. Can you set up a call with their team for Thursday afternoon, maybe around 2 o'clock?
+
+[0:00:37] **Me:** Sure.
+
+[0:00:38] **Others:** Okay. I'll also loop in Marcus from Finance, since the payment terms changed from 30 to 45 days.
+
+[0:00:47] **Others:** Great. The next item is the website launch. We are still targeting the 1st of June. The design team finished the new landing page, but the checkout flow needs another round of testing.
+
+[0:01:04] **Others:** Let's give them until next Wednesday. Anything else before we wrap up?
+
+[0:01:10] **Others:** No, that's everything from me. Have a good week.
+
+
+
+SUMMARY:
+# Meeting
+
+Friday, December 18, 2026 at 10:32
+
+## Summary
+- (fake summary)
+## Next steps
+- [ ] (fake)
+
+---
+Full transcript: [transcript.md](transcript.md)
+
+
+LLM requests: ['/v1/chat/completions']
+
+LOG:
+2026-12-18 10:33:20 INFO meeting chunk 0 transcribed (10+10 segments)

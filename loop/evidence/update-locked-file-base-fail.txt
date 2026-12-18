@@ -1,0 +1,29 @@
+test update_helper::tests::helper_ends_a_new_version_that_hangs_and_goes_back ... ok
+test update_helper::tests::helper_goes_back_when_the_new_version_closes_right_after_starting ... ok
+test update_helper::tests::helper_goes_back_when_the_new_version_fails_its_self_check ... ok
+test update_helper::tests::helper_installs_and_starts_the_new_version ... ok
+test update_helper::tests::helper_keeps_a_yappr_started_during_the_install ... ok
+test update_helper::tests::helper_keeps_every_file_when_the_first_one_cannot_be_moved ... FAILED
+test update_helper::tests::helper_leaves_a_yappr_started_meanwhile_running ... ok
+test update_helper::tests::helper_never_touches_an_install_whose_exe_changed_after_the_check ... ok
+test update_helper::tests::helper_puts_moved_files_back_when_a_later_one_cannot_be_moved ... FAILED
+test update_helper::tests::helper_updates_when_old_files_cannot_be_moved_to_the_data_folder ... FAILED
+test updater::tests::python_helper_result_counts_for_this_version ... ok
+test updater::tests::started_by_a_helper_leaves_a_marker_the_python_bridge_can_still_see ... ok
+--
+thread 'update_helper::tests::helper_keeps_every_file_when_the_first_one_cannot_be_moved' (1259012) panicked at crates\yappr\src\update_helper.rs:478:9:
+assertion `left == right` failed: {"ok":false,"old":"v0.1.0","new":"v0.2.0","label":"0.2.0","reason":"couldn't move mode.txt aside (The process cannot access the file because it is being used by another process. (os error 32))","rolled_back":true,"at":"2026-12-18T06:40:32Z"}
+--
+thread 'update_helper::tests::helper_puts_moved_files_back_when_a_later_one_cannot_be_moved' (1222016) panicked at crates\yappr\src\update_helper.rs:495:9:
+assertion `left == right` failed: {"ok":false,"old":"v0.1.0","new":"v0.2.0","label":"0.2.0","reason":"couldn't move mode.txt aside (The process cannot access the file because it is being used by another process. (os error 32))","rolled_back":true,"at":"2026-12-18T06:40:33Z"}
+  left: 2
+ right: 1
+--
+thread 'update_helper::tests::helper_updates_when_old_files_cannot_be_moved_to_the_data_folder' (1028768) panicked at crates\yappr\src\update_helper.rs:510:9:
+assertion `left == right` failed: {"ok":false,"old":"v0.1.0","new":"v0.2.0","label":"0.2.0","reason":"couldn't prepare the update (Cannot create a file when that file already exists. (os error 183))","rolled_back":true,"at":"2026-12-18T06:40:34Z"}
+  left: 2
+ right: 0
+--
+test result: FAILED. 9 passed; 3 failed; 0 ignored; 0 measured; 32 filtered out; finished in 14.15s
+--
+error: test failed, to rerun pass `-p yappr --bin yappr`

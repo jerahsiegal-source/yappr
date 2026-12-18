@@ -1,0 +1,12 @@
+each behaviour taken out of the code (reader.rs twice), the new tests run:
+test meeting::tests::a_device_that_cannot_be_reopened_is_noted_once_and_said_each_time ... FAILED
+test update_helper::tests::helper_waits_for_yappr_to_close_but_not_for_ever ... FAILED
+test config::tests::a_key_store_that_fails_means_no_key ... FAILED
+test learn::tests::a_new_dictation_stops_watching_the_last_paste ... FAILED
+test screen::tests::a_slow_screen_is_given_up_on_in_time ... FAILED
+test a_new_read_replaces_the_old_one_and_empty_text_leaves_it_playing ... ok
+test silence_after_a_chunk_follows_the_speed ... FAILED
+test clipboard::tests::text_that_cannot_be_put_on_the_clipboard_gives_the_old_clipboard_back ... FAILED
+and with the old read stopped even when the new text is empty:
+test a_new_read_replaces_the_old_one_and_empty_text_leaves_it_playing ... FAILED
+error: test failed, to rerun pass `-p yappr-tts --test reader`

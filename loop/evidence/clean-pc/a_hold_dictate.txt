@@ -1,0 +1,13 @@
+a_hold_dictate: PASS
+CPU load: 5%
+pasted 139 chars (~1s after release); history pasted=True; log line=yes; test window in front before/release/end=[True, True, True]
+
+TARGET TEXT: Hi Jonathan, the meeting with Preyurum on moved to March 14 at 3:30 p.m. The budget is $42,500, up 12% from last year. Call me at 555-0137-
+
+HISTORY LAST: {"ts": "2026-12-18T10:30:36+00:00", "raw": "Hi Jonathan, the meeting with Preyurum on moved to March 14 at 3:30 p.m. The budget is $42,500, up 12% from last year. Call me at 555-0137-", "text": "Hi Jonathan, the meeting with Preyurum on moved to March 14 at 3:30 p.m. The budget is $42,500, up 12% from last year. Call me at 555-0137-", "method": "llm", "audio_s": 18.2, "stt_s": 0.0, "ready_s": 0.02, "pasted": true}
+
+LOG:
+2026-12-18 10:30:17 INFO hotkey start (recording=False, pending=0)
+2026-12-18 10:30:19 INFO STT model loaded in 1.6s
+2026-12-18 10:30:35 INFO hotkey stop (recording=True, pending=0)
+2026-12-18 10:30:36 INFO dictation 18.2s audio -> ready in 0.02s (stt 0.00s, llm)

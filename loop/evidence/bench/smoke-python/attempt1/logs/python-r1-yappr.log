@@ -1,0 +1,27 @@
+2026-12-17 22:12:39,685 INFO yappr: Yappr started
+2026-12-17 22:12:46,236 INFO yappr.tts: voice model loaded in 3.5s
+2026-12-17 22:12:55,114 WARNING yappr.calendar_watch: [redacted: 4 words]
+2026-12-17 22:13:52,689 INFO yappr: Yappr started
+2026-12-17 22:14:01,768 INFO yappr.tts: voice model loaded in 6.1s
+2026-12-17 22:14:08,326 WARNING yappr.calendar_watch: [redacted: 4 words]
+2026-12-17 22:14:25,990 INFO yappr: hotkey start (recording=False, pending=0)
+2026-12-17 22:14:27,131 INFO yappr: hotkey stop (recording=True, pending=0)
+2026-12-17 22:14:32,029 INFO yappr.stt: STT model loaded in 6.0s
+2026-12-17 22:14:32,239 INFO yappr: dictation 1.2s audio -> ready in 4.97s (stt 4.97s, rules)
+2026-12-17 22:15:00,033 INFO yappr: hotkey start (recording=False, pending=0)
+2026-12-17 22:15:01,135 INFO yappr: hotkey stop (recording=True, pending=0)
+2026-12-17 22:15:01,378 INFO yappr: dictation 1.1s audio -> ready in 0.17s (stt 0.17s, rules)
+2026-12-17 22:15:01,833 INFO comtypes.client._code_cache: [redacted: 6 words]
+2026-12-17 22:15:01,834 INFO comtypes.client._code_cache: [redacted: 6 words]
+2026-12-17 22:15:01,923 INFO yappr.learn: [redacted: 11 words]
+2026-12-17 22:15:03,408 INFO yappr: hotkey start (recording=False, pending=0)
+2026-12-17 22:15:03,559 INFO yappr: hotkey cancel (recording=True, pending=0)
+2026-12-17 22:15:04,769 INFO yappr: hotkey start (recording=False, pending=0)
+2026-12-17 22:15:04,820 INFO yappr: hotkey cancel (recording=True, pending=0)
+2026-12-17 22:15:10,977 INFO yappr: hotkey start (recording=False, pending=0)
+2026-12-17 22:15:14,946 INFO yappr: hotkey stop (recording=True, pending=0)
+2026-12-17 22:15:15,460 INFO yappr: dictation 4.0s audio -> ready in 0.42s (stt 0.42s, rules)
+2026-12-17 22:15:52,102 INFO yappr.stt: STT model unloaded (idle)
+2026-12-17 22:17:44,290 INFO yappr.stt: STT model loaded in 10.0s
+2026-12-17 22:19:13,945 WARNING yappr.calendar_watch: [redacted: 4 words]
+2026-12-17 22:20:13,574 INFO yappr.meeting: meeting chunk 0 transcribed (43+22 segments)

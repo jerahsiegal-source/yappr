@@ -1,0 +1,35 @@
+f_window: PASS
+CPU load: 25%
+opened=yes; pages failing=[]; settings saved=True; bad setting rejected=True; dictionary add/remove=True; page JS errors=none
+
+PAGES:
+--- today: 'Today\nFriday, December 18\nNo meetings coming up\nConnect your calendar and Yappr will offer to take notes when one starts.\nTake notes now\n54\nwords dictated\n2\ndictations\n0\nmeetings noted\n02:48\nSaid\n“Hi Jonathan, the meeting with Preyurum on moved to March 14 at 3:30 p.m. The budget is $42,500, up 12% '
+--- meetings: 'Meetings\nDictations\nNo meeting notes yet.\nYour meeting notes will appear here.\nClick\nNotes\non the bar at the bottom of your screen when a call starts. Yappr records your mic and the call on this PC, then writes a summary with next steps.\nTake notes now'
+--- dictations: 'Meetings\nDictations\nTODAY\nHi Jonathan, the meeting with Preyurum on moved to March 14 at 3:30 p.m. The budget is $42,500, up 12% from last year. Call me at 555-0137-\n02:48\nHi Jonathan, the meeting with Preyurum on moved to March 14 at 3:30 p.m. The budget is $42,500, up 12% from last year. Call me a'
+--- dictionary(words): 'My words\n\nNames and words Yappr should always spell your way. If it keeps writing something else instead, add that under “Sounds like”.\n\nWord\nSounds like (optional, separate with commas)\nAdd word\nNo words yet.\nAdd names, brands or jargon Yappr gets wrong, and it will spell them your way.'
+--- settings: 'Settings\nAI helper\nSpelling\nMeetings\nRead aloud\nGeneral\nShortcuts\nAI helper\nTidy up my dictation with AI\nFixes punctuation, “um”s and repeated words. Only the text is sent to the AI, never your voice. When this is off, Yappr tidies up on this PC with simple rules.\nWhich AI\nClaude is the default: fas'
+--- usage: "What it's costLast 30 days: 0 requests, $0.0000. At this rate, about $0.00 a month."
+--- welcome: "Step 1 of 3\nHi, I'm Yappr. Let's try it.\n\nClick in the box below, then hold Ctrl + Win and say something, like what you had for breakfast. Let go, and your words are typed for you.\n\nSkip this\nNext"
+
+GOOD SAVE toast='Saved'; settings.json retention_days=120 llm_summary_model='fake-summary'
+BAD SAVE messages=['! Base URL must start with https:// (plain http is allowed only for localhost). Nothing was saved.', '! Enter a number (1 or more). Nothing was saved.']; base_url after='http://127.0.0.1:18741/v1'; retention after=120
+API save_settings(retention_days='abc') -> {'ok': False, 'error': "That isn't a number. Nothing was saved."}
+DICT after add: [
+  {
+    "word": "Zorblax",
+    "sounds_like": [
+      "zor blacks",
+      "sore blax"
+    ]
+  }
+]
+list: 'Zorblax\nsounds like “zor blacks”, “sore blax”\nRemove'
+DICT after remove: []
+list: 'No words yet.\nAdd names, brands or jargon Yappr gets wrong, and it will spell them your way.'
+
+LOG:
+2026-12-18 02:52:04 WARN updates come from YAPPR_UPDATE_RELEASES_URL=http://127.0.0.1:9/none, not GitHub
+2026-12-18 02:52:04 WARN updates come from YAPPR_UPDATE_EDGE_URL=http://127.0.0.1:9/none, not GitHub
+2026-12-18 02:52:06 INFO window opened (today)
+
+--- a meeting (after g): 'Friday, December 18, 2026 at 02:52\nMeeting\nSummary\n(fake summary)\nNext steps\n(fake)\nFull transcript\nWrite the summary again\nOpen folder'

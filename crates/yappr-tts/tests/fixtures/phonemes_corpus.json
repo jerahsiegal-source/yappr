@@ -1,0 +1,4502 @@
+[
+{
+"text": "The quick brown fox jumps over",
+"phonemes": "ðə kwˈɪk bɹˈaʊn fˈɑːks dʒˈʌmps ˈoʊvɚ",
+"phonemes_gb": "ðə kwˈɪk bɹˈaʊn fˈɒks dʒˈʌmps ˈəʊvə"
+},
+{
+"text": "the lazy dog.",
+"phonemes": "ðə lˈeɪzi dˈɑːɡ.",
+"phonemes_gb": "ðə lˈeɪzi dˈɒɡ."
+},
+{
+"text": "The quick brown fox jumps over the lazy dog.",
+"phonemes": "ðə kwˈɪk bɹˈaʊn fˈɑːks dʒˈʌmps ˌoʊvɚ ðə lˈeɪzi dˈɑːɡ.",
+"phonemes_gb": "ðə kwˈɪk bɹˈaʊn fˈɒks dʒˈʌmps ˌəʊvə ðə lˈeɪzi dˈɒɡ."
+},
+{
+"text": "Can you send me the report by",
+"phonemes": "kæn juː sˈɛnd mˌiː ðə ɹᵻpˈɔːɹt bˈaɪ",
+"phonemes_gb": "kan juː sˈɛnd mˌiː ðə ɹɪpˈɔːt bˈaɪ"
+},
+{
+"text": "Friday afternoon?",
+"phonemes": "fɹˈaɪdeɪ ˌæftɚnˈuːn?",
+"phonemes_gb": "fɹˈaɪdeɪ ˌaftənˈuːn?"
+},
+{
+"text": "Can you send me the report by Friday afternoon?",
+"phonemes": "kæn juː sˈɛnd mˌiː ðə ɹᵻpˈɔːɹt baɪ fɹˈaɪdeɪ ˌæftɚnˈuːn?",
+"phonemes_gb": "kan juː sˈɛnd mˌiː ðə ɹɪpˈɔːt baɪ fɹˈaɪdeɪ ˌaftənˈuːn?"
+},
+{
+"text": "I'm not sure we'll make it,",
+"phonemes": "aɪm nˌɑːt ʃˈʊɹ wiːl mˈeɪk ɪt,",
+"phonemes_gb": "aɪm nˌɒt ʃˈʊə wiːl mˈeɪk ɪt,"
+},
+{
+"text": "but let's try anyway.",
+"phonemes": "bˌʌt lˈɛts tɹˈaɪ ˈɛnɪwˌeɪ.",
+"phonemes_gb": "bˌʌt lˈɛts tɹˈaɪ ˈɛnɪwˌeɪ."
+},
+{
+"text": "I'm not sure we'll make it, but let's try anyway.",
+"phonemes": "aɪm nˌɑːt ʃˈʊɹ wiːl mˈeɪk ɪt, bˌʌt lˈɛts tɹˈaɪ ˈɛnɪwˌeɪ.",
+"phonemes_gb": "aɪm nˌɒt ʃˈʊə wiːl mˈeɪk ɪt, bˌʌt lˈɛts tɹˈaɪ ˈɛnɪwˌeɪ."
+},
+{
+"text": "She said, \"Don't worry about",
+"phonemes": "ʃiː sˈɛd, \"dˈoʊnt wˈʌɹi ɐbˈaʊt",
+"phonemes_gb": "ʃiː sˈɛd, \"dˈəʊnt wˈʌɹi ɐbˈaʊt"
+},
+{
+"text": "it,\" and walked away.",
+"phonemes": "ɪt,\" ænd wˈɔːkt ɐwˈeɪ.",
+"phonemes_gb": "ɪt,\" and wˈɔːkt ɐwˈeɪ."
+},
+{
+"text": "She said, \"Don't worry about it,\" and walked away.",
+"phonemes": "ʃiː sˈɛd, \"dˈoʊnt wˈʌɹi ɐbˈaʊt ɪt,\" ænd wˈɔːkt ɐwˈeɪ.",
+"phonemes_gb": "ʃiː sˈɛd, \"dˈəʊnt wˈʌɹi ɐbˈaʊt ɪt,\" and wˈɔːkt ɐwˈeɪ."
+},
+{
+"text": "Dr. Smith arrived at",
+"phonemes": "dˈɑːktɚ. smˈɪθ ɚɹˈaɪvd æt",
+"phonemes_gb": "dˈɒktə. smˈɪθ ɐɹˈaɪvd at"
+},
+{
+"text": "10:30 a.m. on Tuesday, March 3rd,",
+"phonemes": "tˈɛn:θˈɜːɾi ˈeɪ.ˈɛm. ˌɔn tˈuːzdeɪ, mˈɑːɹtʃ θˈɜːd,",
+"phonemes_gb": "tˈɛn:θˈɜːti ˈeɪ.ˈɛm. ˌɒn tjˈuːzdeɪ, mˈɑːtʃ θˈɜːd,"
+},
+{
+"text": "2026.",
+"phonemes": "tˈuː θˈaʊzənd twˈɛnti sˈɪks.",
+"phonemes_gb": "tˈuː θˈaʊzənd ən twˈɛnti sˈɪks."
+},
+{
+"text": "Dr. Smith arrived at 10:30 a.m. on Tuesday, March 3rd, 2026.",
+"phonemes": "dˈɑːktɚ. smˈɪθ ɚɹˈaɪvd æt tˈɛn:θˈɜːɾi ˈeɪ.ˈɛm. ˌɔn tˈuːzdeɪ, mˈɑːɹtʃ θˈɜːd, tˈuː θˈaʊzənd twˈɛnti sˈɪks.",
+"phonemes_gb": "dˈɒktə. smˈɪθ ɐɹˈaɪvd at tˈɛn:θˈɜːti ˈeɪ.ˈɛm. ˌɒn tjˈuːzdeɪ, mˈɑːtʃ θˈɜːd, tˈuː θˈaʊzənd ən twˈɛnti sˈɪks."
+},
+{
+"text": "The invoice totals",
+"phonemes": "ðɪ ˈɪnvɔɪs tˈoʊɾəlz",
+"phonemes_gb": "ðɪ ˈɪnvɔɪs tˈəʊtəlz"
+},
+{
+"text": "$1,299.99, including 8.5% tax.",
+"phonemes": "dˈɑːlɚ wˈʌn θˈaʊzənd tˈuːhˈʌndɹɪd nˈaɪnti nˈaɪn pɔɪnt nˈaɪn nˈaɪn, ɪŋklˈuːdɪŋ ˈeɪt pɔɪnt fˈaɪv pɚsˈɛnt tˈæks.",
+"phonemes_gb": "dˈɒlə wˈɒn θˈaʊzənd tˈuːhˈʌndɹɪdən nˈaɪnti nˈaɪn pɔɪnt nˈaɪn nˈaɪn, ɪŋklˈuːdɪŋ ˈeɪt pɔɪnt fˈaɪv pəsˈɛnt tˈaks."
+},
+{
+"text": "The invoice totals $1,299.99, including 8.5% tax.",
+"phonemes": "ðɪ ˈɪnvɔɪs tˈoʊɾəlz dˈɑːlɚ wˈʌn θˈaʊzənd tˈuːhˈʌndɹɪd nˈaɪnti nˈaɪn pɔɪnt nˈaɪn nˈaɪn, ɪŋklˈuːdɪŋ ˈeɪt pɔɪnt fˈaɪv pɚsˈɛnt tˈæks.",
+"phonemes_gb": "ðɪ ˈɪnvɔɪs tˈəʊtəlz dˈɒlə wˈɒn θˈaʊzənd tˈuːhˈʌndɹɪdən nˈaɪnti nˈaɪn pɔɪnt nˈaɪn nˈaɪn, ɪŋklˈuːdɪŋ ˈeɪt pɔɪnt fˈaɪv pəsˈɛnt tˈaks."
+},
+{
+"text": "Call me at",
+"phonemes": "kˈɔːl mˌiː æt",
+"phonemes_gb": "kˈɔːl mˌiː at"
+},
+{
+"text": "555-0123 or email jane.doe@example.com.",
+"phonemes": "fˈaɪvhˈʌndɹɪd fˈɪfti fˈaɪv dˈæʃ zˈiəɹoʊwˈʌntˈuːθɹˈiː ɔːɹ ˈiːmeɪl dʒˈeɪn.dˈoʊ æt ɛɡzˈæmpəl.kˈɑːm.",
+"phonemes_gb": "fˈaɪvhˈʌndɹɪdən fˈɪfti fˈaɪv dˈaʃ zˈiəɹəʊwˈɒntˈuːθɹˈiː ɔːɹ ˈiːmeɪl dʒˈeɪn.dˈəʊ at ɛɡzˈampəl.kˈɒm."
+},
+{
+"text": "Call me at 555-0123 or email jane.doe@example.com.",
+"phonemes": "kˈɔːl mˌiː æt fˈaɪvhˈʌndɹɪd fˈɪfti fˈaɪv dˈæʃ zˈiəɹoʊwˈʌntˈuːθɹˈiː ɔːɹ ˈiːmeɪl dʒˈeɪn.dˈoʊ æt ɛɡzˈæmpəl.kˈɑːm.",
+"phonemes_gb": "kˈɔːl mˌiː at fˈaɪvhˈʌndɹɪdən fˈɪfti fˈaɪv dˈaʃ zˈiəɹəʊwˈɒntˈuːθɹˈiː ɔːɹ ˈiːmeɪl dʒˈeɪn.dˈəʊ at ɛɡzˈampəl.kˈɒm."
+},
+{
+"text": "Siobhan, Nguyen,",
+"phonemes": "ʃɪvˈɔːn, nˈuːjɛn,",
+"phonemes_gb": "ʃɪvˈɔːn, nˈuːjɛn,"
+},
+{
+"text": "Joaquin and Xiaoling met in Reykjavik.",
+"phonemes": "dʒˈoʊkwɪn ænd zˈaɪəˌoʊlɪŋ mˈɛt ɪn ɹˈeɪkdʒɐvˌɪk.",
+"phonemes_gb": "dʒˈəʊkwɪn and zˈaɪəɹˌəʊlɪŋ mˈɛt ɪn ɹˈeɪkdʒɐvˌɪk."
+},
+{
+"text": "Siobhan, Nguyen, Joaquin and Xiaoling met in Reykjavik.",
+"phonemes": "ʃɪvˈɔːn, nˈuːjɛn, dʒˈoʊkwɪn ænd zˈaɪəˌoʊlɪŋ mˈɛt ɪn ɹˈeɪkdʒɐvˌɪk.",
+"phonemes_gb": "ʃɪvˈɔːn, nˈuːjɛn, dʒˈəʊkwɪn and zˈaɪəɹˌəʊlɪŋ mˈɛt ɪn ɹˈeɪkdʒɐvˌɪk."
+},
+{
+"text": "Wait. are you serious?!",
+"phonemes": "wˈeɪt. ɑːɹ juː sˈɪɹiəs?!",
+"phonemes_gb": "wˈeɪt. ɑː juː sˈiəɹiəs?!"
+},
+{
+"text": "That's incredible.",
+"phonemes": "ðæts ɪŋkɹˈɛdɪbəl.",
+"phonemes_gb": "ðats ɪŋkɹˈɛdɪbəl."
+},
+{
+"text": "Wait... are you serious?! That's incredible.",
+"phonemes": "wˈeɪt... ɑːɹ juː sˈɪɹiəs?! ðæts ɪŋkɹˈɛdɪbəl.",
+"phonemes_gb": "wˈeɪt... ɑː juː sˈiəɹiəs?! ðats ɪŋkɹˈɛdɪbəl."
+},
+{
+"text": "We read the book;",
+"phonemes": "wiː ɹˈiːd ðə bˈʊk;",
+"phonemes_gb": "wiː ɹˈiːd ðə bˈʊk;"
+},
+{
+"text": "then we read it again (twice, actually).",
+"phonemes": "ðˈɛn wiː ɹˈiːd ɪɾ ɐɡˈɛn (twˈaɪs, ˈæktʃuːəli).",
+"phonemes_gb": "ðˈɛn wiː ɹˈiːd ɪt ɐɡˈɛn (twˈaɪs, ˈaktʃuːəli)."
+},
+{
+"text": "We read the book; then we read it again (twice, actually).",
+"phonemes": "wiː ɹˈiːd ðə bˈʊk; ðˈɛn wiː ɹˈiːd ɪɾ ɐɡˈɛn (twˈaɪs, ˈæktʃuːəli).",
+"phonemes_gb": "wiː ɹˈiːd ðə bˈʊk; ðˈɛn wiː ɹˈiːd ɪt ɐɡˈɛn (twˈaɪs, ˈaktʃuːəli)."
+},
+{
+"text": "The CPU runs at 3.2 GHz",
+"phonemes": "ðə sˌiːpˌiːjˈuː ɹˈʌnz æt θɹˈiː pɔɪnt tˈuː ɡˈɪɡəhˌɜːts",
+"phonemes_gb": "ðə sˌiːpˌiːjˈuː ɹˈʌnz at θɹˈiː pɔɪnt tˈuː ɡˈɪɡəhˌɜːts"
+},
+{
+"text": "with 16 GB of RAM.",
+"phonemes": "wɪð sˈɪkstiːn dʒˌiːbˈiː ʌv ˌɑːɹɹˌeɪˈɛm.",
+"phonemes_gb": "wɪð sˈɪkstiːn dʒˌiːbˈiː ɒv ˌɑːɹˌeɪˈɛm."
+},
+{
+"text": "The CPU runs at 3.2 GHz with 16 GB of RAM.",
+"phonemes": "ðə sˌiːpˌiːjˈuː ɹˈʌnz æt θɹˈiː pɔɪnt tˈuː ɡˈɪɡəhˌɜːts wɪð sˈɪkstiːn dʒˌiːbˈiː ʌv ˌɑːɹɹˌeɪˈɛm.",
+"phonemes_gb": "ðə sˌiːpˌiːjˈuː ɹˈʌnz at θɹˈiː pɔɪnt tˈuː ɡˈɪɡəhˌɜːts wɪð sˈɪkstiːn dʒˌiːbˈiː ɒv ˌɑːɹˌeɪˈɛm."
+},
+{
+"text": "Version 2.0.1 fixes",
+"phonemes": "vˈɜːʒən tˈuː pɔɪnt zˈiəɹoʊpɔɪnt wˈʌn fˈɪksᵻz",
+"phonemes_gb": "vˈɜːʃən tˈuː pɔɪnt zˈiəɹəʊpɔɪnt wˈɒn fˈɪksɪz"
+},
+{
+"text": "47 bugs and adds 12 features.",
+"phonemes": "fˈɔːɹɾi sˈɛvən bˈʌɡz ænd ˈædz twˈɛlv fˈiːtʃɚz.",
+"phonemes_gb": "fˈɔːti sˈɛvən bˈʌɡz and ˈadz twˈɛlv fˈiːtʃəz."
+},
+{
+"text": "Version 2.0.1 fixes 47 bugs and adds 12 features.",
+"phonemes": "vˈɜːʒən tˈuː pɔɪnt zˈiəɹoʊpɔɪnt wˈʌn fˈɪksᵻz fˈɔːɹɾi sˈɛvən bˈʌɡz ænd ˈædz twˈɛlv fˈiːtʃɚz.",
+"phonemes_gb": "vˈɜːʃən tˈuː pɔɪnt zˈiəɹəʊpɔɪnt wˈɒn fˈɪksɪz fˈɔːti sˈɛvən bˈʌɡz and ˈadz twˈɛlv fˈiːtʃəz."
+},
+{
+"text": "He lives at 221B",
+"phonemes": "hiː lˈɪvz æt tˈuːhˈʌndɹɪd twˈɛnti wˈʌn bˈiː",
+"phonemes_gb": "hiː lˈɪvz at tˈuːhˈʌndɹɪdən twˈɛnti wˈɒn bˈiː"
+},
+{
+"text": "Baker Street, London.",
+"phonemes": "bˈeɪkɚ stɹˈiːt, lˈʌndən.",
+"phonemes_gb": "bˈeɪkə stɹˈiːt, lˈʌndən."
+},
+{
+"text": "He lives at 221B Baker Street, London.",
+"phonemes": "hiː lˈɪvz æt tˈuːhˈʌndɹɪd twˈɛnti wˈʌn bˈiː bˈeɪkɚ stɹˈiːt, lˈʌndən.",
+"phonemes_gb": "hiː lˈɪvz at tˈuːhˈʌndɹɪdən twˈɛnti wˈɒn bˈiː bˈeɪkə stɹˈiːt, lˈʌndən."
+},
+{
+"text": "The meeting is on",
+"phonemes": "ðə mˈiːɾɪŋ ɪz ˈɔn",
+"phonemes_gb": "ðə mˈiːtɪŋ ɪz ˈɒn"
+},
+{
+"text": "12/17/2026 at 3 PM.",
+"phonemes": "twˈɛlv slˈæʃ sˈɛvəntˌiːn slˈæʃ tˈuː θˈaʊzənd twˈɛnti sˈɪks æt θɹˈiː pˌiːˈɛm.",
+"phonemes_gb": "twˈɛlv slˈaʃ sˈɛvəntˌiːn slˈaʃ tˈuː θˈaʊzənd ən twˈɛnti sˈɪks at θɹˈiː pˌiːˈɛm."
+},
+{
+"text": "The meeting is on 12/17/2026 at 3 PM.",
+"phonemes": "ðə mˈiːɾɪŋ ɪz ˌɔn twˈɛlv slˈæʃ sˈɛvəntˌiːn slˈæʃ tˈuː θˈaʊzənd twˈɛnti sˈɪks æt θɹˈiː pˌiːˈɛm.",
+"phonemes_gb": "ðə mˈiːtɪŋ ɪz ˌɒn twˈɛlv slˈaʃ sˈɛvəntˌiːn slˈaʃ tˈuː θˈaʊzənd ən twˈɛnti sˈɪks at θɹˈiː pˌiːˈɛm."
+},
+{
+"text": "It's a well-known,",
+"phonemes": "ɪts ɐ wˈɛlnˈoʊn,",
+"phonemes_gb": "ɪts ɐ wˈɛlnˈəʊn,"
+},
+{
+"text": "state-of-the-art, end-to-end system.",
+"phonemes": "stˈeɪɾʌvðɪˈɑːɹt, ˈɛndtʊˈɛnd sˈɪstəm.",
+"phonemes_gb": "stˈeɪtɒvðɪˈɑːt, ˈɛndtʊˈɛnd sˈɪstəm."
+},
+{
+"text": "It's a well-known, state-of-the-art, end-to-end system.",
+"phonemes": "ɪts ɐ wˈɛlnˈoʊn, stˈeɪɾʌvðɪˈɑːɹt, ˈɛndtʊˈɛnd sˈɪstəm.",
+"phonemes_gb": "ɪts ɐ wˈɛlnˈəʊn, stˈeɪtɒvðɪˈɑːt, ˈɛndtʊˈɛnd sˈɪstəm."
+},
+{
+"text": "Yes. No. Maybe. I don't know!",
+"phonemes": "jˈɛs. nˈoʊ. mˈeɪbiː. aɪ dˈoʊnt nˈoʊ!",
+"phonemes_gb": "jˈɛs. nˈəʊ. mˈeɪbiː. aɪ dˈəʊnt nˈəʊ!"
+},
+{
+"text": "Read the record,",
+"phonemes": "ɹˈiːd ðə ɹˈɛkɚd,",
+"phonemes_gb": "ɹˈiːd ðə ɹˈɛkɔːd,"
+},
+{
+"text": "then record the read.",
+"phonemes": "ðˈɛn ɹᵻkˈɔːɹd ðə ɹˈiːd.",
+"phonemes_gb": "ðˈɛn ɹɪkˈɔːd ðə ɹˈiːd."
+},
+{
+"text": "Read the record, then record the read.",
+"phonemes": "ɹˈiːd ðə ɹˈɛkɚd, ðˈɛn ɹᵻkˈɔːɹd ðə ɹˈiːd.",
+"phonemes_gb": "ɹˈiːd ðə ɹˈɛkɔːd, ðˈɛn ɹɪkˈɔːd ðə ɹˈiːd."
+},
+{
+"text": "The lead singer was hit by a",
+"phonemes": "ðə lˈiːd sˈɪŋɚ wʌz hˈɪt baɪ ˈeɪ",
+"phonemes_gb": "ðə lˈiːd sˈɪŋə wɒz hˈɪt baɪ ˈeɪ"
+},
+{
+"text": "lead pipe.",
+"phonemes": "lˈiːd pˈaɪp.",
+"phonemes_gb": "lˈiːd pˈaɪp."
+},
+{
+"text": "The lead singer was hit by a lead pipe.",
+"phonemes": "ðə lˈiːd sˈɪŋɚ wʌz hˈɪt baɪ ɐ lˈiːd pˈaɪp.",
+"phonemes_gb": "ðə lˈiːd sˈɪŋə wɒz hˈɪt baɪ ɐ lˈiːd pˈaɪp."
+},
+{
+"text": "I live in Tucson,",
+"phonemes": "aɪ lˈɪv ɪn tˈʌksən,",
+"phonemes_gb": "aɪ lˈɪv ɪn tˈʌksən,"
+},
+{
+"text": "but I'd like to live in Worcester.",
+"phonemes": "bˌʌt aɪd lˈaɪk tə lˈɪv ɪn wˈʊstɚ.",
+"phonemes_gb": "bˌʌt aɪd lˈaɪk tə lˈɪv ɪn wˈʊstə."
+},
+{
+"text": "I live in Tucson, but I'd like to live in Worcester.",
+"phonemes": "aɪ lˈɪv ɪn tˈʌksən, bˌʌt aɪd lˈaɪk tə lˈɪv ɪn wˈʊstɚ.",
+"phonemes_gb": "aɪ lˈɪv ɪn tˈʌksən, bˌʌt aɪd lˈaɪk tə lˈɪv ɪn wˈʊstə."
+},
+{
+"text": "Approximately 1 in 3",
+"phonemes": "ɐpɹˈɑːksɪmətli wˈʌn ɪn θɹˈiː",
+"phonemes_gb": "ɐpɹˈɒksɪmətli wˈɒn ɪn θɹˈiː"
+},
+{
+"text": "people prefer tea over coffee.",
+"phonemes": "pˈiːpəl pɹɪfˈɜː tˈiː ˌoʊvɚ kˈɔfi.",
+"phonemes_gb": "pˈiːpəl pɹɪfˈɜː tˈiː ˌəʊvə kˈɒfi."
+},
+{
+"text": "Approximately 1 in 3 people prefer tea over coffee.",
+"phonemes": "ɐpɹˈɑːksɪmətli wˈʌn ɪn θɹˈiː pˈiːpəl pɹɪfˈɜː tˈiː ˌoʊvɚ kˈɔfi.",
+"phonemes_gb": "ɐpɹˈɒksɪmətli wˈɒn ɪn θɹˈiː pˈiːpəl pɹɪfˈɜː tˈiː ˌəʊvə kˈɒfi."
+},
+{
+"text": "The temperature dropped",
+"phonemes": "ðə tˈɛmpɹɪtʃɚ dɹˈɑːpt",
+"phonemes_gb": "ðə tˈɛmpɹɪtʃə dɹˈɒpt"
+},
+{
+"text": "to -5 degrees overnight.",
+"phonemes": "tə mˈaɪnəs fˈaɪv dᵻɡɹˈiːz ˌoʊvɚnˈaɪt.",
+"phonemes_gb": "tə mˈaɪnəs fˈaɪv dɪɡɹˈiːz ˌəʊvənˈaɪt."
+},
+{
+"text": "The temperature dropped to -5 degrees overnight.",
+"phonemes": "ðə tˈɛmpɹɪtʃɚ dɹˈɑːpt tə mˈaɪnəs fˈaɪv dᵻɡɹˈiːz ˌoʊvɚnˈaɪt.",
+"phonemes_gb": "ðə tˈɛmpɹɪtʃə dɹˈɒpt tə mˈaɪnəs fˈaɪv dɪɡɹˈiːz ˌəʊvənˈaɪt."
+},
+{
+"text": "Who, what, when, where, why,",
+"phonemes": "hˈuː, wˌʌt, wˌɛn, wˈɛɹ, wˈaɪ,",
+"phonemes_gb": "hˈuː, wˌɒt, wˌɛn, wˈeə, wˈaɪ,"
+},
+{
+"text": "and how?",
+"phonemes": "ænd hˈaʊ?",
+"phonemes_gb": "and hˈaʊ?"
+},
+{
+"text": "Who, what, when, where, why, and how?",
+"phonemes": "hˈuː, wˌʌt, wˌɛn, wˈɛɹ, wˈaɪ, ænd hˈaʊ?",
+"phonemes_gb": "hˈuː, wˌɒt, wˌɛn, wˈeə, wˈaɪ, and hˈaʊ?"
+},
+{
+"text": "Please don't touch that",
+"phonemes": "plˈiːz dˈoʊnt tˈʌtʃ ðˈæt",
+"phonemes_gb": "plˈiːz dˈəʊnt tˈʌtʃ ðˈat"
+},
+{
+"text": "— it's hot.",
+"phonemes": "— ɪts hˈɑːt.",
+"phonemes_gb": "— ɪts hˈɒt."
+},
+{
+"text": "Please don't touch that — it's hot.",
+"phonemes": "plˈiːz dˈoʊnt tˈʌtʃ ðˈæt — ɪts hˈɑːt.",
+"phonemes_gb": "plˈiːz dˈəʊnt tˈʌtʃ ðˈat — ɪts hˈɒt."
+},
+{
+"text": "Our Q3 revenue grew",
+"phonemes": "ˌaʊɚ kjˈuː θɹˈiː ɹˈɛvənˌuː ɡɹˈuː",
+"phonemes_gb": "ˌaʊə kjˈuː θɹˈiː ɹˈɛvənjˌuː ɡɹˈuː"
+},
+{
+"text": "23% year-over-year to $4.2M.",
+"phonemes": "twˈɛnti θɹˈiː pɚsˈɛnt jˈɪɹˌoʊvɚjˈɪɹ tə dˈɑːlɚ fˈɔːɹ pɔɪnt tˈuː ˈɛm.",
+"phonemes_gb": "twˈɛnti θɹˈiː pəsˈɛnt jˈiəɹˌəʊvəjˈiə tə dˈɒlə fˈɔː pɔɪnt tˈuː ˈɛm."
+},
+{
+"text": "Our Q3 revenue grew 23% year-over-year to $4.2M.",
+"phonemes": "ˌaʊɚ kjˈuː θɹˈiː ɹˈɛvənˌuː ɡɹˈuː twˈɛnti θɹˈiː pɚsˈɛnt jˈɪɹˌoʊvɚjˈɪɹ tə dˈɑːlɚ fˈɔːɹ pɔɪnt tˈuː ˈɛm.",
+"phonemes_gb": "ˌaʊə kjˈuː θɹˈiː ɹˈɛvənjˌuː ɡɹˈuː twˈɛnti θɹˈiː pəsˈɛnt jˈiəɹˌəʊvəjˈiə tə dˈɒlə fˈɔː pɔɪnt tˈuː ˈɛm."
+},
+{
+"text": "NASA and the FBI both use AI",
+"phonemes": "nˈæsɐ ænd ðɪ ˌɛfbˌiːˈaɪ bˈoʊθ jˈuːs ˌeɪˈaɪ",
+"phonemes_gb": "nˈasɐ and ðɪ ˌɛfbˌiːˈaɪ bˈəʊθ jˈuːs ˌeɪˈaɪ"
+},
+{
+"text": "and ML tools.",
+"phonemes": "ænd ˌɛmˈɛl tˈuːlz.",
+"phonemes_gb": "and ˌɛmˈɛl tˈuːlz."
+},
+{
+"text": "NASA and the FBI both use AI and ML tools.",
+"phonemes": "nˈæsɐ ænd ðɪ ˌɛfbˌiːˈaɪ bˈoʊθ jˈuːs ˌeɪˈaɪ ænd ˌɛmˈɛl tˈuːlz.",
+"phonemes_gb": "nˈasɐ and ðɪ ˌɛfbˌiːˈaɪ bˈəʊθ jˈuːs ˌeɪˈaɪ and ˌɛmˈɛl tˈuːlz."
+},
+{
+"text": "Mr. and Mrs. O'Brien visited",
+"phonemes": "mˈɪstɚ. ænd mˈɪsɪz. oʊbɹˈaɪən vˈɪzɪɾᵻd",
+"phonemes_gb": "mˈɪstə. and mˈɪsɪz. əʊbɹˈaɪən vˈɪzɪtɪd"
+},
+{
+"text": "St. Petersburg in 1999.",
+"phonemes": "sənt. pˈiːɾɚzbˌɜːɡ ɪn nˈaɪntiːnhˈʌndɹɪd nˈaɪnti nˈaɪn.",
+"phonemes_gb": "sənt. pˈiːtəzbˌɜːɡ ɪn nˈaɪntiːnhˈʌndɹɪdən nˈaɪnti nˈaɪn."
+},
+{
+"text": "Mr. and Mrs. O'Brien visited St. Petersburg in 1999.",
+"phonemes": "mˈɪstɚ. ænd mˈɪsɪz. oʊbɹˈaɪən vˈɪzɪɾᵻd sənt. pˈiːɾɚzbˌɜːɡ ɪn nˈaɪntiːnhˈʌndɹɪd nˈaɪnti nˈaɪn.",
+"phonemes_gb": "mˈɪstə. and mˈɪsɪz. əʊbɹˈaɪən vˈɪzɪtɪd sənt. pˈiːtəzbˌɜːɡ ɪn nˈaɪntiːnhˈʌndɹɪdən nˈaɪnti nˈaɪn."
+},
+{
+"text": "The 1st, 2nd,",
+"phonemes": "ðə fˈɜːst, sˈɛkənd,",
+"phonemes_gb": "ðə fˈɜːst, sˈɛkənd,"
+},
+{
+"text": "3rd and 4th place winners got prizes.",
+"phonemes": "θˈɜːd ænd fˈɔːɹθ plˈeɪs wˈɪnɚz ɡɑːt pɹˈaɪzᵻz.",
+"phonemes_gb": "θˈɜːd and fˈɔːθ plˈeɪs wˈɪnəz ɡɒt pɹˈaɪzɪz."
+},
+{
+"text": "The 1st, 2nd, 3rd and 4th place winners got prizes.",
+"phonemes": "ðə fˈɜːst, sˈɛkənd, θˈɜːd ænd fˈɔːɹθ plˈeɪs wˈɪnɚz ɡɑːt pɹˈaɪzᵻz.",
+"phonemes_gb": "ðə fˈɜːst, sˈɛkənd, θˈɜːd and fˈɔːθ plˈeɪs wˈɪnəz ɡɒt pɹˈaɪzɪz."
+},
+{
+"text": "Is it pronounced tomato or",
+"phonemes": "ɪz ɪt pɹənˈaʊnst təmˈeɪɾoʊ ɔːɹ",
+"phonemes_gb": "ɪz ɪt pɹənˈaʊnst təmˈɑːtəʊ ɔː"
+},
+{
+"text": "tomato?",
+"phonemes": "təmˈeɪɾoʊ?",
+"phonemes_gb": "təmˈɑːtəʊ?"
+},
+{
+"text": "Is it pronounced tomato or tomato?",
+"phonemes": "ɪz ɪt pɹənˈaʊnst təmˈeɪɾoʊ ɔːɹ təmˈeɪɾoʊ?",
+"phonemes_gb": "ɪz ɪt pɹənˈaʊnst təmˈɑːtəʊ ɔː təmˈɑːtəʊ?"
+},
+{
+"text": "Let me think about that for a",
+"phonemes": "lˈɛt mˌiː θˈɪŋk ɐbˌaʊt ðˈæt fɚɹə",
+"phonemes_gb": "lˈɛt mˌiː θˈɪŋk ɐbˌaʊt ðˈat fəɹə"
+},
+{
+"text": "second, okay?",
+"phonemes": "sˈɛkənd, oʊkˈeɪ?",
+"phonemes_gb": "sˈɛkənd, əʊkˈeɪ?"
+},
+{
+"text": "Let me think about that for a second, okay?",
+"phonemes": "lˈɛt mˌiː θˈɪŋk ɐbˌaʊt ðæt fɚɹə sˈɛkənd, oʊkˈeɪ?",
+"phonemes_gb": "lˈɛt mˌiː θˈɪŋk ɐbˌaʊt ðat fəɹə sˈɛkənd, əʊkˈeɪ?"
+},
+{
+"text": "Here's the plan: first,",
+"phonemes": "hˈɪɹz ðə plˈæn: fˈɜːst,",
+"phonemes_gb": "hˈiəz ðə plˈan: fˈɜːst,"
+},
+{
+"text": "we test; second, we ship.",
+"phonemes": "wiː tˈɛst; sˈɛkənd, wiː ʃˈɪp.",
+"phonemes_gb": "wiː tˈɛst; sˈɛkənd, wiː ʃˈɪp."
+},
+{
+"text": "Here's the plan: first, we test; second, we ship.",
+"phonemes": "hˈɪɹz ðə plˈæn: fˈɜːst, wiː tˈɛst; sˈɛkənd, wiː ʃˈɪp.",
+"phonemes_gb": "hˈiəz ðə plˈan: fˈɜːst, wiː tˈɛst; sˈɛkənd, wiː ʃˈɪp."
+},
+{
+"text": "What time is it? It's half",
+"phonemes": "wˌʌt tˈaɪm ɪz ɪt? ɪts hˈæf",
+"phonemes_gb": "wˌɒt tˈaɪm ɪz ɪt? ɪts hˈɑːf"
+},
+{
+"text": "past seven.",
+"phonemes": "pˈæst sˈɛvən.",
+"phonemes_gb": "pˈast sˈɛvən."
+},
+{
+"text": "What time is it? It's half past seven.",
+"phonemes": "wˌʌt tˈaɪm ɪz ɪt? ɪts hˈæf pˈæst sˈɛvən.",
+"phonemes_gb": "wˌɒt tˈaɪm ɪz ɪt? ɪts hˈɑːf pˈast sˈɛvən."
+},
+{
+"text": "Thank you so much for your",
+"phonemes": "θˈæŋk juː sˈoʊ mˌʌtʃ fɔːɹ jʊɹ",
+"phonemes_gb": "θˈaŋk juː sˈəʊ mˌʌtʃ fɔː jɔː"
+},
+{
+"text": "help yesterday!",
+"phonemes": "hˈɛlp jˈɛstɚdˌeɪ!",
+"phonemes_gb": "hˈɛlp jˈɛstədˌeɪ!"
+},
+{
+"text": "Thank you so much for your help yesterday!",
+"phonemes": "θˈæŋk juː sˈoʊ mˌʌtʃ fɔːɹ jʊɹ hˈɛlp jˈɛstɚdˌeɪ!",
+"phonemes_gb": "θˈaŋk juː sˈəʊ mˌʌtʃ fɔː jɔː hˈɛlp jˈɛstədˌeɪ!"
+},
+{
+"text": "The results were inconclusive,",
+"phonemes": "ðə ɹɪzˈʌlts wɜːɹ ɪŋkəŋklˈuːsɪv,",
+"phonemes_gb": "ðə ɹɪzˈʌlts wɜːɹ ɪŋkəŋklˈuːsɪv,"
+},
+{
+"text": "so we ran the experiment again.",
+"phonemes": "sˌoʊ wiː ɹˈæn ðɪ ɛkspˈɛɹɪmənt ɐɡˈɛn.",
+"phonemes_gb": "sˌəʊ wiː ɹˈan ðɪ ɛkspˈɛɹɪmənt ɐɡˈɛn."
+},
+{
+"text": "The results were inconclusive, so we ran the experiment again.",
+"phonemes": "ðə ɹɪzˈʌlts wɜːɹ ɪŋkəŋklˈuːsɪv, sˌoʊ wiː ɹˈæn ðɪ ɛkspˈɛɹɪmənt ɐɡˈɛn.",
+"phonemes_gb": "ðə ɹɪzˈʌlts wɜːɹ ɪŋkəŋklˈuːsɪv, sˌəʊ wiː ɹˈan ðɪ ɛkspˈɛɹɪmənt ɐɡˈɛn."
+},
+{
+"text": "I can't believe it's already",
+"phonemes": "aɪ kˈænt bᵻlˈiːv ɪts ɔːlɹˈɛdi",
+"phonemes_gb": "aɪ kˈɑːnt bɪlˈiːv ɪts ɔːlɹˈɛdi"
+},
+{
+"text": "December.",
+"phonemes": "dᵻsˈɛmbɚ.",
+"phonemes_gb": "dɪsˈɛmbə."
+},
+{
+"text": "I can't believe it's already December.",
+"phonemes": "aɪ kˈænt bᵻlˈiːv ɪts ɔːlɹˌɛdi dᵻsˈɛmbɚ.",
+"phonemes_gb": "aɪ kˈɑːnt bɪlˈiːv ɪts ɔːlɹˌɛdi dɪsˈɛmbə."
+},
+{
+"text": "Honestly, I think the second",
+"phonemes": "ˈɑːnɪstli, aɪ θˈɪŋk ðə sˈɛkənd",
+"phonemes_gb": "ˈɒnɪstli, aɪ θˈɪŋk ðə sˈɛkənd"
+},
+{
+"text": "option is better.",
+"phonemes": "ˈɑːpʃən ɪz bˈɛɾɚ.",
+"phonemes_gb": "ˈɒpʃən ɪz bˈɛtə."
+},
+{
+"text": "Honestly, I think the second option is better.",
+"phonemes": "ˈɑːnɪstli, aɪ θˈɪŋk ðə sˈɛkənd ˈɑːpʃən ɪz bˈɛɾɚ.",
+"phonemes_gb": "ˈɒnɪstli, aɪ θˈɪŋk ðə sˈɛkənd ˈɒpʃən ɪz bˈɛtə."
+},
+{
+"text": "Turn left at the light,",
+"phonemes": "tˈɜːn lˈɛft æt ðə lˈaɪt,",
+"phonemes_gb": "tˈɜːn lˈɛft at ðə lˈaɪt,"
+},
+{
+"text": "then right onto Main Street.",
+"phonemes": "ðˈɛn ɹˈaɪt ˌɑːntʊ mˈeɪn stɹˈiːt.",
+"phonemes_gb": "ðˈɛn ɹˈaɪt ˌɒntʊ mˈeɪn stɹˈiːt."
+},
+{
+"text": "Turn left at the light, then right onto Main Street.",
+"phonemes": "tˈɜːn lˈɛft æt ðə lˈaɪt, ðˈɛn ɹˈaɪt ˌɑːntʊ mˈeɪn stɹˈiːt.",
+"phonemes_gb": "tˈɜːn lˈɛft at ðə lˈaɪt, ðˈɛn ɹˈaɪt ˌɒntʊ mˈeɪn stɹˈiːt."
+},
+{
+"text": "The password must be at least",
+"phonemes": "ðə pˈæswɜːd mˈʌst biː æt lˈiːst",
+"phonemes_gb": "ðə pˈaswɜːd mˈʌst biː at lˈiːst"
+},
+{
+"text": "8 characters long.",
+"phonemes": "ˈeɪt kˈæɹɪktɚz lˈɔŋ.",
+"phonemes_gb": "ˈeɪt kˈaɹɪktəz lˈɒŋ."
+},
+{
+"text": "The password must be at least 8 characters long.",
+"phonemes": "ðə pˈæswɜːd mˈʌst biː æt lˈiːst ˈeɪt kˈæɹɪktɚz lˈɔŋ.",
+"phonemes_gb": "ðə pˈaswɜːd mˈʌst biː at lˈiːst ˈeɪt kˈaɹɪktəz lˈɒŋ."
+},
+{
+"text": "Kokoro is an open-weight",
+"phonemes": "kəkˈɔːɹoʊ ɪz ɐn ˈoʊpənwˈeɪt",
+"phonemes_gb": "kəkˈɔːɹəʊ ɪz ɐn ˈəʊpənwˈeɪt"
+},
+{
+"text": "text-to-speech model.",
+"phonemes": "tˈɛksttəspˈiːtʃ mˈɑːdəl.",
+"phonemes_gb": "tˈɛksttəspˈiːtʃ mˈɒdəl."
+},
+{
+"text": "Kokoro is an open-weight text-to-speech model.",
+"phonemes": "kəkˈɔːɹoʊ ɪz ɐn ˈoʊpənwˈeɪt tˈɛksttəspˈiːtʃ mˈɑːdəl.",
+"phonemes_gb": "kəkˈɔːɹəʊ ɪz ɐn ˈəʊpənwˈeɪt tˈɛksttəspˈiːtʃ mˈɒdəl."
+},
+{
+"text": "Yappr reads highlighted text",
+"phonemes": "jˈæpɚ ɹˈiːdz hˈaɪlaɪɾᵻd tˈɛkst",
+"phonemes_gb": "jˈapə ɹˈiːdz hˈaɪlaɪtɪd tˈɛkst"
+},
+{
+"text": "aloud using a local voice.",
+"phonemes": "ɐlˈaʊd jˈuːzɪŋ ɐ lˈoʊkəl vˈɔɪs.",
+"phonemes_gb": "ɐlˈaʊd jˈuːzɪŋ ɐ lˈəʊkəl vˈɔɪs."
+},
+{
+"text": "Yappr reads highlighted text aloud using a local voice.",
+"phonemes": "jˈæpɚ ɹˈiːdz hˈaɪlaɪɾᵻd tˈɛkst ɐlˈaʊd jˈuːzɪŋ ɐ lˈoʊkəl vˈɔɪs.",
+"phonemes_gb": "jˈapə ɹˈiːdz hˈaɪlaɪtɪd tˈɛkst ɐlˈaʊd jˈuːzɪŋ ɐ lˈəʊkəl vˈɔɪs."
+},
+{
+"text": "Press Ctrl+Alt+X to start",
+"phonemes": "pɹˈɛs kəntɹˈoʊl plˈʌs ˈɑːlt plˈʌs ˈɛks tə stˈɑːɹt",
+"phonemes_gb": "pɹˈɛs kəntɹˈəʊl plˈʌs ˈɒlt plˈʌs ˈɛks tə stˈɑːt"
+},
+{
+"text": "reading.",
+"phonemes": "ɹˈiːdɪŋ.",
+"phonemes_gb": "ɹˈiːdɪŋ."
+},
+{
+"text": "Press Ctrl+Alt+X to start reading.",
+"phonemes": "pɹˈɛs kəntɹˈoʊl plˈʌs ˈɑːlt plˈʌs ˈɛks tə stˈɑːɹt ɹˈiːdɪŋ.",
+"phonemes_gb": "pɹˈɛs kəntɹˈəʊl plˈʌs ˈɒlt plˈʌs ˈɛks tə stˈɑːt ɹˈiːdɪŋ."
+},
+{
+"text": "I wrote the brief to",
+"phonemes": "aɪ ɹˈoʊt ðə bɹˈiːf tuː",
+"phonemes_gb": "aɪ ɹˈəʊt ðə bɹˈiːf tuː"
+},
+{
+"text": "INTENT-read-aloud.md today.",
+"phonemes": "ɪntˈɛntɹˈiːdɐlˈaʊd.ˌɛmdˈiː tədˈeɪ.",
+"phonemes_gb": "ɪntˈɛntɹˈiːdɐlˈaʊd.ˌɛmdˈiː tədˈeɪ."
+},
+{
+"text": "What changed. Hotkeys:",
+"phonemes": "wˌʌt tʃˈeɪndʒd. hˈɑːtkiːz:",
+"phonemes_gb": "wˌɒt tʃˈeɪndʒd. hˈɒtkiːz:"
+},
+{
+"text": "Ctrl+Alt+X reads the highlight. Speed is saved. 1.",
+"phonemes": "kəntɹˈoʊl plˈʌs ˈɑːlt plˈʌs ˈɛks ɹˈiːdz ðə hˈaɪlaɪt. spˈiːd ɪz sˈeɪvd. wˈʌn.",
+"phonemes_gb": "kəntɹˈəʊl plˈʌs ˈɒlt plˈʌs ˈɛks ɹˈiːdz ðə hˈaɪlaɪt. spˈiːd ɪz sˈeɪvd. wˈɒn."
+},
+{
+"text": "First step. quoted note. Keys, What it does. Ctrl+Alt+P, Pause.",
+"phonemes": "fˈɜːst stˈɛp. kwˈoʊɾᵻd nˈoʊt. kˈiːz, wˌʌt ɪt dˈʌz. kəntɹˈoʊl plˈʌs ˈɑːlt plˈʌs pˈiː, pˈɔːz.",
+"phonemes_gb": "fˈɜːst stˈɛp. kwˈəʊtɪd nˈəʊt. kˈiːz, wˌɒt ɪt dˈʌz. kəntɹˈəʊl plˈʌs ˈɒlt plˈʌs pˈiː, pˈɔːz."
+},
+{
+"text": "Run this: Code block.",
+"phonemes": "ɹˈʌn ðˈɪs: kˈoʊd blˈɑːk.",
+"phonemes_gb": "ɹˈʌn ðˈɪs: kˈəʊd blˈɒk."
+},
+{
+"text": "Then restart.",
+"phonemes": "ðˈɛn ɹᵻstˈɑːɹt.",
+"phonemes_gb": "ðˈɛn ɹɪstˈɑːt."
+},
+{
+"text": "print('hi').",
+"phonemes": "pɹˈɪnt(hˈaɪ).",
+"phonemes_gb": "pɹˈɪnt(hˈaɪ)."
+},
+{
+"text": "Code block. after.",
+"phonemes": "kˈoʊd blˈɑːk. ˈæftɚ.",
+"phonemes_gb": "kˈəʊd blˈɒk. ˈaftə."
+},
+{
+"text": "unterminated fence. more.",
+"phonemes": "ʌntˈɜːmᵻnˌeɪɾᵻd fˈɛns. mˈɔːɹ.",
+"phonemes_gb": "ʌntˈɜːmɪnˌeɪtɪd fˈɛns. mˈɔː."
+},
+{
+"text": "indented.",
+"phonemes": "ˌɪndˈɛntᵻd.",
+"phonemes_gb": "ˌɪndˈɛntɪd."
+},
+{
+"text": "Done. I fixed the paste bug in",
+"phonemes": "dˈʌn. aɪ fˈɪkst ðə pˈeɪst bˈʌɡ ˈɪn",
+"phonemes_gb": "dˈʌn. aɪ fˈɪkst ðə pˈeɪst bˈʌɡ ˈɪn"
+},
+{
+"text": "paste.py and reran the tests: all 74 pass.",
+"phonemes": "pˈeɪst.pˈaɪ ænd ɹᵻɹˈæn ðə tˈɛsts: ˈɔːl sˈɛvənti fˈɔːɹ pˈæs.",
+"phonemes_gb": "pˈeɪst.pˈaɪ and ɹɪɹˈan ðə tˈɛsts: ˈɔːl sˈɛvənti fˈɔː pˈas."
+},
+{
+"text": "See progress.md for the log.",
+"phonemes": "sˈiː pɹˈɑːɡɹɛs.ˌɛmdˈiː fɚðə lˈɔɡ.",
+"phonemes_gb": "sˈiː pɹˈəʊɡɹɛs.ˌɛmdˈiː fəðə lˈɒɡ."
+},
+{
+"text": "Sentence number 0 is a",
+"phonemes": "sˈɛntəns nˈʌmbɚ zˈiəɹoʊ ɪz ˈeɪ",
+"phonemes_gb": "sˈɛntəns nˈʌmbə zˈiəɹəʊ ɪz ˈeɪ"
+},
+{
+"text": "fairly ordinary sentence of normal length for a reply.",
+"phonemes": "fˈɛɹli ˈɔːɹdɪnˌɛɹi sˈɛntəns ʌv nˈɔːɹməl lˈɛŋθ fɚɹɚ ɹᵻplˈaɪ.",
+"phonemes_gb": "fˈeəli ˈɔːdɪnəɹi sˈɛntəns ɒv nˈɔːməl lˈɛŋθ fəɹə ɹɪplˈaɪ."
+},
+{
+"text": "Sentence number 1 is a fairly ordinary sentence of normal length for a reply.",
+"phonemes": "sˈɛntəns nˈʌmbɚ wˈʌn ɪz ɐ fˈɛɹli ˈɔːɹdɪnˌɛɹi sˈɛntəns ʌv nˈɔːɹməl lˈɛŋθ fɚɹɚ ɹᵻplˈaɪ.",
+"phonemes_gb": "sˈɛntəns nˈʌmbə wˈɒn ɪz ɐ fˈeəli ˈɔːdɪnəɹi sˈɛntəns ɒv nˈɔːməl lˈɛŋθ fəɹə ɹɪplˈaɪ."
+},
+{
+"text": "Sentence number 2 is a fairly ordinary sentence of normal length for a reply.",
+"phonemes": "sˈɛntəns nˈʌmbɚ tˈuː ɪz ɐ fˈɛɹli ˈɔːɹdɪnˌɛɹi sˈɛntəns ʌv nˈɔːɹməl lˈɛŋθ fɚɹɚ ɹᵻplˈaɪ.",
+"phonemes_gb": "sˈɛntəns nˈʌmbə tˈuː ɪz ɐ fˈeəli ˈɔːdɪnəɹi sˈɛntəns ɒv nˈɔːməl lˈɛŋθ fəɹə ɹɪplˈaɪ."
+},
+{
+"text": "Sentence number 3 is a fairly ordinary sentence of normal length for a reply.",
+"phonemes": "sˈɛntəns nˈʌmbɚ θɹˈiː ɪz ɐ fˈɛɹli ˈɔːɹdɪnˌɛɹi sˈɛntəns ʌv nˈɔːɹməl lˈɛŋθ fɚɹɚ ɹᵻplˈaɪ.",
+"phonemes_gb": "sˈɛntəns nˈʌmbə θɹˈiː ɪz ɐ fˈeəli ˈɔːdɪnəɹi sˈɛntəns ɒv nˈɔːməl lˈɛŋθ fəɹə ɹɪplˈaɪ."
+},
+{
+"text": "Sentence number 4 is a fairly ordinary sentence of normal length for a reply.",
+"phonemes": "sˈɛntəns nˈʌmbɚ fˈɔːɹ ɪz ɐ fˈɛɹli ˈɔːɹdɪnˌɛɹi sˈɛntəns ʌv nˈɔːɹməl lˈɛŋθ fɚɹɚ ɹᵻplˈaɪ.",
+"phonemes_gb": "sˈɛntəns nˈʌmbə fˈɔːɹ ɪz ɐ fˈeəli ˈɔːdɪnəɹi sˈɛntəns ɒv nˈɔːməl lˈɛŋθ fəɹə ɹɪplˈaɪ."
+},
+{
+"text": "Sentence number 5 is a fairly ordinary sentence of normal length for a reply.",
+"phonemes": "sˈɛntəns nˈʌmbɚ fˈaɪv ɪz ɐ fˈɛɹli ˈɔːɹdɪnˌɛɹi sˈɛntəns ʌv nˈɔːɹməl lˈɛŋθ fɚɹɚ ɹᵻplˈaɪ.",
+"phonemes_gb": "sˈɛntəns nˈʌmbə fˈaɪv ɪz ɐ fˈeəli ˈɔːdɪnəɹi sˈɛntəns ɒv nˈɔːməl lˈɛŋθ fəɹə ɹɪplˈaɪ."
+},
+{
+"text": "Sentence number 6 is a fairly ordinary sentence of normal length for a reply.",
+"phonemes": "sˈɛntəns nˈʌmbɚ sˈɪks ɪz ɐ fˈɛɹli ˈɔːɹdɪnˌɛɹi sˈɛntəns ʌv nˈɔːɹməl lˈɛŋθ fɚɹɚ ɹᵻplˈaɪ.",
+"phonemes_gb": "sˈɛntəns nˈʌmbə sˈɪks ɪz ɐ fˈeəli ˈɔːdɪnəɹi sˈɛntəns ɒv nˈɔːməl lˈɛŋθ fəɹə ɹɪplˈaɪ."
+},
+{
+"text": "Sentence number 7 is a fairly ordinary sentence of normal length for a reply.",
+"phonemes": "sˈɛntəns nˈʌmbɚ sˈɛvən ɪz ɐ fˈɛɹli ˈɔːɹdɪnˌɛɹi sˈɛntəns ʌv nˈɔːɹməl lˈɛŋθ fɚɹɚ ɹᵻplˈaɪ.",
+"phonemes_gb": "sˈɛntəns nˈʌmbə sˈɛvən ɪz ɐ fˈeəli ˈɔːdɪnəɹi sˈɛntəns ɒv nˈɔːməl lˈɛŋθ fəɹə ɹɪplˈaɪ."
+},
+{
+"text": "Sentence number 8 is a fairly ordinary sentence of normal length for a reply.",
+"phonemes": "sˈɛntəns nˈʌmbɚɹ ˈeɪt ɪz ɐ fˈɛɹli ˈɔːɹdɪnˌɛɹi sˈɛntəns ʌv nˈɔːɹməl lˈɛŋθ fɚɹɚ ɹᵻplˈaɪ.",
+"phonemes_gb": "sˈɛntəns nˈʌmbəɹ ˈeɪt ɪz ɐ fˈeəli ˈɔːdɪnəɹi sˈɛntəns ɒv nˈɔːməl lˈɛŋθ fəɹə ɹɪplˈaɪ."
+},
+{
+"text": "Sentence number 9 is a fairly ordinary sentence of normal length for a reply.",
+"phonemes": "sˈɛntəns nˈʌmbɚ nˈaɪn ɪz ɐ fˈɛɹli ˈɔːɹdɪnˌɛɹi sˈɛntəns ʌv nˈɔːɹməl lˈɛŋθ fɚɹɚ ɹᵻplˈaɪ.",
+"phonemes_gb": "sˈɛntəns nˈʌmbə nˈaɪn ɪz ɐ fˈeəli ˈɔːdɪnəɹi sˈɛntəns ɒv nˈɔːməl lˈɛŋθ fəɹə ɹɪplˈaɪ."
+},
+{
+"text": "Sentence number 10 is a fairly ordinary sentence of normal length for a reply.",
+"phonemes": "sˈɛntəns nˈʌmbɚ tˈɛn ɪz ɐ fˈɛɹli ˈɔːɹdɪnˌɛɹi sˈɛntəns ʌv nˈɔːɹməl lˈɛŋθ fɚɹɚ ɹᵻplˈaɪ.",
+"phonemes_gb": "sˈɛntəns nˈʌmbə tˈɛn ɪz ɐ fˈeəli ˈɔːdɪnəɹi sˈɛntəns ɒv nˈɔːməl lˈɛŋθ fəɹə ɹɪplˈaɪ."
+},
+{
+"text": "Sentence number 11 is a fairly ordinary sentence of normal length for a reply.",
+"phonemes": "sˈɛntəns nˈʌmbɚɹ ɪlˈɛvən ɪz ɐ fˈɛɹli ˈɔːɹdɪnˌɛɹi sˈɛntəns ʌv nˈɔːɹməl lˈɛŋθ fɚɹɚ ɹᵻplˈaɪ.",
+"phonemes_gb": "sˈɛntəns nˈʌmbəɹ ɪlˈɛvən ɪz ɐ fˈeəli ˈɔːdɪnəɹi sˈɛntəns ɒv nˈɔːməl lˈɛŋθ fəɹə ɹɪplˈaɪ."
+},
+{
+"text": "Sentence number 12 is a fairly ordinary sentence of normal length for a reply.",
+"phonemes": "sˈɛntəns nˈʌmbɚ twˈɛlv ɪz ɐ fˈɛɹli ˈɔːɹdɪnˌɛɹi sˈɛntəns ʌv nˈɔːɹməl lˈɛŋθ fɚɹɚ ɹᵻplˈaɪ.",
+"phonemes_gb": "sˈɛntəns nˈʌmbə twˈɛlv ɪz ɐ fˈeəli ˈɔːdɪnəɹi sˈɛntəns ɒv nˈɔːməl lˈɛŋθ fəɹə ɹɪplˈaɪ."
+},
+{
+"text": "Sentence number 13 is a fairly ordinary sentence of normal length for a reply.",
+"phonemes": "sˈɛntəns nˈʌmbɚ θˈɜːtiːn ɪz ɐ fˈɛɹli ˈɔːɹdɪnˌɛɹi sˈɛntəns ʌv nˈɔːɹməl lˈɛŋθ fɚɹɚ ɹᵻplˈaɪ.",
+"phonemes_gb": "sˈɛntəns nˈʌmbə θˈɜːtiːn ɪz ɐ fˈeəli ˈɔːdɪnəɹi sˈɛntəns ɒv nˈɔːməl lˈɛŋθ fəɹə ɹɪplˈaɪ."
+},
+{
+"text": "Sentence number 14 is a fairly ordinary sentence of normal length for a reply.",
+"phonemes": "sˈɛntəns nˈʌmbɚ fˈɔːɹtiːn ɪz ɐ fˈɛɹli ˈɔːɹdɪnˌɛɹi sˈɛntəns ʌv nˈɔːɹməl lˈɛŋθ fɚɹɚ ɹᵻplˈaɪ.",
+"phonemes_gb": "sˈɛntəns nˈʌmbə fˈɔːtiːn ɪz ɐ fˈeəli ˈɔːdɪnəɹi sˈɛntəns ɒv nˈɔːməl lˈɛŋθ fəɹə ɹɪplˈaɪ."
+},
+{
+"text": "Sentence number 15 is a fairly ordinary sentence of normal length for a reply.",
+"phonemes": "sˈɛntəns nˈʌmbɚ fˈɪftiːn ɪz ɐ fˈɛɹli ˈɔːɹdɪnˌɛɹi sˈɛntəns ʌv nˈɔːɹməl lˈɛŋθ fɚɹɚ ɹᵻplˈaɪ.",
+"phonemes_gb": "sˈɛntəns nˈʌmbə fˈɪftiːn ɪz ɐ fˈeəli ˈɔːdɪnəɹi sˈɛntəns ɒv nˈɔːməl lˈɛŋθ fəɹə ɹɪplˈaɪ."
+},
+{
+"text": "Sentence number 16 is a fairly ordinary sentence of normal length for a reply.",
+"phonemes": "sˈɛntəns nˈʌmbɚ sˈɪkstiːn ɪz ɐ fˈɛɹli ˈɔːɹdɪnˌɛɹi sˈɛntəns ʌv nˈɔːɹməl lˈɛŋθ fɚɹɚ ɹᵻplˈaɪ.",
+"phonemes_gb": "sˈɛntəns nˈʌmbə sˈɪkstiːn ɪz ɐ fˈeəli ˈɔːdɪnəɹi sˈɛntəns ɒv nˈɔːməl lˈɛŋθ fəɹə ɹɪplˈaɪ."
+},
+{
+"text": "Sentence number 17 is a fairly ordinary sentence of normal length for a reply.",
+"phonemes": "sˈɛntəns nˈʌmbɚ sˈɛvəntˌiːn ɪz ɐ fˈɛɹli ˈɔːɹdɪnˌɛɹi sˈɛntəns ʌv nˈɔːɹməl lˈɛŋθ fɚɹɚ ɹᵻplˈaɪ.",
+"phonemes_gb": "sˈɛntəns nˈʌmbə sˈɛvəntˌiːn ɪz ɐ fˈeəli ˈɔːdɪnəɹi sˈɛntəns ɒv nˈɔːməl lˈɛŋθ fəɹə ɹɪplˈaɪ."
+},
+{
+"text": "Sentence number 18 is a fairly ordinary sentence of normal length for a reply.",
+"phonemes": "sˈɛntəns nˈʌmbɚɹ ˈeɪtiːn ɪz ɐ fˈɛɹli ˈɔːɹdɪnˌɛɹi sˈɛntəns ʌv nˈɔːɹməl lˈɛŋθ fɚɹɚ ɹᵻplˈaɪ.",
+"phonemes_gb": "sˈɛntəns nˈʌmbəɹ ˈeɪtiːn ɪz ɐ fˈeəli ˈɔːdɪnəɹi sˈɛntəns ɒv nˈɔːməl lˈɛŋθ fəɹə ɹɪplˈaɪ."
+},
+{
+"text": "Sentence number 19 is a fairly ordinary sentence of normal length for a reply.",
+"phonemes": "sˈɛntəns nˈʌmbɚ nˈaɪntiːn ɪz ɐ fˈɛɹli ˈɔːɹdɪnˌɛɹi sˈɛntəns ʌv nˈɔːɹməl lˈɛŋθ fɚɹɚ ɹᵻplˈaɪ.",
+"phonemes_gb": "sˈɛntəns nˈʌmbə nˈaɪntiːn ɪz ɐ fˈeəli ˈɔːdɪnəɹi sˈɛntəns ɒv nˈɔːməl lˈɛŋθ fəɹə ɹɪplˈaɪ."
+},
+{
+"text": "Sentence number 20 is a fairly ordinary sentence of normal length for a reply.",
+"phonemes": "sˈɛntəns nˈʌmbɚ twˈɛnti ɪz ɐ fˈɛɹli ˈɔːɹdɪnˌɛɹi sˈɛntəns ʌv nˈɔːɹməl lˈɛŋθ fɚɹɚ ɹᵻplˈaɪ.",
+"phonemes_gb": "sˈɛntəns nˈʌmbə twˈɛnti ɪz ɐ fˈeəli ˈɔːdɪnəɹi sˈɛntəns ɒv nˈɔːməl lˈɛŋθ fəɹə ɹɪplˈaɪ."
+},
+{
+"text": "Sentence number 21 is a fairly ordinary sentence of normal length for a reply.",
+"phonemes": "sˈɛntəns nˈʌmbɚ twˈɛnti wˈʌn ɪz ɐ fˈɛɹli ˈɔːɹdɪnˌɛɹi sˈɛntəns ʌv nˈɔːɹməl lˈɛŋθ fɚɹɚ ɹᵻplˈaɪ.",
+"phonemes_gb": "sˈɛntəns nˈʌmbə twˈɛnti wˈɒn ɪz ɐ fˈeəli ˈɔːdɪnəɹi sˈɛntəns ɒv nˈɔːməl lˈɛŋθ fəɹə ɹɪplˈaɪ."
+},
+{
+"text": "Sentence number 22 is a fairly ordinary sentence of normal length for a reply.",
+"phonemes": "sˈɛntəns nˈʌmbɚ twˈɛnti tˈuː ɪz ɐ fˈɛɹli ˈɔːɹdɪnˌɛɹi sˈɛntəns ʌv nˈɔːɹməl lˈɛŋθ fɚɹɚ ɹᵻplˈaɪ.",
+"phonemes_gb": "sˈɛntəns nˈʌmbə twˈɛnti tˈuː ɪz ɐ fˈeəli ˈɔːdɪnəɹi sˈɛntəns ɒv nˈɔːməl lˈɛŋθ fəɹə ɹɪplˈaɪ."
+},
+{
+"text": "Sentence number 23 is a fairly ordinary sentence of normal length for a reply.",
+"phonemes": "sˈɛntəns nˈʌmbɚ twˈɛnti θɹˈiː ɪz ɐ fˈɛɹli ˈɔːɹdɪnˌɛɹi sˈɛntəns ʌv nˈɔːɹməl lˈɛŋθ fɚɹɚ ɹᵻplˈaɪ.",
+"phonemes_gb": "sˈɛntəns nˈʌmbə twˈɛnti θɹˈiː ɪz ɐ fˈeəli ˈɔːdɪnəɹi sˈɛntəns ɒv nˈɔːməl lˈɛŋθ fəɹə ɹɪplˈaɪ."
+},
+{
+"text": "Sentence number 24 is a fairly ordinary sentence of normal length for a reply.",
+"phonemes": "sˈɛntəns nˈʌmbɚ twˈɛnti fˈɔːɹ ɪz ɐ fˈɛɹli ˈɔːɹdɪnˌɛɹi sˈɛntəns ʌv nˈɔːɹməl lˈɛŋθ fɚɹɚ ɹᵻplˈaɪ.",
+"phonemes_gb": "sˈɛntəns nˈʌmbə twˈɛnti fˈɔːɹ ɪz ɐ fˈeəli ˈɔːdɪnəɹi sˈɛntəns ɒv nˈɔːməl lˈɛŋθ fəɹə ɹɪplˈaɪ."
+},
+{
+"text": "Sentence number 25 is a fairly ordinary sentence of normal length for a reply.",
+"phonemes": "sˈɛntəns nˈʌmbɚ twˈɛnti fˈaɪv ɪz ɐ fˈɛɹli ˈɔːɹdɪnˌɛɹi sˈɛntəns ʌv nˈɔːɹməl lˈɛŋθ fɚɹɚ ɹᵻplˈaɪ.",
+"phonemes_gb": "sˈɛntəns nˈʌmbə twˈɛnti fˈaɪv ɪz ɐ fˈeəli ˈɔːdɪnəɹi sˈɛntəns ɒv nˈɔːməl lˈɛŋθ fəɹə ɹɪplˈaɪ."
+},
+{
+"text": "Sentence number 26 is a fairly ordinary sentence of normal length for a reply.",
+"phonemes": "sˈɛntəns nˈʌmbɚ twˈɛnti sˈɪks ɪz ɐ fˈɛɹli ˈɔːɹdɪnˌɛɹi sˈɛntəns ʌv nˈɔːɹməl lˈɛŋθ fɚɹɚ ɹᵻplˈaɪ.",
+"phonemes_gb": "sˈɛntəns nˈʌmbə twˈɛnti sˈɪks ɪz ɐ fˈeəli ˈɔːdɪnəɹi sˈɛntəns ɒv nˈɔːməl lˈɛŋθ fəɹə ɹɪplˈaɪ."
+},
+{
+"text": "Sentence number 27 is a fairly ordinary sentence of normal length for a reply.",
+"phonemes": "sˈɛntəns nˈʌmbɚ twˈɛnti sˈɛvən ɪz ɐ fˈɛɹli ˈɔːɹdɪnˌɛɹi sˈɛntəns ʌv nˈɔːɹməl lˈɛŋθ fɚɹɚ ɹᵻplˈaɪ.",
+"phonemes_gb": "sˈɛntəns nˈʌmbə twˈɛnti sˈɛvən ɪz ɐ fˈeəli ˈɔːdɪnəɹi sˈɛntəns ɒv nˈɔːməl lˈɛŋθ fəɹə ɹɪplˈaɪ."
+},
+{
+"text": "Sentence number 28 is a fairly ordinary sentence of normal length for a reply.",
+"phonemes": "sˈɛntəns nˈʌmbɚ twˈɛnti ˈeɪt ɪz ɐ fˈɛɹli ˈɔːɹdɪnˌɛɹi sˈɛntəns ʌv nˈɔːɹməl lˈɛŋθ fɚɹɚ ɹᵻplˈaɪ.",
+"phonemes_gb": "sˈɛntəns nˈʌmbə twˈɛnti ˈeɪt ɪz ɐ fˈeəli ˈɔːdɪnəɹi sˈɛntəns ɒv nˈɔːməl lˈɛŋθ fəɹə ɹɪplˈaɪ."
+},
+{
+"text": "Sentence number 29 is a fairly ordinary sentence of normal length for a reply.",
+"phonemes": "sˈɛntəns nˈʌmbɚ twˈɛnti nˈaɪn ɪz ɐ fˈɛɹli ˈɔːɹdɪnˌɛɹi sˈɛntəns ʌv nˈɔːɹməl lˈɛŋθ fɚɹɚ ɹᵻplˈaɪ.",
+"phonemes_gb": "sˈɛntəns nˈʌmbə twˈɛnti nˈaɪn ɪz ɐ fˈeəli ˈɔːdɪnəɹi sˈɛntəns ɒv nˈɔːməl lˈɛŋθ fəɹə ɹɪplˈaɪ."
+},
+{
+"text": "Sentence number 30 is a fairly ordinary sentence of normal length for a reply.",
+"phonemes": "sˈɛntəns nˈʌmbɚ θˈɜːɾi ɪz ɐ fˈɛɹli ˈɔːɹdɪnˌɛɹi sˈɛntəns ʌv nˈɔːɹməl lˈɛŋθ fɚɹɚ ɹᵻplˈaɪ.",
+"phonemes_gb": "sˈɛntəns nˈʌmbə θˈɜːti ɪz ɐ fˈeəli ˈɔːdɪnəɹi sˈɛntəns ɒv nˈɔːməl lˈɛŋθ fəɹə ɹɪplˈaɪ."
+},
+{
+"text": "Sentence number 31 is a fairly ordinary sentence of normal length for a reply.",
+"phonemes": "sˈɛntəns nˈʌmbɚ θˈɜːɾi wˈʌn ɪz ɐ fˈɛɹli ˈɔːɹdɪnˌɛɹi sˈɛntəns ʌv nˈɔːɹməl lˈɛŋθ fɚɹɚ ɹᵻplˈaɪ.",
+"phonemes_gb": "sˈɛntəns nˈʌmbə θˈɜːti wˈɒn ɪz ɐ fˈeəli ˈɔːdɪnəɹi sˈɛntəns ɒv nˈɔːməl lˈɛŋθ fəɹə ɹɪplˈaɪ."
+},
+{
+"text": "Sentence number 32 is a fairly ordinary sentence of normal length for a reply.",
+"phonemes": "sˈɛntəns nˈʌmbɚ θˈɜːɾi tˈuː ɪz ɐ fˈɛɹli ˈɔːɹdɪnˌɛɹi sˈɛntəns ʌv nˈɔːɹməl lˈɛŋθ fɚɹɚ ɹᵻplˈaɪ.",
+"phonemes_gb": "sˈɛntəns nˈʌmbə θˈɜːti tˈuː ɪz ɐ fˈeəli ˈɔːdɪnəɹi sˈɛntəns ɒv nˈɔːməl lˈɛŋθ fəɹə ɹɪplˈaɪ."
+},
+{
+"text": "Sentence number 33 is a fairly ordinary sentence of normal length for a reply.",
+"phonemes": "sˈɛntəns nˈʌmbɚ θˈɜːɾi θɹˈiː ɪz ɐ fˈɛɹli ˈɔːɹdɪnˌɛɹi sˈɛntəns ʌv nˈɔːɹməl lˈɛŋθ fɚɹɚ ɹᵻplˈaɪ.",
+"phonemes_gb": "sˈɛntəns nˈʌmbə θˈɜːti θɹˈiː ɪz ɐ fˈeəli ˈɔːdɪnəɹi sˈɛntəns ɒv nˈɔːməl lˈɛŋθ fəɹə ɹɪplˈaɪ."
+},
+{
+"text": "Sentence number 34 is a fairly ordinary sentence of normal length for a reply.",
+"phonemes": "sˈɛntəns nˈʌmbɚ θˈɜːɾi fˈɔːɹ ɪz ɐ fˈɛɹli ˈɔːɹdɪnˌɛɹi sˈɛntəns ʌv nˈɔːɹməl lˈɛŋθ fɚɹɚ ɹᵻplˈaɪ.",
+"phonemes_gb": "sˈɛntəns nˈʌmbə θˈɜːti fˈɔːɹ ɪz ɐ fˈeəli ˈɔːdɪnəɹi sˈɛntəns ɒv nˈɔːməl lˈɛŋθ fəɹə ɹɪplˈaɪ."
+},
+{
+"text": "Sentence number 35 is a fairly ordinary sentence of normal length for a reply.",
+"phonemes": "sˈɛntəns nˈʌmbɚ θˈɜːɾi fˈaɪv ɪz ɐ fˈɛɹli ˈɔːɹdɪnˌɛɹi sˈɛntəns ʌv nˈɔːɹməl lˈɛŋθ fɚɹɚ ɹᵻplˈaɪ.",
+"phonemes_gb": "sˈɛntəns nˈʌmbə θˈɜːti fˈaɪv ɪz ɐ fˈeəli ˈɔːdɪnəɹi sˈɛntəns ɒv nˈɔːməl lˈɛŋθ fəɹə ɹɪplˈaɪ."
+},
+{
+"text": "Sentence number 36 is a fairly ordinary sentence of normal length for a reply.",
+"phonemes": "sˈɛntəns nˈʌmbɚ θˈɜːɾi sˈɪks ɪz ɐ fˈɛɹli ˈɔːɹdɪnˌɛɹi sˈɛntəns ʌv nˈɔːɹməl lˈɛŋθ fɚɹɚ ɹᵻplˈaɪ.",
+"phonemes_gb": "sˈɛntəns nˈʌmbə θˈɜːti sˈɪks ɪz ɐ fˈeəli ˈɔːdɪnəɹi sˈɛntəns ɒv nˈɔːməl lˈɛŋθ fəɹə ɹɪplˈaɪ."
+},
+{
+"text": "Sentence number 37 is a fairly ordinary sentence of normal length for a reply.",
+"phonemes": "sˈɛntəns nˈʌmbɚ θˈɜːɾi sˈɛvən ɪz ɐ fˈɛɹli ˈɔːɹdɪnˌɛɹi sˈɛntəns ʌv nˈɔːɹməl lˈɛŋθ fɚɹɚ ɹᵻplˈaɪ.",
+"phonemes_gb": "sˈɛntəns nˈʌmbə θˈɜːti sˈɛvən ɪz ɐ fˈeəli ˈɔːdɪnəɹi sˈɛntəns ɒv nˈɔːməl lˈɛŋθ fəɹə ɹɪplˈaɪ."
+},
+{
+"text": "Sentence number 38 is a fairly ordinary sentence of normal length for a reply.",
+"phonemes": "sˈɛntəns nˈʌmbɚ θˈɜːɾi ˈeɪt ɪz ɐ fˈɛɹli ˈɔːɹdɪnˌɛɹi sˈɛntəns ʌv nˈɔːɹməl lˈɛŋθ fɚɹɚ ɹᵻplˈaɪ.",
+"phonemes_gb": "sˈɛntəns nˈʌmbə θˈɜːti ˈeɪt ɪz ɐ fˈeəli ˈɔːdɪnəɹi sˈɛntəns ɒv nˈɔːməl lˈɛŋθ fəɹə ɹɪplˈaɪ."
+},
+{
+"text": "Sentence number 39 is a fairly ordinary sentence of normal length for a reply.",
+"phonemes": "sˈɛntəns nˈʌmbɚ θˈɜːɾi nˈaɪn ɪz ɐ fˈɛɹli ˈɔːɹdɪnˌɛɹi sˈɛntəns ʌv nˈɔːɹməl lˈɛŋθ fɚɹɚ ɹᵻplˈaɪ.",
+"phonemes_gb": "sˈɛntəns nˈʌmbə θˈɜːti nˈaɪn ɪz ɐ fˈeəli ˈɔːdɪnəɹi sˈɛntəns ɒv nˈɔːməl lˈɛŋθ fəɹə ɹɪplˈaɪ."
+},
+{
+"text": "Sentence number 40 is a fairly ordinary sentence of normal length for a reply.",
+"phonemes": "sˈɛntəns nˈʌmbɚ fˈɔːɹɾi ɪz ɐ fˈɛɹli ˈɔːɹdɪnˌɛɹi sˈɛntəns ʌv nˈɔːɹməl lˈɛŋθ fɚɹɚ ɹᵻplˈaɪ.",
+"phonemes_gb": "sˈɛntəns nˈʌmbə fˈɔːti ɪz ɐ fˈeəli ˈɔːdɪnəɹi sˈɛntəns ɒv nˈɔːməl lˈɛŋθ fəɹə ɹɪplˈaɪ."
+},
+{
+"text": "Sentence number 41 is a fairly ordinary sentence of normal length for a reply.",
+"phonemes": "sˈɛntəns nˈʌmbɚ fˈɔːɹɾi wˈʌn ɪz ɐ fˈɛɹli ˈɔːɹdɪnˌɛɹi sˈɛntəns ʌv nˈɔːɹməl lˈɛŋθ fɚɹɚ ɹᵻplˈaɪ.",
+"phonemes_gb": "sˈɛntəns nˈʌmbə fˈɔːti wˈɒn ɪz ɐ fˈeəli ˈɔːdɪnəɹi sˈɛntəns ɒv nˈɔːməl lˈɛŋθ fəɹə ɹɪplˈaɪ."
+},
+{
+"text": "Sentence number 42 is a fairly ordinary sentence of normal length for a reply.",
+"phonemes": "sˈɛntəns nˈʌmbɚ fˈɔːɹɾi tˈuː ɪz ɐ fˈɛɹli ˈɔːɹdɪnˌɛɹi sˈɛntəns ʌv nˈɔːɹməl lˈɛŋθ fɚɹɚ ɹᵻplˈaɪ.",
+"phonemes_gb": "sˈɛntəns nˈʌmbə fˈɔːti tˈuː ɪz ɐ fˈeəli ˈɔːdɪnəɹi sˈɛntəns ɒv nˈɔːməl lˈɛŋθ fəɹə ɹɪplˈaɪ."
+},
+{
+"text": "Sentence number 43 is a fairly ordinary sentence of normal length for a reply.",
+"phonemes": "sˈɛntəns nˈʌmbɚ fˈɔːɹɾi θɹˈiː ɪz ɐ fˈɛɹli ˈɔːɹdɪnˌɛɹi sˈɛntəns ʌv nˈɔːɹməl lˈɛŋθ fɚɹɚ ɹᵻplˈaɪ.",
+"phonemes_gb": "sˈɛntəns nˈʌmbə fˈɔːti θɹˈiː ɪz ɐ fˈeəli ˈɔːdɪnəɹi sˈɛntəns ɒv nˈɔːməl lˈɛŋθ fəɹə ɹɪplˈaɪ."
+},
+{
+"text": "Sentence number 44 is a fairly ordinary sentence of normal length for a reply.",
+"phonemes": "sˈɛntəns nˈʌmbɚ fˈɔːɹɾi fˈɔːɹ ɪz ɐ fˈɛɹli ˈɔːɹdɪnˌɛɹi sˈɛntəns ʌv nˈɔːɹməl lˈɛŋθ fɚɹɚ ɹᵻplˈaɪ.",
+"phonemes_gb": "sˈɛntəns nˈʌmbə fˈɔːti fˈɔːɹ ɪz ɐ fˈeəli ˈɔːdɪnəɹi sˈɛntəns ɒv nˈɔːməl lˈɛŋθ fəɹə ɹɪplˈaɪ."
+},
+{
+"text": "Sentence number 45 is a fairly ordinary sentence of normal length for a reply.",
+"phonemes": "sˈɛntəns nˈʌmbɚ fˈɔːɹɾi fˈaɪv ɪz ɐ fˈɛɹli ˈɔːɹdɪnˌɛɹi sˈɛntəns ʌv nˈɔːɹməl lˈɛŋθ fɚɹɚ ɹᵻplˈaɪ.",
+"phonemes_gb": "sˈɛntəns nˈʌmbə fˈɔːti fˈaɪv ɪz ɐ fˈeəli ˈɔːdɪnəɹi sˈɛntəns ɒv nˈɔːməl lˈɛŋθ fəɹə ɹɪplˈaɪ."
+},
+{
+"text": "Sentence number 46 is a fairly ordinary sentence of normal length for a reply.",
+"phonemes": "sˈɛntəns nˈʌmbɚ fˈɔːɹɾi sˈɪks ɪz ɐ fˈɛɹli ˈɔːɹdɪnˌɛɹi sˈɛntəns ʌv nˈɔːɹməl lˈɛŋθ fɚɹɚ ɹᵻplˈaɪ.",
+"phonemes_gb": "sˈɛntəns nˈʌmbə fˈɔːti sˈɪks ɪz ɐ fˈeəli ˈɔːdɪnəɹi sˈɛntəns ɒv nˈɔːməl lˈɛŋθ fəɹə ɹɪplˈaɪ."
+},
+{
+"text": "Sentence number 47 is a fairly ordinary sentence of normal length for a reply.",
+"phonemes": "sˈɛntəns nˈʌmbɚ fˈɔːɹɾi sˈɛvən ɪz ɐ fˈɛɹli ˈɔːɹdɪnˌɛɹi sˈɛntəns ʌv nˈɔːɹməl lˈɛŋθ fɚɹɚ ɹᵻplˈaɪ.",
+"phonemes_gb": "sˈɛntəns nˈʌmbə fˈɔːti sˈɛvən ɪz ɐ fˈeəli ˈɔːdɪnəɹi sˈɛntəns ɒv nˈɔːməl lˈɛŋθ fəɹə ɹɪplˈaɪ."
+},
+{
+"text": "Sentence number 48 is a fairly ordinary sentence of normal length for a reply.",
+"phonemes": "sˈɛntəns nˈʌmbɚ fˈɔːɹɾi ˈeɪt ɪz ɐ fˈɛɹli ˈɔːɹdɪnˌɛɹi sˈɛntəns ʌv nˈɔːɹməl lˈɛŋθ fɚɹɚ ɹᵻplˈaɪ.",
+"phonemes_gb": "sˈɛntəns nˈʌmbə fˈɔːti ˈeɪt ɪz ɐ fˈeəli ˈɔːdɪnəɹi sˈɛntəns ɒv nˈɔːməl lˈɛŋθ fəɹə ɹɪplˈaɪ."
+},
+{
+"text": "Sentence number 49 is a fairly ordinary sentence of normal length for a reply.",
+"phonemes": "sˈɛntəns nˈʌmbɚ fˈɔːɹɾi nˈaɪn ɪz ɐ fˈɛɹli ˈɔːɹdɪnˌɛɹi sˈɛntəns ʌv nˈɔːɹməl lˈɛŋθ fɚɹɚ ɹᵻplˈaɪ.",
+"phonemes_gb": "sˈɛntəns nˈʌmbə fˈɔːti nˈaɪn ɪz ɐ fˈeəli ˈɔːdɪnəɹi sˈɛntəns ɒv nˈɔːməl lˈɛŋθ fəɹə ɹɪplˈaɪ."
+},
+{
+"text": "Sentence number 50 is a fairly ordinary sentence of normal length for a reply.",
+"phonemes": "sˈɛntəns nˈʌmbɚ fˈɪfti ɪz ɐ fˈɛɹli ˈɔːɹdɪnˌɛɹi sˈɛntəns ʌv nˈɔːɹməl lˈɛŋθ fɚɹɚ ɹᵻplˈaɪ.",
+"phonemes_gb": "sˈɛntəns nˈʌmbə fˈɪfti ɪz ɐ fˈeəli ˈɔːdɪnəɹi sˈɛntəns ɒv nˈɔːməl lˈɛŋθ fəɹə ɹɪplˈaɪ."
+},
+{
+"text": "Sentence number 51 is a fairly ordinary sentence of normal length for a reply.",
+"phonemes": "sˈɛntəns nˈʌmbɚ fˈɪfti wˈʌn ɪz ɐ fˈɛɹli ˈɔːɹdɪnˌɛɹi sˈɛntəns ʌv nˈɔːɹməl lˈɛŋθ fɚɹɚ ɹᵻplˈaɪ.",
+"phonemes_gb": "sˈɛntəns nˈʌmbə fˈɪfti wˈɒn ɪz ɐ fˈeəli ˈɔːdɪnəɹi sˈɛntəns ɒv nˈɔːməl lˈɛŋθ fəɹə ɹɪplˈaɪ."
+},
+{
+"text": "Sentence number 52 is a fairly ordinary sentence of normal length for a reply.",
+"phonemes": "sˈɛntəns nˈʌmbɚ fˈɪfti tˈuː ɪz ɐ fˈɛɹli ˈɔːɹdɪnˌɛɹi sˈɛntəns ʌv nˈɔːɹməl lˈɛŋθ fɚɹɚ ɹᵻplˈaɪ.",
+"phonemes_gb": "sˈɛntəns nˈʌmbə fˈɪfti tˈuː ɪz ɐ fˈeəli ˈɔːdɪnəɹi sˈɛntəns ɒv nˈɔːməl lˈɛŋθ fəɹə ɹɪplˈaɪ."
+},
+{
+"text": "Sentence number 53 is a fairly ordinary sentence of normal length for a reply.",
+"phonemes": "sˈɛntəns nˈʌmbɚ fˈɪfti θɹˈiː ɪz ɐ fˈɛɹli ˈɔːɹdɪnˌɛɹi sˈɛntəns ʌv nˈɔːɹməl lˈɛŋθ fɚɹɚ ɹᵻplˈaɪ.",
+"phonemes_gb": "sˈɛntəns nˈʌmbə fˈɪfti θɹˈiː ɪz ɐ fˈeəli ˈɔːdɪnəɹi sˈɛntəns ɒv nˈɔːməl lˈɛŋθ fəɹə ɹɪplˈaɪ."
+},
+{
+"text": "Sentence number 54 is a fairly ordinary sentence of normal length for a reply.",
+"phonemes": "sˈɛntəns nˈʌmbɚ fˈɪfti fˈɔːɹ ɪz ɐ fˈɛɹli ˈɔːɹdɪnˌɛɹi sˈɛntəns ʌv nˈɔːɹməl lˈɛŋθ fɚɹɚ ɹᵻplˈaɪ.",
+"phonemes_gb": "sˈɛntəns nˈʌmbə fˈɪfti fˈɔːɹ ɪz ɐ fˈeəli ˈɔːdɪnəɹi sˈɛntəns ɒv nˈɔːməl lˈɛŋθ fəɹə ɹɪplˈaɪ."
+},
+{
+"text": "Sentence number 55 is a fairly ordinary sentence of normal length for a reply.",
+"phonemes": "sˈɛntəns nˈʌmbɚ fˈɪfti fˈaɪv ɪz ɐ fˈɛɹli ˈɔːɹdɪnˌɛɹi sˈɛntəns ʌv nˈɔːɹməl lˈɛŋθ fɚɹɚ ɹᵻplˈaɪ.",
+"phonemes_gb": "sˈɛntəns nˈʌmbə fˈɪfti fˈaɪv ɪz ɐ fˈeəli ˈɔːdɪnəɹi sˈɛntəns ɒv nˈɔːməl lˈɛŋθ fəɹə ɹɪplˈaɪ."
+},
+{
+"text": "Sentence number 56 is a fairly ordinary sentence of normal length for a reply.",
+"phonemes": "sˈɛntəns nˈʌmbɚ fˈɪfti sˈɪks ɪz ɐ fˈɛɹli ˈɔːɹdɪnˌɛɹi sˈɛntəns ʌv nˈɔːɹməl lˈɛŋθ fɚɹɚ ɹᵻplˈaɪ.",
+"phonemes_gb": "sˈɛntəns nˈʌmbə fˈɪfti sˈɪks ɪz ɐ fˈeəli ˈɔːdɪnəɹi sˈɛntəns ɒv nˈɔːməl lˈɛŋθ fəɹə ɹɪplˈaɪ."
+},
+{
+"text": "Sentence number 57 is a fairly ordinary sentence of normal length for a reply.",
+"phonemes": "sˈɛntəns nˈʌmbɚ fˈɪfti sˈɛvən ɪz ɐ fˈɛɹli ˈɔːɹdɪnˌɛɹi sˈɛntəns ʌv nˈɔːɹməl lˈɛŋθ fɚɹɚ ɹᵻplˈaɪ.",
+"phonemes_gb": "sˈɛntəns nˈʌmbə fˈɪfti sˈɛvən ɪz ɐ fˈeəli ˈɔːdɪnəɹi sˈɛntəns ɒv nˈɔːməl lˈɛŋθ fəɹə ɹɪplˈaɪ."
+},
+{
+"text": "Sentence number 58 is a fairly ordinary sentence of normal length for a reply.",
+"phonemes": "sˈɛntəns nˈʌmbɚ fˈɪfti ˈeɪt ɪz ɐ fˈɛɹli ˈɔːɹdɪnˌɛɹi sˈɛntəns ʌv nˈɔːɹməl lˈɛŋθ fɚɹɚ ɹᵻplˈaɪ.",
+"phonemes_gb": "sˈɛntəns nˈʌmbə fˈɪfti ˈeɪt ɪz ɐ fˈeəli ˈɔːdɪnəɹi sˈɛntəns ɒv nˈɔːməl lˈɛŋθ fəɹə ɹɪplˈaɪ."
+},
+{
+"text": "Sentence number 59 is a fairly ordinary sentence of normal length for a reply.",
+"phonemes": "sˈɛntəns nˈʌmbɚ fˈɪfti nˈaɪn ɪz ɐ fˈɛɹli ˈɔːɹdɪnˌɛɹi sˈɛntəns ʌv nˈɔːɹməl lˈɛŋθ fɚɹɚ ɹᵻplˈaɪ.",
+"phonemes_gb": "sˈɛntəns nˈʌmbə fˈɪfti nˈaɪn ɪz ɐ fˈeəli ˈɔːdɪnəɹi sˈɛntəns ɒv nˈɔːməl lˈɛŋθ fəɹə ɹɪplˈaɪ."
+},
+{
+"text": "Microsoft Windows.",
+"phonemes": "mˈaɪkɹəsˌɑːft wˈɪndoʊz.",
+"phonemes_gb": "mˈaɪkɹəsˌɒft wˈɪndəʊz."
+},
+{
+"text": "Version",
+"phonemes": "vˈɜːʒən",
+"phonemes_gb": "vˈɜːʃən"
+},
+{
+"text": "10.0.26300.10075,",
+"phonemes": "tˈɛn pɔɪnt zˈiəɹoʊpɔɪnt tˈuː sˈɪks θɹˈiː zˈiəɹoʊ zˈiəɹoʊpɔɪnt wˈʌn zˈiəɹoʊ zˈiəɹoʊ sˈɛvən fˈaɪv,",
+"phonemes_gb": "tˈɛn pɔɪnt zˈiəɹəʊpɔɪnt tˈuː sˈɪks θɹˈiː zˈiəɹəʊ zˈiəɹəʊpɔɪnt wˈɒn zˈiəɹəʊ zˈiəɹəʊ sˈɛvən fˈaɪv,"
+},
+{
+"text": "build 2026.11.23,",
+"phonemes": "bˈɪld tˈuː θˈaʊzənd twˈɛnti sˈɪks pɔɪnt wˈʌn wˈʌnpɔɪnt tˈuː θɹˈiː,",
+"phonemes_gb": "bˈɪld tˈuː θˈaʊzənd ən twˈɛnti sˈɪks pɔɪnt wˈɒn wˈɒnpɔɪnt tˈuː θɹˈiː,"
+},
+{
+"text": "patch 4,512,331 of 9,000,000. Done.",
+"phonemes": "pˈætʃ fˈɔːɹ mˈɪliən fˈaɪvhˈʌndɹɪd twˈɛlv θˈaʊzənd θɹˈiːhˈʌndɹɪd θˈɜːɾi wˈʌn ʌv nˈaɪn mˈɪliən. dˈʌn.",
+"phonemes_gb": "pˈatʃ fˈɔː mˈɪliən fˈaɪvhˈʌndɹɪdən twˈɛlv θˈaʊzənd θɹˈiːhˈʌndɹɪdən θˈɜːti wˈɒn ɒv nˈaɪn mˈɪliən. dˈʌn."
+},
+{
+"text": "aloud using a local voice, so nothing leaves your computer.",
+"phonemes": "ɐlˈaʊd jˈuːzɪŋ ɐ lˈoʊkəl vˈɔɪs, sˌoʊ nˈʌθɪŋ lˈiːvz jʊɹ kəmpjˈuːɾɚ.",
+"phonemes_gb": "ɐlˈaʊd jˈuːzɪŋ ɐ lˈəʊkəl vˈɔɪs, sˌəʊ nˈʌθɪŋ lˈiːvz jɔː kəmpjˈuːtə."
+},
+{
+"text": "Yappr reads highlighted text aloud using a local voice, so nothing leaves your computer.",
+"phonemes": "jˈæpɚ ɹˈiːdz hˈaɪlaɪɾᵻd tˈɛkst ɐlˈaʊd jˈuːzɪŋ ɐ lˈoʊkəl vˈɔɪs, sˌoʊ nˈʌθɪŋ lˈiːvz jʊɹ kəmpjˈuːɾɚ.",
+"phonemes_gb": "jˈapə ɹˈiːdz hˈaɪlaɪtɪd tˈɛkst ɐlˈaʊd jˈuːzɪŋ ɐ lˈəʊkəl vˈɔɪs, sˌəʊ nˈʌθɪŋ lˈiːvz jɔː kəmpjˈuːtə."
+},
+{
+"text": "xxxxxxxxxxxxxxxxxxxxxxxxx",
+"phonemes": "ˌɛksˌɛksˈɛksˌɛksˌɛksˈɛksˌɛksˌɛksˈɛksˌɛksˌɛksˈɛksˌɛksˌɛksˈɛksˌɛksˌɛksˈɛksˌɛksˌɛksˈɛksˌɛksˌɛksˌɛksˈɛks",
+"phonemes_gb": "ˌɛksˌɛksˈɛksˌɛksˌɛksˈɛksˌɛksˌɛksˈɛksˌɛksˌɛksˈɛksˌɛksˌɛksˈɛksˌɛksˌɛksˈɛksˌɛksˌɛksˈɛksˌɛksˌɛksˌɛksˈɛks"
+},
+{
+"text": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+"phonemes": "ˌɛksˌɛksˈɛksˌɛksˌɛksˈɛksˌɛksˌɛksˈɛksˌɛksˌɛksˈɛksˌɛksˌɛksˈɛksˌɛksˌɛksˈɛksˌɛksˌɛksˈɛksˌɛksˌɛksˈɛksˌɛksˌɛksˈɛksˌɛksˌɛksˈɛksˌɛksˌɛksˈɛksˌɛksˌɛksˈɛksˌɛksˌɛksˈɛks",
+"phonemes_gb": "ˌɛksˌɛksˈɛksˌɛksˌɛksˈɛksˌɛksˌɛksˈɛksˌɛksˌɛksˈɛksˌɛksˌɛksˈɛksˌɛksˌɛksˈɛksˌɛksˌɛksˈɛksˌɛksˌɛksˈɛksˌɛksˌɛksˈɛksˌɛksˌɛksˈɛksˌɛksˌɛksˈɛksˌɛksˌɛksˈɛksˌɛksˌɛksˈɛks"
+},
+{
+"text": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+"phonemes": "ˌɛksˌɛksˈɛksˌɛksˌɛksˈɛksˌɛksˌɛksˈɛksˌɛksˌɛksˈɛksˌɛksˌɛksˈɛksˌɛksˌɛksˈɛksˌɛksˌɛksˈɛksˌɛksˌɛksˈɛksˌɛksˌɛksˈɛksˌɛksˌɛksˈɛksˌɛksˌɛksˈɛksˌɛksˌɛksˈɛksˌɛksˌɛksˈɛks",
+"phonemes_gb": "ˌɛksˌɛksˈɛksˌɛksˌɛksˈɛksˌɛksˌɛksˈɛksˌɛksˌɛksˈɛksˌɛksˌɛksˈɛksˌɛksˌɛksˈɛksˌɛksˌɛksˈɛksˌɛksˌɛksˈɛksˌɛksˌɛksˈɛksˌɛksˌɛksˈɛksˌɛksˌɛksˈɛksˌɛksˌɛksˈɛksˌɛksˌɛksˈɛks"
+},
+{
+"text": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+"phonemes": "ˌɛksˌɛksˈɛksˌɛksˌɛksˈɛksˌɛksˌɛksˈɛksˌɛksˌɛksˈɛksˌɛksˌɛksˈɛksˌɛksˌɛksˈɛksˌɛksˌɛksˈɛksˌɛksˌɛksˈɛksˌɛksˌɛksˈɛksˌɛksˌɛksˈɛksˌɛksˌɛksˈɛksˌɛksˌɛksˈɛksˌɛksˌɛksˈɛks",
+"phonemes_gb": "ˌɛksˌɛksˈɛksˌɛksˌɛksˈɛksˌɛksˌɛksˈɛksˌɛksˌɛksˈɛksˌɛksˌɛksˈɛksˌɛksˌɛksˈɛksˌɛksˌɛksˈɛksˌɛksˌɛksˈɛksˌɛksˌɛksˈɛksˌɛksˌɛksˈɛksˌɛksˌɛksˈɛksˌɛksˌɛksˈɛksˌɛksˌɛksˈɛks"
+},
+{
+"text": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx.",
+"phonemes": "ˌɛksˌɛksˈɛksˌɛksˌɛksˈɛksˌɛksˌɛksˈɛksˌɛksˌɛksˈɛksˌɛksˌɛksˈɛksˌɛksˌɛksˈɛksˌɛksˌɛksˈɛksˌɛksˌɛksˈɛksˌɛksˌɛksˈɛksˌɛksˌɛksˈɛksˌɛksˌɛksˈɛksˌɛksˌɛksˈɛksˌɛksˌɛksˈɛks.",
+"phonemes_gb": "ˌɛksˌɛksˈɛksˌɛksˌɛksˈɛksˌɛksˌɛksˈɛksˌɛksˌɛksˈɛksˌɛksˌɛksˈɛksˌɛksˌɛksˈɛksˌɛksˌɛksˈɛksˌɛksˌɛksˈɛksˌɛksˌɛksˈɛksˌɛksˌɛksˈɛksˌɛksˌɛksˈɛksˌɛksˌɛksˈɛksˌɛksˌɛksˈɛks."
+},
+{
+"text": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx.",
+"phonemes": "ˌɛksˌɛksˈɛksˌɛksˌɛksˈɛksˌɛksˌɛksˈɛksˌɛksˌɛksˈɛksˌɛksˌɛksˈɛksˌɛksˌɛksˈɛksˌɛksˌɛksˈɛksˌɛksˌɛksˈɛksˌɛksˌɛksˈɛksˌɛksˌɛksˈɛksˌɛksˌɛksˈɛksˌɛksˌɛksˈɛksˌɛksˌɛksˈɛks.",
+"phonemes_gb": "ˌɛksˌɛksˈɛksˌɛksˌɛksˈɛksˌɛksˌɛksˈɛksˌɛksˌɛksˈɛksˌɛksˌɛksˈɛksˌɛksˌɛksˈɛksˌɛksˌɛksˈɛksˌɛksˌɛksˈɛksˌɛksˌɛksˈɛksˌɛksˌɛksˈɛksˌɛksˌɛksˈɛksˌɛksˌɛksˈɛksˌɛksˌɛksˈɛks."
+},
+{
+"text": "word word word word word word",
+"phonemes": "wˈɜːd wˈɜːd wˈɜːd wˈɜːd wˈɜːd wˈɜːd",
+"phonemes_gb": "wˈɜːd wˈɜːd wˈɜːd wˈɜːd wˈɜːd wˈɜːd"
+},
+{
+"text": "word word word word word word word word word word word word",
+"phonemes": "wˈɜːd wˈɜːd wˈɜːd wˈɜːd wˈɜːd wˈɜːd wˈɜːd wˈɜːd wˈɜːd wˈɜːd wˈɜːd wˈɜːd",
+"phonemes_gb": "wˈɜːd wˈɜːd wˈɜːd wˈɜːd wˈɜːd wˈɜːd wˈɜːd wˈɜːd wˈɜːd wˈɜːd wˈɜːd wˈɜːd"
+},
+{
+"text": "word word word word word word word word word word word word word word word word word word word word word",
+"phonemes": "wˈɜːd wˈɜːd wˈɜːd wˈɜːd wˈɜːd wˈɜːd wˈɜːd wˈɜːd wˈɜːd wˈɜːd wˈɜːd wˈɜːd wˈɜːd wˈɜːd wˈɜːd wˈɜːd wˈɜːd wˈɜːd wˈɜːd wˈɜːd wˈɜːd",
+"phonemes_gb": "wˈɜːd wˈɜːd wˈɜːd wˈɜːd wˈɜːd wˈɜːd wˈɜːd wˈɜːd wˈɜːd wˈɜːd wˈɜːd wˈɜːd wˈɜːd wˈɜːd wˈɜːd wˈɜːd wˈɜːd wˈɜːd wˈɜːd wˈɜːd wˈɜːd"
+},
+{
+"text": "word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word",
+"phonemes": "wˈɜːd wˈɜːd wˈɜːd wˈɜːd wˈɜːd wˈɜːd wˈɜːd wˈɜːd wˈɜːd wˈɜːd wˈɜːd wˈɜːd wˈɜːd wˈɜːd wˈɜːd wˈɜːd wˈɜːd wˈɜːd wˈɜːd wˈɜːd wˈɜːd wˈɜːd wˈɜːd wˈɜːd wˈɜːd wˈɜːd wˈɜːd wˈɜːd wˈɜːd wˈɜːd",
+"phonemes_gb": "wˈɜːd wˈɜːd wˈɜːd wˈɜːd wˈɜːd wˈɜːd wˈɜːd wˈɜːd wˈɜːd wˈɜːd wˈɜːd wˈɜːd wˈɜːd wˈɜːd wˈɜːd wˈɜːd wˈɜːd wˈɜːd wˈɜːd wˈɜːd wˈɜːd wˈɜːd wˈɜːd wˈɜːd wˈɜːd wˈɜːd wˈɜːd wˈɜːd wˈɜːd wˈɜːd"
+},
+{
+"text": "word.",
+"phonemes": "wˈɜːd.",
+"phonemes_gb": "wˈɜːd."
+},
+{
+"text": "word word word word word word word word word word.",
+"phonemes": "wˈɜːd wˈɜːd wˈɜːd wˈɜːd wˈɜːd wˈɜːd wˈɜːd wˈɜːd wˈɜːd wˈɜːd.",
+"phonemes_gb": "wˈɜːd wˈɜːd wˈɜːd wˈɜːd wˈɜːd wˈɜːd wˈɜːd wˈɜːd wˈɜːd wˈɜːd."
+},
+{
+"text": "Short. Short. Short. Short.",
+"phonemes": "ʃˈɔːɹt. ʃˈɔːɹt. ʃˈɔːɹt. ʃˈɔːɹt.",
+"phonemes_gb": "ʃˈɔːt. ʃˈɔːt. ʃˈɔːt. ʃˈɔːt."
+},
+{
+"text": "Short. Short. Short. Short. Short. Short. Short. Short.",
+"phonemes": "ʃˈɔːɹt. ʃˈɔːɹt. ʃˈɔːɹt. ʃˈɔːɹt. ʃˈɔːɹt. ʃˈɔːɹt. ʃˈɔːɹt. ʃˈɔːɹt.",
+"phonemes_gb": "ʃˈɔːt. ʃˈɔːt. ʃˈɔːt. ʃˈɔːt. ʃˈɔːt. ʃˈɔːt. ʃˈɔːt. ʃˈɔːt."
+},
+{
+"text": "Short. Short. Short. Short. Short. Short. Short. Short. Short. Short. Short. Short. Short. Short.",
+"phonemes": "ʃˈɔːɹt. ʃˈɔːɹt. ʃˈɔːɹt. ʃˈɔːɹt. ʃˈɔːɹt. ʃˈɔːɹt. ʃˈɔːɹt. ʃˈɔːɹt. ʃˈɔːɹt. ʃˈɔːɹt. ʃˈɔːɹt. ʃˈɔːɹt. ʃˈɔːɹt. ʃˈɔːɹt.",
+"phonemes_gb": "ʃˈɔːt. ʃˈɔːt. ʃˈɔːt. ʃˈɔːt. ʃˈɔːt. ʃˈɔːt. ʃˈɔːt. ʃˈɔːt. ʃˈɔːt. ʃˈɔːt. ʃˈɔːt. ʃˈɔːt. ʃˈɔːt. ʃˈɔːt."
+},
+{
+"text": "Short. Short. Short. Short. Short. Short. Short. Short. Short. Short. Short. Short. Short. Short. Short. Short. Short. Short. Short. Short. Short.",
+"phonemes": "ʃˈɔːɹt. ʃˈɔːɹt. ʃˈɔːɹt. ʃˈɔːɹt. ʃˈɔːɹt. ʃˈɔːɹt. ʃˈɔːɹt. ʃˈɔːɹt. ʃˈɔːɹt. ʃˈɔːɹt. ʃˈɔːɹt. ʃˈɔːɹt. ʃˈɔːɹt. ʃˈɔːɹt. ʃˈɔːɹt. ʃˈɔːɹt. ʃˈɔːɹt. ʃˈɔːɹt. ʃˈɔːɹt. ʃˈɔːɹt. ʃˈɔːɹt.",
+"phonemes_gb": "ʃˈɔːt. ʃˈɔːt. ʃˈɔːt. ʃˈɔːt. ʃˈɔːt. ʃˈɔːt. ʃˈɔːt. ʃˈɔːt. ʃˈɔːt. ʃˈɔːt. ʃˈɔːt. ʃˈɔːt. ʃˈɔːt. ʃˈɔːt. ʃˈɔːt. ʃˈɔːt. ʃˈɔːt. ʃˈɔːt. ʃˈɔːt. ʃˈɔːt. ʃˈɔːt."
+},
+{
+"text": "Short. Short. Short. Short. Short. Short. Short.",
+"phonemes": "ʃˈɔːɹt. ʃˈɔːɹt. ʃˈɔːɹt. ʃˈɔːɹt. ʃˈɔːɹt. ʃˈɔːɹt. ʃˈɔːɹt.",
+"phonemes_gb": "ʃˈɔːt. ʃˈɔːt. ʃˈɔːt. ʃˈɔːt. ʃˈɔːt. ʃˈɔːt. ʃˈɔːt."
+},
+{
+"text": "aaaaaaaaaaaaaaaaaaaaaaaaa",
+"phonemes": "ˈææɐɐˌææɐɐˌææɐɐˌææɐɐˌææɐɐˌææææə",
+"phonemes_gb": "ˈaːɐɐˌaːɐɐˌaːɐɐˌaːɐɐˌaːɐɐˌaːaːə"
+},
+{
+"text": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+"phonemes": "ˈææɐɐˌææɐɐˌææɐɐˌææɐɐˌææɐɐˌææɐɐˌææɐɐˌææɐɐˌææɐɐˌææɐɐˌææɐɐˌææææə",
+"phonemes_gb": "ˈaːɐɐˌaːɐɐˌaːɐɐˌaːɐɐˌaːɐɐˌaːɐɐˌaːɐɐˌaːɐɐˌaːɐɐˌaːɐɐˌaːɐɐˌaːaːə"
+},
+{
+"text": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+"phonemes": "ˈææɐɐˌææɐɐˌææɐɐˌææɐɐˌææɐɐˌææɐɐˌææɐɐˌææɐɐˌææɐɐˌææɐɐˌææɐɐˌææɐɐˌææɐɐˌææɐɐˌææɐɐˌææɐɐˌææɐɐˌææə",
+"phonemes_gb": "ˈaːɐɐˌaːɐɐˌaːɐɐˌaːɐɐˌaːɐɐˌaːɐɐˌaːɐɐˌaːɐɐˌaːɐɐˌaːɐɐˌaːɐɐˌaːɐɐˌaːɐɐˌaːɐɐˌaːɐɐˌaːɐɐˌaːɐɐˌaːə"
+},
+{
+"text": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+"phonemes": "ˈææɐɐˌææɐɐˌææɐɐˌææɐɐˌææɐɐˌææɐɐˌææɐɐˌææɐɐˌææɐɐˌææɐɐˌææɐɐˌææɐɐˌææɐɐˌææɐɐˌææɐɐˌææɐɐˌææɐɐˌææɐɐˌææɐɐˌææɐɐˌææɐɐˌææɐɐˌææɐɐˌææɐɐˌææɐɐˌææɐɐˌææɐɐˌææɐɐˌææɐɐˌææææə",
+"phonemes_gb": "ˈaːɐɐˌaːɐɐˌaːɐɐˌaːɐɐˌaːɐɐˌaːɐɐˌaːɐɐˌaːɐɐˌaːɐɐˌaːɐɐˌaːɐɐˌaːɐɐˌaːɐɐˌaːɐɐˌaːɐɐˌaːɐɐˌaːɐɐˌaːɐɐˌaːɐɐˌaːɐɐˌaːɐɐˌaːɐɐˌaːɐɐˌaːɐɐˌaːɐɐˌaːɐɐˌaːɐɐˌaːɐɐˌaːɐɐˌaːaːə"
+},
+{
+"text": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa. a b.",
+"phonemes": "ˈææɐɐˌææɐɐˌææɐɐˌææɐɐˌææɐɐˌææɐɐˌææɐɐˌææɐɐˌææɐɐˌææææ. ɐ bˈiː.",
+"phonemes_gb": "ˈaːɐɐˌaːɐɐˌaːɐɐˌaːɐɐˌaːɐɐˌaːɐɐˌaːɐɐˌaːɐɐˌaːɐɐˌaːaː. ɐ bˈiː."
+},
+{
+"text": "Hello there.",
+"phonemes": "həlˈoʊ ðˈɛɹ.",
+"phonemes_gb": "həlˈəʊ ðˈeə."
+},
+{
+"text": "Here's the short version of",
+"phonemes": "hˈɪɹz ðə ʃˈɔːɹt vˈɜːʒən ʌv",
+"phonemes_gb": "hˈiəz ðə ʃˈɔːt vˈɜːʃən ɒv"
+},
+{
+"text": "everything that changed in this branch today, with details.",
+"phonemes": "ˈɛvɹɪθˌɪŋ ðæt tʃˈeɪndʒd ɪn ðɪs bɹˈæntʃ tədˈeɪ, wɪð diːtˈeɪlz.",
+"phonemes_gb": "ˈɛvɹɪθˌɪŋ ðat tʃˈeɪndʒd ɪn ðɪs bɹˈantʃ tədˈeɪ, wɪð dˈiːteɪlz."
+},
+{
+"text": "The second sentence is normal. Third.",
+"phonemes": "ðə sˈɛkənd sˈɛntəns ɪz nˈɔːɹməl. θˈɜːd.",
+"phonemes_gb": "ðə sˈɛkənd sˈɛntəns ɪz nˈɔːməl. θˈɜːd."
+},
+{
+"text": "Done.",
+"phonemes": "dˈʌn.",
+"phonemes_gb": "dˈʌn."
+},
+{
+"text": "I fixed it.",
+"phonemes": "aɪ fˈɪkst ɪt.",
+"phonemes_gb": "aɪ fˈɪkst ɪt."
+},
+{
+"text": "See app.py for details.",
+"phonemes": "sˈiː ˈæp.pˈaɪ fɔːɹ diːtˈeɪlz.",
+"phonemes_gb": "sˈiː ˈap.pˈaɪ fɔː dˈiːteɪlz."
+},
+{
+"text": "Open yappr.exe now.",
+"phonemes": "ˈoʊpən jˈæpɚ.ˌiːˌɛksˈiː nˈaʊ.",
+"phonemes_gb": "ˈəʊpən jˈapə.ˌiːˌɛksˈiː nˈaʊ."
+},
+{
+"text": "Text to speech tool.",
+"phonemes": "tˈɛkst tə spˈiːtʃ tˈuːl.",
+"phonemes_gb": "tˈɛkst tə spˈiːtʃ tˈuːl."
+},
+{
+"text": "Edit main.ts.",
+"phonemes": "ˈɛdɪt mˈeɪn.tˌiːˈɛs.",
+"phonemes_gb": "ˈɛdɪt mˈeɪn.tˌiːˈɛs."
+},
+{
+"text": "todo.md.",
+"phonemes": "tədˈuː.ˌɛmdˈiː.",
+"phonemes_gb": "tədˈuː.ˌɛmdˈiː."
+},
+{
+"text": "run timed.ps1.",
+"phonemes": "ɹˈʌn tˈaɪmd.pˌiːˈɛs wˈʌn.",
+"phonemes_gb": "ɹˈʌn tˈaɪmd.pˌiːˈɛs wˈɒn."
+},
+{
+"text": "b.c.",
+"phonemes": "bˈiː.sˈiː.",
+"phonemes_gb": "bˈiː.sˈiː."
+},
+{
+"text": "app.py.",
+"phonemes": "ˈæp.pˈaɪ.",
+"phonemes_gb": "ˈap.pˈaɪ."
+},
+{
+"text": "test hotkeys.py.",
+"phonemes": "tˈɛst hˈɑːtkiːz.pˈaɪ.",
+"phonemes_gb": "tˈɛst hˈɒtkiːz.pˈaɪ."
+},
+{
+"text": "components.",
+"phonemes": "kəmpˈoʊnənts.",
+"phonemes_gb": "kəmpˈəʊnənts."
+},
+{
+"text": "and/or.",
+"phonemes": "ænd slˈæʃ ɔːɹ.",
+"phonemes_gb": "and slˈaʃ ɔː."
+},
+{
+"text": "1/2 cup.",
+"phonemes": "wˈʌn slˈæʃ tˈuː kˈʌp.",
+"phonemes_gb": "wˈɒn slˈaʃ tˈuː kˈʌp."
+},
+{
+"text": "11/23/2026.",
+"phonemes": "ɪlˈɛvən slˈæʃ twˈɛnti θɹˈiː slˈæʃ tˈuː θˈaʊzənd twˈɛnti sˈɪks.",
+"phonemes_gb": "ɪlˈɛvən slˈaʃ twˈɛnti θɹˈiː slˈaʃ tˈuː θˈaʊzənd ən twˈɛnti sˈɪks."
+},
+{
+"text": "pros/cons/risks.",
+"phonemes": "pɹˈoʊz slˈæʃ kˈɑːnz slˈæʃ ɹˈɪsks.",
+"phonemes_gb": "pɹˈəʊz slˈaʃ kˈɒnz slˈaʃ ɹˈɪsks."
+},
+{
+"text": "TCP/IP.",
+"phonemes": "tˌiːsˌiːpˈiː slˈæʃ ˌaɪpˈiː.",
+"phonemes_gb": "tˌiːsˌiːpˈiː slˈaʃ ˌaɪpˈiː."
+},
+{
+"text": "Q1/Q2/Q3.",
+"phonemes": "kjˈuː wˈʌn slˈæʃ kjˈuː tˈuː slˈæʃ kjˈuː θɹˈiː.",
+"phonemes_gb": "kjˈuː wˈɒn slˈaʃ kjˈuː tˈuː slˈaʃ kjˈuː θɹˈiː."
+},
+{
+"text": "github.com.",
+"phonemes": "ɡˈɪthʌb.kˈɑːm.",
+"phonemes_gb": "ɡˈɪthʌb.kˈɒm."
+},
+{
+"text": "huggingface.co.",
+"phonemes": "hˈʌɡɪŋfˌeɪs.kˈoʊ.",
+"phonemes_gb": "hˈʌɡɪŋfˌeɪs.kˈəʊ."
+},
+{
+"text": "localhost.",
+"phonemes": "lˈoʊkɐlhˌoʊst.",
+"phonemes_gb": "lˈəʊkɐlhˌəʊst."
+},
+{
+"text": "example.org.",
+"phonemes": "ɛɡzˈæmpəl.ˈɔːɹɡ.",
+"phonemes_gb": "ɛɡzˈampəl.ˈɔːɡ."
+},
+{
+"text": "files.example.com.",
+"phonemes": "fˈaɪlz.ɛɡzˈæmpəl.kˈɑːm.",
+"phonemes_gb": "fˈaɪlz.ɛɡzˈampəl.kˈɒm."
+},
+{
+"text": "host.io).",
+"phonemes": "hˈoʊst.ˈiːoʊ).",
+"phonemes_gb": "hˈəʊst.ˈiːəʊ)."
+},
+{
+"text": "(see a.b).",
+"phonemes": "(sˈiː ˈeɪ.bˈiː).",
+"phonemes_gb": "(sˈiː ˈeɪ.bˈiː)."
+},
+{
+"text": "Heading.",
+"phonemes": "hˈɛdɪŋ.",
+"phonemes_gb": "hˈɛdɪŋ."
+},
+{
+"text": "H1.",
+"phonemes": "ˈeɪtʃ wˈʌn.",
+"phonemes_gb": "ˈeɪtʃ wˈɒn."
+},
+{
+"text": "H6.",
+"phonemes": "ˈeɪtʃ sˈɪks.",
+"phonemes_gb": "ˈeɪtʃ sˈɪks."
+},
+{
+"text": "bullet item.",
+"phonemes": "bˈʊlɪt ˈaɪɾəm.",
+"phonemes_gb": "bˈʊlɪt ˈaɪtəm."
+},
+{
+"text": "star item.",
+"phonemes": "stˈɑːɹ ˈaɪɾəm.",
+"phonemes_gb": "stˈɑːɹ ˈaɪtəm."
+},
+{
+"text": "plus item.",
+"phonemes": "plˈʌs ˈaɪɾəm.",
+"phonemes_gb": "plˈʌs ˈaɪtəm."
+},
+{
+"text": "dot item.",
+"phonemes": "dˈɑːt ˈaɪɾəm.",
+"phonemes_gb": "dˈɒt ˈaɪtəm."
+},
+{
+"text": "sq.",
+"phonemes": "ˌɛskjˈuː.",
+"phonemes_gb": "ˌɛskjˈuː."
+},
+{
+"text": "ring.",
+"phonemes": "ɹˈɪŋ.",
+"phonemes_gb": "ɹˈɪŋ."
+},
+{
+"text": "1. First step.",
+"phonemes": "wˈʌn. fˈɜːst stˈɛp.",
+"phonemes_gb": "wˈɒn. fˈɜːst stˈɛp."
+},
+{
+"text": "quoted note.",
+"phonemes": "kwˈoʊɾᵻd nˈoʊt.",
+"phonemes_gb": "kwˈəʊtɪd nˈəʊt."
+},
+{
+"text": "nested quote.",
+"phonemes": "nˈɛstᵻd kwˈoʊt.",
+"phonemes_gb": "nˈɛstɪd kwˈəʊt."
+},
+{
+"text": "a, b.",
+"phonemes": "ˈeɪ, bˈiː.",
+"phonemes_gb": "ˈeɪ, bˈiː."
+},
+{
+"text": "x, y, z.",
+"phonemes": "ˈɛks, wˈaɪ, zˈiː.",
+"phonemes_gb": "ˈɛks, wˈaɪ, zˈɛd."
+},
+{
+"text": "a, b, c.",
+"phonemes": "ˈeɪ, bˈiː, sˈiː.",
+"phonemes_gb": "ˈeɪ, bˈiː, sˈiː."
+},
+{
+"text": "todo.",
+"phonemes": "tədˈuː.",
+"phonemes_gb": "tədˈuː."
+},
+{
+"text": "done.",
+"phonemes": "dˈʌn.",
+"phonemes_gb": "dˈʌn."
+},
+{
+"text": "bold text.",
+"phonemes": "bˈoʊld tˈɛkst.",
+"phonemes_gb": "bˈəʊld tˈɛkst."
+},
+{
+"text": "bold too.",
+"phonemes": "bˈoʊld tˈuː.",
+"phonemes_gb": "bˈəʊld tˈuː."
+},
+{
+"text": "italic word.",
+"phonemes": "ɪtˈælɪk wˈɜːd.",
+"phonemes_gb": "ɪtˈalɪk wˈɜːd."
+},
+{
+"text": "under word.",
+"phonemes": "ˌʌndɚ wˈɜːd.",
+"phonemes_gb": "ˌʌndə wˈɜːd."
+},
+{
+"text": "snake case name.",
+"phonemes": "snˈeɪk kˈeɪs nˈeɪm.",
+"phonemes_gb": "snˈeɪk kˈeɪs nˈeɪm."
+},
+{
+"text": "a b.",
+"phonemes": "ɐ bˈiː.",
+"phonemes_gb": "ɐ bˈiː."
+},
+{
+"text": "2 times 3.",
+"phonemes": "tˈuː tˈaɪmz θɹˈiː.",
+"phonemes_gb": "tˈuː tˈaɪmz θɹˈiː."
+},
+{
+"text": "3 times 4.",
+"phonemes": "θɹˈiː tˈaɪmz fˈɔːɹ.",
+"phonemes_gb": "θɹˈiː tˈaɪmz fˈɔː."
+},
+{
+"text": "1920 times",
+"phonemes": "nˈaɪntiːnhˈʌndɹɪd twˈɛnti tˈaɪmz",
+"phonemes_gb": "nˈaɪntiːnhˈʌndɹɪdən twˈɛnti tˈaɪmz"
+},
+{
+"text": "1080.",
+"phonemes": "wˈʌn θˈaʊzənd ˈeɪɾi.",
+"phonemes_gb": "wˈɒn θˈaʊzənd ən ˈeɪti."
+},
+{
+"text": "code span.",
+"phonemes": "kˈoʊd spˈæn.",
+"phonemes_gb": "kˈəʊd spˈan."
+},
+{
+"text": "double tick span.",
+"phonemes": "dˈʌbəl tˈɪk spˈæn.",
+"phonemes_gb": "dˈʌbəl tˈɪk spˈan."
+},
+{
+"text": "alt text.",
+"phonemes": "ˈɑːlt tˈɛkst.",
+"phonemes_gb": "ˈɒlt tˈɛkst."
+},
+{
+"text": "link.",
+"phonemes": "lˈɪŋk.",
+"phonemes_gb": "lˈɪŋk."
+},
+{
+"text": "Bar.tsx.",
+"phonemes": "bˈɑːɹ.tˌiːˌɛsˈɛks.",
+"phonemes_gb": "bˈɑː.tˌiːˌɛsˈɛks."
+},
+{
+"text": "file.py.",
+"phonemes": "fˈaɪl.pˈaɪ.",
+"phonemes_gb": "fˈaɪl.pˈaɪ."
+},
+{
+"text": "html.",
+"phonemes": "ˌeɪtʃtˌiːˌɛmˈɛl.",
+"phonemes_gb": "ˌeɪtʃtˌiːˌɛmˈɛl."
+},
+{
+"text": "to.",
+"phonemes": "tuː.",
+"phonemes_gb": "tuː."
+},
+{
+"text": "from.",
+"phonemes": "fɹʌm.",
+"phonemes_gb": "fɹɒm."
+},
+{
+"text": "a and b.",
+"phonemes": "ɐ ænd bˈiː.",
+"phonemes_gb": "ɐ and bˈiː."
+},
+{
+"text": "C sharp.",
+"phonemes": "sˈiː ʃˈɑːɹp.",
+"phonemes_gb": "sˈiː ʃˈɑːp."
+},
+{
+"text": "F sharp.",
+"phonemes": "ˈɛf ʃˈɑːɹp.",
+"phonemes_gb": "ˈɛf ʃˈɑːp."
+},
+{
+"text": "G.",
+"phonemes": "dʒˈiː.",
+"phonemes_gb": "dʒˈiː."
+},
+{
+"text": "about 1.3.",
+"phonemes": "ɐbˌaʊt wˈʌn pɔɪnt θɹˈiː.",
+"phonemes_gb": "ɐbˌaʊt wˈɒn pɔɪnt θɹˈiː."
+},
+{
+"text": "about $5.",
+"phonemes": "ɐbˌaʊt dˈɑːlɚ fˈaɪv.",
+"phonemes_gb": "ɐbˌaʊt dˈɒlə fˈaɪv."
+},
+{
+"text": "about 10.",
+"phonemes": "ɐbˌaʊt tˈɛn.",
+"phonemes_gb": "ɐbˌaʊt tˈɛn."
+},
+{
+"text": "= 3.",
+"phonemes": "ˈiːkwəlz θɹˈiː.",
+"phonemes_gb": "ˈiːkwəlz θɹˈiː."
+},
+{
+"text": "at least 4.",
+"phonemes": "æt lˈiːst fˈɔːɹ.",
+"phonemes_gb": "at lˈiːst fˈɔː."
+},
+{
+"text": "at most 9.",
+"phonemes": "æt mˈoʊst nˈaɪn.",
+"phonemes_gb": "at mˈəʊst nˈaɪn."
+},
+{
+"text": "at most 2.",
+"phonemes": "æt mˈoʊst tˈuː.",
+"phonemes_gb": "at mˈəʊst tˈuː."
+},
+{
+"text": "numpy below 2.",
+"phonemes": "nˈʌmpi bᵻlˌoʊ tˈuː.",
+"phonemes_gb": "nˈʌmpi bɪlˌəʊ tˈuː."
+},
+{
+"text": "python above 3.",
+"phonemes": "pˈaɪθən əbˌʌv θɹˈiː.",
+"phonemes_gb": "pˈaɪθən əbˌʌv θɹˈiː."
+},
+{
+"text": "$15 per 1M chars.",
+"phonemes": "dˈɑːlɚ fˈɪftiːn pɜː wˈʌn ˈɛm tʃˈɑːɹz.",
+"phonemes_gb": "dˈɒlə fˈɪftiːn pɜː wˈɒn ˈɛm tʃˈɑːz."
+},
+{
+"text": "cost or latency.",
+"phonemes": "kˈɔst ɔːɹ lˈeɪtənsi.",
+"phonemes_gb": "kˈɒst ɔː lˈeɪtənsi."
+},
+{
+"text": "1.",
+"phonemes": "wˈʌn.",
+"phonemes_gb": "wˈɒn."
+},
+{
+"text": "e.g. this.",
+"phonemes": "ˈiː.dʒˈiː. ðˈɪs.",
+"phonemes_gb": "ˈiː.dʒˈiː. ðˈɪs."
+},
+{
+"text": "i.e. that.",
+"phonemes": "ˈaɪ.ˈiː. ðˈæt.",
+"phonemes_gb": "ˈaɪ.ˈiː. ðˈat."
+},
+{
+"text": "etc. and.",
+"phonemes": "ɛtsˈɛtɹə. ænd.",
+"phonemes_gb": "ɛtsˈɛtɹə. and."
+},
+{
+"text": "vs. them.",
+"phonemes": "vˌiːˈɛs. ðˌɛm.",
+"phonemes_gb": "vˌiːˈɛs. ðˌɛm."
+},
+{
+"text": "Mr. Smith.",
+"phonemes": "mˈɪstɚ. smˈɪθ.",
+"phonemes_gb": "mˈɪstə. smˈɪθ."
+},
+{
+"text": "Mrs. Jones.",
+"phonemes": "mˈɪsɪz. dʒˈoʊnz.",
+"phonemes_gb": "mˈɪsɪz. dʒˈəʊnz."
+},
+{
+"text": "Dr. Who.",
+"phonemes": "dˈɑːktɚ. hˈuː.",
+"phonemes_gb": "dˈɒktə. hˈuː."
+},
+{
+"text": "St. Louis.",
+"phonemes": "sənt. lˈuːi.",
+"phonemes_gb": "sənt. lˈuːi."
+},
+{
+"text": "approx. 5.",
+"phonemes": "ɐpɹˈɑːks. fˈaɪv.",
+"phonemes_gb": "ɐpɹˈɒks. fˈaɪv."
+},
+{
+"text": "No. 7.",
+"phonemes": "nˈoʊ. sˈɛvən.",
+"phonemes_gb": "nˈəʊ. sˈɛvən."
+},
+{
+"text": "10.0.26300.10075.",
+"phonemes": "tˈɛn pɔɪnt zˈiəɹoʊpɔɪnt tˈuː sˈɪks θɹˈiː zˈiəɹoʊ zˈiəɹoʊpɔɪnt wˈʌn zˈiəɹoʊ zˈiəɹoʊ sˈɛvən fˈaɪv.",
+"phonemes_gb": "tˈɛn pɔɪnt zˈiəɹəʊpɔɪnt tˈuː sˈɪks θɹˈiː zˈiəɹəʊ zˈiəɹəʊpɔɪnt wˈɒn zˈiəɹəʊ zˈiəɹəʊ sˈɛvən fˈaɪv."
+},
+{
+"text": "4,512,331.",
+"phonemes": "fˈɔːɹ mˈɪliən fˈaɪvhˈʌndɹɪd twˈɛlv θˈaʊzənd θɹˈiːhˈʌndɹɪd θˈɜːɾi wˈʌn.",
+"phonemes_gb": "fˈɔː mˈɪliən fˈaɪvhˈʌndɹɪdən twˈɛlv θˈaʊzənd θɹˈiːhˈʌndɹɪdən θˈɜːti wˈɒn."
+},
+{
+"text": "9,000,000.",
+"phonemes": "nˈaɪn mˈɪliən.",
+"phonemes_gb": "nˈaɪn mˈɪliən."
+},
+{
+"text": "$1,299.99.",
+"phonemes": "dˈɑːlɚ wˈʌn θˈaʊzənd tˈuːhˈʌndɹɪd nˈaɪnti nˈaɪn pɔɪnt nˈaɪn nˈaɪn.",
+"phonemes_gb": "dˈɒlə wˈɒn θˈaʊzənd tˈuːhˈʌndɹɪdən nˈaɪnti nˈaɪn pɔɪnt nˈaɪn nˈaɪn."
+},
+{
+"text": "3.14159.",
+"phonemes": "θɹˈiː pɔɪnt wˈʌn fˈɔːɹ wˈʌn fˈaɪv nˈaɪn.",
+"phonemes_gb": "θɹˈiː pɔɪnt wˈɒn fˈɔː wˈɒn fˈaɪv nˈaɪn."
+},
+{
+"text": "50%.",
+"phonemes": "fˈɪfti pɚsˈɛnt.",
+"phonemes_gb": "fˈɪfti pəsˈɛnt."
+},
+{
+"text": "2026-12-17.",
+"phonemes": "tˈuː θˈaʊzənd twˈɛnti sˈɪks dˈæʃ twˈɛlv dˈæʃ sˈɛvəntˌiːn.",
+"phonemes_gb": "tˈuː θˈaʊzənd ən twˈɛnti sˈɪks dˈaʃ twˈɛlv dˈaʃ sˈɛvəntˌiːn."
+},
+{
+"text": "10:45 am.",
+"phonemes": "tˈɛn:fˈɔːɹɾi fˈaɪv ˌeɪˈɛm.",
+"phonemes_gb": "tˈɛn:fˈɔːti fˈaɪv ˌeɪˈɛm."
+},
+{
+"text": "v1.2.3.",
+"phonemes": "vˈiː wˈʌn pɔɪnt tˈuːpɔɪnt θɹˈiː.",
+"phonemes_gb": "vˈiː wˈɒn pɔɪnt tˈuːpɔɪnt θɹˈiː."
+},
+{
+"text": "a .venv folder.",
+"phonemes": "ˈeɪ .vˈɛnv fˈoʊldɚ.",
+"phonemes_gb": "ˈeɪ .vˈɛnv fˈəʊldə."
+},
+{
+"text": "end .",
+"phonemes": "ˈɛnd .",
+"phonemes_gb": "ˈɛnd ."
+},
+{
+"text": "Wait!!",
+"phonemes": "wˈeɪt!!",
+"phonemes_gb": "wˈeɪt!!"
+},
+{
+"text": "What?!",
+"phonemes": "wˌʌt?!",
+"phonemes_gb": "wˌɒt?!"
+},
+{
+"text": "Really.",
+"phonemes": "ɹˈiəli.",
+"phonemes_gb": "ɹˈiəlɪ."
+},
+{
+"text": "Ok.",
+"phonemes": "ˌoʊkˈeɪ.",
+"phonemes_gb": "ˌəʊkˈeɪ."
+},
+{
+"text": "\"Quoted sentence. Next.",
+"phonemes": "\"kwˈoʊɾᵻd sˈɛntəns. nˈɛkst.",
+"phonemes_gb": "\"kwˈəʊtɪd sˈɛntəns. nˈɛkst."
+},
+{
+"text": "'Single. Then.",
+"phonemes": "sˈɪŋɡəl. ðˈɛn.",
+"phonemes_gb": "sˈɪŋɡəl. ðˈɛn."
+},
+{
+"text": "(Paren. After.",
+"phonemes": "(pɚɹˈɛn. ˈæftɚ.",
+"phonemes_gb": "(pəɹˈɛn. ˈaftə."
+},
+{
+"text": "Bracket. More.",
+"phonemes": "bɹˈækɪt. mˈɔːɹ.",
+"phonemes_gb": "bɹˈakɪt. mˈɔː."
+},
+{
+"text": "x y.",
+"phonemes": "ˈɛks wˈaɪ.",
+"phonemes_gb": "ˈɛks wˈaɪ."
+},
+{
+"text": "tab here.",
+"phonemes": "tˈæb hˈɪɹ.",
+"phonemes_gb": "tˈab hˈiə."
+},
+{
+"text": "line. break.",
+"phonemes": "lˈaɪn. bɹˈeɪk.",
+"phonemes_gb": "lˈaɪn. bɹˈeɪk."
+},
+{
+"text": "cr. return.",
+"phonemes": "sˌiːˈɑːɹ. ɹᵻtˈɜːn.",
+"phonemes_gb": "sˌiːˈɑː. ɹɪtˈɜːn."
+},
+{
+"text": "em space.",
+"phonemes": "ˈɛm spˈeɪs.",
+"phonemes_gb": "ˈɛm spˈeɪs."
+},
+{
+"text": "​zero width.",
+"phonemes": "zˈiəɹoʊ wˈɪtθ.",
+"phonemes_gb": "zˈiəɹəʊ wˈɪtθ."
+},
+{
+"text": "naïve café.",
+"phonemes": "naɪˈiːv kæfˈeɪ.",
+"phonemes_gb": "naɪˈiːv kafˈeɪ."
+},
+{
+"text": "Zoë's résumé.",
+"phonemes": "zˈoʊiz ɹˈɛzuːmˌeɪ.",
+"phonemes_gb": "zˈəʊiz ɹˈɛzuːmˌeɪ."
+},
+{
+"text": "Ünïcödé.",
+"phonemes": "ˌuːniːkɚdˈeɪ.",
+"phonemes_gb": "ˌuːniːkədˈeɪ."
+},
+{
+"text": "x².",
+"phonemes": "ˈɛks tˈuː.",
+"phonemes_gb": "ˈɛks tˈuː."
+},
+{
+"text": "H₂O.",
+"phonemes": "ˈeɪtʃ tˈuː ˈoʊ.",
+"phonemes_gb": "ˈeɪtʃ tˈuː ˈəʊ."
+},
+{
+"text": "½ cup.",
+"phonemes": "ɐ hˈæf kˈʌp.",
+"phonemes_gb": "ɐ hˈɑːf kˈʌp."
+},
+{
+"text": "٣ items.",
+"phonemes": "ˈaɪɾəmz.",
+"phonemes_gb": "ˈaɪtəmz."
+},
+{
+"text": "C drive.",
+"phonemes": "sˈiː dɹˈaɪv.",
+"phonemes_gb": "sˈiː dɹˈaɪv."
+},
+{
+"text": "D drive.",
+"phonemes": "dˈiː dɹˈaɪv.",
+"phonemes_gb": "dˈiː dɹˈaɪv."
+},
+{
+"text": "yappr.log.",
+"phonemes": "jˈæpɚ.lˈɔɡ.",
+"phonemes_gb": "jˈapə.lˈɒɡ."
+},
+{
+"text": "Activate.ps1.",
+"phonemes": "ˈæktᵻvˌeɪt.pˌiːˈɛs wˈʌn.",
+"phonemes_gb": "ˈaktɪvˌeɪt.pˌiːˈɛs wˈɒn."
+},
+{
+"text": "main.py.",
+"phonemes": "mˈeɪn.pˈaɪ.",
+"phonemes_gb": "mˈeɪn.pˈaɪ."
+},
+{
+"text": "py -3.12 -m venv",
+"phonemes": "pˈaɪ mˈaɪnəs θɹˈiː pɔɪnt wˈʌn tˈuː ˈɛm vˈɛnv",
+"phonemes_gb": "pˈaɪ mˈaɪnəs θɹˈiː pɔɪnt wˈɒn tˈuː ˈɛm vˈɛnv"
+},
+{
+"text": ".venv.",
+"phonemes": ".vˈɛnv.",
+"phonemes_gb": ".vˈɛnv."
+},
+{
+"text": "foo.bar.baz.",
+"phonemes": "fˈuː.bˈɑːɹ.bˈæz.",
+"phonemes_gb": "fˈuː.bˈɑː.bˈaz."
+},
+{
+"text": "c.tar.gz.",
+"phonemes": "sˈiː.tˈɑːɹ.dʒˌiːzˈiː.",
+"phonemes_gb": "sˈiː.tˈɑː.dʒˌiːzˈɛd."
+},
+{
+"text": "user@example.com.",
+"phonemes": "jˈuːzɚ æt ɛɡzˈæmpəl.kˈɑːm.",
+"phonemes_gb": "jˈuːzə at ɛɡzˈampəl.kˈɒm."
+},
+{
+"text": "@mention.",
+"phonemes": "æt mˈɛnʃən.",
+"phonemes_gb": "at mˈɛnʃən."
+},
+{
+"text": "hashtag.",
+"phonemes": "hˈæʃtæɡ.",
+"phonemes_gb": "hˈaʃtaɡ."
+},
+{
+"text": "100 per 2.",
+"phonemes": "wˈʌnhˈʌndɹɪd pɜː tˈuː.",
+"phonemes_gb": "wˈɒnhˈʌndɹɪd pɜː tˈuː."
+},
+{
+"text": "x or y or z.",
+"phonemes": "ˈɛks ɔːɹ wˈaɪ ɔːɹ zˈiː.",
+"phonemes_gb": "ˈɛks ɔː wˈaɪ ɔː zˈɛd."
+},
+{
+"text": "A - B.",
+"phonemes": "ɐ bˈiː.",
+"phonemes_gb": "ɐ bˈiː."
+},
+{
+"text": "A — B.",
+"phonemes": "ˈeɪ — bˈiː.",
+"phonemes_gb": "ˈeɪ — bˈiː."
+},
+{
+"text": "A – B.",
+"phonemes": "ˈeɪ bˈiː.",
+"phonemes_gb": "ˈeɪ bˈiː."
+},
+{
+"text": "semi; colon: comma,",
+"phonemes": "sˈɛmaɪ; kˈoʊlən: kˈɑːmə,",
+"phonemes_gb": "sˈɛmi; kˈəʊlən: kˈɒmə,"
+},
+{
+"text": "Sentence one. Sentence two?",
+"phonemes": "sˈɛntəns wˌʌn. sˈɛntəns tˈuː?",
+"phonemes_gb": "sˈɛntəns wˌɒn. sˈɛntəns tˈuː?"
+},
+{
+"text": "Sentence three!",
+"phonemes": "sˈɛntəns θɹˈiː!",
+"phonemes_gb": "sˈɛntəns θɹˈiː!"
+},
+{
+"text": "lower. lower again.",
+"phonemes": "lˈoʊɚ. lˈoʊɚɹ ɐɡˈɛn.",
+"phonemes_gb": "lˈəʊə. lˈəʊəɹ ɐɡˈɛn."
+},
+{
+"text": "UPPER. Next.",
+"phonemes": "ˈʌpɚ. nˈɛkst.",
+"phonemes_gb": "ˈʌpə. nˈɛkst."
+},
+{
+"text": "3. Numbered.",
+"phonemes": "θɹˈiː. nˈʌmbɚd.",
+"phonemes_gb": "θɹˈiː. nˈʌmbəd."
+},
+{
+"text": "\"quote\".",
+"phonemes": "\"kwˈoʊt\".",
+"phonemes_gb": "\"kwˈəʊt\"."
+},
+{
+"text": "“curly”.",
+"phonemes": "“kˈɜːli”.",
+"phonemes_gb": "“kˈɜːli”."
+},
+{
+"text": "‘single’.",
+"phonemes": "sˈɪŋɡəl.",
+"phonemes_gb": "sˈɪŋɡəl."
+},
+{
+"text": "«guillemets».",
+"phonemes": "ɡˈɪlɛmɪts.",
+"phonemes_gb": "ɡˈɪlɛmɪts."
+},
+{
+"text": "strike.",
+"phonemes": "stɹˈaɪk.",
+"phonemes_gb": "stɹˈaɪk."
+},
+{
+"text": "caret.",
+"phonemes": "kˈæɹət.",
+"phonemes_gb": "kˈaɹət."
+},
+{
+"text": "braces.",
+"phonemes": "bɹˈeɪsᵻz.",
+"phonemes_gb": "bɹˈeɪsɪz."
+},
+{
+"text": "slash.",
+"phonemes": "slˈæʃ.",
+"phonemes_gb": "slˈaʃ."
+},
+{
+"text": "pipe char.",
+"phonemes": "pˈaɪp tʃˈɑːɹ.",
+"phonemes_gb": "pˈaɪp tʃˈɑː."
+},
+{
+"text": "under score.",
+"phonemes": "ˌʌndɚ skˈɔːɹ.",
+"phonemes_gb": "ˌʌndə skˈɔː."
+},
+{
+"text": "lead.",
+"phonemes": "lˈiːd.",
+"phonemes_gb": "lˈiːd."
+},
+{
+"text": "trail.",
+"phonemes": "tɹˈeɪl.",
+"phonemes_gb": "tɹˈeɪl."
+},
+{
+"text": "bullet item files.example.com",
+"phonemes": "bˈʊlɪt ˈaɪɾəm fˈaɪlz.ɛɡzˈæmpəl.kˈɑːm",
+"phonemes_gb": "bˈʊlɪt ˈaɪtəm fˈaɪlz.ɛɡzˈampəl.kˈɒm"
+},
+{
+"text": "run timed.ps1http://localhost:8080/x.",
+"phonemes": "ɹˈʌn tˈaɪmd.pˌiːˈɛs wˈʌn ˌeɪtʃtˌiːtˌiːpˈiː:slˈæʃslæʃ lˈoʊkɐlhˌoʊst:ˈeɪt θˈaʊzənd ˈeɪɾi slˈæʃ ˈɛks.",
+"phonemes_gb": "ɹˈʌn tˈaɪmd.pˌiːˈɛs wˈɒn ˌeɪtʃtˌiːtˌiːpˈiː:slˈaʃslaʃ lˈəʊkɐlhˌəʊst:ˈeɪt θˈaʊzənd ən ˈeɪti slˈaʃ ˈɛks."
+},
+{
+"text": "Open yappr.exe now Open yappr.exe now, \"quote\".",
+"phonemes": "ˈoʊpən jˈæpɚ.ˌiːˌɛksˈiː nˈaʊ ˈoʊpən jˈæpɚ.ˌiːˌɛksˈiː nˈaʊ, \"kwˈoʊt\".",
+"phonemes_gb": "ˈəʊpən jˈapə.ˌiːˌɛksˈiː nˈaʊ ˈəʊpən jˈapə.ˌiːˌɛksˈiː nˈaʊ, \"kwˈəʊt\"."
+},
+{
+"text": "files.example.com",
+"phonemes": "fˈaɪlz.ɛɡzˈæmpəl.kˈɑːm",
+"phonemes_gb": "fˈaɪlz.ɛɡzˈampəl.kˈɒm"
+},
+{
+"text": "- bullet item tab here.",
+"phonemes": "bˈʊlɪt ˈaɪɾəm tˈæb hˈɪɹ.",
+"phonemes_gb": "bˈʊlɪt ˈaɪtəm tˈab hˈiə."
+},
+{
+"text": "Code block. slash.",
+"phonemes": "kˈoʊd blˈɑːk. slˈæʃ.",
+"phonemes_gb": "kˈəʊd blˈɒk. slˈaʃ."
+},
+{
+"text": "Code block. cr. return.",
+"phonemes": "kˈoʊd blˈɑːk. sˌiːˈɑːɹ. ɹᵻtˈɜːn.",
+"phonemes_gb": "kˈəʊd blˈɒk. sˌiːˈɑː. ɹɪtˈɜːn."
+},
+{
+"text": "quoted note; «guillemets»., a,",
+"phonemes": "kwˈoʊɾᵻd nˈoʊt; ɡˈɪlɛmɪts., ˈeɪ,",
+"phonemes_gb": "kwˈəʊtɪd nˈəʊt; ɡˈɪlɛmɪts., ˈeɪ,"
+},
+{
+"text": "b, github.com. x y github.com.",
+"phonemes": "bˈiː, ɡˈɪthʌb.kˈɑːm. ˈɛks wˈaɪ ɡˈɪthʌb.kˈɑːm.",
+"phonemes_gb": "bˈiː, ɡˈɪthʌb.kˈɒm. ˈɛks wˈaɪ ɡˈɪthʌb.kˈɒm."
+},
+{
+"text": "H6 - quoted note $5;",
+"phonemes": "ˈeɪtʃ sˈɪks kwˈoʊɾᵻd nˈoʊt dˈɑːlɚ fˈaɪv;",
+"phonemes_gb": "ˈeɪtʃ sˈɪks kwˈəʊtɪd nˈəʊt dˈɒlə fˈaɪv;"
+},
+{
+"text": "app.py. to app.py.",
+"phonemes": "ˈæp.pˈaɪ. tʊ ˈæp.pˈaɪ.",
+"phonemes_gb": "ˈap.pˈaɪ. tʊ ˈap.pˈaɪ."
+},
+{
+"text": "end . C:.",
+"phonemes": "ˈɛnd . sˈiː:.",
+"phonemes_gb": "ˈɛnd . sˈiː:."
+},
+{
+"text": "Really. What?!, ---, :---:,;",
+"phonemes": "ɹˈiəli. wˌʌt?!,, ::,;",
+"phonemes_gb": "ɹˈiəlɪ. wˌɒt?!,, ::,;"
+},
+{
+"text": "​zero width; F sharp.",
+"phonemes": "zˈiəɹoʊ wˈɪtθ; ˈɛf ʃˈɑːɹp.",
+"phonemes_gb": "zˈiəɹəʊ wˈɪtθ; ˈɛf ʃˈɑːp."
+},
+{
+"text": "plus item 9,000,000. star item.",
+"phonemes": "plˈʌs ˈaɪɾəm nˈaɪn mˈɪliən. stˈɑːɹ ˈaɪɾəm.",
+"phonemes_gb": "plˈʌs ˈaɪtəm nˈaɪn mˈɪliən. stˈɑːɹ ˈaɪtəm."
+},
+{
+"text": "etc. and bold too,",
+"phonemes": "ɛtsˈɛtɹə. ænd bˈoʊld tˈuː,",
+"phonemes_gb": "ɛtsˈɛtɹə. and bˈəʊld tˈuː,"
+},
+{
+"text": "H1 main.py., huggingface.co. and bold too,",
+"phonemes": "ˈeɪtʃ wˈʌn mˈeɪn.pˈaɪ., hˈʌɡɪŋfˌeɪs.kˈoʊ. ænd bˈoʊld tˈuː,",
+"phonemes_gb": "ˈeɪtʃ wˈɒn mˈeɪn.pˈaɪ., hˈʌɡɪŋfˌeɪs.kˈəʊ. and bˈəʊld tˈuː,"
+},
+{
+"text": "H1 main.py., huggingface.co. and bold too, H1 main.py.,",
+"phonemes": "ˈeɪtʃ wˈʌn mˈeɪn.pˈaɪ., hˈʌɡɪŋfˌeɪs.kˈoʊ. ænd bˈoʊld tˈuː, ˈeɪtʃ wˈʌn mˈeɪn.pˈaɪ.,",
+"phonemes_gb": "ˈeɪtʃ wˈɒn mˈeɪn.pˈaɪ., hˈʌɡɪŋfˌeɪs.kˈəʊ. and bˈəʊld tˈuː, ˈeɪtʃ wˈɒn mˈeɪn.pˈaɪ.,"
+},
+{
+"text": "huggingface.co. and bold too, H1 main.py., huggingface.co. and bold too, H1 main.py., huggingface.co. and bold too, H1 main.py.,",
+"phonemes": "hˈʌɡɪŋfˌeɪs.kˈoʊ. ænd bˈoʊld tˈuː, ˈeɪtʃ wˈʌn mˈeɪn.pˈaɪ., hˈʌɡɪŋfˌeɪs.kˈoʊ. ænd bˈoʊld tˈuː, ˈeɪtʃ wˈʌn mˈeɪn.pˈaɪ., hˈʌɡɪŋfˌeɪs.kˈoʊ. ænd bˈoʊld tˈuː, ˈeɪtʃ wˈʌn mˈeɪn.pˈaɪ.,",
+"phonemes_gb": "hˈʌɡɪŋfˌeɪs.kˈəʊ. and bˈəʊld tˈuː, ˈeɪtʃ wˈɒn mˈeɪn.pˈaɪ., hˈʌɡɪŋfˌeɪs.kˈəʊ. and bˈəʊld tˈuː, ˈeɪtʃ wˈɒn mˈeɪn.pˈaɪ., hˈʌɡɪŋfˌeɪs.kˈəʊ. and bˈəʊld tˈuː, ˈeɪtʃ wˈɒn mˈeɪn.pˈaɪ.,"
+},
+{
+"text": "huggingface.co. and bold too, H1 main.py., huggingface.co. and bold too, H1 main.py., huggingface.co.",
+"phonemes": "hˈʌɡɪŋfˌeɪs.kˈoʊ. ænd bˈoʊld tˈuː, ˈeɪtʃ wˈʌn mˈeɪn.pˈaɪ., hˈʌɡɪŋfˌeɪs.kˈoʊ. ænd bˈoʊld tˈuː, ˈeɪtʃ wˈʌn mˈeɪn.pˈaɪ., hˈʌɡɪŋfˌeɪs.kˈoʊ.",
+"phonemes_gb": "hˈʌɡɪŋfˌeɪs.kˈəʊ. and bˈəʊld tˈuː, ˈeɪtʃ wˈɒn mˈeɪn.pˈaɪ., hˈʌɡɪŋfˌeɪs.kˈəʊ. and bˈəʊld tˈuː, ˈeɪtʃ wˈɒn mˈeɪn.pˈaɪ., hˈʌɡɪŋfˌeɪs.kˈəʊ."
+},
+{
+"text": "about $5; pros/cons/risks",
+"phonemes": "ɐbˌaʊt dˈɑːlɚ fˈaɪv; pɹˈoʊz slˈæʃ kˈɑːnz slˈæʃ ɹˈɪsks",
+"phonemes_gb": "ɐbˌaʊt dˈɒlə fˈaɪv; pɹˈəʊz slˈaʃ kˈɒnz slˈaʃ ɹˈɪsks"
+},
+{
+"text": "trail. under word St. Louis.",
+"phonemes": "tɹˈeɪl. ˌʌndɚ wˈɜːd sənt. lˈuːi.",
+"phonemes_gb": "tɹˈeɪl. ˌʌndə wˈɜːd sənt. lˈuːi."
+},
+{
+"text": "tab here. em space., x, y, z,",
+"phonemes": "tˈæb hˈɪɹ. ˈɛm spˈeɪs., ˈɛks, wˈaɪ, zˈiː,",
+"phonemes_gb": "tˈab hˈiə. ˈɛm spˈeɪs., ˈɛks, wˈaɪ, zˈɛd,"
+},
+{
+"text": "11/23/2026, 日本語のテキスト。 x y.",
+"phonemes": "ɪlˈɛvən slˈæʃ twˈɛnti θɹˈiː slˈæʃ tˈuː θˈaʊzənd twˈɛnti sˈɪks, tʃˈaɪniːzlˌɛɾɚ tʃˈaɪniːzlˌɛɾɚ tʃˈaɪniːzlˌɛɾɚ dʒˈæpəniːzlˌɛɾɚ dʒˈæpəniːzlˌɛɾɚ dʒˈæpəniːzlˌɛɾɚ dʒˈæpəniːzlˌɛɾɚ dʒˈæpəniːzlˌɛɾɚ ˈɛks wˈaɪ.",
+"phonemes_gb": "ɪlˈɛvən slˈaʃ twˈɛnti θɹˈiː slˈaʃ tˈuː θˈaʊzənd ən twˈɛnti sˈɪks, tʃˈaɪniːzlˌɛtə tʃˈaɪniːzlˌɛtə tʃˈaɪniːzlˌɛtə dʒˈapəniːzlˌɛtə dʒˈapəniːzlˌɛtə dʒˈapəniːzlˌɛtə dʒˈapəniːzlˌɛtə dʒˈapəniːzlˌɛtə ˈɛks wˈaɪ."
+},
+{
+"text": "python above 3 ▪ sq A – B",
+"phonemes": "pˈaɪθən əbˌʌv θɹˈiː blˈæk smˈɔːl skwˈɛɹ ˌɛskjˈuː ˈeɪ bˈiː",
+"phonemes_gb": "pˈaɪθən əbˌʌv θɹˈiː blˈak smˈɔːl skwˈeəɹ ˌɛskjˈuː ˈeɪ bˈiː"
+},
+{
+"text": "nested quote - TCP/IP,, ---, :---:,",
+"phonemes": "nˈɛstᵻd kwˈoʊt tˌiːsˌiːpˈiː slˈæʃ ˌaɪpˈiː,,, ::,",
+"phonemes_gb": "nˈɛstɪd kwˈəʊt tˌiːsˌiːpˈiː slˈaʃ ˌaɪpˈiː,,, ::,"
+},
+{
+"text": "braces 11/23/2026.",
+"phonemes": "bɹˈeɪsᵻz ɪlˈɛvən slˈæʃ twˈɛnti θɹˈiː slˈæʃ tˈuː θˈaʊzənd twˈɛnti sˈɪks.",
+"phonemes_gb": "bɹˈeɪsɪz ɪlˈɛvən slˈaʃ twˈɛnti θɹˈiː slˈaʃ tˈuː θˈaʊzənd ən twˈɛnti sˈɪks."
+},
+{
+"text": "3 times 4",
+"phonemes": "θɹˈiː tˈaɪmz fˈɔːɹ",
+"phonemes_gb": "θɹˈiː tˈaɪmz fˈɔː"
+},
+{
+"text": "2026-12-17. at most 2.",
+"phonemes": "tˈuː θˈaʊzənd twˈɛnti sˈɪks dˈæʃ twˈɛlv dˈæʃ sˈɛvəntˌiːn. æt mˈoʊst tˈuː.",
+"phonemes_gb": "tˈuː θˈaʊzənd ən twˈɛnti sˈɪks dˈaʃ twˈɛlv dˈaʃ sˈɛvəntˌiːn. at mˈəʊst tˈuː."
+},
+{
+"text": "from - Sentence one.",
+"phonemes": "fɹʌm sˈɛntəns wˌʌn.",
+"phonemes_gb": "fɹɒm sˈɛntəns wˌɒn."
+},
+{
+"text": "Sentence two? Sentence three!",
+"phonemes": "sˈɛntəns tˈuː? sˈɛntəns θɹˈiː!",
+"phonemes_gb": "sˈɛntəns tˈuː? sˈɛntəns θɹˈiː!"
+},
+{
+"text": "3.14159, lead ---",
+"phonemes": "θɹˈiː pɔɪnt wˈʌn fˈɔːɹ wˈʌn fˈaɪv nˈaɪn, lˈiːd",
+"phonemes_gb": "θɹˈiː pɔɪnt wˈɒn fˈɔː wˈɒn fˈaɪv nˈaɪn, lˈiːd"
+},
+{
+"text": "- files.example.com. from.",
+"phonemes": "fˈaɪlz.ɛɡzˈæmpəl.kˈɑːm. fɹʌm.",
+"phonemes_gb": "fˈaɪlz.ɛɡzˈampəl.kˈɒm. fɹɒm."
+},
+{
+"text": "Zoë's résumé etc. and.",
+"phonemes": "zˈoʊiz ɹˈɛzuːmˌeɪ ɛtsˈɛtɹə. ænd.",
+"phonemes_gb": "zˈəʊiz ɹˈɛzuːmˌeɪ ɛtsˈɛtɹə. and."
+},
+{
+"text": "2 times 3. foo.bar.baz. and/or.",
+"phonemes": "tˈuː tˈaɪmz θɹˈiː. fˈuː.bˈɑːɹ.bˈæz. ænd slˈæʃ ɔːɹ.",
+"phonemes_gb": "tˈuː tˈaɪmz θɹˈiː. fˈuː.bˈɑː.bˈaz. and slˈaʃ ɔː."
+},
+{
+"text": "(Paren. After vs. them.",
+"phonemes": "(pɚɹˈɛn. ˈæftɚ vˌiːˈɛs. ðˌɛm.",
+"phonemes_gb": "(pəɹˈɛn. ˈaftə vˌiːˈɛs. ðˌɛm."
+},
+{
+"text": "Hello there. Ok.",
+"phonemes": "həlˈoʊ ðˈɛɹ. ˌoʊkˈeɪ.",
+"phonemes_gb": "həlˈəʊ ðˈeə. ˌəʊkˈeɪ."
+},
+{
+"text": "done. semi; colon: comma,;.",
+"phonemes": "dˈʌn. sˈɛmaɪ; kˈoʊlən: kˈɑːmə,;.",
+"phonemes_gb": "dˈʌn. sˈɛmi; kˈəʊlən: kˈɒmə,;."
+},
+{
+"text": "c.tar.gz, ‘single’. ---, :---:, - D drive.",
+"phonemes": "sˈiː.tˈɑːɹ.dʒˌiːzˈiː, sˈɪŋɡəl., ::, dˈiː dɹˈaɪv.",
+"phonemes_gb": "sˈiː.tˈɑː.dʒˌiːzˈɛd, sˈɪŋɡəl., ::, dˈiː dɹˈaɪv."
+},
+{
+"text": "Really. 1. First step numpy",
+"phonemes": "ɹˈiəli. wˈʌn. fˈɜːst stˈɛp nˈʌmpi",
+"phonemes_gb": "ɹˈiəlɪ. wˈɒn. fˈɜːst stˈɛp nˈʌmpi"
+},
+{
+"text": "below 2, C sharp.",
+"phonemes": "bᵻlˌoʊ tˈuː, sˈiː ʃˈɑːɹp.",
+"phonemes_gb": "bɪlˌəʊ tˈuː, sˈiː ʃˈɑːp."
+},
+{
+"text": "under score py -3.12 -m venv .venv.",
+"phonemes": "ˌʌndɚ skˈɔːɹ pˈaɪ mˈaɪnəs θɹˈiː pɔɪnt wˈʌn tˈuː ˈɛm vˈɛnv .vˈɛnv.",
+"phonemes_gb": "ˌʌndə skˈɔː pˈaɪ mˈaɪnəs θɹˈiː pɔɪnt wˈɒn tˈuː ˈɛm vˈɛnv .vˈɛnv."
+},
+{
+"text": "C drive. cr. return.",
+"phonemes": "sˈiː dɹˈaɪv. sˌiːˈɑːɹ. ɹᵻtˈɜːn.",
+"phonemes_gb": "sˈiː dɹˈaɪv. sˌiːˈɑː. ɹɪtˈɜːn."
+},
+{
+"text": "Q1/Q2/Q3 - hashtag. $15 per 1M chars.",
+"phonemes": "kjˈuː wˈʌn slˈæʃ kjˈuː tˈuː slˈæʃ kjˈuː θɹˈiː hˈæʃtæɡ. dˈɑːlɚ fˈɪftiːn pɜː wˈʌn ˈɛm tʃˈɑːɹz.",
+"phonemes_gb": "kjˈuː wˈɒn slˈaʃ kjˈuː tˈuː slˈaʃ kjˈuː θɹˈiː hˈaʃtaɡ. dˈɒlə fˈɪftiːn pɜː wˈɒn ˈɛm tʃˈɑːz."
+},
+{
+"text": "to Zoë's résumé py",
+"phonemes": "tə zˈoʊiz ɹˈɛzuːmˌeɪ pˈaɪ",
+"phonemes_gb": "tə zˈəʊiz ɹˈɛzuːmˌeɪ pˈaɪ"
+},
+{
+"text": "-3.12 -m venv .venv - star item., 1.",
+"phonemes": "mˈaɪnəs θɹˈiː pɔɪnt wˈʌn tˈuː ˈɛm vˈɛnv .vˈɛnv stˈɑːɹ ˈaɪɾəm., wˈʌn.",
+"phonemes_gb": "mˈaɪnəs θɹˈiː pɔɪnt wˈɒn tˈuː ˈɛm vˈɛnv .vˈɛnv stˈɑːɹ ˈaɪtəm., wˈɒn."
+},
+{
+"text": "First step St. Louis caret.",
+"phonemes": "fˈɜːst stˈɛp sənt. lˈuːi kˈæɹət.",
+"phonemes_gb": "fˈɜːst stˈɛp sənt. lˈuːi kˈaɹət."
+},
+{
+"text": "= 3 -.  em space.",
+"phonemes": "ˈiːkwəlz θɹˈiː. ˈɛm spˈeɪs.",
+"phonemes_gb": "ˈiːkwəlz θɹˈiː. ˈɛm spˈeɪs."
+},
+{
+"text": "to; main.py. - localhost",
+"phonemes": "tuː; mˈeɪn.pˈaɪ. lˈoʊkɐlhˌoʊst",
+"phonemes_gb": "tuː; mˈeɪn.pˈaɪ. lˈəʊkɐlhˌəʊst"
+},
+{
+"text": "yappr.exe now.",
+"phonemes": "jˈæpɚ.ˌiːˌɛksˈiː nˈaʊ.",
+"phonemes_gb": "jˈapə.ˌiːˌɛksˈiː nˈaʊ."
+},
+{
+"text": "- -; x slash 日本語のテキスト。.",
+"phonemes": "; ˈɛks slˈæʃ tʃˈaɪniːzlˌɛɾɚ tʃˈaɪniːzlˌɛɾɚ tʃˈaɪniːzlˌɛɾɚ dʒˈæpəniːzlˌɛɾɚ dʒˈæpəniːzlˌɛɾɚ dʒˈæpəniːzlˌɛɾɚ dʒˈæpəniːzlˌɛɾɚ dʒˈæpəniːzlˌɛɾɚ.",
+"phonemes_gb": "; ˈɛks slˈaʃ tʃˈaɪniːzlˌɛtə tʃˈaɪniːzlˌɛtə tʃˈaɪniːzlˌɛtə dʒˈapəniːzlˌɛtə dʒˈapəniːzlˌɛtə dʒˈapəniːzlˌɛtə dʒˈapəniːzlˌɛtə dʒˈapəniːzlˌɛtə."
+},
+{
+"text": "file.py line. break - trail.",
+"phonemes": "fˈaɪl.pˈaɪ lˈaɪn. bɹˈeɪk tɹˈeɪl.",
+"phonemes_gb": "fˈaɪl.pˈaɪ lˈaɪn. bɹˈeɪk tɹˈeɪl."
+},
+{
+"text": "at most 2 ٣ items 日本語のテキスト。 @mention; app.py, TCP/IP.",
+"phonemes": "æt mˈoʊst tˈuː ˈaɪɾəmz tʃˈaɪniːzlˌɛɾɚ tʃˈaɪniːzlˌɛɾɚ tʃˈaɪniːzlˌɛɾɚ dʒˈæpəniːzlˌɛɾɚ dʒˈæpəniːzlˌɛɾɚ dʒˈæpəniːzlˌɛɾɚ dʒˈæpəniːzlˌɛɾɚ dʒˈæpəniːzlˌɛɾɚ æt mˈɛnʃən; ˈæp.pˈaɪ, tˌiːsˌiːpˈiː slˈæʃ ˌaɪpˈiː.",
+"phonemes_gb": "at mˈəʊst tˈuː ˈaɪtəmz tʃˈaɪniːzlˌɛtə tʃˈaɪniːzlˌɛtə tʃˈaɪniːzlˌɛtə dʒˈapəniːzlˌɛtə dʒˈapəniːzlˌɛtə dʒˈapəniːzlˌɛtə dʒˈapəniːzlˌɛtə dʒˈapəniːzlˌɛtə at mˈɛnʃən; ˈap.pˈaɪ, tˌiːsˌiːpˈiː slˈaʃ ˌaɪpˈiː."
+},
+{
+"text": "test hotkeys.py. x or y or z",
+"phonemes": "tˈɛst hˈɑːtkiːz.pˈaɪ. ˈɛks ɔːɹ wˈaɪ ɔːɹ zˈiː",
+"phonemes_gb": "tˈɛst hˈɒtkiːz.pˈaɪ. ˈɛks ɔː wˈaɪ ɔː zˈɛd"
+},
+{
+"text": "at least 3. A – B. - trail. foo.bar.baz.",
+"phonemes": "æt lˈiːst θɹˈiː. ˈeɪ bˈiː. tɹˈeɪl. fˈuː.bˈɑːɹ.bˈæz.",
+"phonemes_gb": "at lˈiːst θɹˈiː. ˈeɪ bˈiː. tɹˈeɪl. fˈuː.bˈɑː.bˈaz."
+},
+{
+"text": "Code block. Open yappr.exe",
+"phonemes": "kˈoʊd blˈɑːk. ˈoʊpən jˈæpɚ.ˌiːˌɛksˈiː",
+"phonemes_gb": "kˈəʊd blˈɒk. ˈəʊpən jˈapə.ˌiːˌɛksˈiː"
+},
+{
+"text": "now.",
+"phonemes": "nˈaʊ.",
+"phonemes_gb": "nˈaʊ."
+},
+{
+"text": "hashtag H₂O tab here slash.",
+"phonemes": "hˈæʃtæɡ ˈeɪtʃ tˈuː ˈoʊ tˈæb hˈɪɹ slˈæʃ.",
+"phonemes_gb": "hˈaʃtaɡ ˈeɪtʃ tˈuː ˈəʊ tˈab hˈiə slˈaʃ."
+},
+{
+"text": "a and b. Version",
+"phonemes": "ɐ ænd bˈiː. vˈɜːʒən",
+"phonemes_gb": "ɐ and bˈiː. vˈɜːʃən"
+},
+{
+"text": "alt text. I fixed it, py -3.12 -m venv .venv. star itema and b.",
+"phonemes": "ˈɑːlt tˈɛkst. aɪ fˈɪkst ɪt, pˈaɪ mˈaɪnəs θɹˈiː pɔɪnt wˈʌn tˈuː ˈɛm vˈɛnv .vˈɛnv. stˈɑːɹ ˈaɪɾəmə ænd bˈiː.",
+"phonemes_gb": "ˈɒlt tˈɛkst. aɪ fˈɪkst ɪt, pˈaɪ mˈaɪnəs θɹˈiː pɔɪnt wˈɒn tˈuː ˈɛm vˈɛnv .vˈɛnv. stˈɑːɹ ˈaɪtəmə and bˈiː."
+},
+{
+"text": "Version 10.0.26300.10075, alt text. I fixed it, py -3.12 -m venv .venv. star itema and b.",
+"phonemes": "vˈɜːʒən tˈɛn pɔɪnt zˈiəɹoʊpɔɪnt tˈuː sˈɪks θɹˈiː zˈiəɹoʊ zˈiəɹoʊpɔɪnt wˈʌn zˈiəɹoʊ zˈiəɹoʊ sˈɛvən fˈaɪv, ˈɑːlt tˈɛkst. aɪ fˈɪkst ɪt, pˈaɪ mˈaɪnəs θɹˈiː pɔɪnt wˈʌn tˈuː ˈɛm vˈɛnv .vˈɛnv. stˈɑːɹ ˈaɪɾəmə ænd bˈiː.",
+"phonemes_gb": "vˈɜːʃən tˈɛn pɔɪnt zˈiəɹəʊpɔɪnt tˈuː sˈɪks θɹˈiː zˈiəɹəʊ zˈiəɹəʊpɔɪnt wˈɒn zˈiəɹəʊ zˈiəɹəʊ sˈɛvən fˈaɪv, ˈɒlt tˈɛkst. aɪ fˈɪkst ɪt, pˈaɪ mˈaɪnəs θɹˈiː pɔɪnt wˈɒn tˈuː ˈɛm vˈɛnv .vˈɛnv. stˈɑːɹ ˈaɪtəmə and bˈiː."
+},
+{
+"text": "Version 10.0.26300.10075, alt text. I fixed it, py -3.12 -m venv .venv. star item.",
+"phonemes": "vˈɜːʒən tˈɛn pɔɪnt zˈiəɹoʊpɔɪnt tˈuː sˈɪks θɹˈiː zˈiəɹoʊ zˈiəɹoʊpɔɪnt wˈʌn zˈiəɹoʊ zˈiəɹoʊ sˈɛvən fˈaɪv, ˈɑːlt tˈɛkst. aɪ fˈɪkst ɪt, pˈaɪ mˈaɪnəs θɹˈiː pɔɪnt wˈʌn tˈuː ˈɛm vˈɛnv .vˈɛnv. stˈɑːɹ ˈaɪɾəm.",
+"phonemes_gb": "vˈɜːʃən tˈɛn pɔɪnt zˈiəɹəʊpɔɪnt tˈuː sˈɪks θɹˈiː zˈiəɹəʊ zˈiəɹəʊpɔɪnt wˈɒn zˈiəɹəʊ zˈiəɹəʊ sˈɛvən fˈaɪv, ˈɒlt tˈɛkst. aɪ fˈɪkst ɪt, pˈaɪ mˈaɪnəs θɹˈiː pɔɪnt wˈɒn tˈuː ˈɛm vˈɛnv .vˈɛnv. stˈɑːɹ ˈaɪtəm."
+},
+{
+"text": "yappr.log e.g. this -",
+"phonemes": "jˈæpɚ.lˈɔɡ ˈiː.dʒˈiː. ðˈɪs",
+"phonemes_gb": "jˈapə.lˈɒɡ ˈiː.dʒˈiː. ðˈɪs"
+},
+{
+"text": "- x done, C sharp, to a, b, c;, ---, :---:, x². Bar.tsx.",
+"phonemes": "ˈɛks dˈʌn, sˈiː ʃˈɑːɹp, tʊ ˈeɪ, bˈiː, sˈiː;,, ::, ˈɛks tˈuː. bˈɑːɹ.tˌiːˌɛsˈɛks.",
+"phonemes_gb": "ˈɛks dˈʌn, sˈiː ʃˈɑːp, tʊ ˈeɪ, bˈiː, sˈiː;,, ::, ˈɛks tˈuː. bˈɑː.tˌiːˌɛsˈɛks."
+},
+{
+"text": "10.0.26300.10075",
+"phonemes": "tˈɛn pɔɪnt zˈiəɹoʊpɔɪnt tˈuː sˈɪks θɹˈiː zˈiəɹoʊ zˈiəɹoʊpɔɪnt wˈʌn zˈiəɹoʊ zˈiəɹoʊ sˈɛvən fˈaɪv",
+"phonemes_gb": "tˈɛn pɔɪnt zˈiəɹəʊpɔɪnt tˈuː sˈɪks θɹˈiː zˈiəɹəʊ zˈiəɹəʊpɔɪnt wˈɒn zˈiəɹəʊ zˈiəɹəʊ sˈɛvən fˈaɪv"
+},
+{
+"text": "- 'Single. Then.",
+"phonemes": "sˈɪŋɡəl. ðˈɛn.",
+"phonemes_gb": "sˈɪŋɡəl. ðˈɛn."
+},
+{
+"text": "em space; i.e. that",
+"phonemes": "ˈɛm spˈeɪs; ˈaɪ.ˈiː. ðˈæt",
+"phonemes_gb": "ˈɛm spˈeɪs; ˈaɪ.ˈiː. ðˈat"
+},
+{
+"text": "HeadingÜnïcödé. main.py H1; 'Single. Then x².",
+"phonemes": "hˈɛdɪŋ ˌuːniːkɚdˈeɪ. mˈeɪn.pˈaɪ ˈeɪtʃ wˈʌn; sˈɪŋɡəl. ðˈɛn ˈɛks tˈuː.",
+"phonemes_gb": "hˈɛdɪŋ ˌuːniːkədˈeɪ. mˈeɪn.pˈaɪ ˈeɪtʃ wˈɒn; sˈɪŋɡəl. ðˈɛn ˈɛks tˈuː."
+},
+{
+"text": "Bar.tsx python above 3.",
+"phonemes": "bˈɑːɹ.tˌiːˌɛsˈɛks pˈaɪθən əbˌʌv θɹˈiː.",
+"phonemes_gb": "bˈɑː.tˌiːˌɛsˈɛks pˈaɪθən əbˌʌv θɹˈiː."
+},
+{
+"text": "F sharp -. H₂O.",
+"phonemes": "ˈɛf ʃˈɑːɹp. ˈeɪtʃ tˈuː ˈoʊ.",
+"phonemes_gb": "ˈɛf ʃˈɑːp. ˈeɪtʃ tˈuː ˈəʊ."
+},
+{
+"text": "at least 4; Zoë's résumé",
+"phonemes": "æt lˈiːst fˈɔːɹ; zˈoʊiz ɹˈɛzuːmˌeɪ",
+"phonemes_gb": "at lˈiːst fˈɔː; zˈəʊiz ɹˈɛzuːmˌeɪ"
+},
+{
+"text": "مرحبا; localhost italic word 100 per 2,, x, y,",
+"phonemes": "ˈæɹəbɪkmˈiːm ˈæɹəbɪkrˈɑːʔ ˈæɹəbɪkhˈɛʔ ˈæɹəbɪkbˈæ ˈæɹəbɪkælˈif; lˈoʊkɐlhˌoʊst ɪtˈælɪk wˈɜːd wˈʌnhˈʌndɹɪd pɜː tˈuː,, ˈɛks, wˈaɪ,",
+"phonemes_gb": "ˈaɹəbɪkmˈiːm ˈaɹəbɪkrˈɑːʔ ˈaɹəbɪkhˈɛʔ ˈaɹəbɪkbˈa ˈaɹəbɪkalˈif; lˈəʊkɐlhˌəʊst ɪtˈalɪk wˈɜːd wˈɒnhˈʌndɹɪd pɜː tˈuː,, ˈɛks, wˈaɪ,"
+},
+{
+"text": "z,. to.",
+"phonemes": "zˈiː,. tuː.",
+"phonemes_gb": "zˈɛd,. tuː."
+},
+{
+"text": "test hotkeys.py. pipe char.",
+"phonemes": "tˈɛst hˈɑːtkiːz.pˈaɪ. pˈaɪp tʃˈɑːɹ.",
+"phonemes_gb": "tˈɛst hˈɒtkiːz.pˈaɪ. pˈaɪp tʃˈɑː."
+},
+{
+"text": "c.tar.gz. Activate.ps1, a,",
+"phonemes": "sˈiː.tˈɑːɹ.dʒˌiːzˈiː. ˈæktᵻvˌeɪt.pˌiːˈɛs wˈʌn, ˈeɪ,",
+"phonemes_gb": "sˈiː.tˈɑː.dʒˌiːzˈɛd. ˈaktɪvˌeɪt.pˌiːˈɛs wˈɒn, ˈeɪ,"
+},
+{
+"text": "b,. St. Louis C sharp.",
+"phonemes": "bˈiː,. sənt. lˈuːi sˈiː ʃˈɑːɹp.",
+"phonemes_gb": "bˈiː,. sənt. lˈuːi sˈiː ʃˈɑːp."
+},
+{
+"text": "x or y or z. x or y or z;",
+"phonemes": "ˈɛks ɔːɹ wˈaɪ ɔːɹ zˈiː. ˈɛks ɔːɹ wˈaɪ ɔːɹ zˈiː;",
+"phonemes_gb": "ˈɛks ɔː wˈaɪ ɔː zˈɛd. ˈɛks ɔː wˈaɪ ɔː zˈɛd;"
+},
+{
+"text": "100 per 2; 9,000,000",
+"phonemes": "wˈʌnhˈʌndɹɪd pɜː tˈuː; nˈaɪn mˈɪliən",
+"phonemes_gb": "wˈɒnhˈʌndɹɪd pɜː tˈuː; nˈaɪn mˈɪliən"
+},
+{
+"text": "- $15 per 1M chars.",
+"phonemes": "dˈɑːlɚ fˈɪftiːn pɜː wˈʌn ˈɛm tʃˈɑːɹz.",
+"phonemes_gb": "dˈɒlə fˈɪftiːn pɜː wˈɒn ˈɛm tʃˈɑːz."
+},
+{
+"text": "Dr. Who. lead Bracket.",
+"phonemes": "dˈɑːktɚ. hˈuː. lˈiːd bɹˈækɪt.",
+"phonemes_gb": "dˈɒktə. hˈuː. lˈiːd bɹˈakɪt."
+},
+{
+"text": "More, html. 4,512,331 run timed.ps1.",
+"phonemes": "mˈɔːɹ, ˌeɪtʃtˌiːˌɛmˈɛl. fˈɔːɹ mˈɪliən fˈaɪvhˈʌndɹɪd twˈɛlv θˈaʊzənd θɹˈiːhˈʌndɹɪd θˈɜːɾi wˈʌn ɹˈʌn tˈaɪmd.pˌiːˈɛs wˈʌn.",
+"phonemes_gb": "mˈɔː, ˌeɪtʃtˌiːˌɛmˈɛl. fˈɔː mˈɪliən fˈaɪvhˈʌndɹɪdən twˈɛlv θˈaʊzənd θɹˈiːhˈʌndɹɪdən θˈɜːti wˈɒn ɹˈʌn tˈaɪmd.pˌiːˈɛs wˈɒn."
+},
+{
+"text": "- snake case name. H₂O. TCP/IP Q1/Q2/Q3.",
+"phonemes": "snˈeɪk kˈeɪs nˈeɪm. ˈeɪtʃ tˈuː ˈoʊ. tˌiːsˌiːpˈiː slˈæʃ ˌaɪpˈiː kjˈuː wˈʌn slˈæʃ kjˈuː tˈuː slˈæʃ kjˈuː θɹˈiː.",
+"phonemes_gb": "snˈeɪk kˈeɪs nˈeɪm. ˈeɪtʃ tˈuː ˈəʊ. tˌiːsˌiːpˈiː slˈaʃ ˌaɪpˈiː kjˈuː wˈɒn slˈaʃ kjˈuː tˈuː slˈaʃ kjˈuː θɹˈiː."
+},
+{
+"text": "'Single. Then. link.",
+"phonemes": "sˈɪŋɡəl. ðˈɛn. lˈɪŋk.",
+"phonemes_gb": "sˈɪŋɡəl. ðˈɛn. lˈɪŋk."
+},
+{
+"text": "em space, ​zero width - under score about 1.3'Single.",
+"phonemes": "ˈɛm spˈeɪs, zˈiəɹoʊ wˈɪtθ ˌʌndɚ skˈɔːɹ ɐbˌaʊt wˈʌn pɔɪnt θɹˈiː sˈɪŋɡəl.",
+"phonemes_gb": "ˈɛm spˈeɪs, zˈiəɹəʊ wˈɪtθ ˌʌndə skˈɔːɹ ɐbˌaʊt wˈɒn pɔɪnt θɹˈiː sˈɪŋɡəl."
+},
+{
+"text": "Then. link. em space, ​zero width - under score about 1.3'Single. Then. link.",
+"phonemes": "ðˈɛn. lˈɪŋk. ˈɛm spˈeɪs, zˈiəɹoʊ wˈɪtθ ˌʌndɚ skˈɔːɹ ɐbˌaʊt wˈʌn pɔɪnt θɹˈiː sˈɪŋɡəl. ðˈɛn. lˈɪŋk.",
+"phonemes_gb": "ðˈɛn. lˈɪŋk. ˈɛm spˈeɪs, zˈiəɹəʊ wˈɪtθ ˌʌndə skˈɔːɹ ɐbˌaʊt wˈɒn pɔɪnt θɹˈiː sˈɪŋɡəl. ðˈɛn. lˈɪŋk."
+},
+{
+"text": "em space, ​zero width - under score about 1.3'Single. Then. link. em space, ​zero width - under score about 1.3'Single. Then. link.",
+"phonemes": "ˈɛm spˈeɪs, zˈiəɹoʊ wˈɪtθ ˌʌndɚ skˈɔːɹ ɐbˌaʊt wˈʌn pɔɪnt θɹˈiː sˈɪŋɡəl. ðˈɛn. lˈɪŋk. ˈɛm spˈeɪs, zˈiəɹoʊ wˈɪtθ ˌʌndɚ skˈɔːɹ ɐbˌaʊt wˈʌn pɔɪnt θɹˈiː sˈɪŋɡəl. ðˈɛn. lˈɪŋk.",
+"phonemes_gb": "ˈɛm spˈeɪs, zˈiəɹəʊ wˈɪtθ ˌʌndə skˈɔːɹ ɐbˌaʊt wˈɒn pɔɪnt θɹˈiː sˈɪŋɡəl. ðˈɛn. lˈɪŋk. ˈɛm spˈeɪs, zˈiəɹəʊ wˈɪtθ ˌʌndə skˈɔːɹ ɐbˌaʊt wˈɒn pɔɪnt θɹˈiː sˈɪŋɡəl. ðˈɛn. lˈɪŋk."
+},
+{
+"text": "em space, ​zero width - under score about 1.3.",
+"phonemes": "ˈɛm spˈeɪs, zˈiəɹoʊ wˈɪtθ ˌʌndɚ skˈɔːɹ ɐbˌaʊt wˈʌn pɔɪnt θɹˈiː.",
+"phonemes_gb": "ˈɛm spˈeɪs, zˈiəɹəʊ wˈɪtθ ˌʌndə skˈɔːɹ ɐbˌaʊt wˈɒn pɔɪnt θɹˈiː."
+},
+{
+"text": "quoted note etc. and. a, b, c.",
+"phonemes": "kwˈoʊɾᵻd nˈoʊt ɛtsˈɛtɹə. ænd. ˈeɪ, bˈiː, sˈiː.",
+"phonemes_gb": "kwˈəʊtɪd nˈəʊt ɛtsˈɛtɹə. and. ˈeɪ, bˈiː, sˈiː."
+},
+{
+"text": "(Paren. After - python above",
+"phonemes": "(pɚɹˈɛn. ˈæftɚ pˈaɪθən əbˈʌv",
+"phonemes_gb": "(pəɹˈɛn. ˈaftə pˈaɪθən əbˈʌv"
+},
+{
+"text": "3.",
+"phonemes": "θɹˈiː.",
+"phonemes_gb": "θɹˈiː."
+},
+{
+"text": "What?! = 3 pros/cons/risks;",
+"phonemes": "wˌʌt?! ˈiːkwəlz θɹˈiː pɹˈoʊz slˈæʃ kˈɑːnz slˈæʃ ɹˈɪsks;",
+"phonemes_gb": "wˌɒt?! ˈiːkwəlz θɹˈiː pɹˈəʊz slˈaʃ kˈɒnz slˈaʃ ɹˈɪsks;"
+},
+{
+"text": "double tick span; html to Sentence one. Sentence two?",
+"phonemes": "dˈʌbəl tˈɪk spˈæn; ˌeɪtʃtˌiːˌɛmˈɛl tə sˈɛntəns wˌʌn. sˈɛntəns tˈuː?",
+"phonemes_gb": "dˈʌbəl tˈɪk spˈan; ˌeɪtʃtˌiːˌɛmˈɛl tə sˈɛntəns wˌɒn. sˈɛntəns tˈuː?"
+},
+{
+"text": "Dr. Who. under word",
+"phonemes": "dˈɑːktɚ. hˈuː. ˌʌndɚ wˈɜːd",
+"phonemes_gb": "dˈɒktə. hˈuː. ˌʌndə wˈɜːd"
+},
+{
+"text": "- naïve café.",
+"phonemes": "naɪˈiːv kæfˈeɪ.",
+"phonemes_gb": "naɪˈiːv kafˈeɪ."
+},
+{
+"text": "pipe, char ​zero width,",
+"phonemes": "pˈaɪp, tʃˈɑːɹ zˈiəɹoʊ wˈɪtθ,",
+"phonemes_gb": "pˈaɪp, tʃˈɑː zˈiəɹəʊ wˈɪtθ,"
+},
+{
+"text": "bold textcode span - Open yappr.exe now; linkpipe,",
+"phonemes": "bˈoʊld tˈɛkstkoʊd spˈæn ˈoʊpən jˈæpɚ.ˌiːˌɛksˈiː nˈaʊ; lˈɪŋkpaɪp,",
+"phonemes_gb": "bˈəʊld tˈɛkstkəʊd spˈan ˈəʊpən jˈapə.ˌiːˌɛksˈiː nˈaʊ; lˈɪŋkpaɪp,"
+},
+{
+"text": "char ​zero width, bold textcode span - Open yappr.exe now; linkpipe, char ​zero width,",
+"phonemes": "tʃˈɑːɹ zˈiəɹoʊ wˈɪtθ, bˈoʊld tˈɛkstkoʊd spˈæn ˈoʊpən jˈæpɚ.ˌiːˌɛksˈiː nˈaʊ; lˈɪŋkpaɪp, tʃˈɑːɹ zˈiəɹoʊ wˈɪtθ,",
+"phonemes_gb": "tʃˈɑː zˈiəɹəʊ wˈɪtθ, bˈəʊld tˈɛkstkəʊd spˈan ˈəʊpən jˈapə.ˌiːˌɛksˈiː nˈaʊ; lˈɪŋkpaɪp, tʃˈɑː zˈiəɹəʊ wˈɪtθ,"
+},
+{
+"text": "bold textcode span - Open yappr.exe now; linkpipe, char ​zero width, bold textcode span - Open yappr.exe now; linkpipe, char ​zero width,",
+"phonemes": "bˈoʊld tˈɛkstkoʊd spˈæn ˈoʊpən jˈæpɚ.ˌiːˌɛksˈiː nˈaʊ; lˈɪŋkpaɪp, tʃˈɑːɹ zˈiəɹoʊ wˈɪtθ, bˈoʊld tˈɛkstkoʊd spˈæn ˈoʊpən jˈæpɚ.ˌiːˌɛksˈiː nˈaʊ; lˈɪŋkpaɪp, tʃˈɑːɹ zˈiəɹoʊ wˈɪtθ,",
+"phonemes_gb": "bˈəʊld tˈɛkstkəʊd spˈan ˈəʊpən jˈapə.ˌiːˌɛksˈiː nˈaʊ; lˈɪŋkpaɪp, tʃˈɑː zˈiəɹəʊ wˈɪtθ, bˈəʊld tˈɛkstkəʊd spˈan ˈəʊpən jˈapə.ˌiːˌɛksˈiː nˈaʊ; lˈɪŋkpaɪp, tʃˈɑː zˈiəɹəʊ wˈɪtθ,"
+},
+{
+"text": "bold textcode span - Open yappr.exe now; linkpipe, char ​zero width,",
+"phonemes": "bˈoʊld tˈɛkstkoʊd spˈæn ˈoʊpən jˈæpɚ.ˌiːˌɛksˈiː nˈaʊ; lˈɪŋkpaɪp, tʃˈɑːɹ zˈiəɹoʊ wˈɪtθ,",
+"phonemes_gb": "bˈəʊld tˈɛkstkəʊd spˈan ˈəʊpən jˈapə.ˌiːˌɛksˈiː nˈaʊ; lˈɪŋkpaɪp, tʃˈɑː zˈiəɹəʊ wˈɪtθ,"
+},
+{
+"text": "bold textcode span - Open yappr.exe now; link.",
+"phonemes": "bˈoʊld tˈɛkstkoʊd spˈæn ˈoʊpən jˈæpɚ.ˌiːˌɛksˈiː nˈaʊ; lˈɪŋk.",
+"phonemes_gb": "bˈəʊld tˈɛkstkəʊd spˈan ˈəʊpən jˈapə.ˌiːˌɛksˈiː nˈaʊ; lˈɪŋk."
+},
+{
+"text": "$1,299.99,",
+"phonemes": "dˈɑːlɚ wˈʌn θˈaʊzənd tˈuːhˈʌndɹɪd nˈaɪnti nˈaɪn pɔɪnt nˈaɪn nˈaɪn,",
+"phonemes_gb": "dˈɒlə wˈɒn θˈaʊzənd tˈuːhˈʌndɹɪdən nˈaɪnti nˈaɪn pɔɪnt nˈaɪn nˈaɪn,"
+},
+{
+"text": "“curly” ​zero width.",
+"phonemes": "“kˈɜːli” zˈiəɹoʊ wˈɪtθ.",
+"phonemes_gb": "“kˈɜːli” zˈiəɹəʊ wˈɪtθ."
+},
+{
+"text": "foo.bar.baz C:; about $5; c.tar.gz Text to speech tool.",
+"phonemes": "fˈuː.bˈɑːɹ.bˈæz sˈiː:; ɐbˌaʊt dˈɑːlɚ fˈaɪv; sˈiː.tˈɑːɹ.dʒˌiːzˈiː tˈɛkst tə spˈiːtʃ tˈuːl.",
+"phonemes_gb": "fˈuː.bˈɑː.bˈaz sˈiː:; ɐbˌaʊt dˈɒlə fˈaɪv; sˈiː.tˈɑː.dʒˌiːzˈɛd tˈɛkst tə spˈiːtʃ tˈuːl."
+},
+{
+"text": "yappr.log. St. Louis. a b",
+"phonemes": "jˈæpɚ.lˈɔɡ. sənt. lˈuːi. ɐ bˈiː",
+"phonemes_gb": "jˈapə.lˈɒɡ. sənt. lˈuːi. ɐ bˈiː"
+},
+{
+"text": "H6. a, b, c x or y or z e.g. this.",
+"phonemes": "ˈeɪtʃ sˈɪks. ˈeɪ, bˈiː, sˈiː ˈɛks ɔːɹ wˈaɪ ɔːɹ zˈiː ˈiː.dʒˈiː. ðˈɪs.",
+"phonemes_gb": "ˈeɪtʃ sˈɪks. ˈeɪ, bˈiː, sˈiː ˈɛks ɔː wˈaɪ ɔː zˈɛd ˈiː.dʒˈiː. ðˈɪs."
+},
+{
+"text": "pros/cons/risks",
+"phonemes": "pɹˈoʊz slˈæʃ kˈɑːnz slˈæʃ ɹˈɪsks",
+"phonemes_gb": "pɹˈəʊz slˈaʃ kˈɒnz slˈaʃ ɹˈɪsks"
+},
+{
+"text": "- vs. them • dot item. slash.",
+"phonemes": "vˌiːˈɛs. ðˌɛm dˈɑːt ˈaɪɾəm. slˈæʃ.",
+"phonemes_gb": "vˌiːˈɛs. ðˌɛm dˈɒt ˈaɪtəm. slˈaʃ."
+},
+{
+"text": "to to to to to to to.",
+"phonemes": "tʊtə tʊtə tʊtə tuː.",
+"phonemes_gb": "tʊtə tʊtə tʊtə tuː."
+},
+{
+"text": "\"Quoted sentence. Next a and b",
+"phonemes": "\"kwˈoʊɾᵻd sˈɛntəns. nˈɛkst ɐ ænd bˈiː",
+"phonemes_gb": "\"kwˈəʊtɪd sˈɛntəns. nˈɛkst ɐ and bˈiː"
+},
+{
+"text": "alt text (Paren. After 11/23/2026.",
+"phonemes": "ˈɑːlt tˈɛkst (pɚɹˈɛn. ˈæftɚɹ ɪlˈɛvən slˈæʃ twˈɛnti θɹˈiː slˈæʃ tˈuː θˈaʊzənd twˈɛnti sˈɪks.",
+"phonemes_gb": "ˈɒlt tˈɛkst (pəɹˈɛn. ˈaftəɹ ɪlˈɛvən slˈaʃ twˈɛnti θɹˈiː slˈaʃ tˈuː θˈaʊzənd ən twˈɛnti sˈɪks."
+},
+{
+"text": "file.py; a .venv folder.",
+"phonemes": "fˈaɪl.pˈaɪ; ˈeɪ .vˈɛnv fˈoʊldɚ.",
+"phonemes_gb": "fˈaɪl.pˈaɪ; ˈeɪ .vˈɛnv fˈəʊldə."
+},
+{
+"text": "naïve café C sharp at most",
+"phonemes": "naɪˈiːv kæfˈeɪ sˈiː ʃˈɑːɹp æt mˈoʊst",
+"phonemes_gb": "naɪˈiːv kafˈeɪ sˈiː ʃˈɑːp at mˈəʊst"
+},
+{
+"text": "2user@example.com. done.",
+"phonemes": "tˈuː jˈuːzɚ æt ɛɡzˈæmpəl.kˈɑːm. dˈʌn.",
+"phonemes_gb": "tˈuː jˈuːzə at ɛɡzˈampəl.kˈɒm. dˈʌn."
+},
+{
+"text": "Open yappr.exe now. -",
+"phonemes": "ˈoʊpən jˈæpɚ.ˌiːˌɛksˈiː nˈaʊ.",
+"phonemes_gb": "ˈəʊpən jˈapə.ˌiːˌɛksˈiː nˈaʊ."
+},
+{
+"text": "- -. \"quote\", A — B. host.io) Activate.ps1.",
+"phonemes": ". \"kwˈoʊt\", ˈeɪ — bˈiː. hˈoʊst.ˈiːoʊ) ˈæktᵻvˌeɪt.pˌiːˈɛs wˈʌn.",
+"phonemes_gb": ". \"kwˈəʊt\", ˈeɪ — bˈiː. hˈəʊst.ˈiːəʊ) ˈaktɪvˌeɪt.pˌiːˈɛs wˈɒn."
+},
+{
+"text": "D:, ÜnïcödéOpen yappr.exe now. - - -. \"quote\", A — B. host.io) Activate.ps1.",
+"phonemes": "dˈiː:, ˌuːniːkɚdˈeɪ ˈoʊpən jˈæpɚ.ˌiːˌɛksˈiː nˈaʊ.. \"kwˈoʊt\", ˈeɪ — bˈiː. hˈoʊst.ˈiːoʊ) ˈæktᵻvˌeɪt.pˌiːˈɛs wˈʌn.",
+"phonemes_gb": "dˈiː:, ˌuːniːkədˈeɪ ˈəʊpən jˈapə.ˌiːˌɛksˈiː nˈaʊ.. \"kwˈəʊt\", ˈeɪ — bˈiː. hˈəʊst.ˈiːəʊ) ˈaktɪvˌeɪt.pˌiːˈɛs wˈɒn."
+},
+{
+"text": "D:, ÜnïcödéOpen yappr.exe now. - - -. \"quote\", A — B. host.io) Activate.ps1. D:, ÜnïcödéOpen yappr.exe now. - - -. \"quote\", A — B.",
+"phonemes": "dˈiː:, ˌuːniːkɚdˈeɪ ˈoʊpən jˈæpɚ.ˌiːˌɛksˈiː nˈaʊ.. \"kwˈoʊt\", ˈeɪ — bˈiː. hˈoʊst.ˈiːoʊ) ˈæktᵻvˌeɪt.pˌiːˈɛs wˈʌn. dˈiː:, ˌuːniːkɚdˈeɪ ˈoʊpən jˈæpɚ.ˌiːˌɛksˈiː nˈaʊ.. \"kwˈoʊt\", ˈeɪ — bˈiː.",
+"phonemes_gb": "dˈiː:, ˌuːniːkədˈeɪ ˈəʊpən jˈapə.ˌiːˌɛksˈiː nˈaʊ.. \"kwˈəʊt\", ˈeɪ — bˈiː. hˈəʊst.ˈiːəʊ) ˈaktɪvˌeɪt.pˌiːˈɛs wˈɒn. dˈiː:, ˌuːniːkədˈeɪ ˈəʊpən jˈapə.ˌiːˌɛksˈiː nˈaʊ.. \"kwˈəʊt\", ˈeɪ — bˈiː."
+},
+{
+"text": "host.io) Activate.ps1. D:, ÜnïcödéOpen yappr.exe now. - - -. \"quote\", A — B. host.io) Activate.ps1.",
+"phonemes": "hˈoʊst.ˈiːoʊ) ˈæktᵻvˌeɪt.pˌiːˈɛs wˈʌn. dˈiː:, ˌuːniːkɚdˈeɪ ˈoʊpən jˈæpɚ.ˌiːˌɛksˈiː nˈaʊ.. \"kwˈoʊt\", ˈeɪ — bˈiː. hˈoʊst.ˈiːoʊ) ˈæktᵻvˌeɪt.pˌiːˈɛs wˈʌn.",
+"phonemes_gb": "hˈəʊst.ˈiːəʊ) ˈaktɪvˌeɪt.pˌiːˈɛs wˈɒn. dˈiː:, ˌuːniːkədˈeɪ ˈəʊpən jˈapə.ˌiːˌɛksˈiː nˈaʊ.. \"kwˈəʊt\", ˈeɪ — bˈiː. hˈəʊst.ˈiːəʊ) ˈaktɪvˌeɪt.pˌiːˈɛs wˈɒn."
+},
+{
+"text": "host.io) Activate.ps1. D:, Ünïcödé.",
+"phonemes": "hˈoʊst.ˈiːoʊ) ˈæktᵻvˌeɪt.pˌiːˈɛs wˈʌn. dˈiː:, ˌuːniːkɚdˈeɪ.",
+"phonemes_gb": "hˈəʊst.ˈiːəʊ) ˈaktɪvˌeɪt.pˌiːˈɛs wˈɒn. dˈiː:, ˌuːniːkədˈeɪ."
+},
+{
+"text": "Zoë's résumé No. 7 ½ cup",
+"phonemes": "zˈoʊiz ɹˈɛzuːmˌeɪ nˈoʊ. sˈɛvən ɐ hˈæf kˈʌp",
+"phonemes_gb": "zˈəʊiz ɹˈɛzuːmˌeɪ nˈəʊ. sˈɛvən ɐ hˈɑːf kˈʌp"
+},
+{
+"text": "- numpy below 2foo.bar.baz - Привет, мир.",
+"phonemes": "nˈʌmpi bᵻlˌoʊ tˈuː fˈuː.bˈɑːɹ.bˈæz pˈɛː ˈɛɹ ˈɪː vˈɛː jˈɛː tˈɛː, ˈɛm ˈɪː ˈɛr.",
+"phonemes_gb": "nˈʌmpi bɪlˌəʊ tˈuː fˈuː.bˈɑː.bˈaz pˈɛː ˈɛɹ ˈɪː vˈɛː jˈɛː tˈɛː, ˈɛm ˈɪː ˈɛr."
+},
+{
+"text": "‘single’ - (see a.b).",
+"phonemes": "sˈɪŋɡəl (sˈiː ˈeɪ.bˈiː).",
+"phonemes_gb": "sˈɪŋɡəl (sˈiː ˈeɪ.bˈiː)."
+},
+{
+"text": "dot itemQ1/Q2/Q33.",
+"phonemes": "dˈɑːt ˈaɪɾəm kjˈuː wˈʌn slˈæʃ kjˈuː tˈuː slˈæʃ kjˈuː θˈɜːɾi θɹˈiː.",
+"phonemes_gb": "dˈɒt ˈaɪtəm kjˈuː wˈɒn slˈaʃ kjˈuː tˈuː slˈaʃ kjˈuː θˈɜːti θɹˈiː."
+},
+{
+"text": "Numbered, A - B; to pros/cons/risks I fixed it, b.c.",
+"phonemes": "nˈʌmbɚd, ɐ bˈiː; tə pɹˈoʊz slˈæʃ kˈɑːnz slˈæʃ ɹˈɪsks aɪ fˈɪkst ɪt, bˈiː.sˈiː.",
+"phonemes_gb": "nˈʌmbəd, ɐ bˈiː; tə pɹˈəʊz slˈaʃ kˈɒnz slˈaʃ ɹˈɪsks aɪ fˈɪkst ɪt, bˈiː.sˈiː."
+},
+{
+"text": "①② yappr.log to",
+"phonemes": "jˈæpɚ.lˈɔɡ tuː",
+"phonemes_gb": "jˈapə.lˈɒɡ tuː"
+},
+{
+"text": "- slash approx. 5. main.py run timed.yappr.log.",
+"phonemes": "slˈæʃ ɐpɹˈɑːks. fˈaɪv. mˈeɪn.pˈaɪ ɹˈʌn tˈaɪmd.jˈæpɚ.lˈɔɡ.",
+"phonemes_gb": "slˈaʃ ɐpɹˈɒks. fˈaɪv. mˈeɪn.pˈaɪ ɹˈʌn tˈaɪmd.jˈapə.lˈɒɡ."
+},
+{
+"text": "2 times 3 ​zero width.",
+"phonemes": "tˈuː tˈaɪmz θɹˈiː zˈiəɹoʊ wˈɪtθ.",
+"phonemes_gb": "tˈuː tˈaɪmz θɹˈiː zˈiəɹəʊ wˈɪtθ."
+},
+{
+"text": "(see a.b). Open yappr.exe now localhost G.",
+"phonemes": "(sˈiː ˈeɪ.bˈiː). ˈoʊpən jˈæpɚ.ˌiːˌɛksˈiː nˈaʊ lˈoʊkɐlhˌoʊst dʒˈiː.",
+"phonemes_gb": "(sˈiː ˈeɪ.bˈiː). ˈəʊpən jˈapə.ˌiːˌɛksˈiː nˈaʊ lˈəʊkɐlhˌəʊst dʒˈiː."
+},
+{
+"text": "x or y or z Dr. Who;",
+"phonemes": "ˈɛks ɔːɹ wˈaɪ ɔːɹ zˈiː dˈɑːktɚ. hˈuː;",
+"phonemes_gb": "ˈɛks ɔː wˈaɪ ɔː zˈɛd dˈɒktə. hˈuː;"
+},
+{
+"text": "huggingface.co, \"quote\",. x or y or z Dr. Who; example.org.",
+"phonemes": "hˈʌɡɪŋfˌeɪs.kˈoʊ, \"kwˈoʊt\",. ˈɛks ɔːɹ wˈaɪ ɔːɹ zˈiː dˈɑːktɚ. hˈuː; ɛɡzˈæmpəl.ˈɔːɹɡ.",
+"phonemes_gb": "hˈʌɡɪŋfˌeɪs.kˈəʊ, \"kwˈəʊt\",. ˈɛks ɔː wˈaɪ ɔː zˈɛd dˈɒktə. hˈuː; ɛɡzˈampəl.ˈɔːɡ."
+},
+{
+"text": "huggingface.co, \"quote\",. x or y or z Dr. Who; example.org. huggingface.co, \"quote\",. x or y or z Dr. Who; example.org.",
+"phonemes": "hˈʌɡɪŋfˌeɪs.kˈoʊ, \"kwˈoʊt\",. ˈɛks ɔːɹ wˈaɪ ɔːɹ zˈiː dˈɑːktɚ. hˈuː; ɛɡzˈæmpəl.ˈɔːɹɡ. hˈʌɡɪŋfˌeɪs.kˈoʊ, \"kwˈoʊt\",. ˈɛks ɔːɹ wˈaɪ ɔːɹ zˈiː dˈɑːktɚ. hˈuː; ɛɡzˈæmpəl.ˈɔːɹɡ.",
+"phonemes_gb": "hˈʌɡɪŋfˌeɪs.kˈəʊ, \"kwˈəʊt\",. ˈɛks ɔː wˈaɪ ɔː zˈɛd dˈɒktə. hˈuː; ɛɡzˈampəl.ˈɔːɡ. hˈʌɡɪŋfˌeɪs.kˈəʊ, \"kwˈəʊt\",. ˈɛks ɔː wˈaɪ ɔː zˈɛd dˈɒktə. hˈuː; ɛɡzˈampəl.ˈɔːɡ."
+},
+{
+"text": "huggingface.co, \"quote\",. x or y or z Dr. Who; example.org. huggingface.co, \"quote\",. x or y or z Dr. Who; example.org. huggingface.co, \"quote\",.",
+"phonemes": "hˈʌɡɪŋfˌeɪs.kˈoʊ, \"kwˈoʊt\",. ˈɛks ɔːɹ wˈaɪ ɔːɹ zˈiː dˈɑːktɚ. hˈuː; ɛɡzˈæmpəl.ˈɔːɹɡ. hˈʌɡɪŋfˌeɪs.kˈoʊ, \"kwˈoʊt\",. ˈɛks ɔːɹ wˈaɪ ɔːɹ zˈiː dˈɑːktɚ. hˈuː; ɛɡzˈæmpəl.ˈɔːɹɡ. hˈʌɡɪŋfˌeɪs.kˈoʊ, \"kwˈoʊt\",.",
+"phonemes_gb": "hˈʌɡɪŋfˌeɪs.kˈəʊ, \"kwˈəʊt\",. ˈɛks ɔː wˈaɪ ɔː zˈɛd dˈɒktə. hˈuː; ɛɡzˈampəl.ˈɔːɡ. hˈʌɡɪŋfˌeɪs.kˈəʊ, \"kwˈəʊt\",. ˈɛks ɔː wˈaɪ ɔː zˈɛd dˈɒktə. hˈuː; ɛɡzˈampəl.ˈɔːɡ. hˈʌɡɪŋfˌeɪs.kˈəʊ, \"kwˈəʊt\",."
+},
+{
+"text": "host.io) to A — B,",
+"phonemes": "hˈoʊst.ˈiːoʊ) tʊ ˈeɪ — bˈiː,",
+"phonemes_gb": "hˈəʊst.ˈiːəʊ) tʊ ˈeɪ — bˈiː,"
+},
+{
+"text": "٣ items Bracket. More localhost.",
+"phonemes": "ˈaɪɾəmz bɹˈækɪt. mˈɔːɹ lˈoʊkɐlhˌoʊst.",
+"phonemes_gb": "ˈaɪtəmz bɹˈakɪt. mˈɔː lˈəʊkɐlhˌəʊst."
+},
+{
+"text": "slash, Open yappr.exe now. at",
+"phonemes": "slˈæʃ, ˈoʊpən jˈæpɚ.ˌiːˌɛksˈiː nˈaʊ. æt",
+"phonemes_gb": "slˈaʃ, ˈəʊpən jˈapə.ˌiːˌɛksˈiː nˈaʊ. at"
+},
+{
+"text": "least 3. مرحبا A – B double tick span., ---, :---:",
+"phonemes": "lˈiːst θɹˈiː. ˈæɹəbɪkmˈiːm ˈæɹəbɪkrˈɑːʔ ˈæɹəbɪkhˈɛʔ ˈæɹəbɪkbˈæ ˈæɹəbɪkælˈif ˈeɪ bˈiː dˈʌbəl tˈɪk spˈæn.,, ::",
+"phonemes_gb": "lˈiːst θɹˈiː. ˈaɹəbɪkmˈiːm ˈaɹəbɪkrˈɑːʔ ˈaɹəbɪkhˈɛʔ ˈaɹəbɪkbˈa ˈaɹəbɪkalˈif ˈeɪ bˈiː dˈʌbəl tˈɪk spˈan.,, ::"
+},
+{
+"text": "vs. them - caret;",
+"phonemes": "vˌiːˈɛs. ðˌɛm kˈæɹət;",
+"phonemes_gb": "vˌiːˈɛs. ðˌɛm kˈaɹət;"
+},
+{
+"text": "quoted note,",
+"phonemes": "kwˈoʊɾᵻd nˈoʊt,",
+"phonemes_gb": "kwˈəʊtɪd nˈəʊt,"
+},
+{
+"text": "▪ sq to about 10. F sharp.",
+"phonemes": "blˈæk smˈɔːl skwˈɛɹ ˌɛskjˈuː tʊ ɐbˌaʊt tˈɛn. ˈɛf ʃˈɑːɹp.",
+"phonemes_gb": "blˈak smˈɔːl skwˈeəɹ ˌɛskjˈuː tʊ ɐbˌaʊt tˈɛn. ˈɛf ʃˈɑːp."
+},
+{
+"text": "1/2 cup. $1,299.99,",
+"phonemes": "wˈʌn slˈæʃ tˈuː kˈʌp. dˈɑːlɚ wˈʌn θˈaʊzənd tˈuːhˈʌndɹɪd nˈaɪnti nˈaɪn pɔɪnt nˈaɪn nˈaɪn,",
+"phonemes_gb": "wˈɒn slˈaʃ tˈuː kˈʌp. dˈɒlə wˈɒn θˈaʊzənd tˈuːhˈʌndɹɪdən nˈaɪnti nˈaɪn pɔɪnt nˈaɪn nˈaɪn,"
+},
+{
+"text": "components, UPPER. Next line. break italic word about $5.",
+"phonemes": "kəmpˈoʊnənts, ˈʌpɚ. nˈɛkst lˈaɪn. bɹˈeɪk ɪtˈælɪk wˈɜːd ɐbˌaʊt dˈɑːlɚ fˈaɪv.",
+"phonemes_gb": "kəmpˈəʊnənts, ˈʌpə. nˈɛkst lˈaɪn. bɹˈeɪk ɪtˈalɪk wˈɜːd ɐbˌaʊt dˈɒlə fˈaɪv."
+},
+{
+"text": "= 3 - Mr. Smith. to;",
+"phonemes": "ˈiːkwəlz θɹˈiː mˈɪstɚ. smˈɪθ. tuː;",
+"phonemes_gb": "ˈiːkwəlz θɹˈiː mˈɪstə. smˈɪθ. tuː;"
+},
+{
+"text": "“curly” - 1/2 cup.",
+"phonemes": "“kˈɜːli” wˈʌn slˈæʃ tˈuː kˈʌp.",
+"phonemes_gb": "“kˈɜːli” wˈɒn slˈaʃ tˈuː kˈʌp."
+},
+{
+"text": "= 3 No. 7 1,",
+"phonemes": "ˈiːkwəlz θɹˈiː nˈoʊ. sˈɛvən wˈʌn,",
+"phonemes_gb": "ˈiːkwəlz θɹˈiː nˈəʊ. sˈɛvən wˈɒn,"
+},
+{
+"text": "50%. Mrs. Jones.",
+"phonemes": "fˈɪfti pɚsˈɛnt. mˈɪsɪz. dʒˈoʊnz.",
+"phonemes_gb": "fˈɪfti pəsˈɛnt. mˈɪsɪz. dʒˈəʊnz."
+},
+{
+"text": "---, :---:,; D:, under word",
+"phonemes": ", ::,; dˈiː:, ˌʌndɚ wˈɜːd",
+"phonemes_gb": ", ::,; dˈiː:, ˌʌndə wˈɜːd"
+},
+{
+"text": "- trail.",
+"phonemes": "tɹˈeɪl.",
+"phonemes_gb": "tɹˈeɪl."
+},
+{
+"text": "D:; py -3.12 -m venv",
+"phonemes": "dˈiː:; pˈaɪ mˈaɪnəs θɹˈiː pɔɪnt wˈʌn tˈuː ˈɛm vˈɛnv",
+"phonemes_gb": "dˈiː:; pˈaɪ mˈaɪnəs θɹˈiː pɔɪnt wˈɒn tˈuː ˈɛm vˈɛnv"
+},
+{
+"text": ".venv▪ sq. etc. and. i.e. that. 100 per 2.",
+"phonemes": ".vˈɛnv blˈæk smˈɔːl skwˈɛɹ ˌɛskjˈuː. ɛtsˈɛtɹə. ænd. ˈaɪ.ˈiː. ðˈæt. wˈʌnhˈʌndɹɪd pɜː tˈuː.",
+"phonemes_gb": ".vˈɛnv blˈak smˈɔːl skwˈeəɹ ˌɛskjˈuː. ɛtsˈɛtɹə. and. ˈaɪ.ˈiː. ðˈat. wˈɒnhˈʌndɹɪd pɜː tˈuː."
+},
+{
+"text": "strike semi; colon: comma,",
+"phonemes": "stɹˈaɪk sˈɛmaɪ; kˈoʊlən: kˈɑːmə,",
+"phonemes_gb": "stɹˈaɪk sˈɛmi; kˈəʊlən: kˈɒmə,"
+},
+{
+"text": "٣ items. a, b, c. to.",
+"phonemes": "ˈaɪɾəmz. ˈeɪ, bˈiː, sˈiː. tuː.",
+"phonemes_gb": "ˈaɪtəmz. ˈeɪ, bˈiː, sˈiː. tuː."
+},
+{
+"text": "(Paren. Aftertrail 1/2",
+"phonemes": "(pɚɹˈɛn. ˈæftɚtɹˌeɪl wˈʌn slˈæʃ tˈuː",
+"phonemes_gb": "(pəɹˈɛn. ˈaftətɹˌeɪl wˈɒn slˈaʃ tˈuː"
+},
+{
+"text": "cup 1.3.",
+"phonemes": "kˈʌp wˈʌn pɔɪnt θɹˈiː.",
+"phonemes_gb": "kˈʌp wˈɒn pɔɪnt θɹˈiː."
+},
+{
+"text": "vs. them 4,512,331 main.py bold text.",
+"phonemes": "vˌiːˈɛs. ðˌɛm fˈɔːɹ mˈɪliən fˈaɪvhˈʌndɹɪd twˈɛlv θˈaʊzənd θɹˈiːhˈʌndɹɪd θˈɜːɾi wˈʌn mˈeɪn.pˈaɪ bˈoʊld tˈɛkst.",
+"phonemes_gb": "vˌiːˈɛs. ðˌɛm fˈɔː mˈɪliən fˈaɪvhˈʌndɹɪdən twˈɛlv θˈaʊzənd θɹˈiːhˈʌndɹɪdən θˈɜːti wˈɒn mˈeɪn.pˈaɪ bˈəʊld tˈɛkst."
+},
+{
+"text": "i.e. that. todo Привет, мир.",
+"phonemes": "ˈaɪ.ˈiː. ðˈæt. tədˈuː pˈɛː ˈɛɹ ˈɪː vˈɛː jˈɛː tˈɛː, ˈɛm ˈɪː ˈɛr.",
+"phonemes_gb": "ˈaɪ.ˈiː. ðˈat. tədˈuː pˈɛː ˈɛɹ ˈɪː vˈɛː jˈɛː tˈɛː, ˈɛm ˈɪː ˈɛr."
+},
+{
+"text": "What?! Bar.tsx.",
+"phonemes": "wˌʌt?! bˈɑːɹ.tˌiːˌɛsˈɛks.",
+"phonemes_gb": "wˌɒt?! bˈɑː.tˌiːˌɛsˈɛks."
+},
+{
+"text": "Code block. snake case name.",
+"phonemes": "kˈoʊd blˈɑːk. snˈeɪk kˈeɪs nˈeɪm.",
+"phonemes_gb": "kˈəʊd blˈɒk. snˈeɪk kˈeɪs nˈeɪm."
+},
+{
+"text": "3.14159F;",
+"phonemes": "θɹˈiː pɔɪnt wˈʌn fˈɔːɹ wˈʌn fˈaɪv nˈaɪn ˈɛf;",
+"phonemes_gb": "θɹˈiː pɔɪnt wˈɒn fˈɔː wˈɒn fˈaɪv nˈaɪn ˈɛf;"
+},
+{
+"text": "double tick span at least 3 snake case name.",
+"phonemes": "dˈʌbəl tˈɪk spˈæn æt lˈiːst θɹˈiː snˈeɪk kˈeɪs nˈeɪm.",
+"phonemes_gb": "dˈʌbəl tˈɪk spˈan at lˈiːst θɹˈiː snˈeɪk kˈeɪs nˈeɪm."
+},
+{
+"text": "Code block. cost or latency.",
+"phonemes": "kˈoʊd blˈɑːk. kˈɔst ɔːɹ lˈeɪtənsi.",
+"phonemes_gb": "kˈəʊd blˈɒk. kˈɒst ɔː lˈeɪtənsi."
+},
+{
+"text": "x or y or z, word.",
+"phonemes": "ˈɛks ɔːɹ wˈaɪ ɔːɹ zˈiː, wˈɜːd.",
+"phonemes_gb": "ˈɛks ɔː wˈaɪ ɔː zˈɛd, wˈɜːd."
+},
+{
+"text": "10:45 am strike.",
+"phonemes": "tˈɛn:fˈɔːɹɾi fˈaɪv ˌeɪˈɛm stɹˈaɪk.",
+"phonemes_gb": "tˈɛn:fˈɔːti fˈaɪv ˌeɪˈɛm stɹˈaɪk."
+},
+{
+"text": "lower. lower again. ​zero width.",
+"phonemes": "lˈoʊɚ. lˈoʊɚɹ ɐɡˈɛn. zˈiəɹoʊ wˈɪtθ.",
+"phonemes_gb": "lˈəʊə. lˈəʊəɹ ɐɡˈɛn. zˈiəɹəʊ wˈɪtθ."
+},
+{
+"text": "Code block. todo.md.",
+"phonemes": "kˈoʊd blˈɑːk. tədˈuː.ˌɛmdˈiː.",
+"phonemes_gb": "kˈəʊd blˈɒk. tədˈuː.ˌɛmdˈiː."
+},
+{
+"text": "C drive - pros/cons/risks",
+"phonemes": "sˈiː dɹˈaɪv pɹˈoʊz slˈæʃ kˈɑːnz slˈæʃ ɹˈɪsks",
+"phonemes_gb": "sˈiː dɹˈaɪv pɹˈəʊz slˈaʃ kˈɒnz slˈaʃ ɹˈɪsks"
+},
+{
+"text": "pros/cons/risks - i.e. that, (Paren.",
+"phonemes": "pɹˈoʊz slˈæʃ kˈɑːnz slˈæʃ ɹˈɪsks ˈaɪ.ˈiː. ðˈæt, (pɚɹˈɛn.",
+"phonemes_gb": "pɹˈəʊz slˈaʃ kˈɒnz slˈaʃ ɹˈɪsks ˈaɪ.ˈiː. ðˈat, (pəɹˈɛn."
+},
+{
+"text": "After “curly” Hello there.Open yappr.exe now Привет, мир.",
+"phonemes": "ˈæftɚ “kˈɜːli” həlˈoʊ ðˈɛɹ.ˈoʊpən jˈæpɚ.ˌiːˌɛksˈiː nˈaʊ pˈɛː ˈɛɹ ˈɪː vˈɛː jˈɛː tˈɛː, ˈɛm ˈɪː ˈɛr.",
+"phonemes_gb": "ˈaftə “kˈɜːli” həlˈəʊ ðˈeə.ˈəʊpən jˈapə.ˌiːˌɛksˈiː nˈaʊ pˈɛː ˈɛɹ ˈɪː vˈɛː jˈɛː tˈɛː, ˈɛm ˈɪː ˈɛr."
+},
+{
+"text": "Mr. Smith. line. break.",
+"phonemes": "mˈɪstɚ. smˈɪθ. lˈaɪn. bɹˈeɪk.",
+"phonemes_gb": "mˈɪstə. smˈɪθ. lˈaɪn. bɹˈeɪk."
+},
+{
+"text": "G lower. lower again",
+"phonemes": "dʒˈiː lˈoʊɚ. lˈoʊɚɹ ɐɡˈɛn",
+"phonemes_gb": "dʒˈiː lˈəʊə. lˈəʊəɹ ɐɡˈɛn"
+},
+{
+"text": "github.com. C sharp, braces.",
+"phonemes": "ɡˈɪthʌb.kˈɑːm. sˈiː ʃˈɑːɹp, bɹˈeɪsᵻz.",
+"phonemes_gb": "ɡˈɪthʌb.kˈɒm. sˈiː ʃˈɑːp, bɹˈeɪsɪz."
+},
+{
+"text": "a b. to ‘single’. Ünïcödéa b.",
+"phonemes": "ɐ bˈiː. tʊ sˈɪŋɡəl. ˈuːniːkˌɜːdeɪə bˈiː.",
+"phonemes_gb": "ɐ bˈiː. tʊ sˈɪŋɡəl. ˈuːniːkˌɜːdeɪə bˈiː."
+},
+{
+"text": "to ‘single’. Ünïcödéa b. to ‘single’. Ünïcödéa b. to",
+"phonemes": "tʊ sˈɪŋɡəl. ˈuːniːkˌɜːdeɪə bˈiː. tʊ sˈɪŋɡəl. ˈuːniːkˌɜːdeɪə bˈiː. tuː",
+"phonemes_gb": "tʊ sˈɪŋɡəl. ˈuːniːkˌɜːdeɪə bˈiː. tʊ sˈɪŋɡəl. ˈuːniːkˌɜːdeɪə bˈiː. tuː"
+},
+{
+"text": "‘single’. Ünïcödéa b. to ‘single’. Ünïcödé.",
+"phonemes": "sˈɪŋɡəl. ˈuːniːkˌɜːdeɪə bˈiː. tʊ sˈɪŋɡəl. ˌuːniːkɚdˈeɪ.",
+"phonemes_gb": "sˈɪŋɡəl. ˈuːniːkˌɜːdeɪə bˈiː. tʊ sˈɪŋɡəl. ˌuːniːkədˈeɪ."
+},
+{
+"text": "2026-12-17",
+"phonemes": "tˈuː θˈaʊzənd twˈɛnti sˈɪks dˈæʃ twˈɛlv dˈæʃ sˈɛvəntˌiːn",
+"phonemes_gb": "tˈuː θˈaʊzənd ən twˈɛnti sˈɪks dˈaʃ twˈɛlv dˈaʃ sˈɛvəntˌiːn"
+},
+{
+"text": "py -3.12 -m venv .venv user@example.com Version",
+"phonemes": "pˈaɪ mˈaɪnəs θɹˈiː pɔɪnt wˈʌn tˈuː ˈɛm vˈɛnv .vˈɛnv jˈuːzɚ æt ɛɡzˈæmpəl.kˈɑːm vˈɜːʒən",
+"phonemes_gb": "pˈaɪ mˈaɪnəs θɹˈiː pɔɪnt wˈɒn tˈuː ˈɛm vˈɛnv .vˈɛnv jˈuːzə at ɛɡzˈampəl.kˈɒm vˈɜːʃən"
+},
+{
+"text": "10.0.26300.10075., a, b.",
+"phonemes": "tˈɛn pɔɪnt zˈiəɹoʊpɔɪnt tˈuː sˈɪks θɹˈiː zˈiəɹoʊ zˈiəɹoʊpɔɪnt wˈʌn zˈiəɹoʊ zˈiəɹoʊ sˈɛvən fˈaɪv., ˈeɪ, bˈiː.",
+"phonemes_gb": "tˈɛn pɔɪnt zˈiəɹəʊpɔɪnt tˈuː sˈɪks θɹˈiː zˈiəɹəʊ zˈiəɹəʊpɔɪnt wˈɒn zˈiəɹəʊ zˈiəɹəʊ sˈɛvən fˈaɪv., ˈeɪ, bˈiː."
+},
+{
+"text": "main.py double tick",
+"phonemes": "mˈeɪn.pˈaɪ dˈʌbəl tˈɪk",
+"phonemes_gb": "mˈeɪn.pˈaɪ dˈʌbəl tˈɪk"
+},
+{
+"text": "spanhost.io). I fixed it.",
+"phonemes": "spˈænhoʊst.ˈiːoʊ). aɪ fˈɪkst ɪt.",
+"phonemes_gb": "spˈanhəʊst.ˈiːəʊ). aɪ fˈɪkst ɪt."
+},
+{
+"text": "H₂O bold text quoted",
+"phonemes": "ˈeɪtʃ tˈuː ˈoʊ bˈoʊld tˈɛkst kwˈoʊɾᵻd",
+"phonemes_gb": "ˈeɪtʃ tˈuː ˈəʊ bˈəʊld tˈɛkst kwˈəʊtɪd"
+},
+{
+"text": "note $15 per 1M chars 日本語のテキスト。 files.example.com.",
+"phonemes": "nˈoʊt dˈɑːlɚ fˈɪftiːn pɜː wˈʌn ˈɛm tʃˈɑːɹz tʃˈaɪniːzlˌɛɾɚ tʃˈaɪniːzlˌɛɾɚ tʃˈaɪniːzlˌɛɾɚ dʒˈæpəniːzlˌɛɾɚ dʒˈæpəniːzlˌɛɾɚ dʒˈæpəniːzlˌɛɾɚ dʒˈæpəniːzlˌɛɾɚ dʒˈæpəniːzlˌɛɾɚ fˈaɪlz.ɛɡzˈæmpəl.kˈɑːm.",
+"phonemes_gb": "nˈəʊt dˈɒlə fˈɪftiːn pɜː wˈɒn ˈɛm tʃˈɑːz tʃˈaɪniːzlˌɛtə tʃˈaɪniːzlˌɛtə tʃˈaɪniːzlˌɛtə dʒˈapəniːzlˌɛtə dʒˈapəniːzlˌɛtə dʒˈapəniːzlˌɛtə dʒˈapəniːzlˌɛtə dʒˈapəniːzlˌɛtə fˈaɪlz.ɛɡzˈampəl.kˈɒm."
+},
+{
+"text": "under word,",
+"phonemes": "ˌʌndɚ wˈɜːd,",
+"phonemes_gb": "ˌʌndə wˈɜːd,"
+},
+{
+"text": "strike $15 per 1M chars",
+"phonemes": "stɹˈaɪk dˈɑːlɚ fˈɪftiːn pɜː wˈʌn ˈɛm tʃˈɑːɹz",
+"phonemes_gb": "stɹˈaɪk dˈɒlə fˈɪftiːn pɜː wˈɒn ˈɛm tʃˈɑːz"
+},
+{
+"text": "11/23/2026. x². code span.",
+"phonemes": "ɪlˈɛvən slˈæʃ twˈɛnti θɹˈiː slˈæʃ tˈuː θˈaʊzənd twˈɛnti sˈɪks. ˈɛks tˈuː. kˈoʊd spˈæn.",
+"phonemes_gb": "ɪlˈɛvən slˈaʃ twˈɛnti θɹˈiː slˈaʃ tˈuː θˈaʊzənd ən twˈɛnti sˈɪks. ˈɛks tˈuː. kˈəʊd spˈan."
+},
+{
+"text": "cr. return, line. yappr.log at",
+"phonemes": "sˌiːˈɑːɹ. ɹᵻtˈɜːn, lˈaɪn. jˈæpɚ.lˈɔɡ æt",
+"phonemes_gb": "sˌiːˈɑː. ɹɪtˈɜːn, lˈaɪn. jˈapə.lˈɒɡ at"
+},
+{
+"text": "most 2 a and b; H6 - to;.",
+"phonemes": "mˈoʊst tˈuː ɐ ænd bˈiː; ˈeɪtʃ sˈɪks tuː;.",
+"phonemes_gb": "mˈəʊst tˈuː ɐ and bˈiː; ˈeɪtʃ sˈɪks tuː;."
+},
+{
+"text": "nested quote H1.",
+"phonemes": "nˈɛstᵻd kwˈoʊt ˈeɪtʃ wˈʌn.",
+"phonemes_gb": "nˈɛstɪd kwˈəʊt ˈeɪtʃ wˈɒn."
+},
+{
+"text": "tab here foo.bar.baz. to ½ cup",
+"phonemes": "tˈæb hˈɪɹ fˈuː.bˈɑːɹ.bˈæz. tʊ ɐ hˈæf kˈʌp",
+"phonemes_gb": "tˈab hˈiə fˈuː.bˈɑː.bˈaz. tʊ ɐ hˈɑːf kˈʌp"
+},
+{
+"text": "①② Ok., - (see a.b).",
+"phonemes": "ˌoʊkˈeɪ., (sˈiː ˈeɪ.bˈiː).",
+"phonemes_gb": "ˌəʊkˈeɪ., (sˈiː ˈeɪ.bˈiː)."
+},
+{
+"text": "Code block. approx. 5.",
+"phonemes": "kˈoʊd blˈɑːk. ɐpɹˈɑːks. fˈaɪv.",
+"phonemes_gb": "kˈəʊd blˈɒk. ɐpɹˈɒks. fˈaɪv."
+},
+{
+"text": "numpy below 2 to.",
+"phonemes": "nˈʌmpi bᵻlˌoʊ tˈuː tuː.",
+"phonemes_gb": "nˈʌmpi bɪlˌəʊ tˈuː tuː."
+},
+{
+"text": "user@example.com - 1. First step, from.",
+"phonemes": "jˈuːzɚ æt ɛɡzˈæmpəl.kˈɑːm wˈʌn. fˈɜːst stˈɛp, fɹʌm.",
+"phonemes_gb": "jˈuːzə at ɛɡzˈampəl.kˈɒm wˈɒn. fˈɜːst stˈɛp, fɹɒm."
+},
+{
+"text": "app.py - Wait!! 3.14159",
+"phonemes": "ˈæp.pˈaɪ wˈeɪt!! θɹˈiː pɔɪnt wˈʌn fˈɔːɹ wˈʌn fˈaɪv nˈaɪn",
+"phonemes_gb": "ˈap.pˈaɪ wˈeɪt!! θɹˈiː pɔɪnt wˈɒn fˈɔː wˈɒn fˈaɪv nˈaɪn"
+},
+{
+"text": "italic word “curly”. todo. naïve café. @mention.",
+"phonemes": "ɪtˈælɪk wˈɜːd “kˈɜːli”. tədˈuː. naɪˈiːv kæfˈeɪ. æt mˈɛnʃən.",
+"phonemes_gb": "ɪtˈalɪk wˈɜːd “kˈɜːli”. tədˈuː. naɪˈiːv kafˈeɪ. at mˈɛnʃən."
+},
+{
+"text": "Bracket. More tab here italic",
+"phonemes": "bɹˈækɪt. mˈɔːɹ tˈæb hˈɪɹ ɪtˈælɪk",
+"phonemes_gb": "bɹˈakɪt. mˈɔː tˈab hˈiəɹ ɪtˈalɪk"
+},
+{
+"text": "word, word. end .",
+"phonemes": "wˈɜːd, wˈɜːd. ˈɛnd .",
+"phonemes_gb": "wˈɜːd, wˈɜːd. ˈɛnd ."
+},
+{
+"text": "Dr. Who. C sharp",
+"phonemes": "dˈɑːktɚ. hˈuː. sˈiː ʃˈɑːɹp",
+"phonemes_gb": "dˈɒktə. hˈuː. sˈiː ʃˈɑːp"
+},
+{
+"text": "run timed.ps1 - Zoë's résumé - about $5---; to.",
+"phonemes": "ɹˈʌn tˈaɪmd.pˌiːˈɛs wˈʌn zˈoʊiz ɹˈɛzuːmˌeɪ ɐbˌaʊt dˈɑːlɚ fˈaɪv; tuː.",
+"phonemes_gb": "ɹˈʌn tˈaɪmd.pˌiːˈɛs wˈɒn zˈəʊiz ɹˈɛzuːmˌeɪ ɐbˌaʊt dˈɒlə fˈaɪv; tuː."
+},
+{
+"text": "Bar.tsx. - مرحبا approx. 5",
+"phonemes": "bˈɑːɹ.tˌiːˌɛsˈɛks. ˈæɹəbɪkmˈiːm ˈæɹəbɪkrˈɑːʔ ˈæɹəbɪkhˈɛʔ ˈæɹəbɪkbˈæ ˈæɹəbɪkælˈif ɐpɹˈɑːks. fˈaɪv",
+"phonemes_gb": "bˈɑː.tˌiːˌɛsˈɛks. ˈaɹəbɪkmˈiːm ˈaɹəbɪkrˈɑːʔ ˈaɹəbɪkhˈɛʔ ˈaɹəbɪkbˈa ˈaɹəbɪkalˈif ɐpɹˈɒks. fˈaɪv"
+},
+{
+"text": "localhost. 11/23/2026.",
+"phonemes": "lˈoʊkɐlhˌoʊst. ɪlˈɛvən slˈæʃ twˈɛnti θɹˈiː slˈæʃ tˈuː θˈaʊzənd twˈɛnti sˈɪks.",
+"phonemes_gb": "lˈəʊkɐlhˌəʊst. ɪlˈɛvən slˈaʃ twˈɛnti θɹˈiː slˈaʃ tˈuː θˈaʊzənd ən twˈɛnti sˈɪks."
+},
+{
+"text": "file.py. - x done.",
+"phonemes": "fˈaɪl.pˈaɪ. ˈɛks dˈʌn.",
+"phonemes_gb": "fˈaɪl.pˈaɪ. ˈɛks dˈʌn."
+},
+{
+"text": "bold too html See app.py for details.",
+"phonemes": "bˈoʊld tˈuː ˌeɪtʃtˌiːˌɛmˈɛl sˈiː ˈæp.pˈaɪ fɔːɹ diːtˈeɪlz.",
+"phonemes_gb": "bˈəʊld tˈuː ˌeɪtʃtˌiːˌɛmˈɛl sˈiː ˈap.pˈaɪ fɔː dˈiːteɪlz."
+},
+{
+"text": "sq D drive F sharp. at least",
+"phonemes": "ˌɛskjˈuː dˈiː dɹˈaɪv ˈɛf ʃˈɑːɹp. æt lˈiːst",
+"phonemes_gb": "ˌɛskjˈuː dˈiː dɹˈaɪv ˈɛf ʃˈɑːp. at lˈiːst"
+},
+{
+"text": "nested quote",
+"phonemes": "nˈɛstᵻd kwˈoʊt",
+"phonemes_gb": "nˈɛstɪd kwˈəʊt"
+},
+{
+"text": "- 10:45 am; ◦ ring.",
+"phonemes": "tˈɛn:fˈɔːɹɾi fˈaɪv ˌeɪˈɛm; ɹˈɪŋ.",
+"phonemes_gb": "tˈɛn:fˈɔːti fˈaɪv ˌeɪˈɛm; ɹˈɪŋ."
+},
+{
+"text": ", double tick span. H6.",
+"phonemes": ", dˈʌbəl tˈɪk spˈæn. ˈeɪtʃ sˈɪks.",
+"phonemes_gb": ", dˈʌbəl tˈɪk spˈan. ˈeɪtʃ sˈɪks."
+},
+{
+"text": "Zoë's résumé, pipe char; UPPER. Next. a b.",
+"phonemes": "zˈoʊiz ɹˈɛzuːmˌeɪ, pˈaɪp tʃˈɑːɹ; ˈʌpɚ. nˈɛkst. ɐ bˈiː.",
+"phonemes_gb": "zˈəʊiz ɹˈɛzuːmˌeɪ, pˈaɪp tʃˈɑː; ˈʌpə. nˈɛkst. ɐ bˈiː."
+},
+{
+"text": ". «guillemets».",
+"phonemes": ". ɡˈɪlɛmɪts.",
+"phonemes_gb": ". ɡˈɪlɛmɪts."
+},
+{
+"text": "ring 1. First step. - word.",
+"phonemes": "ɹˈɪŋ wˈʌn. fˈɜːst stˈɛp. wˈɜːd.",
+"phonemes_gb": "ɹˈɪŋ wˈɒn. fˈɜːst stˈɛp. wˈɜːd."
+},
+{
+"text": "TCP/IP, about $5.",
+"phonemes": "tˌiːsˌiːpˈiː slˈæʃ ˌaɪpˈiː, ɐbˌaʊt dˈɑːlɚ fˈaɪv.",
+"phonemes_gb": "tˌiːsˌiːpˈiː slˈaʃ ˌaɪpˈiː, ɐbˌaʊt dˈɒlə fˈaɪv."
+},
+{
+"text": "Code block. about 1.3.",
+"phonemes": "kˈoʊd blˈɑːk. ɐbˌaʊt wˈʌn pɔɪnt θɹˈiː.",
+"phonemes_gb": "kˈəʊd blˈɒk. ɐbˌaʊt wˈɒn pɔɪnt θɹˈiː."
+},
+{
+"text": "D drive",
+"phonemes": "dˈiː dɹˈaɪv",
+"phonemes_gb": "dˈiː dɹˈaɪv"
+},
+{
+"text": "3.14159; H6;, a, b,; ​zero width",
+"phonemes": "θɹˈiː pɔɪnt wˈʌn fˈɔːɹ wˈʌn fˈaɪv nˈaɪn; ˈeɪtʃ sˈɪks;, ˈeɪ, bˈiː,; zˈiəɹoʊ wˈɪtθ",
+"phonemes_gb": "θɹˈiː pɔɪnt wˈɒn fˈɔː wˈɒn fˈaɪv nˈaɪn; ˈeɪtʃ sˈɪks;, ˈeɪ, bˈiː,; zˈiəɹəʊ wˈɪtθ"
+},
+{
+"text": "- ٣ items snake case name.",
+"phonemes": "ˈaɪɾəmz snˈeɪk kˈeɪs nˈeɪm.",
+"phonemes_gb": "ˈaɪtəmz snˈeɪk kˈeɪs nˈeɪm."
+},
+{
+"text": "A - B • dot item, Hello there.",
+"phonemes": "ɐ bˈiː dˈɑːt ˈaɪɾəm, həlˈoʊ ðˈɛɹ.",
+"phonemes_gb": "ɐ bˈiː dˈɒt ˈaɪtəm, həlˈəʊ ðˈeə."
+},
+{
+"text": "«guillemets». huggingface.co.",
+"phonemes": "ɡˈɪlɛmɪts. hˈʌɡɪŋfˌeɪs.kˈoʊ.",
+"phonemes_gb": "ɡˈɪlɛmɪts. hˈʌɡɪŋfˌeɪs.kˈəʊ."
+},
+{
+"text": "pros/cons/risks. to semi;",
+"phonemes": "pɹˈoʊz slˈæʃ kˈɑːnz slˈæʃ ɹˈɪsks. tə sˈɛmaɪ;",
+"phonemes_gb": "pɹˈəʊz slˈaʃ kˈɒnz slˈaʃ ɹˈɪsks. tə sˈɛmi;"
+},
+{
+"text": "colon: comma,, Mrs. Jones localhost file.py.",
+"phonemes": "kˈoʊlən: kˈɑːmə,, mˈɪsɪz. dʒˈoʊnz lˈoʊkɐlhˌoʊst fˈaɪl.pˈaɪ.",
+"phonemes_gb": "kˈəʊlən: kˈɒmə,, mˈɪsɪz. dʒˈəʊnz lˈəʊkɐlhˌəʊst fˈaɪl.pˈaɪ."
+},
+{
+"text": "Code block.",
+"phonemes": "kˈoʊd blˈɑːk.",
+"phonemes_gb": "kˈəʊd blˈɒk."
+},
+{
+"text": "from - 50%.",
+"phonemes": "fɹʌm fˈɪfti pɚsˈɛnt.",
+"phonemes_gb": "fɹɒm fˈɪfti pəsˈɛnt."
+},
+{
+"text": "star item",
+"phonemes": "stˈɑːɹ ˈaɪɾəm",
+"phonemes_gb": "stˈɑːɹ ˈaɪtəm"
+},
+{
+"text": "- 2 times 3. strike.",
+"phonemes": "tˈuː tˈaɪmz θɹˈiː. stɹˈaɪk.",
+"phonemes_gb": "tˈuː tˈaɪmz θɹˈiː. stɹˈaɪk."
+},
+{
+"text": "4,512,331,",
+"phonemes": "fˈɔːɹ mˈɪliən fˈaɪvhˈʌndɹɪd twˈɛlv θˈaʊzənd θɹˈiːhˈʌndɹɪd θˈɜːɾi wˈʌn,",
+"phonemes_gb": "fˈɔː mˈɪliən fˈaɪvhˈʌndɹɪdən twˈɛlv θˈaʊzənd θɹˈiːhˈʌndɹɪdən θˈɜːti wˈɒn,"
+},
+{
+"text": "(see a.b). word ., about 1.3.",
+"phonemes": "(sˈiː ˈeɪ.bˈiː). wˈɜːd ., ɐbˌaʊt wˈʌn pɔɪnt θɹˈiː.",
+"phonemes_gb": "(sˈiː ˈeɪ.bˈiː). wˈɜːd ., ɐbˌaʊt wˈɒn pɔɪnt θɹˈiː."
+},
+{
+"text": "x y bold text ½ cup vs. them,",
+"phonemes": "ˈɛks wˈaɪ bˈoʊld tˈɛkst ɐ hˈæf kˈʌp vˌiːˈɛs. ðˌɛm,",
+"phonemes_gb": "ˈɛks wˈaɪ bˈəʊld tˈɛkst ɐ hˈɑːf kˈʌp vˌiːˈɛs. ðˌɛm,"
+},
+{
+"text": "code span; Text to speech tool",
+"phonemes": "kˈoʊd spˈæn; tˈɛkst tə spˈiːtʃ tˈuːl",
+"phonemes_gb": "kˈəʊd spˈan; tˈɛkst tə spˈiːtʃ tˈuːl"
+},
+{
+"text": "x y c.tar.gz, star item2 times 3. - 50%.",
+"phonemes": "ˈɛks wˈaɪ sˈiː.tˈɑːɹ.dʒˌiːzˈiː, stˈɑːɹ ˈaɪɾəm tˈuː tˈaɪmz θɹˈiː. fˈɪfti pɚsˈɛnt.",
+"phonemes_gb": "ˈɛks wˈaɪ sˈiː.tˈɑː.dʒˌiːzˈɛd, stˈɑːɹ ˈaɪtəm tˈuː tˈaɪmz θɹˈiː. fˈɪfti pəsˈɛnt."
+},
+{
+"text": "user@example.com. e.g. this",
+"phonemes": "jˈuːzɚ æt ɛɡzˈæmpəl.kˈɑːm. ˈiː.dʒˈiː. ðˈɪs",
+"phonemes_gb": "jˈuːzə at ɛɡzˈampəl.kˈɒm. ˈiː.dʒˈiː. ðˈɪs"
+},
+{
+"text": "- St. Louis; at least 4. todo.",
+"phonemes": "sənt. lˈuːi; æt lˈiːst fˈɔːɹ. tədˈuː.",
+"phonemes_gb": "sənt. lˈuːi; at lˈiːst fˈɔː. tədˈuː."
+},
+{
+"text": "Ok. ​zero width. Activate.ps",
+"phonemes": "ˌoʊkˈeɪ. zˈiəɹoʊ wˈɪtθ. ˈæktᵻvˌeɪt.pˌiːˈɛs",
+"phonemes_gb": "ˌəʊkˈeɪ. zˈiəɹəʊ wˈɪtθ. ˈaktɪvˌeɪt.pˌiːˈɛs"
+},
+{
+"text": "1 cost or latency - “curly”.",
+"phonemes": "wˈʌn kˈɔst ɔːɹ lˈeɪtənsi “kˈɜːli”.",
+"phonemes_gb": "wˈɒn kˈɒst ɔː lˈeɪtənsi “kˈɜːli”."
+},
+{
+"text": "No. 7 G trail - - - - 1.",
+"phonemes": "nˈoʊ. sˈɛvən dʒˈiː tɹˈeɪl wˈʌn.",
+"phonemes_gb": "nˈəʊ. sˈɛvən dʒˈiː tɹˈeɪl wˈɒn."
+},
+{
+"text": "First step TCP/IP, at least 3 ​zero width - todo.md.",
+"phonemes": "fˈɜːst stˈɛp tˌiːsˌiːpˈiː slˈæʃ ˌaɪpˈiː, æt lˈiːst θɹˈiː zˈiəɹoʊ wˈɪtθ tədˈuː.ˌɛmdˈiː.",
+"phonemes_gb": "fˈɜːst stˈɛp tˌiːsˌiːpˈiː slˈaʃ ˌaɪpˈiː, at lˈiːst θɹˈiː zˈiəɹəʊ wˈɪtθ tədˈuː.ˌɛmdˈiː."
+},
+{
+"text": "x²numpy below 2;",
+"phonemes": "ˈɛks tˈuː nˈʌmpi bᵻlˌoʊ tˈuː;",
+"phonemes_gb": "ˈɛks tˈuː nˈʌmpi bɪlˌəʊ tˈuː;"
+},
+{
+"text": "11/23/2026",
+"phonemes": "ɪlˈɛvən slˈæʃ twˈɛnti θɹˈiː slˈæʃ tˈuː θˈaʊzənd twˈɛnti sˈɪks",
+"phonemes_gb": "ɪlˈɛvən slˈaʃ twˈɛnti θɹˈiː slˈaʃ tˈuː θˈaʊzənd ən twˈɛnti sˈɪks"
+},
+{
+"text": "4,512,331. مرحبا. to hashtag.",
+"phonemes": "fˈɔːɹ mˈɪliən fˈaɪvhˈʌndɹɪd twˈɛlv θˈaʊzənd θɹˈiːhˈʌndɹɪd θˈɜːɾi wˈʌn. ˈæɹəbɪkmˈiːm ˈæɹəbɪkrˈɑːʔ ˈæɹəbɪkhˈɛʔ ˈæɹəbɪkbˈæ ˈæɹəbɪkælˈif. tə hˈæʃtæɡ.",
+"phonemes_gb": "fˈɔː mˈɪliən fˈaɪvhˈʌndɹɪdən twˈɛlv θˈaʊzənd θɹˈiːhˈʌndɹɪdən θˈɜːti wˈɒn. ˈaɹəbɪkmˈiːm ˈaɹəbɪkrˈɑːʔ ˈaɹəbɪkhˈɛʔ ˈaɹəbɪkbˈa ˈaɹəbɪkalˈif. tə hˈaʃtaɡ."
+},
+{
+"text": "3.14159 Open",
+"phonemes": "θɹˈiː pɔɪnt wˈʌn fˈɔːɹ wˈʌn fˈaɪv nˈaɪn ˈoʊpən",
+"phonemes_gb": "θɹˈiː pɔɪnt wˈɒn fˈɔː wˈɒn fˈaɪv nˈaɪn ˈəʊpən"
+},
+{
+"text": "github.com. ---, :---:,; from,",
+"phonemes": "ɡˈɪthʌb.kˈɑːm., ::,; fɹʌm,",
+"phonemes_gb": "ɡˈɪthʌb.kˈɒm., ::,; fɹɒm,"
+},
+{
+"text": "x, y, z, ‘single’vs. them. “curly” test hotkeys.py.",
+"phonemes": "ˈɛks, wˈaɪ, zˈiː, sˈɪŋɡlɛvz. ðˌɛm. “kˈɜːli” tˈɛst hˈɑːtkiːz.pˈaɪ.",
+"phonemes_gb": "ˈɛks, wˈaɪ, zˈɛd, sˈɪŋɡlɛvz. ðˌɛm. “kˈɜːli” tˈɛst hˈɒtkiːz.pˈaɪ."
+},
+{
+"text": "and/or. bullet item.",
+"phonemes": "ænd slˈæʃ ɔːɹ. bˈʊlɪt ˈaɪɾəm.",
+"phonemes_gb": "and slˈaʃ ɔː. bˈʊlɪt ˈaɪtəm."
+},
+{
+"text": "foo.bar.baz - A — B user@example.com.",
+"phonemes": "fˈuː.bˈɑːɹ.bˈæz ˈeɪ — bˈiː jˈuːzɚ æt ɛɡzˈæmpəl.kˈɑːm.",
+"phonemes_gb": "fˈuː.bˈɑː.bˈaz ˈeɪ — bˈiː jˈuːzə at ɛɡzˈampəl.kˈɒm."
+},
+{
+"text": "to a .venv folder;",
+"phonemes": "tʊ ˈeɪ .vˈɛnv fˈoʊldɚ;",
+"phonemes_gb": "tʊ ˈeɪ .vˈɛnv fˈəʊldə;"
+},
+{
+"text": "foo.bar.baz run timed.ps1.",
+"phonemes": "fˈuː.bˈɑːɹ.bˈæz ɹˈʌn tˈaɪmd.pˌiːˈɛs wˈʌn.",
+"phonemes_gb": "fˈuː.bˈɑː.bˈaz ɹˈʌn tˈaɪmd.pˌiːˈɛs wˈɒn."
+},
+{
+"text": "Q1/Q2/Q3; nested quote «guillemets». code span.",
+"phonemes": "kjˈuː wˈʌn slˈæʃ kjˈuː tˈuː slˈæʃ kjˈuː θɹˈiː; nˈɛstᵻd kwˈoʊt ɡˈɪlɛmɪts. kˈoʊd spˈæn.",
+"phonemes_gb": "kjˈuː wˈɒn slˈaʃ kjˈuː tˈuː slˈaʃ kjˈuː θɹˈiː; nˈɛstɪd kwˈəʊt ɡˈɪlɛmɪts. kˈəʊd spˈan."
+},
+{
+"text": "10:45 am, todo.md",
+"phonemes": "tˈɛn:fˈɔːɹɾi fˈaɪv ˌeɪˈɛm, tədˈuː.ˌɛmdˈiː",
+"phonemes_gb": "tˈɛn:fˈɔːti fˈaɪv ˌeɪˈɛm, tədˈuː.ˌɛmdˈiː"
+},
+{
+"text": "- a b under word.",
+"phonemes": "ɐ bˈiː ˌʌndɚ wˈɜːd.",
+"phonemes_gb": "ɐ bˈiː ˌʌndə wˈɜːd."
+},
+{
+"text": "strike, Bar.tsx - A – B",
+"phonemes": "stɹˈaɪk, bˈɑːɹ.tˌiːˌɛsˈɛks ˈeɪ bˈiː",
+"phonemes_gb": "stɹˈaɪk, bˈɑː.tˌiːˌɛsˈɛks ˈeɪ bˈiː"
+},
+{
+"text": "- ​zero width lead. components.",
+"phonemes": "zˈiəɹoʊ wˈɪtθ lˈiːd. kəmpˈoʊnənts.",
+"phonemes_gb": "zˈiəɹəʊ wˈɪtθ lˈiːd. kəmpˈəʊnənts."
+},
+{
+"text": "Code block. Version",
+"phonemes": "kˈoʊd blˈɑːk. vˈɜːʒən",
+"phonemes_gb": "kˈəʊd blˈɒk. vˈɜːʃən"
+},
+{
+"text": "numpy below 2 Bracket.",
+"phonemes": "nˈʌmpi bᵻlˌoʊ tˈuː bɹˈækɪt.",
+"phonemes_gb": "nˈʌmpi bɪlˌəʊ tˈuː bɹˈakɪt."
+},
+{
+"text": "More trail;, Привет, мир., x y from.",
+"phonemes": "mˈɔːɹ tɹˈeɪl;, pˈɛː ˈɛɹ ˈɪː vˈɛː jˈɛː tˈɛː, ˈɛm ˈɪː ˈɛr., ˈɛks wˈaɪ fɹʌm.",
+"phonemes_gb": "mˈɔː tɹˈeɪl;, pˈɛː ˈɛɹ ˈɪː vˈɛː jˈɛː tˈɛː, ˈɛm ˈɪː ˈɛr., ˈɛks wˈaɪ fɹɒm."
+},
+{
+"text": "end . - v1.2.3. 11/23/2026.",
+"phonemes": "ˈɛnd . vˈiː wˈʌn pɔɪnt tˈuːpɔɪnt θɹˈiː. ɪlˈɛvən slˈæʃ twˈɛnti θɹˈiː slˈæʃ tˈuː θˈaʊzənd twˈɛnti sˈɪks.",
+"phonemes_gb": "ˈɛnd . vˈiː wˈɒn pɔɪnt tˈuːpɔɪnt θɹˈiː. ɪlˈɛvən slˈaʃ twˈɛnti θɹˈiː slˈaʃ tˈuː θˈaʊzənd ən twˈɛnti sˈɪks."
+},
+{
+"text": "Code block. vs. them.",
+"phonemes": "kˈoʊd blˈɑːk. vˌiːˈɛs. ðˌɛm.",
+"phonemes_gb": "kˈəʊd blˈɒk. vˌiːˈɛs. ðˌɛm."
+},
+{
+"text": "to; Sentence one. Sentence",
+"phonemes": "tuː; sˈɛntəns wˌʌn. sˈɛntəns",
+"phonemes_gb": "tuː; sˈɛntəns wˌɒn. sˈɛntəns"
+},
+{
+"text": "two? Sentence three! snake case name - D:. مرحبا x y.",
+"phonemes": "tˈuː? sˈɛntəns θɹˈiː! snˈeɪk kˈeɪs nˈeɪm dˈiː:. ˈæɹəbɪkmˈiːm ˈæɹəbɪkrˈɑːʔ ˈæɹəbɪkhˈɛʔ ˈæɹəbɪkbˈæ ˈæɹəbɪkælˈif ˈɛks wˈaɪ.",
+"phonemes_gb": "tˈuː? sˈɛntəns θɹˈiː! snˈeɪk kˈeɪs nˈeɪm dˈiː:. ˈaɹəbɪkmˈiːm ˈaɹəbɪkrˈɑːʔ ˈaɹəbɪkhˈɛʔ ˈaɹəbɪkbˈa ˈaɹəbɪkalˈif ˈɛks wˈaɪ."
+},
+{
+"text": "star item pipe char. numpy",
+"phonemes": "stˈɑːɹ ˈaɪɾəm pˈaɪp tʃˈɑːɹ. nˈʌmpi",
+"phonemes_gb": "stˈɑːɹ ˈaɪtəm pˈaɪp tʃˈɑː. nˈʌmpi"
+},
+{
+"text": "below 2 github.com. - caret Q1/Q2/Q3 @mention",
+"phonemes": "bᵻlˌoʊ tˈuː ɡˈɪthʌb.kˈɑːm. kˈæɹət kjˈuː wˈʌn slˈæʃ kjˈuː tˈuː slˈæʃ kjˈuː θɹˈiː æt mˈɛnʃən",
+"phonemes_gb": "bɪlˌəʊ tˈuː ɡˈɪthʌb.kˈɒm. kˈaɹət kjˈuː wˈɒn slˈaʃ kjˈuː tˈuː slˈaʃ kjˈuː θɹˈiː at mˈɛnʃən"
+},
+{
+"text": "- ٣ items.",
+"phonemes": "ˈaɪɾəmz.",
+"phonemes_gb": "ˈaɪtəmz."
+},
+{
+"text": "under word a and b.",
+"phonemes": "ˌʌndɚ wˈɜːd ɐ ænd bˈiː.",
+"phonemes_gb": "ˌʌndə wˈɜːd ɐ and bˈiː."
+},
+{
+"text": "alt text 1.",
+"phonemes": "ˈɑːlt tˈɛkst wˈʌn.",
+"phonemes_gb": "ˈɒlt tˈɛkst wˈɒn."
+},
+{
+"text": "First step “curly” - pros/cons/risks - Open yappr.exe now;",
+"phonemes": "fˈɜːst stˈɛp “kˈɜːli” pɹˈoʊz slˈæʃ kˈɑːnz slˈæʃ ɹˈɪsks ˈoʊpən jˈæpɚ.ˌiːˌɛksˈiː nˈaʊ;",
+"phonemes_gb": "fˈɜːst stˈɛp “kˈɜːli” pɹˈəʊz slˈaʃ kˈɒnz slˈaʃ ɹˈɪsks ˈəʊpən jˈapə.ˌiːˌɛksˈiː nˈaʊ;"
+},
+{
+"text": ", 50% lead. tab here",
+"phonemes": ", fˈɪfti pɚsˈɛnt lˈiːd. tˈæb hˈɪɹ",
+"phonemes_gb": ", fˈɪfti pəsˈɛnt lˈiːd. tˈab hˈiə"
+},
+{
+"text": "- files.example.com - todo.md①② slash. italic word.",
+"phonemes": "fˈaɪlz.ɛɡzˈæmpəl.kˈɑːm tədˈuː.ˌɛmdˈiː slˈæʃ. ɪtˈælɪk wˈɜːd.",
+"phonemes_gb": "fˈaɪlz.ɛɡzˈampəl.kˈɒm tədˈuː.ˌɛmdˈiː slˈaʃ. ɪtˈalɪk wˈɜːd."
+},
+{
+"text": "Activate.ps1 ◦ ring",
+"phonemes": "ˈæktᵻvˌeɪt.pˌiːˈɛs wˈʌn ɹˈɪŋ",
+"phonemes_gb": "ˈaktɪvˌeɪt.pˌiːˈɛs wˈɒn ɹˈɪŋ"
+},
+{
+"text": "slash tab here -.",
+"phonemes": "slˈæʃ tˈæb hˈɪɹ.",
+"phonemes_gb": "slˈaʃ tˈab hˈiə."
+},
+{
+"text": "vs. them",
+"phonemes": "vˌiːˈɛs. ðˌɛm",
+"phonemes_gb": "vˌiːˈɛs. ðˌɛm"
+},
+{
+"text": "files.example.com 3. Numbered end .",
+"phonemes": "fˈaɪlz.ɛɡzˈæmpəl.kˈɑːm θɹˈiː. nˈʌmbɚd ˈɛnd .",
+"phonemes_gb": "fˈaɪlz.ɛɡzˈampəl.kˈɒm θɹˈiː. nˈʌmbəd ˈɛnd ."
+},
+{
+"text": "to G - - -. about 10.",
+"phonemes": "tə dʒˈiː. ɐbˌaʊt tˈɛn.",
+"phonemes_gb": "tə dʒˈiː. ɐbˌaʊt tˈɛn."
+},
+{
+"text": "Zoë's résumé - html cost or latency.",
+"phonemes": "zˈoʊiz ɹˈɛzuːmˌeɪ ˌeɪtʃtˌiːˌɛmˈɛl kˈɔst ɔːɹ lˈeɪtənsi.",
+"phonemes_gb": "zˈəʊiz ɹˈɛzuːmˌeɪ ˌeɪtʃtˌiːˌɛmˈɛl kˈɒst ɔː lˈeɪtənsi."
+},
+{
+"text": "Code block. to.",
+"phonemes": "kˈoʊd blˈɑːk. tuː.",
+"phonemes_gb": "kˈəʊd blˈɒk. tuː."
+},
+{
+"text": ", e.g. this H1.",
+"phonemes": ", ˈiː.dʒˈiː. ðɪs ˈeɪtʃ wˈʌn.",
+"phonemes_gb": ", ˈiː.dʒˈiː. ðɪs ˈeɪtʃ wˈɒn."
+},
+{
+"text": "Code block. c.tar.gz.",
+"phonemes": "kˈoʊd blˈɑːk. sˈiː.tˈɑːɹ.dʒˌiːzˈiː.",
+"phonemes_gb": "kˈəʊd blˈɒk. sˈiː.tˈɑː.dʒˌiːzˈɛd."
+},
+{
+"text": "H1python above 3. 3.",
+"phonemes": "ˈeɪtʃ wˈʌn pˈaɪθən əbˌʌv θɹˈiː. θɹˈiː.",
+"phonemes_gb": "ˈeɪtʃ wˈɒn pˈaɪθən əbˌʌv θɹˈiː. θɹˈiː."
+},
+{
+"text": "Numbered.",
+"phonemes": "nˈʌmbɚd.",
+"phonemes_gb": "nˈʌmbəd."
+},
+{
+"text": "a .venv folder;",
+"phonemes": "ˈeɪ .vˈɛnv fˈoʊldɚ;",
+"phonemes_gb": "ˈeɪ .vˈɛnv fˈəʊldə;"
+},
+{
+"text": "components 3. Numbered H1 python above 3 - to to.",
+"phonemes": "kəmpˈoʊnənts θɹˈiː. nˈʌmbɚd ˈeɪtʃ wˈʌn pˈaɪθən əbˌʌv θɹˈiː tʊtʊ.",
+"phonemes_gb": "kəmpˈəʊnənts θɹˈiː. nˈʌmbəd ˈeɪtʃ wˈɒn pˈaɪθən əbˌʌv θɹˈiː tʊtʊ."
+},
+{
+"text": "to to to to to to to to to to",
+"phonemes": "tʊtə tʊtə tʊtə tʊtə tʊtʊ",
+"phonemes_gb": "tʊtə tʊtə tʊtə tʊtə tʊtʊ"
+},
+{
+"text": "to to to to to to to to to to to to to to to to to to.",
+"phonemes": "tʊtə tʊtə tʊtə tʊtə tʊtə tʊtə tʊtə tʊtə tʊtʊ.",
+"phonemes_gb": "tʊtə tʊtə tʊtə tʊtə tʊtə tʊtə tʊtə tʊtə tʊtʊ."
+},
+{
+"text": "test hotkeys.py. end .",
+"phonemes": "tˈɛst hˈɑːtkiːz.pˈaɪ. ˈɛnd .",
+"phonemes_gb": "tˈɛst hˈɒtkiːz.pˈaɪ. ˈɛnd ."
+},
+{
+"text": "Code block. double tick span.",
+"phonemes": "kˈoʊd blˈɑːk. dˈʌbəl tˈɪk spˈæn.",
+"phonemes_gb": "kˈəʊd blˈɒk. dˈʌbəl tˈɪk spˈan."
+},
+{
+"text": "Code block. Edit main.ts.",
+"phonemes": "kˈoʊd blˈɑːk. ˈɛdɪt mˈeɪn.tˌiːˈɛs.",
+"phonemes_gb": "kˈəʊd blˈɒk. ˈɛdɪt mˈeɪn.tˌiːˈɛs."
+},
+{
+"text": "under word \"quote\" italic word at most 2 3. Numbered ---.",
+"phonemes": "ˌʌndɚ wˈɜːd \"kwˈoʊt\" ɪtˈælɪk wˈɜːd æt mˈoʊst tˈuː θɹˈiː. nˈʌmbɚd.",
+"phonemes_gb": "ˌʌndə wˈɜːd \"kwˈəʊt\" ɪtˈalɪk wˈɜːd at mˈəʊst tˈuː θɹˈiː. nˈʌmbəd."
+},
+{
+"text": "St. Louis ---. D drive from",
+"phonemes": "sənt. lˈuːi. dˈiː dɹˈaɪv fɹʌm",
+"phonemes_gb": "sənt. lˈuːi. dˈiː dɹˈaɪv fɹɒm"
+},
+{
+"text": "9,000,000 2",
+"phonemes": "nˈaɪn mˈɪliən tˈuː",
+"phonemes_gb": "nˈaɪn mˈɪliən tˈuː"
+},
+{
+"text": "times 3. Zoë's résumé, e.g. this.",
+"phonemes": "tˈaɪmz θɹˈiː. zˈoʊiz ɹˈɛzuːmˌeɪ, ˈiː.dʒˈiː. ðˈɪs.",
+"phonemes_gb": "tˈaɪmz θɹˈiː. zˈəʊiz ɹˈɛzuːmˌeɪ, ˈiː.dʒˈiː. ðˈɪs."
+},
+{
+"text": "Code block. html.",
+"phonemes": "kˈoʊd blˈɑːk. ˌeɪtʃtˌiːˌɛmˈɛl.",
+"phonemes_gb": "kˈəʊd blˈɒk. ˌeɪtʃtˌiːˌɛmˈɛl."
+},
+{
+"text": "$1,299.99",
+"phonemes": "dˈɑːlɚ wˈʌn θˈaʊzənd tˈuːhˈʌndɹɪd nˈaɪnti nˈaɪn pɔɪnt nˈaɪn nˈaɪn",
+"phonemes_gb": "dˈɒlə wˈɒn θˈaʊzənd tˈuːhˈʌndɹɪdən nˈaɪnti nˈaɪn pɔɪnt nˈaɪn nˈaɪn"
+},
+{
+"text": "- Activate.ps1 Headingunder score. localhost.",
+"phonemes": "ˈæktᵻvˌeɪt.pˌiːˈɛs wˈʌn hˈɛdɪŋɡˌʌndɚ skˈɔːɹ. lˈoʊkɐlhˌoʊst.",
+"phonemes_gb": "ˈaktɪvˌeɪt.pˌiːˈɛs wˈɒn hˈɛdɪŋɡˌʌndə skˈɔː. lˈəʊkɐlhˌəʊst."
+},
+{
+"text": "yappr.log. at most 9 3",
+"phonemes": "jˈæpɚ.lˈɔɡ. æt mˈoʊst nˈaɪn θɹˈiː",
+"phonemes_gb": "jˈapə.lˈɒɡ. at mˈəʊst nˈaɪn θɹˈiː"
+},
+{
+"text": "times 4.",
+"phonemes": "tˈaɪmz fˈɔːɹ.",
+"phonemes_gb": "tˈaɪmz fˈɔː."
+},
+{
+"text": "i.e. that. code span Dr. Who",
+"phonemes": "ˈaɪ.ˈiː. ðˈæt. kˈoʊd spˈæn dˈɑːktɚ. hˈuː",
+"phonemes_gb": "ˈaɪ.ˈiː. ðˈat. kˈəʊd spˈan dˈɒktə. hˈuː"
+},
+{
+"text": "naïve café H1 v1.2.3.",
+"phonemes": "naɪˈiːv kæfˈeɪ ˈeɪtʃ wˈʌn vˈiː wˈʌn pɔɪnt tˈuːpɔɪnt θɹˈiː.",
+"phonemes_gb": "naɪˈiːv kafˈeɪ ˈeɪtʃ wˈɒn vˈiː wˈɒn pɔɪnt tˈuːpɔɪnt θɹˈiː."
+},
+{
+"text": "line. breakF bold too,",
+"phonemes": "lˈaɪn. bɹˈeɪk ˈɛf bˈoʊld tˈuː,",
+"phonemes_gb": "lˈaɪn. bɹˈeɪk ˈɛf bˈəʊld tˈuː,"
+},
+{
+"text": "i.e. that 日本語のテキスト。 - Dr. Who. and/or.",
+"phonemes": "ˈaɪ.ˈiː. ðæt tʃˈaɪniːzlˌɛɾɚ tʃˈaɪniːzlˌɛɾɚ tʃˈaɪniːzlˌɛɾɚ dʒˈæpəniːzlˌɛɾɚ dʒˈæpəniːzlˌɛɾɚ dʒˈæpəniːzlˌɛɾɚ dʒˈæpəniːzlˌɛɾɚ dʒˈæpəniːzlˌɛɾɚ dˈɑːktɚ. hˈuː. ænd slˈæʃ ɔːɹ.",
+"phonemes_gb": "ˈaɪ.ˈiː. ðat tʃˈaɪniːzlˌɛtə tʃˈaɪniːzlˌɛtə tʃˈaɪniːzlˌɛtə dʒˈapəniːzlˌɛtə dʒˈapəniːzlˌɛtə dʒˈapəniːzlˌɛtə dʒˈapəniːzlˌɛtə dʒˈapəniːzlˌɛtə dˈɒktə. hˈuː. and slˈaʃ ɔː."
+},
+{
+"text": "huggingface.co Heading.",
+"phonemes": "hˈʌɡɪŋfˌeɪs.kˈoʊ hˈɛdɪŋ.",
+"phonemes_gb": "hˈʌɡɪŋfˌeɪs.kˈəʊ hˈɛdɪŋ."
+},
+{
+"text": "٣ items bold text - end .",
+"phonemes": "ˈaɪɾəmz bˈoʊld tˈɛkst ˈɛnd .",
+"phonemes_gb": "ˈaɪtəmz bˈəʊld tˈɛkst ˈɛnd ."
+},
+{
+"text": "- user@example.com., x, y, z.",
+"phonemes": "jˈuːzɚ æt ɛɡzˈæmpəl.kˈɑːm., ˈɛks, wˈaɪ, zˈiː.",
+"phonemes_gb": "jˈuːzə at ɛɡzˈampəl.kˈɒm., ˈɛks, wˈaɪ, zˈɛd."
+},
+{
+"text": "H₂O. «guillemets».",
+"phonemes": "ˈeɪtʃ tˈuː ˈoʊ. ɡˈɪlɛmɪts.",
+"phonemes_gb": "ˈeɪtʃ tˈuː ˈəʊ. ɡˈɪlɛmɪts."
+},
+{
+"text": "C drive Bar.tsx.",
+"phonemes": "sˈiː dɹˈaɪv bˈɑːɹ.tˌiːˌɛsˈɛks.",
+"phonemes_gb": "sˈiː dɹˈaɪv bˈɑː.tˌiːˌɛsˈɛks."
+},
+{
+"text": "D drive ½ cup; c.tar.gz. lead.",
+"phonemes": "dˈiː dɹˈaɪv ɐ hˈæf kˈʌp; sˈiː.tˈɑːɹ.dʒˌiːzˈiː. lˈiːd.",
+"phonemes_gb": "dˈiː dɹˈaɪv ɐ hˈɑːf kˈʌp; sˈiː.tˈɑː.dʒˌiːzˈɛd. lˈiːd."
+},
+{
+"text": "D drive A - B. to, D drive.",
+"phonemes": "dˈiː dɹˈaɪv ɐ bˈiː. tuː, dˈiː dɹˈaɪv.",
+"phonemes_gb": "dˈiː dɹˈaɪv ɐ bˈiː. tuː, dˈiː dɹˈaɪv."
+},
+{
+"text": "@mentionhttps://github.com. x y Привет, мир.",
+"phonemes": "æt mˈɛnʃənhtps:slˈæʃslæʃ ɡˈɪthʌb.kˈɑːm. ˈɛks wˈaɪ pˈɛː ˈɛɹ ˈɪː vˈɛː jˈɛː tˈɛː, ˈɛm ˈɪː ˈɛr.",
+"phonemes_gb": "at mˈɛnʃənhtps:slˈaʃslaʃ ɡˈɪthʌb.kˈɒm. ˈɛks wˈaɪ pˈɛː ˈɛɹ ˈɪː vˈɛː jˈɛː tˈɛː, ˈɛm ˈɪː ˈɛr."
+},
+{
+"text": "numpy below 2, C sharp,",
+"phonemes": "nˈʌmpi bᵻlˌoʊ tˈuː, sˈiː ʃˈɑːɹp,",
+"phonemes_gb": "nˈʌmpi bɪlˌəʊ tˈuː, sˈiː ʃˈɑːp,"
+},
+{
+"text": "quoted note. F sharp. v1.2.3.",
+"phonemes": "kwˈoʊɾᵻd nˈoʊt. ˈɛf ʃˈɑːɹp. vˈiː wˈʌn pɔɪnt tˈuːpɔɪnt θɹˈiː.",
+"phonemes_gb": "kwˈəʊtɪd nˈəʊt. ˈɛf ʃˈɑːp. vˈiː wˈɒn pɔɪnt tˈuːpɔɪnt θɹˈiː."
+},
+{
+"text": "vs. them approx. 5A — B;",
+"phonemes": "vˌiːˈɛs. ðˌɛm ɐpɹˈɑːks. fˈaɪv ˈeɪ — bˈiː;",
+"phonemes_gb": "vˌiːˈɛs. ðˌɛm ɐpɹˈɒks. fˈaɪv ˈeɪ — bˈiː;"
+},
+{
+"text": "at least 3 a .venv folderfile.py. line. break.",
+"phonemes": "æt lˈiːst θɹˈiː ˈeɪ .vˈɛnv fˈoʊldɚfˌaɪl.pˈaɪ. lˈaɪn. bɹˈeɪk.",
+"phonemes_gb": "at lˈiːst θɹˈiː ˈeɪ .vˈɛnv fˈəʊldəfˌaɪl.pˈaɪ. lˈaɪn. bɹˈeɪk."
+},
+{
+"text": "huggingface.co. 3.",
+"phonemes": "hˈʌɡɪŋfˌeɪs.kˈoʊ. θɹˈiː.",
+"phonemes_gb": "hˈʌɡɪŋfˌeɪs.kˈəʊ. θɹˈiː."
+},
+{
+"text": "Numbered - ◦ ring. Ünïcödé, a, b.",
+"phonemes": "nˈʌmbɚd ɹˈɪŋ. ˌuːniːkɚdˈeɪ, ˈeɪ, bˈiː.",
+"phonemes_gb": "nˈʌmbəd ɹˈɪŋ. ˌuːniːkədˈeɪ, ˈeɪ, bˈiː."
+},
+{
+"text": "$1,299.99- todo UPPER. Next.",
+"phonemes": "dˈɑːlɚ wˈʌn θˈaʊzənd tˈuːhˈʌndɹɪd nˈaɪnti nˈaɪn pɔɪnt nˈaɪn nˈaɪn tədˈuː ˈʌpɚ. nˈɛkst.",
+"phonemes_gb": "dˈɒlə wˈɒn θˈaʊzənd tˈuːhˈʌndɹɪdən nˈaɪnti nˈaɪn pɔɪnt nˈaɪn nˈaɪn tədˈuː ˈʌpə. nˈɛkst."
+},
+{
+"text": "a, b,; file.pyfiles.example.com Zoë's résumé,",
+"phonemes": "ˈeɪ, bˈiː,; fˈaɪl.pˈaɪfaɪlz.ɛɡzˈæmpəl.kˈɑːm zˈoʊiz ɹˈɛzuːmˌeɪ,",
+"phonemes_gb": "ˈeɪ, bˈiː,; fˈaɪl.pˈaɪfaɪlz.ɛɡzˈampəl.kˈɒm zˈəʊiz ɹˈɛzuːmˌeɪ,"
+},
+{
+"text": "double tick span - foo.bar.baz strike.",
+"phonemes": "dˈʌbəl tˈɪk spˈæn fˈuː.bˈɑːɹ.bˈæz stɹˈaɪk.",
+"phonemes_gb": "dˈʌbəl tˈɪk spˈan fˈuː.bˈɑː.bˈaz stɹˈaɪk."
+},
+{
+"text": "'Single. Then. lead.",
+"phonemes": "sˈɪŋɡəl. ðˈɛn. lˈiːd.",
+"phonemes_gb": "sˈɪŋɡəl. ðˈɛn. lˈiːd."
+},
+{
+"text": "c.tar.gz 100 or test hotkeys.py. + plus item",
+"phonemes": "sˈiː.tˈɑːɹ.dʒˌiːzˈiː wˈʌnhˈʌndɹɪd ɔːɹ tˈɛst hˈɑːtkiːz.pˈaɪ. plˈʌs plˈʌs ˈaɪɾəm",
+"phonemes_gb": "sˈiː.tˈɑː.dʒˌiːzˈɛd wˈɒnhˈʌndɹɪd ɔː tˈɛst hˈɒtkiːz.pˈaɪ. plˈʌs plˈʌs ˈaɪtəm"
+},
+{
+"text": "cost or latency Ünïcödé",
+"phonemes": "kˈɔst ɔːɹ lˈeɪtənsi ˌuːniːkɚdˈeɪ",
+"phonemes_gb": "kˈɒst ɔː lˈeɪtənsi ˌuːniːkədˈeɪ"
+},
+{
+"text": "- 1.",
+"phonemes": "wˈʌn.",
+"phonemes_gb": "wˈɒn."
+},
+{
+"text": "First step, tab here trail - about $5 end .",
+"phonemes": "fˈɜːst stˈɛp, tˈæb hˈɪɹ tɹˈeɪl ɐbˌaʊt dˈɑːlɚ fˈaɪv ˈɛnd .",
+"phonemes_gb": "fˈɜːst stˈɛp, tˈab hˈiə tɹˈeɪl ɐbˌaʊt dˈɒlə fˈaɪv ˈɛnd ."
+},
+{
+"text": "- @mention at most 9.",
+"phonemes": "æt mˈɛnʃən æt mˈoʊst nˈaɪn.",
+"phonemes_gb": "at mˈɛnʃən at mˈəʊst nˈaɪn."
+},
+{
+"text": "Code block. bullet item.",
+"phonemes": "kˈoʊd blˈɑːk. bˈʊlɪt ˈaɪɾəm.",
+"phonemes_gb": "kˈəʊd blˈɒk. bˈʊlɪt ˈaɪtəm."
+},
+{
+"text": "file.py. to",
+"phonemes": "fˈaɪl.pˈaɪ. tuː",
+"phonemes_gb": "fˈaɪl.pˈaɪ. tuː"
+},
+{
+"text": "- lower. lower again(see a.b). Text to speech tool.",
+"phonemes": "lˈoʊɚ. lˈoʊɚɹ ɐɡˈɛn(sˈiː ˈeɪ.bˈiː). tˈɛkst tə spˈiːtʃ tˈuːl.",
+"phonemes_gb": "lˈəʊə. lˈəʊəɹ ɐɡˈɛn(sˈiː ˈeɪ.bˈiː). tˈɛkst tə spˈiːtʃ tˈuːl."
+},
+{
+"text": "app.py - snake case name.",
+"phonemes": "ˈæp.pˈaɪ snˈeɪk kˈeɪs nˈeɪm.",
+"phonemes_gb": "ˈap.pˈaɪ snˈeɪk kˈeɪs nˈeɪm."
+},
+{
+"text": "files.example.com b.c.",
+"phonemes": "fˈaɪlz.ɛɡzˈæmpəl.kˈɑːm bˈiː.sˈiː.",
+"phonemes_gb": "fˈaɪlz.ɛɡzˈampəl.kˈɒm bˈiː.sˈiː."
+},
+{
+"text": "4,512,331",
+"phonemes": "fˈɔːɹ mˈɪliən fˈaɪvhˈʌndɹɪd twˈɛlv θˈaʊzənd θɹˈiːhˈʌndɹɪd θˈɜːɾi wˈʌn",
+"phonemes_gb": "fˈɔː mˈɪliən fˈaɪvhˈʌndɹɪdən twˈɛlv θˈaʊzənd θɹˈiːhˈʌndɹɪdən θˈɜːti wˈɒn"
+},
+{
+"text": "- ▪ sq a b.",
+"phonemes": "blˈæk smˈɔːl skwˈɛɹ ˌɛskjˈuː ɐ bˈiː.",
+"phonemes_gb": "blˈak smˈɔːl skwˈeəɹ ˌɛskjˈuː ɐ bˈiː."
+},
+{
+"text": "todo.md components.",
+"phonemes": "tədˈuː.ˌɛmdˈiː kəmpˈoʊnənts.",
+"phonemes_gb": "tədˈuː.ˌɛmdˈiː kəmpˈəʊnənts."
+},
+{
+"text": "St. Louis. pros/cons/risks.",
+"phonemes": "sənt. lˈuːi. pɹˈoʊz slˈæʃ kˈɑːnz slˈæʃ ɹˈɪsks.",
+"phonemes_gb": "sənt. lˈuːi. pɹˈəʊz slˈaʃ kˈɒnz slˈaʃ ɹˈɪsks."
+},
+{
+"text": "Code block. 1920 times",
+"phonemes": "kˈoʊd blˈɑːk. nˈaɪntiːnhˈʌndɹɪd twˈɛnti tˈaɪmz",
+"phonemes_gb": "kˈəʊd blˈɒk. nˈaɪntiːnhˈʌndɹɪdən twˈɛnti tˈaɪmz"
+},
+{
+"text": "user@example.com, star item.",
+"phonemes": "jˈuːzɚ æt ɛɡzˈæmpəl.kˈɑːm, stˈɑːɹ ˈaɪɾəm.",
+"phonemes_gb": "jˈuːzə at ɛɡzˈampəl.kˈɒm, stˈɑːɹ ˈaɪtəm."
+},
+{
+"text": "Sentence one. Sentence two? Sentence three!",
+"phonemes": "sˈɛntəns wˌʌn. sˈɛntəns tˈuː? sˈɛntəns θɹˈiː!",
+"phonemes_gb": "sˈɛntəns wˌɒn. sˈɛntəns tˈuː? sˈɛntəns θɹˈiː!"
+},
+{
+"text": "Bracket. More; slash. and/or.",
+"phonemes": "bɹˈækɪt. mˈɔːɹ; slˈæʃ. ænd slˈæʃ ɔːɹ.",
+"phonemes_gb": "bɹˈakɪt. mˈɔː; slˈaʃ. and slˈaʃ ɔː."
+},
+{
+"text": "star item; a and b",
+"phonemes": "stˈɑːɹ ˈaɪɾəm; ɐ ænd bˈiː",
+"phonemes_gb": "stˈɑːɹ ˈaɪtəm; ɐ and bˈiː"
+},
+{
+"text": "- example.org. file.py. - todo.",
+"phonemes": "ɛɡzˈæmpəl.ˈɔːɹɡ. fˈaɪl.pˈaɪ. tədˈuː.",
+"phonemes_gb": "ɛɡzˈampəl.ˈɔːɡ. fˈaɪl.pˈaɪ. tədˈuː."
+},
+{
+"text": "10.0.26300.10075 html",
+"phonemes": "tˈɛn pɔɪnt zˈiəɹoʊpɔɪnt tˈuː sˈɪks θɹˈiː zˈiəɹoʊ zˈiəɹoʊpɔɪnt wˈʌn zˈiəɹoʊ zˈiəɹoʊ sˈɛvən fˈaɪv ˌeɪtʃtˌiːˌɛmˈɛl",
+"phonemes_gb": "tˈɛn pɔɪnt zˈiəɹəʊpɔɪnt tˈuː sˈɪks θɹˈiː zˈiəɹəʊ zˈiəɹəʊpɔɪnt wˈɒn zˈiəɹəʊ zˈiəɹəʊ sˈɛvən fˈaɪv ˌeɪtʃtˌiːˌɛmˈɛl"
+},
+{
+"text": "Version 10.0.26300.10075,  em space.",
+"phonemes": "vˈɜːʒən tˈɛn pɔɪnt zˈiəɹoʊpɔɪnt tˈuː sˈɪks θɹˈiː zˈiəɹoʊ zˈiəɹoʊpɔɪnt wˈʌn zˈiəɹoʊ zˈiəɹoʊ sˈɛvən fˈaɪv, ˈɛm spˈeɪs.",
+"phonemes_gb": "vˈɜːʃən tˈɛn pɔɪnt zˈiəɹəʊpɔɪnt tˈuː sˈɪks θɹˈiː zˈiəɹəʊ zˈiəɹəʊpɔɪnt wˈɒn zˈiəɹəʊ zˈiəɹəʊ sˈɛvən fˈaɪv, ˈɛm spˈeɪs."
+},
+{
+"text": "Version 10.0.26300.10075 Dr. Who. app.py.",
+"phonemes": "vˈɜːʒən tˈɛn pɔɪnt zˈiəɹoʊpɔɪnt tˈuː sˈɪks θɹˈiː zˈiəɹoʊ zˈiəɹoʊpɔɪnt wˈʌn zˈiəɹoʊ zˈiəɹoʊ sˈɛvən fˈaɪv dˈɑːktɚ. hˈuː. ˈæp.pˈaɪ.",
+"phonemes_gb": "vˈɜːʃən tˈɛn pɔɪnt zˈiəɹəʊpɔɪnt tˈuː sˈɪks θɹˈiː zˈiəɹəʊ zˈiəɹəʊpɔɪnt wˈɒn zˈiəɹəʊ zˈiəɹəʊ sˈɛvən fˈaɪv dˈɒktə. hˈuː. ˈap.pˈaɪ."
+},
+{
+"text": "A – B. code span host.io) link",
+"phonemes": "ˈeɪ bˈiː. kˈoʊd spˈæn hˈoʊst.ˈiːoʊ) lˈɪŋk",
+"phonemes_gb": "ˈeɪ bˈiː. kˈəʊd spˈan hˈəʊst.ˈiːəʊ) lˈɪŋk"
+},
+{
+"text": "lower. lower again; See app.py for details; x² H6.",
+"phonemes": "lˈoʊɚ. lˈoʊɚɹ ɐɡˈɛn; sˈiː ˈæp.pˈaɪ fɔːɹ diːtˈeɪlz; ˈɛks tˈuː ˈeɪtʃ sˈɪks.",
+"phonemes_gb": "lˈəʊə. lˈəʊəɹ ɐɡˈɛn; sˈiː ˈap.pˈaɪ fɔː dˈiːteɪlz; ˈɛks tˈuː ˈeɪtʃ sˈɪks."
+},
+{
+"text": "line. break Bar.tsx braces",
+"phonemes": "lˈaɪn. bɹˈeɪk bˈɑːɹ.tˌiːˌɛsˈɛks bɹˈeɪsᵻz",
+"phonemes_gb": "lˈaɪn. bɹˈeɪk bˈɑː.tˌiːˌɛsˈɛks bɹˈeɪsɪz"
+},
+{
+"text": "---; (see a.b). naïve café. todo.",
+"phonemes": "; (sˈiː ˈeɪ.bˈiː). naɪˈiːv kæfˈeɪ. tədˈuː.",
+"phonemes_gb": "; (sˈiː ˈeɪ.bˈiː). naɪˈiːv kafˈeɪ. tədˈuː."
+},
+{
+"text": "to; c.tar.gz;",
+"phonemes": "tuː; sˈiː.tˈɑːɹ.dʒˌiːzˈiː;",
+"phonemes_gb": "tuː; sˈiː.tˈɑː.dʒˌiːzˈɛd;"
+},
+{
+"text": "Zoë's résumé. ◦ ring. tab here; Q1/Q2/Q3 Wait!!",
+"phonemes": "zˈoʊiz ɹˈɛzuːmˌeɪ. ɹˈɪŋ. tˈæb hˈɪɹ; kjˈuː wˈʌn slˈæʃ kjˈuː tˈuː slˈæʃ kjˈuː θɹˈiː wˈeɪt!!",
+"phonemes_gb": "zˈəʊiz ɹˈɛzuːmˌeɪ. ɹˈɪŋ. tˈab hˈiə; kjˈuː wˈɒn slˈaʃ kjˈuː tˈuː slˈaʃ kjˈuː θɹˈiː wˈeɪt!!"
+},
+{
+"text": "- run timed.ps1,.",
+"phonemes": "ɹˈʌn tˈaɪmd.pˌiːˈɛs wˈʌn,.",
+"phonemes_gb": "ɹˈʌn tˈaɪmd.pˌiːˈɛs wˈɒn,."
+},
+{
+"text": "$1,299.99;",
+"phonemes": "dˈɑːlɚ wˈʌn θˈaʊzənd tˈuːhˈʌndɹɪd nˈaɪnti nˈaɪn pɔɪnt nˈaɪn nˈaɪn;",
+"phonemes_gb": "dˈɒlə wˈɒn θˈaʊzənd tˈuːhˈʌndɹɪdən nˈaɪnti nˈaɪn pɔɪnt nˈaɪn nˈaɪn;"
+},
+{
+"text": "at least 3. host.io) - 日本語のテキスト。. c.tar.gz.",
+"phonemes": "æt lˈiːst θɹˈiː. hˈoʊst.ˈiːoʊ) tʃˈaɪniːzlˌɛɾɚ tʃˈaɪniːzlˌɛɾɚ tʃˈaɪniːzlˌɛɾɚ dʒˈæpəniːzlˌɛɾɚ dʒˈæpəniːzlˌɛɾɚ dʒˈæpəniːzlˌɛɾɚ dʒˈæpəniːzlˌɛɾɚ dʒˈæpəniːzlˌɛɾɚ. sˈiː.tˈɑːɹ.dʒˌiːzˈiː.",
+"phonemes_gb": "at lˈiːst θɹˈiː. hˈəʊst.ˈiːəʊ) tʃˈaɪniːzlˌɛtə tʃˈaɪniːzlˌɛtə tʃˈaɪniːzlˌɛtə dʒˈapəniːzlˌɛtə dʒˈapəniːzlˌɛtə dʒˈapəniːzlˌɛtə dʒˈapəniːzlˌɛtə dʒˈapəniːzlˌɛtə. sˈiː.tˈɑː.dʒˌiːzˈɛd."
+},
+{
+"text": "\"Quoted sentence. Next at most 9 components.",
+"phonemes": "\"kwˈoʊɾᵻd sˈɛntəns. nˈɛkst æt mˈoʊst nˈaɪn kəmpˈoʊnənts.",
+"phonemes_gb": "\"kwˈəʊtɪd sˈɛntəns. nˈɛkst at mˈəʊst nˈaɪn kəmpˈəʊnənts."
+},
+{
+"text": "A — B 1920 times",
+"phonemes": "ˈeɪ — bˈiː nˈaɪntiːnhˈʌndɹɪd twˈɛnti tˈaɪmz",
+"phonemes_gb": "ˈeɪ — bˈiː nˈaɪntiːnhˈʌndɹɪdən twˈɛnti tˈaɪmz"
+},
+{
+"text": "1080 “curly”. C:; What?! ٣ items; UPPER.",
+"phonemes": "wˈʌn θˈaʊzənd ˈeɪɾi “kˈɜːli”. sˈiː:; wˌʌt?! ˈaɪɾəmz; ˈʌpɚ.",
+"phonemes_gb": "wˈɒn θˈaʊzənd ən ˈeɪti “kˈɜːli”. sˈiː:; wˌɒt?! ˈaɪtəmz; ˈʌpə."
+},
+{
+"text": "Next H1 ---.",
+"phonemes": "nˈɛkst ˈeɪtʃ wˈʌn.",
+"phonemes_gb": "nˈɛkst ˈeɪtʃ wˈɒn."
+},
+{
+"text": "½ cup pros/cons/risks; 1.",
+"phonemes": "ɐ hˈæf kˈʌp pɹˈoʊz slˈæʃ kˈɑːnz slˈæʃ ɹˈɪsks; wˈʌn.",
+"phonemes_gb": "ɐ hˈɑːf kˈʌp pɹˈəʊz slˈaʃ kˈɒnz slˈaʃ ɹˈɪsks; wˈɒn."
+},
+{
+"text": "\"quote\", Activate.ps1. i.e.",
+"phonemes": "\"kwˈoʊt\", ˈæktᵻvˌeɪt.pˌiːˈɛs wˈʌn. ˈaɪ.ˈiː.",
+"phonemes_gb": "\"kwˈəʊt\", ˈaktɪvˌeɪt.pˌiːˈɛs wˈɒn. ˈaɪ.ˈiː."
+},
+{
+"text": "that to.",
+"phonemes": "ðˈæt tuː.",
+"phonemes_gb": "ðˈat tuː."
+},
+{
+"text": "double tick span at most 2;",
+"phonemes": "dˈʌbəl tˈɪk spˈæn æt mˈoʊst tˈuː;",
+"phonemes_gb": "dˈʌbəl tˈɪk spˈan at mˈəʊst tˈuː;"
+},
+{
+"text": "link slashcr. return; A - B,",
+"phonemes": "lˈɪŋk slˈæʃkɚ. ɹᵻtˈɜːn; ɐ bˈiː,",
+"phonemes_gb": "lˈɪŋk slˈaʃkə. ɹɪtˈɜːn; ɐ bˈiː,"
+},
+{
+"text": "hashtag. user@example.com.",
+"phonemes": "hˈæʃtæɡ. jˈuːzɚ æt ɛɡzˈæmpəl.kˈɑːm.",
+"phonemes_gb": "hˈaʃtaɡ. jˈuːzə at ɛɡzˈampəl.kˈɒm."
+},
+{
+"text": "“curly”. bold text a .venv",
+"phonemes": "“kˈɜːli”. bˈoʊld tˈɛkst ˈeɪ .vˈɛnv",
+"phonemes_gb": "“kˈɜːli”. bˈəʊld tˈɛkst ˈeɪ .vˈɛnv"
+},
+{
+"text": "folder.",
+"phonemes": "fˈoʊldɚ.",
+"phonemes_gb": "fˈəʊldə."
+},
+{
+"text": "- 4,512,331 - x done.",
+"phonemes": "fˈɔːɹ mˈɪliən fˈaɪvhˈʌndɹɪd twˈɛlv θˈaʊzənd θɹˈiːhˈʌndɹɪd θˈɜːɾi wˈʌn ˈɛks dˈʌn.",
+"phonemes_gb": "fˈɔː mˈɪliən fˈaɪvhˈʌndɹɪdən twˈɛlv θˈaʊzənd θɹˈiːhˈʌndɹɪdən θˈɜːti wˈɒn ˈɛks dˈʌn."
+},
+{
+"text": "components - word . snake case name.",
+"phonemes": "kəmpˈoʊnənts wˈɜːd . snˈeɪk kˈeɪs nˈeɪm.",
+"phonemes_gb": "kəmpˈəʊnənts wˈɜːd . snˈeɪk kˈeɪs nˈeɪm."
+},
+{
+"text": "app.py",
+"phonemes": "ˈæp.pˈaɪ",
+"phonemes_gb": "ˈap.pˈaɪ"
+},
+{
+"text": "- 3.14159 ½ cup I fixed it.",
+"phonemes": "θɹˈiː pɔɪnt wˈʌn fˈɔːɹ wˈʌn fˈaɪv nˈaɪn ɐ hˈæf kˈʌp aɪ fˈɪkst ɪt.",
+"phonemes_gb": "θɹˈiː pɔɪnt wˈɒn fˈɔː wˈɒn fˈaɪv nˈaɪn ɐ hˈɑːf kˈʌp aɪ fˈɪkst ɪt."
+},
+{
+"text": "host.io) St. Louis at",
+"phonemes": "hˈoʊst.ˈiːoʊ) sənt. lˈuːi æt",
+"phonemes_gb": "hˈəʊst.ˈiːəʊ) sənt. lˈuːi at"
+},
+{
+"text": "most 2 - hashtagx or y or z.;",
+"phonemes": "mˈoʊst tˈuː hˈæʃtæɡks ɔːɹ wˈaɪ ɔːɹ zˈiː.;",
+"phonemes_gb": "mˈəʊst tˈuː hˈaʃtaɡks ɔː wˈaɪ ɔː zˈɛd.;"
+},
+{
+"text": "Edit main.tshttps://user@host.io/a) St. Louis at most 2",
+"phonemes": "ˈɛdɪt mˈeɪn.tˌiːˌɛsˈeɪtʃtˌiːtˌiːpˌiːˈɛs:slˈæʃslæʃ jˈuːzɚ æt hˈoʊst.ˈiːoʊ slˈæʃ ɐ) sənt. lˈuːi æt mˈoʊst tˈuː",
+"phonemes_gb": "ˈɛdɪt mˈeɪn.tˌiːˌɛsˈeɪtʃtˌiːtˌiːpˌiːˈɛs:slˈaʃslaʃ jˈuːzə at hˈəʊst.ˈiːəʊ slˈaʃ ɐ) sənt. lˈuːi at mˈəʊst tˈuː"
+},
+{
+"text": "- hashtagx or y or z.; Edit main.tshttps://user@host.io/a) St. Louis at most 2 - hashtagx or y or z.;",
+"phonemes": "hˈæʃtæɡks ɔːɹ wˈaɪ ɔːɹ zˈiː.; ˈɛdɪt mˈeɪn.tˌiːˌɛsˈeɪtʃtˌiːtˌiːpˌiːˈɛs:slˈæʃslæʃ jˈuːzɚ æt hˈoʊst.ˈiːoʊ slˈæʃ ɐ) sənt. lˈuːi æt mˈoʊst tˈuː hˈæʃtæɡks ɔːɹ wˈaɪ ɔːɹ zˈiː.;",
+"phonemes_gb": "hˈaʃtaɡks ɔː wˈaɪ ɔː zˈɛd.; ˈɛdɪt mˈeɪn.tˌiːˌɛsˈeɪtʃtˌiːtˌiːpˌiːˈɛs:slˈaʃslaʃ jˈuːzə at hˈəʊst.ˈiːəʊ slˈaʃ ɐ) sənt. lˈuːi at mˈəʊst tˈuː hˈaʃtaɡks ɔː wˈaɪ ɔː zˈɛd.;"
+},
+{
+"text": "Edit main.tshttps://user@host.io/a) St. Louis at most 2 - hashtagx or y or z.; Edit main.tshttps://user@host.io/a) St. Louis at most 2",
+"phonemes": "ˈɛdɪt mˈeɪn.tˌiːˌɛsˈeɪtʃtˌiːtˌiːpˌiːˈɛs:slˈæʃslæʃ jˈuːzɚ æt hˈoʊst.ˈiːoʊ slˈæʃ ɐ) sənt. lˈuːi æt mˈoʊst tˈuː hˈæʃtæɡks ɔːɹ wˈaɪ ɔːɹ zˈiː.; ˈɛdɪt mˈeɪn.tˌiːˌɛsˈeɪtʃtˌiːtˌiːpˌiːˈɛs:slˈæʃslæʃ jˈuːzɚ æt hˈoʊst.ˈiːoʊ slˈæʃ ɐ) sənt. lˈuːi æt mˈoʊst tˈuː",
+"phonemes_gb": "ˈɛdɪt mˈeɪn.tˌiːˌɛsˈeɪtʃtˌiːtˌiːpˌiːˈɛs:slˈaʃslaʃ jˈuːzə at hˈəʊst.ˈiːəʊ slˈaʃ ɐ) sənt. lˈuːi at mˈəʊst tˈuː hˈaʃtaɡks ɔː wˈaɪ ɔː zˈɛd.; ˈɛdɪt mˈeɪn.tˌiːˌɛsˈeɪtʃtˌiːtˌiːpˌiːˈɛs:slˈaʃslaʃ jˈuːzə at hˈəʊst.ˈiːəʊ slˈaʃ ɐ) sənt. lˈuːi at mˈəʊst tˈuː"
+},
+{
+"text": "Edit main.tshttps://user@host.io/a) St. Louis at most 2 - hashtagx or y or z.; Edit main.ts.",
+"phonemes": "ˈɛdɪt mˈeɪn.tˌiːˌɛsˈeɪtʃtˌiːtˌiːpˌiːˈɛs:slˈæʃslæʃ jˈuːzɚ æt hˈoʊst.ˈiːoʊ slˈæʃ ɐ) sənt. lˈuːi æt mˈoʊst tˈuː hˈæʃtæɡks ɔːɹ wˈaɪ ɔːɹ zˈiː.; ˈɛdɪt mˈeɪn.tˌiːˈɛs.",
+"phonemes_gb": "ˈɛdɪt mˈeɪn.tˌiːˌɛsˈeɪtʃtˌiːtˌiːpˌiːˈɛs:slˈaʃslaʃ jˈuːzə at hˈəʊst.ˈiːəʊ slˈaʃ ɐ) sənt. lˈuːi at mˈəʊst tˈuː hˈaʃtaɡks ɔː wˈaɪ ɔː zˈɛd.; ˈɛdɪt mˈeɪn.tˌiːˈɛs."
+},
+{
+"text": "huggingface.co. x².",
+"phonemes": "hˈʌɡɪŋfˌeɪs.kˈoʊ. ˈɛks tˈuː.",
+"phonemes_gb": "hˈʌɡɪŋfˌeɪs.kˈəʊ. ˈɛks tˈuː."
+},
+{
+"text": "10:45 am,.  em",
+"phonemes": "tˈɛn:fˈɔːɹɾi fˈaɪv ˌeɪˈɛm,. ˈɛm",
+"phonemes_gb": "tˈɛn:fˈɔːti fˈaɪv ˌeɪˈɛm,. ˈɛm"
+},
+{
+"text": "space - main.py - ​zero width Version",
+"phonemes": "spˈeɪs mˈeɪn.pˈaɪ zˈiəɹoʊ wˈɪtθ vˈɜːʒən",
+"phonemes_gb": "spˈeɪs mˈeɪn.pˈaɪ zˈiəɹəʊ wˈɪtθ vˈɜːʃən"
+},
+{
+"text": "10.0.26300.10075; vs. them braces.",
+"phonemes": "tˈɛn pɔɪnt zˈiəɹoʊpɔɪnt tˈuː sˈɪks θɹˈiː zˈiəɹoʊ zˈiəɹoʊpɔɪnt wˈʌn zˈiəɹoʊ zˈiəɹoʊ sˈɛvən fˈaɪv; vˌiːˈɛs. ðˌɛm bɹˈeɪsᵻz.",
+"phonemes_gb": "tˈɛn pɔɪnt zˈiəɹəʊpɔɪnt tˈuː sˈɪks θɹˈiː zˈiəɹəʊ zˈiəɹəʊpɔɪnt wˈɒn zˈiəɹəʊ zˈiəɹəʊ sˈɛvən fˈaɪv; vˌiːˈɛs. ðˌɛm bɹˈeɪsɪz."
+},
+{
+"text": "tab here. foo.bar.baz, a, b,",
+"phonemes": "tˈæb hˈɪɹ. fˈuː.bˈɑːɹ.bˈæz, ˈeɪ, bˈiː,",
+"phonemes_gb": "tˈab hˈiə. fˈuː.bˈɑː.bˈaz, ˈeɪ, bˈiː,"
+},
+{
+"text": "c; C sharp from.",
+"phonemes": "sˈiː; sˈiː ʃˈɑːɹp fɹʌm.",
+"phonemes_gb": "sˈiː; sˈiː ʃˈɑːp fɹɒm."
+},
+{
+"text": "huggingface.co;",
+"phonemes": "hˈʌɡɪŋfˌeɪs.kˈoʊ;",
+"phonemes_gb": "hˈʌɡɪŋfˌeɪs.kˈəʊ;"
+},
+{
+"text": "lower. lower again about 1.3 user@example.com.",
+"phonemes": "lˈoʊɚ. lˈoʊɚɹ ɐɡˈɛn ɐbˌaʊt wˈʌn pɔɪnt θɹˈiː jˈuːzɚ æt ɛɡzˈæmpəl.kˈɑːm.",
+"phonemes_gb": "lˈəʊə. lˈəʊəɹ ɐɡˈɛn ɐbˌaʊt wˈɒn pɔɪnt θɹˈiː jˈuːzə at ɛɡzˈampəl.kˈɒm."
+},
+{
+"text": "a and b py -3.12 -m",
+"phonemes": "ɐ ænd bˈiː pˈaɪ mˈaɪnəs θɹˈiː pɔɪnt wˈʌn tˈuː ˈɛm",
+"phonemes_gb": "ɐ and bˈiː pˈaɪ mˈaɪnəs θɹˈiː pɔɪnt wˈɒn tˈuː ˈɛm"
+},
+{
+"text": "venv .venv. Привет, мир.​zero width - cost or latency.",
+"phonemes": "vˈɛnv .vˈɛnv. pˈɛː ˈɛɹ ˈɪː vˈɛː jˈɛː tˈɛː, ˈɛm ˈɪː ˈɛr.zˈiəɹoʊ wˈɪtθ kˈɔst ɔːɹ lˈeɪtənsi.",
+"phonemes_gb": "vˈɛnv .vˈɛnv. pˈɛː ˈɛɹ ˈɪː vˈɛː jˈɛː tˈɛː, ˈɛm ˈɪː ˈɛr.zˈiəɹəʊ wˈɪtθ kˈɒst ɔː lˈeɪtənsi."
+},
+{
+"text": "Bracket. More مرحبا.",
+"phonemes": "bɹˈækɪt. mˈɔːɹ ˈæɹəbɪkmˈiːm ˈæɹəbɪkrˈɑːʔ ˈæɹəbɪkhˈɛʔ ˈæɹəbɪkbˈæ ˈæɹəbɪkælˈif.",
+"phonemes_gb": "bɹˈakɪt. mˈɔːɹ ˈaɹəbɪkmˈiːm ˈaɹəbɪkrˈɑːʔ ˈaɹəbɪkhˈɛʔ ˈaɹəbɪkbˈa ˈaɹəbɪkalˈif."
+},
+{
+"text": "x or y or z; under score.",
+"phonemes": "ˈɛks ɔːɹ wˈaɪ ɔːɹ zˈiː; ˌʌndɚ skˈɔːɹ.",
+"phonemes_gb": "ˈɛks ɔː wˈaɪ ɔː zˈɛd; ˌʌndə skˈɔː."
+},
+{
+"text": "Heading. ①②. at least",
+"phonemes": "hˈɛdɪŋ.. æt lˈiːst",
+"phonemes_gb": "hˈɛdɪŋ.. at lˈiːst"
+},
+{
+"text": "4$15 per 1M chars. word.",
+"phonemes": "fˈɔːɹ dˈɑːlɚ fˈɪftiːn pɜː wˈʌn ˈɛm tʃˈɑːɹz. wˈɜːd.",
+"phonemes_gb": "fˈɔː dˈɒlə fˈɪftiːn pɜː wˈɒn ˈɛm tʃˈɑːz. wˈɜːd."
+},
+{
+"text": "caret. “curly” x². ٣",
+"phonemes": "kˈæɹət. “kˈɜːli” ˈɛks tˈuː.",
+"phonemes_gb": "kˈaɹət. “kˈɜːli” ˈɛks tˈuː."
+},
+{
+"text": "items. py -3.12 -m venv .venv - What?! ​zero width.",
+"phonemes": "ˈaɪɾəmz. pˈaɪ mˈaɪnəs θɹˈiː pɔɪnt wˈʌn tˈuː ˈɛm vˈɛnv .vˈɛnv wˈʌt?! zˈiəɹoʊ wˈɪtθ.",
+"phonemes_gb": "ˈaɪtəmz. pˈaɪ mˈaɪnəs θɹˈiː pɔɪnt wˈɒn tˈuː ˈɛm vˈɛnv .vˈɛnv wˈɒt?! zˈiəɹəʊ wˈɪtθ."
+},
+{
+"text": "1. First step; italic word.",
+"phonemes": "wˈʌn. fˈɜːst stˈɛp; ɪtˈælɪk wˈɜːd.",
+"phonemes_gb": "wˈɒn. fˈɜːst stˈɛp; ɪtˈalɪk wˈɜːd."
+},
+{
+"text": "= 3 Edit main.ts,",
+"phonemes": "ˈiːkwəlz θɹˈiː ˈɛdɪt mˈeɪn.tˌiːˈɛs,",
+"phonemes_gb": "ˈiːkwəlz θɹˈiː ˈɛdɪt mˈeɪn.tˌiːˈɛs,"
+},
+{
+"text": "yappr.log; to A - B from - e.g. this; (Paren. After. H1.",
+"phonemes": "jˈæpɚ.lˈɔɡ; tʊ ɐ bˈiː fɹʌm ˈiː.dʒˈiː. ðˈɪs; (pɚɹˈɛn. ˈæftɚ. ˈeɪtʃ wˈʌn.",
+"phonemes_gb": "jˈapə.lˈɒɡ; tʊ ɐ bˈiː fɹɒm ˈiː.dʒˈiː. ðˈɪs; (pəɹˈɛn. ˈaftə. ˈeɪtʃ wˈɒn."
+},
+{
+"text": "1. First step \"quote\".",
+"phonemes": "wˈʌn. fˈɜːst stˈɛp \"kwˈoʊt\".",
+"phonemes_gb": "wˈɒn. fˈɜːst stˈɛp \"kwˈəʊt\"."
+},
+{
+"text": "files.example.com - from.",
+"phonemes": "fˈaɪlz.ɛɡzˈæmpəl.kˈɑːm fɹʌm.",
+"phonemes_gb": "fˈaɪlz.ɛɡzˈampəl.kˈɒm fɹɒm."
+},
+{
+"text": "host.io) bold too. host.io).",
+"phonemes": "hˈoʊst.ˈiːoʊ) bˈoʊld tˈuː. hˈoʊst.ˈiːoʊ).",
+"phonemes_gb": "hˈəʊst.ˈiːəʊ) bˈəʊld tˈuː. hˈəʊst.ˈiːəʊ)."
+},
+{
+"text": "i.e. that c.tar.gz - 3.",
+"phonemes": "ˈaɪ.ˈiː. ðæt sˈiː.tˈɑːɹ.dʒˌiːzˈiː θɹˈiː.",
+"phonemes_gb": "ˈaɪ.ˈiː. ðat sˈiː.tˈɑː.dʒˌiːzˈɛd θɹˈiː."
+},
+{
+"text": "host.io), a, b,",
+"phonemes": "hˈoʊst.ˈiːoʊ), ˈeɪ, bˈiː,",
+"phonemes_gb": "hˈəʊst.ˈiːəʊ), ˈeɪ, bˈiː,"
+},
+{
+"text": "- Open yappr.exe now py -3.12 -m venv .venv.",
+"phonemes": "ˈoʊpən jˈæpɚ.ˌiːˌɛksˈiː nˈaʊ pˈaɪ mˈaɪnəs θɹˈiː pɔɪnt wˈʌn tˈuː ˈɛm vˈɛnv .vˈɛnv.",
+"phonemes_gb": "ˈəʊpən jˈapə.ˌiːˌɛksˈiː nˈaʊ pˈaɪ mˈaɪnəs θɹˈiː pɔɪnt wˈɒn tˈuː ˈɛm vˈɛnv .vˈɛnv."
+},
+{
+"text": "cost or latency to - - -.",
+"phonemes": "kˈɔst ɔːɹ lˈeɪtənsi tuː.",
+"phonemes_gb": "kˈɒst ɔː lˈeɪtənsi tuː."
+},
+{
+"text": "files.example.com x y;",
+"phonemes": "fˈaɪlz.ɛɡzˈæmpəl.kˈɑːm ˈɛks wˈaɪ;",
+"phonemes_gb": "fˈaɪlz.ɛɡzˈampəl.kˈɒm ˈɛks wˈaɪ;"
+},
+{
+"text": "$15 per 1M chars TCP/IP G py -3.12 -m venv",
+"phonemes": "dˈɑːlɚ fˈɪftiːn pɜː wˈʌn ˈɛm tʃˈɑːɹz tˌiːsˌiːpˈiː slˈæʃ ˌaɪpˈiː dʒˈiː pˈaɪ mˈaɪnəs θɹˈiː pɔɪnt wˈʌn tˈuː ˈɛm vˈɛnv",
+"phonemes_gb": "dˈɒlə fˈɪftiːn pɜː wˈɒn ˈɛm tʃˈɑːz tˌiːsˌiːpˈiː slˈaʃ ˌaɪpˈiː dʒˈiː pˈaɪ mˈaɪnəs θɹˈiː pɔɪnt wˈɒn tˈuː ˈɛm vˈɛnv"
+},
+{
+"text": ".venv. i.e. that.",
+"phonemes": ".vˈɛnv. ˈaɪ.ˈiː. ðˈæt.",
+"phonemes_gb": ".vˈɛnv. ˈaɪ.ˈiː. ðˈat."
+},
+{
+"text": "H₂O html Text to speech",
+"phonemes": "ˈeɪtʃ tˈuː ˈoʊ ˌeɪtʃtˌiːˌɛmˈɛl tˈɛkst tə spˈiːtʃ",
+"phonemes_gb": "ˈeɪtʃ tˈuː ˈəʊ ˌeɪtʃtˌiːˌɛmˈɛl tˈɛkst tə spˈiːtʃ"
+},
+{
+"text": "tool, a, b.",
+"phonemes": "tˈuːl, ˈeɪ, bˈiː.",
+"phonemes_gb": "tˈuːl, ˈeɪ, bˈiː."
+},
+{
+"text": "alt textalt text",
+"phonemes": "ˈɑːlt tˈɛkstɔlt tˈɛkst",
+"phonemes_gb": "ˈɒlt tˈɛkstɒlt tˈɛkst"
+},
+{
+"text": "- under score. files.example.com under word - 'Single. Then.",
+"phonemes": "ˌʌndɚ skˈɔːɹ. fˈaɪlz.ɛɡzˈæmpəl.kˈɑːm ˌʌndɚ wˈɜːd sˈɪŋɡəl. ðˈɛn.",
+"phonemes_gb": "ˌʌndə skˈɔː. fˈaɪlz.ɛɡzˈampəl.kˈɒm ˌʌndə wˈɜːd sˈɪŋɡəl. ðˈɛn."
+},
+{
+"text": "bold too cr. return 11/23/2026.",
+"phonemes": "bˈoʊld tˈuː sˌiːˈɑːɹ. ɹᵻtˈɜːn ɪlˈɛvən slˈæʃ twˈɛnti θɹˈiː slˈæʃ tˈuː θˈaʊzənd twˈɛnti sˈɪks.",
+"phonemes_gb": "bˈəʊld tˈuː sˌiːˈɑː. ɹɪtˈɜːn ɪlˈɛvən slˈaʃ twˈɛnti θɹˈiː slˈaʃ tˈuː θˈaʊzənd ən twˈɛnti sˈɪks."
+},
+{
+"text": "vs. them test hotkeys.py.",
+"phonemes": "vˌiːˈɛs. ðˌɛm tˈɛst hˈɑːtkiːz.pˈaɪ.",
+"phonemes_gb": "vˌiːˈɛs. ðˌɛm tˈɛst hˈɒtkiːz.pˈaɪ."
+},
+{
+"text": "quoted note, ‘single’ pros/cons/risks. a, b., What?!,",
+"phonemes": "kwˈoʊɾᵻd nˈoʊt, sˈɪŋɡəl pɹˈoʊz slˈæʃ kˈɑːnz slˈæʃ ɹˈɪsks. ˈeɪ, bˈiː., wˌʌt?!,",
+"phonemes_gb": "kwˈəʊtɪd nˈəʊt, sˈɪŋɡəl pɹˈəʊz slˈaʃ kˈɒnz slˈaʃ ɹˈɪsks. ˈeɪ, bˈiː., wˌɒt?!,"
+},
+{
+"text": "foo.bar.baz UPPER. Next.",
+"phonemes": "fˈuː.bˈɑːɹ.bˈæz ˈʌpɚ. nˈɛkst.",
+"phonemes_gb": "fˈuː.bˈɑː.bˈaz ˈʌpə. nˈɛkst."
+},
+{
+"text": "Heading - snake case name; main.py.",
+"phonemes": "hˈɛdɪŋ snˈeɪk kˈeɪs nˈeɪm; mˈeɪn.pˈaɪ.",
+"phonemes_gb": "hˈɛdɪŋ snˈeɪk kˈeɪs nˈeɪm; mˈeɪn.pˈaɪ."
+},
+{
+"text": "Really. example.org, about 1.3.",
+"phonemes": "ɹˈiəli. ɛɡzˈæmpəl.ˈɔːɹɡ, ɐbˌaʊt wˈʌn pɔɪnt θɹˈiː.",
+"phonemes_gb": "ɹˈiəlɪ. ɛɡzˈampəl.ˈɔːɡ, ɐbˌaʊt wˈɒn pɔɪnt θɹˈiː."
+},
+{
+"text": "pipe char. \"quote\" ①②;",
+"phonemes": "pˈaɪp tʃˈɑːɹ. \"kwˈoʊt\";",
+"phonemes_gb": "pˈaɪp tʃˈɑː. \"kwˈəʊt\";"
+},
+{
+"text": "Sentence one. Sentence two? Sentence three! ◦ ring. end .",
+"phonemes": "sˈɛntəns wˌʌn. sˈɛntəns tˈuː? sˈɛntəns θɹˈiː! ɹˈɪŋ. ˈɛnd .",
+"phonemes_gb": "sˈɛntəns wˌɒn. sˈɛntəns tˈuː? sˈɛntəns θɹˈiː! ɹˈɪŋ. ˈɛnd ."
+},
+{
+"text": "\"quote\". py -3.12 -m",
+"phonemes": "\"kwˈoʊt\". pˈaɪ mˈaɪnəs θɹˈiː pɔɪnt wˈʌn tˈuː ˈɛm",
+"phonemes_gb": "\"kwˈəʊt\". pˈaɪ mˈaɪnəs θɹˈiː pɔɪnt wˈɒn tˈuː ˈɛm"
+},
+{
+"text": "venv .venv; ‘single’ approx. 5. H1 - and/or host.io).",
+"phonemes": "vˈɛnv .vˈɛnv; sˈɪŋɡəl ɐpɹˈɑːks. fˈaɪv. ˈeɪtʃ wˈʌn ænd slˈæʃ ɔːɹ hˈoʊst.ˈiːoʊ).",
+"phonemes_gb": "vˈɛnv .vˈɛnv; sˈɪŋɡəl ɐpɹˈɒks. fˈaɪv. ˈeɪtʃ wˈɒn and slˈaʃ ɔː hˈəʊst.ˈiːəʊ)."
+},
+{
+"text": "caret hashtag; 3. Numbered.",
+"phonemes": "kˈæɹət hˈæʃtæɡ; θɹˈiː. nˈʌmbɚd.",
+"phonemes_gb": "kˈaɹət hˈaʃtaɡ; θɹˈiː. nˈʌmbəd."
+},
+{
+"text": "①② 50% app.py - Version",
+"phonemes": "fˈɪfti pɚsˈɛnt ˈæp.pˈaɪ vˈɜːʒən",
+"phonemes_gb": "fˈɪfti pəsˈɛnt ˈap.pˈaɪ vˈɜːʃən"
+},
+{
+"text": "from. about 1.3.",
+"phonemes": "fɹʌm. ɐbˌaʊt wˈʌn pɔɪnt θɹˈiː.",
+"phonemes_gb": "fɹɒm. ɐbˌaʊt wˈɒn pɔɪnt θɹˈiː."
+},
+{
+"text": "Text to speech tool. html; Sentence one. Sentence two?",
+"phonemes": "tˈɛkst tə spˈiːtʃ tˈuːl. ˌeɪtʃtˌiːˌɛmˈɛl; sˈɛntəns wˌʌn. sˈɛntəns tˈuː?",
+"phonemes_gb": "tˈɛkst tə spˈiːtʃ tˈuːl. ˌeɪtʃtˌiːˌɛmˈɛl; sˈɛntəns wˌɒn. sˈɛntəns tˈuː?"
+},
+{
+"text": "Sentence three! a, b, c.",
+"phonemes": "sˈɛntəns θɹˈiː! ˈeɪ, bˈiː, sˈiː.",
+"phonemes_gb": "sˈɛntəns θɹˈiː! ˈeɪ, bˈiː, sˈiː."
+},
+{
+"text": "“curly” - about 10.",
+"phonemes": "“kˈɜːli” ɐbˌaʊt tˈɛn.",
+"phonemes_gb": "“kˈɜːli” ɐbˌaʊt tˈɛn."
+},
+{
+"text": "2026-12-17 html vs. them,",
+"phonemes": "tˈuː θˈaʊzənd twˈɛnti sˈɪks dˈæʃ twˈɛlv dˈæʃ sˈɛvəntˌiːn ˌeɪtʃtˌiːˌɛmˈɛl vˌiːˈɛs. ðˌɛm,",
+"phonemes_gb": "tˈuː θˈaʊzənd ən twˈɛnti sˈɪks dˈaʃ twˈɛlv dˈaʃ sˈɛvəntˌiːn ˌeɪtʃtˌiːˌɛmˈɛl vˌiːˈɛs. ðˌɛm,"
+},
+{
+"text": "html slash, py -3.12 -m venv .venv.",
+"phonemes": "ˌeɪtʃtˌiːˌɛmˈɛl slˈæʃ, pˈaɪ mˈaɪnəs θɹˈiː pɔɪnt wˈʌn tˈuː ˈɛm vˈɛnv .vˈɛnv.",
+"phonemes_gb": "ˌeɪtʃtˌiːˌɛmˈɛl slˈaʃ, pˈaɪ mˈaɪnəs θɹˈiː pɔɪnt wˈɒn tˈuː ˈɛm vˈɛnv .vˈɛnv."
+},
+{
+"text": "todo▪ sq, A — B a .venv folder - 50% - github.com. to.",
+"phonemes": "tədˈuː blˈæk smˈɔːl skwˈɛɹ ˌɛskjˈuː, ˈeɪ — bˈiː ˈeɪ .vˈɛnv fˈoʊldɚ fˈɪfti pɚsˈɛnt ɡˈɪthʌb.kˈɑːm. tuː.",
+"phonemes_gb": "tədˈuː blˈak smˈɔːl skwˈeəɹ ˌɛskjˈuː, ˈeɪ — bˈiː ˈeɪ .vˈɛnv fˈəʊldə fˈɪfti pəsˈɛnt ɡˈɪthʌb.kˈɒm. tuː."
+},
+{
+"text": "Code block. double tick span. todo▪ sq, A — B a .venv folder - 50% - github.com. to. Code block.",
+"phonemes": "kˈoʊd blˈɑːk. dˈʌbəl tˈɪk spˈæn. tədˈuː blˈæk smˈɔːl skwˈɛɹ ˌɛskjˈuː, ˈeɪ — bˈiː ˈeɪ .vˈɛnv fˈoʊldɚ fˈɪfti pɚsˈɛnt ɡˈɪthʌb.kˈɑːm. tuː. kˈoʊd blˈɑːk.",
+"phonemes_gb": "kˈəʊd blˈɒk. dˈʌbəl tˈɪk spˈan. tədˈuː blˈak smˈɔːl skwˈeəɹ ˌɛskjˈuː, ˈeɪ — bˈiː ˈeɪ .vˈɛnv fˈəʊldə fˈɪfti pəsˈɛnt ɡˈɪthʌb.kˈɒm. tuː. kˈəʊd blˈɒk."
+},
+{
+"text": "double tick span. todo▪ sq, A — B a .venv folder - 50% - github.com. to. Code block. double tick span.",
+"phonemes": "dˈʌbəl tˈɪk spˈæn. tədˈuː blˈæk smˈɔːl skwˈɛɹ ˌɛskjˈuː, ˈeɪ — bˈiː ˈeɪ .vˈɛnv fˈoʊldɚ fˈɪfti pɚsˈɛnt ɡˈɪthʌb.kˈɑːm. tuː. kˈoʊd blˈɑːk. dˈʌbəl tˈɪk spˈæn.",
+"phonemes_gb": "dˈʌbəl tˈɪk spˈan. tədˈuː blˈak smˈɔːl skwˈeəɹ ˌɛskjˈuː, ˈeɪ — bˈiː ˈeɪ .vˈɛnv fˈəʊldə fˈɪfti pəsˈɛnt ɡˈɪthʌb.kˈɒm. tuː. kˈəʊd blˈɒk. dˈʌbəl tˈɪk spˈan."
+},
+{
+"text": "todo▪ sq, A — B a .venv folder - 50% - github.com. to. Code block. double tick span.",
+"phonemes": "tədˈuː blˈæk smˈɔːl skwˈɛɹ ˌɛskjˈuː, ˈeɪ — bˈiː ˈeɪ .vˈɛnv fˈoʊldɚ fˈɪfti pɚsˈɛnt ɡˈɪthʌb.kˈɑːm. tuː. kˈoʊd blˈɑːk. dˈʌbəl tˈɪk spˈæn.",
+"phonemes_gb": "tədˈuː blˈak smˈɔːl skwˈeəɹ ˌɛskjˈuː, ˈeɪ — bˈiː ˈeɪ .vˈɛnv fˈəʊldə fˈɪfti pəsˈɛnt ɡˈɪthʌb.kˈɒm. tuː. kˈəʊd blˈɒk. dˈʌbəl tˈɪk spˈan."
+},
+{
+"text": "cr. return - Version",
+"phonemes": "sˌiːˈɑːɹ. ɹᵻtˈɜːn vˈɜːʒən",
+"phonemes_gb": "sˌiːˈɑː. ɹɪtˈɜːn vˈɜːʃən"
+},
+{
+"text": "Activate.ps1. Text to speech tool 日本語のテキスト。 e.g. this. localhost, x or y or z.",
+"phonemes": "ˈæktᵻvˌeɪt.pˌiːˈɛs wˈʌn. tˈɛkst tə spˈiːtʃ tˈuːl tʃˈaɪniːzlˌɛɾɚ tʃˈaɪniːzlˌɛɾɚ tʃˈaɪniːzlˌɛɾɚ dʒˈæpəniːzlˌɛɾɚ dʒˈæpəniːzlˌɛɾɚ dʒˈæpəniːzlˌɛɾɚ dʒˈæpəniːzlˌɛɾɚ dʒˈæpəniːzlˌɛɾɚ ˈiː.dʒˈiː. ðˈɪs. lˈoʊkɐlhˌoʊst, ˈɛks ɔːɹ wˈaɪ ɔːɹ zˈiː.",
+"phonemes_gb": "ˈaktɪvˌeɪt.pˌiːˈɛs wˈɒn. tˈɛkst tə spˈiːtʃ tˈuːl tʃˈaɪniːzlˌɛtə tʃˈaɪniːzlˌɛtə tʃˈaɪniːzlˌɛtə dʒˈapəniːzlˌɛtə dʒˈapəniːzlˌɛtə dʒˈapəniːzlˌɛtə dʒˈapəniːzlˌɛtə dʒˈapəniːzlˌɛtə ˈiː.dʒˈiː. ðˈɪs. lˈəʊkɐlhˌəʊst, ˈɛks ɔː wˈaɪ ɔː zˈɛd."
+},
+{
+"text": "H1 - semi; colon: comma,",
+"phonemes": "ˈeɪtʃ wˈʌn sˈɛmaɪ; kˈoʊlən: kˈɑːmə,",
+"phonemes_gb": "ˈeɪtʃ wˈɒn sˈɛmi; kˈəʊlən: kˈɒmə,"
+},
+{
+"text": "at most 9, under word.",
+"phonemes": "æt mˈoʊst nˈaɪn, ˌʌndɚ wˈɜːd.",
+"phonemes_gb": "at mˈəʊst nˈaɪn, ˌʌndə wˈɜːd."
+},
+{
+"text": "about $5; \"Quoted sentence.",
+"phonemes": "ɐbˌaʊt dˈɑːlɚ fˈaɪv; \"kwˈoʊɾᵻd sˈɛntəns.",
+"phonemes_gb": "ɐbˌaʊt dˈɒlə fˈaɪv; \"kwˈəʊtɪd sˈɛntəns."
+},
+{
+"text": "Next, x, y, z, 2 times 3 G. path?q=1 x.",
+"phonemes": "nˈɛkst, ˈɛks, wˈaɪ, zˈiː, tˈuː tˈaɪmz θɹˈiː dʒˈiː. pˈæθ?kjˈuː ˈiːkwəlz wˈʌn ˈɛks.",
+"phonemes_gb": "nˈɛkst, ˈɛks, wˈaɪ, zˈɛd, tˈuː tˈaɪmz θɹˈiː dʒˈiː. pˈaθ?kjˈuː ˈiːkwəlz wˈɒn ˈɛks."
+},
+{
+"text": "Hello there. py",
+"phonemes": "həlˈoʊ ðˈɛɹ. pˈaɪ",
+"phonemes_gb": "həlˈəʊ ðˈeə. pˈaɪ"
+},
+{
+"text": "-3.12 -m venv .venv Sentence one. Sentence two?",
+"phonemes": "mˈaɪnəs θɹˈiː pɔɪnt wˈʌn tˈuː ˈɛm vˈɛnv .vˈɛnv sˈɛntəns wˌʌn. sˈɛntəns tˈuː?",
+"phonemes_gb": "mˈaɪnəs θɹˈiː pɔɪnt wˈɒn tˈuː ˈɛm vˈɛnv .vˈɛnv sˈɛntəns wˌɒn. sˈɛntəns tˈuː?"
+},
+{
+"text": "a and b H6 H1 1.",
+"phonemes": "ɐ ænd bˈiː ˈeɪtʃ sˈɪks ˈeɪtʃ wˈʌn wˈʌn.",
+"phonemes_gb": "ɐ and bˈiː ˈeɪtʃ sˈɪks ˈeɪtʃ wˈɒn wˈɒn."
+},
+{
+"text": "First step - Zoë's résumé.",
+"phonemes": "fˈɜːst stˈɛp zˈoʊiz ɹˈɛzuːmˌeɪ.",
+"phonemes_gb": "fˈɜːst stˈɛp zˈəʊiz ɹˈɛzuːmˌeɪ."
+},
+{
+"text": "1080 c.tar.gz.",
+"phonemes": "wˈʌn θˈaʊzənd ˈeɪɾi sˈiː.tˈɑːɹ.dʒˌiːzˈiː.",
+"phonemes_gb": "wˈɒn θˈaʊzənd ən ˈeɪti sˈiː.tˈɑː.dʒˌiːzˈɛd."
+},
+{
+"text": "What?!, tab here - A – B • dot item braces D drive.",
+"phonemes": "wˌʌt?!, tˈæb hˈɪɹ ˈeɪ bˈiː dˈɑːt ˈaɪɾəm bɹˈeɪsᵻz dˈiː dɹˈaɪv.",
+"phonemes_gb": "wˌɒt?!, tˈab hˈiə ˈeɪ bˈiː dˈɒt ˈaɪtəm bɹˈeɪsɪz dˈiː dɹˈaɪv."
+},
+{
+"text": "Zoë's résumé",
+"phonemes": "zˈoʊiz ɹˈɛzuːmˌeɪ",
+"phonemes_gb": "zˈəʊiz ɹˈɛzuːmˌeɪ"
+},
+{
+"text": "- 3 times 4 yappr.log, and/or. html. Wait!!,.",
+"phonemes": "θɹˈiː tˈaɪmz fˈɔːɹ jˈæpɚ.lˈɔɡ, ænd slˈæʃ ɔːɹ. ˌeɪtʃtˌiːˌɛmˈɛl. wˈeɪt!!,.",
+"phonemes_gb": "θɹˈiː tˈaɪmz fˈɔː jˈapə.lˈɒɡ, and slˈaʃ ɔː. ˌeɪtʃtˌiːˌɛmˈɛl. wˈeɪt!!,."
+},
+{
+"text": "under score",
+"phonemes": "ˌʌndɚ skˈɔːɹ",
+"phonemes_gb": "ˌʌndə skˈɔː"
+},
+{
+"text": "$1,299.99 - Mr. Smith. 日本語のテキスト。 a",
+"phonemes": "dˈɑːlɚ wˈʌn θˈaʊzənd tˈuːhˈʌndɹɪd nˈaɪnti nˈaɪn pɔɪnt nˈaɪn nˈaɪn mˈɪstɚ. smˈɪθ. tʃˈaɪniːzlˌɛɾɚ tʃˈaɪniːzlˌɛɾɚ tʃˈaɪniːzlˌɛɾɚ dʒˈæpəniːzlˌɛɾɚ dʒˈæpəniːzlˌɛɾɚ dʒˈæpəniːzlˌɛɾɚ dʒˈæpəniːzlˌɛɾɚ dʒˈæpəniːzlˌɛɾɚ ˈeɪ",
+"phonemes_gb": "dˈɒlə wˈɒn θˈaʊzənd tˈuːhˈʌndɹɪdən nˈaɪnti nˈaɪn pɔɪnt nˈaɪn nˈaɪn mˈɪstə. smˈɪθ. tʃˈaɪniːzlˌɛtə tʃˈaɪniːzlˌɛtə tʃˈaɪniːzlˌɛtə dʒˈapəniːzlˌɛtə dʒˈapəniːzlˌɛtə dʒˈapəniːzlˌɛtə dʒˈapəniːzlˌɛtə dʒˈapəniːzlˌɛtə ˈeɪ"
+},
+{
+"text": ".venv folder. Ok. x ywww.example.org/path?q=1 x.",
+"phonemes": ".vˈɛnv fˈoʊldɚ. ˌoʊkˈeɪ. ˈɛks ˈɪʊwə.ɛɡzˈæmpəl.ˈɔːɹɡ slˈæʃ pˈæθ?kjˈuː ˈiːkwəlz wˈʌn ˈɛks.",
+"phonemes_gb": ".vˈɛnv fˈəʊldə. ˌəʊkˈeɪ. ˈɛks ˈɪʊwə.ɛɡzˈampəl.ˈɔːɡ slˈaʃ pˈaθ?kjˈuː ˈiːkwəlz wˈɒn ˈɛks."
+},
+{
+"text": "St. Louis about $5",
+"phonemes": "sənt. lˈuːi ɐbˌaʊt dˈɑːlɚ fˈaɪv",
+"phonemes_gb": "sənt. lˈuːi ɐbˌaʊt dˈɒlə fˈaɪv"
+},
+{
+"text": "c.tar.gz. run timed.ps1 nested quote.",
+"phonemes": "sˈiː.tˈɑːɹ.dʒˌiːzˈiː. ɹˈʌn tˈaɪmd.pˌiːˈɛs wˈʌn nˈɛstᵻd kwˈoʊt.",
+"phonemes_gb": "sˈiː.tˈɑː.dʒˌiːzˈɛd. ɹˈʌn tˈaɪmd.pˌiːˈɛs wˈɒn nˈɛstɪd kwˈəʊt."
+},
+{
+"text": "Sentence three! x or y or z 50%Really. UPPER.",
+"phonemes": "sˈɛntəns θɹˈiː! ˈɛks ɔːɹ wˈaɪ ɔːɹ zˈiː fˈɪfti pɚsˈɛnt ɹˈiəli. ˈʌpɚ.",
+"phonemes_gb": "sˈɛntəns θɹˈiː! ˈɛks ɔː wˈaɪ ɔː zˈɛd fˈɪfti pəsˈɛnt ɹˈiəlɪ. ˈʌpə."
+},
+{
+"text": "Next مرحبا example.org, a and b.",
+"phonemes": "nˈɛkst ˈæɹəbɪkmˈiːm ˈæɹəbɪkrˈɑːʔ ˈæɹəbɪkhˈɛʔ ˈæɹəbɪkbˈæ ˈæɹəbɪkælˈif ɛɡzˈæmpəl.ˈɔːɹɡ, ɐ ænd bˈiː.",
+"phonemes_gb": "nˈɛkst ˈaɹəbɪkmˈiːm ˈaɹəbɪkrˈɑːʔ ˈaɹəbɪkhˈɛʔ ˈaɹəbɪkbˈa ˈaɹəbɪkalˈif ɛɡzˈampəl.ˈɔːɡ, ɐ and bˈiː."
+},
+{
+"text": "​zero width 2 times 3",
+"phonemes": "zˈiəɹoʊ wˈɪtθ tˈuː tˈaɪmz θɹˈiː",
+"phonemes_gb": "zˈiəɹəʊ wˈɪtθ tˈuː tˈaɪmz θɹˈiː"
+},
+{
+"text": "x²100 per 2. ​zero width.",
+"phonemes": "ˈɛks tˈuː wˈʌnhˈʌndɹɪd pɜː tˈuː. zˈiəɹoʊ wˈɪtθ.",
+"phonemes_gb": "ˈɛks tˈuː wˈɒnhˈʌndɹɪd pɜː tˈuː. zˈiəɹəʊ wˈɪtθ."
+},
+{
+"text": "files.example.com py -3.12 -m venv .venv 日本語のテキスト。.",
+"phonemes": "fˈaɪlz.ɛɡzˈæmpəl.kˈɑːm pˈaɪ mˈaɪnəs θɹˈiː pɔɪnt wˈʌn tˈuː ˈɛm vˈɛnv .vˈɛnv tʃˈaɪniːzlˌɛɾɚ tʃˈaɪniːzlˌɛɾɚ tʃˈaɪniːzlˌɛɾɚ dʒˈæpəniːzlˌɛɾɚ dʒˈæpəniːzlˌɛɾɚ dʒˈæpəniːzlˌɛɾɚ dʒˈæpəniːzlˌɛɾɚ dʒˈæpəniːzlˌɛɾɚ.",
+"phonemes_gb": "fˈaɪlz.ɛɡzˈampəl.kˈɒm pˈaɪ mˈaɪnəs θɹˈiː pɔɪnt wˈɒn tˈuː ˈɛm vˈɛnv .vˈɛnv tʃˈaɪniːzlˌɛtə tʃˈaɪniːzlˌɛtə tʃˈaɪniːzlˌɛtə dʒˈapəniːzlˌɛtə dʒˈapəniːzlˌɛtə dʒˈapəniːzlˌɛtə dʒˈapəniːzlˌɛtə dʒˈapəniːzlˌɛtə."
+},
+{
+"text": "G A - B - test hotkeys.py.",
+"phonemes": "dʒˈiː ɐ bˈiː tˈɛst hˈɑːtkiːz.pˈaɪ.",
+"phonemes_gb": "dʒˈiː ɐ bˈiː tˈɛst hˈɒtkiːz.pˈaɪ."
+},
+{
+"text": "No. 7. line. break. C sharp. - - -. F sharp approx. 5.",
+"phonemes": "nˈoʊ. sˈɛvən. lˈaɪn. bɹˈeɪk. sˈiː ʃˈɑːɹp.. ˈɛf ʃˈɑːɹp ɐpɹˈɑːks. fˈaɪv.",
+"phonemes_gb": "nˈəʊ. sˈɛvən. lˈaɪn. bɹˈeɪk. sˈiː ʃˈɑːp.. ˈɛf ʃˈɑːp ɐpɹˈɒks. fˈaɪv."
+},
+{
+"text": "Mr. Smith user@example.com,",
+"phonemes": "mˈɪstɚ. smˈɪθ jˈuːzɚ æt ɛɡzˈæmpəl.kˈɑːm,",
+"phonemes_gb": "mˈɪstə. smˈɪθ jˈuːzə at ɛɡzˈampəl.kˈɒm,"
+},
+{
+"text": "file.pyfile.py.",
+"phonemes": "fˈaɪl.pˈaɪfaɪl.pˈaɪ.",
+"phonemes_gb": "fˈaɪl.pˈaɪfaɪl.pˈaɪ."
+},
+{
+"text": "bullet item\"quote\". a, b, c.",
+"phonemes": "bˈʊlɪt ˈaɪɾəm\"kwˈoʊt\". ˈeɪ, bˈiː, sˈiː.",
+"phonemes_gb": "bˈʊlɪt ˈaɪtəm\"kwˈəʊt\". ˈeɪ, bˈiː, sˈiː."
+},
+{
+"text": "1080 strike.",
+"phonemes": "wˈʌn θˈaʊzənd ˈeɪɾi stɹˈaɪk.",
+"phonemes_gb": "wˈɒn θˈaʊzənd ən ˈeɪti stɹˈaɪk."
+},
+{
+"text": "½ cup word .under score caret",
+"phonemes": "ɐ hˈæf kˈʌp wˈɜːd .ˌʌndɚ skˈɔːɹ kˈæɹət",
+"phonemes_gb": "ɐ hˈɑːf kˈʌp wˈɜːd .ˌʌndə skˈɔː kˈaɹət"
+},
+{
+"text": "2026-12-17. a .venv folder.",
+"phonemes": "tˈuː θˈaʊzənd twˈɛnti sˈɪks dˈæʃ twˈɛlv dˈæʃ sˈɛvəntˌiːn. ˈeɪ .vˈɛnv fˈoʊldɚ.",
+"phonemes_gb": "tˈuː θˈaʊzənd ən twˈɛnti sˈɪks dˈaʃ twˈɛlv dˈaʃ sˈɛvəntˌiːn. ˈeɪ .vˈɛnv fˈəʊldə."
+},
+{
+"text": "x y approx. 5, 1.",
+"phonemes": "ˈɛks wˈaɪ ɐpɹˈɑːks. fˈaɪv, wˈʌn.",
+"phonemes_gb": "ˈɛks wˈaɪ ɐpɹˈɒks. fˈaɪv, wˈɒn."
+},
+{
+"text": "(Paren. After,",
+"phonemes": "(pɚɹˈɛn. ˈæftɚ,",
+"phonemes_gb": "(pəɹˈɛn. ˈaftə,"
+},
+{
+"text": "9,000,000,,",
+"phonemes": "nˈaɪn mˈɪliən,,",
+"phonemes_gb": "nˈaɪn mˈɪliən,,"
+},
+{
+"text": "x, y, z, Q1/Q2/Q3 Done. pros/cons/risks",
+"phonemes": "ˈɛks, wˈaɪ, zˈiː, kjˈuː wˈʌn slˈæʃ kjˈuː tˈuː slˈæʃ kjˈuː θɹˈiː dˈʌn. pɹˈoʊz slˈæʃ kˈɑːnz slˈæʃ ɹˈɪsks",
+"phonemes_gb": "ˈɛks, wˈaɪ, zˈɛd, kjˈuː wˈɒn slˈaʃ kjˈuː tˈuː slˈaʃ kjˈuː θɹˈiː dˈʌn. pɹˈəʊz slˈaʃ kˈɒnz slˈaʃ ɹˈɪsks"
+},
+{
+"text": "- $1,299.999,000,000,, x, y, z,",
+"phonemes": "dˈɑːlɚ wˈʌn θˈaʊzənd tˈuːhˈʌndɹɪd nˈaɪnti nˈaɪn pɔɪnt nˈaɪn nˈaɪn nˈaɪn,, ˈɛks, wˈaɪ, zˈiː,",
+"phonemes_gb": "dˈɒlə wˈɒn θˈaʊzənd tˈuːhˈʌndɹɪdən nˈaɪnti nˈaɪn pɔɪnt nˈaɪn nˈaɪn nˈaɪn,, ˈɛks, wˈaɪ, zˈɛd,"
+},
+{
+"text": "Q1/Q2/Q3 Done. pros/cons/risks - $1,299.999,000,000,, x, y, z, Q1/Q2/Q3 Done. pros/cons/risks",
+"phonemes": "kjˈuː wˈʌn slˈæʃ kjˈuː tˈuː slˈæʃ kjˈuː θɹˈiː dˈʌn. pɹˈoʊz slˈæʃ kˈɑːnz slˈæʃ ɹˈɪsks dˈɑːlɚ wˈʌn θˈaʊzənd tˈuːhˈʌndɹɪd nˈaɪnti nˈaɪn pɔɪnt nˈaɪn nˈaɪn nˈaɪn,, ˈɛks, wˈaɪ, zˈiː, kjˈuː wˈʌn slˈæʃ kjˈuː tˈuː slˈæʃ kjˈuː θɹˈiː dˈʌn. pɹˈoʊz slˈæʃ kˈɑːnz slˈæʃ ɹˈɪsks",
+"phonemes_gb": "kjˈuː wˈɒn slˈaʃ kjˈuː tˈuː slˈaʃ kjˈuː θɹˈiː dˈʌn. pɹˈəʊz slˈaʃ kˈɒnz slˈaʃ ɹˈɪsks dˈɒlə wˈɒn θˈaʊzənd tˈuːhˈʌndɹɪdən nˈaɪnti nˈaɪn pɔɪnt nˈaɪn nˈaɪn nˈaɪn,, ˈɛks, wˈaɪ, zˈɛd, kjˈuː wˈɒn slˈaʃ kjˈuː tˈuː slˈaʃ kjˈuː θɹˈiː dˈʌn. pɹˈəʊz slˈaʃ kˈɒnz slˈaʃ ɹˈɪsks"
+},
+{
+"text": "- $1,299.999,000,000,, x, y, z, Q1/Q2/Q3 Done. pros/cons/risks",
+"phonemes": "dˈɑːlɚ wˈʌn θˈaʊzənd tˈuːhˈʌndɹɪd nˈaɪnti nˈaɪn pɔɪnt nˈaɪn nˈaɪn nˈaɪn,, ˈɛks, wˈaɪ, zˈiː, kjˈuː wˈʌn slˈæʃ kjˈuː tˈuː slˈæʃ kjˈuː θɹˈiː dˈʌn. pɹˈoʊz slˈæʃ kˈɑːnz slˈæʃ ɹˈɪsks",
+"phonemes_gb": "dˈɒlə wˈɒn θˈaʊzənd tˈuːhˈʌndɹɪdən nˈaɪnti nˈaɪn pɔɪnt nˈaɪn nˈaɪn nˈaɪn,, ˈɛks, wˈaɪ, zˈɛd, kjˈuː wˈɒn slˈaʃ kjˈuː tˈuː slˈaʃ kjˈuː θɹˈiː dˈʌn. pɹˈəʊz slˈaʃ kˈɒnz slˈaʃ ɹˈɪsks"
+},
+{
+"text": "- $1,299.999,000,000,, x, y, z, Q1/Q2/Q3 Done. pros/cons/risks - $1,299.99.",
+"phonemes": "dˈɑːlɚ wˈʌn θˈaʊzənd tˈuːhˈʌndɹɪd nˈaɪnti nˈaɪn pɔɪnt nˈaɪn nˈaɪn nˈaɪn,, ˈɛks, wˈaɪ, zˈiː, kjˈuː wˈʌn slˈæʃ kjˈuː tˈuː slˈæʃ kjˈuː θɹˈiː dˈʌn. pɹˈoʊz slˈæʃ kˈɑːnz slˈæʃ ɹˈɪsks dˈɑːlɚ wˈʌn θˈaʊzənd tˈuːhˈʌndɹɪd nˈaɪnti nˈaɪn pɔɪnt nˈaɪn nˈaɪn.",
+"phonemes_gb": "dˈɒlə wˈɒn θˈaʊzənd tˈuːhˈʌndɹɪdən nˈaɪnti nˈaɪn pɔɪnt nˈaɪn nˈaɪn nˈaɪn,, ˈɛks, wˈaɪ, zˈɛd, kjˈuː wˈɒn slˈaʃ kjˈuː tˈuː slˈaʃ kjˈuː θɹˈiː dˈʌn. pɹˈəʊz slˈaʃ kˈɒnz slˈaʃ ɹˈɪsks dˈɒlə wˈɒn θˈaʊzənd tˈuːhˈʌndɹɪdən nˈaɪnti nˈaɪn pɔɪnt nˈaɪn nˈaɪn."
+},
+{
+"text": "Bar.tsx -, x, y, z,; ---.",
+"phonemes": "bˈɑːɹ.tˌiːˌɛsˈɛks, ˈɛks, wˈaɪ, zˈiː,;.",
+"phonemes_gb": "bˈɑː.tˌiːˌɛsˈɛks, ˈɛks, wˈaɪ, zˈɛd,;."
+},
+{
+"text": "- @mention bold too  em space- x done.",
+"phonemes": "æt mˈɛnʃən bˈoʊld tˈuː ˈɛm spˈeɪs ˈɛks dˈʌn.",
+"phonemes_gb": "at mˈɛnʃən bˈəʊld tˈuː ˈɛm spˈeɪs ˈɛks dˈʌn."
+},
+{
+"text": "pipe char Ok. See app.py for",
+"phonemes": "pˈaɪp tʃˈɑːɹ ˌoʊkˈeɪ. sˈiː ˈæp.pˈaɪ fɔːɹ",
+"phonemes_gb": "pˈaɪp tʃˈɑːɹ ˌəʊkˈeɪ. sˈiː ˈap.pˈaɪ fɔː"
+},
+{
+"text": "details - at least 31. bullet item.",
+"phonemes": "diːtˈeɪlz æt lˈiːst θˈɜːɾi wˈʌn. bˈʊlɪt ˈaɪɾəm.",
+"phonemes_gb": "dˈiːteɪlz at lˈiːst θˈɜːti wˈɒn. bˈʊlɪt ˈaɪtəm."
+},
+{
+"text": "Activate.ps1 about $5;;",
+"phonemes": "ˈæktᵻvˌeɪt.pˌiːˈɛs wˈʌn ɐbˌaʊt dˈɑːlɚ fˈaɪv;;",
+"phonemes_gb": "ˈaktɪvˌeɪt.pˌiːˈɛs wˈɒn ɐbˌaʊt dˈɒlə fˈaɪv;;"
+},
+{
+"text": "+ plus item - Version",
+"phonemes": "plˈʌs plˈʌs ˈaɪɾəm vˈɜːʒən",
+"phonemes_gb": "plˈʌs plˈʌs ˈaɪtəm vˈɜːʃən"
+},
+{
+"text": "½ cup (Paren. After - about 10.",
+"phonemes": "ɐ hˈæf kˈʌp (pɚɹˈɛn. ˈæftɚ ɐbˌaʊt tˈɛn.",
+"phonemes_gb": "ɐ hˈɑːf kˈʌp (pəɹˈɛn. ˈaftə ɐbˌaʊt tˈɛn."
+},
+{
+"text": "Code block. v1.2.3.",
+"phonemes": "kˈoʊd blˈɑːk. vˈiː wˈʌn pɔɪnt tˈuːpɔɪnt θɹˈiː.",
+"phonemes_gb": "kˈəʊd blˈɒk. vˈiː wˈɒn pɔɪnt tˈuːpɔɪnt θɹˈiː."
+},
+{
+"text": "Code block. bold too.",
+"phonemes": "kˈoʊd blˈɑːk. bˈoʊld tˈuː.",
+"phonemes_gb": "kˈəʊd blˈɒk. bˈəʊld tˈuː."
+},
+{
+"text": "sq, at least 3 - e.g. this.",
+"phonemes": "ˌɛskjˈuː, æt lˈiːst θɹˈiː ˈiː.dʒˈiː. ðˈɪs.",
+"phonemes_gb": "ˌɛskjˈuː, at lˈiːst θɹˈiː ˈiː.dʒˈiː. ðˈɪs."
+},
+{
+"text": "①② Heading py",
+"phonemes": "hˈɛdɪŋ pˈaɪ",
+"phonemes_gb": "hˈɛdɪŋ pˈaɪ"
+},
+{
+"text": "-3.12 -m venv .venv. Done. Hello there.",
+"phonemes": "mˈaɪnəs θɹˈiː pɔɪnt wˈʌn tˈuː ˈɛm vˈɛnv .vˈɛnv. dˈʌn. həlˈoʊ ðˈɛɹ.",
+"phonemes_gb": "mˈaɪnəs θɹˈiː pɔɪnt wˈɒn tˈuː ˈɛm vˈɛnv .vˈɛnv. dˈʌn. həlˈəʊ ðˈeə."
+},
+{
+"text": "Code block. 9,000,000.",
+"phonemes": "kˈoʊd blˈɑːk. nˈaɪn mˈɪliən.",
+"phonemes_gb": "kˈəʊd blˈɒk. nˈaɪn mˈɪliən."
+},
+{
+"text": "$1,299.99 What?! semi; colon: comma,",
+"phonemes": "dˈɑːlɚ wˈʌn θˈaʊzənd tˈuːhˈʌndɹɪd nˈaɪnti nˈaɪn pɔɪnt nˈaɪn nˈaɪn wˈʌt?! sˈɛmaɪ; kˈoʊlən: kˈɑːmə,",
+"phonemes_gb": "dˈɒlə wˈɒn θˈaʊzənd tˈuːhˈʌndɹɪdən nˈaɪnti nˈaɪn pɔɪnt nˈaɪn nˈaɪn wˈɒt?! sˈɛmi; kˈəʊlən: kˈɒmə,"
+},
+{
+"text": "- bullet item, word.",
+"phonemes": "bˈʊlɪt ˈaɪɾəm, wˈɜːd.",
+"phonemes_gb": "bˈʊlɪt ˈaɪtəm, wˈɜːd."
+},
+{
+"text": "Code block. 100 per 2.",
+"phonemes": "kˈoʊd blˈɑːk. wˈʌnhˈʌndɹɪd pɜː tˈuː.",
+"phonemes_gb": "kˈəʊd blˈɒk. wˈɒnhˈʌndɹɪd pɜː tˈuː."
+},
+{
+"text": "Mr. Smith. italic word.",
+"phonemes": "mˈɪstɚ. smˈɪθ. ɪtˈælɪk wˈɜːd.",
+"phonemes_gb": "mˈɪstə. smˈɪθ. ɪtˈalɪk wˈɜːd."
+},
+{
+"text": "word ., quoted note - word. What?! H1 at most 2 - G.",
+"phonemes": "wˈɜːd ., kwˈoʊɾᵻd nˈoʊt wˈɜːd. wˌʌt?! ˈeɪtʃ wˈʌn æt mˈoʊst tˈuː dʒˈiː.",
+"phonemes_gb": "wˈɜːd ., kwˈəʊtɪd nˈəʊt wˈɜːd. wˌɒt?! ˈeɪtʃ wˈɒn at mˈəʊst tˈuː dʒˈiː."
+},
+{
+"text": "numpy below 2. @mention.",
+"phonemes": "nˈʌmpi bᵻlˌoʊ tˈuː. æt mˈɛnʃən.",
+"phonemes_gb": "nˈʌmpi bɪlˌəʊ tˈuː. at mˈɛnʃən."
+},
+{
+"text": "Code block. \"quote\".",
+"phonemes": "kˈoʊd blˈɑːk. \"kwˈoʊt\".",
+"phonemes_gb": "kˈəʊd blˈɒk. \"kwˈəʊt\"."
+},
+{
+"text": "from 1/2 cup. + plus",
+"phonemes": "fɹʌm wˈʌn slˈæʃ tˈuː kˈʌp. plˈʌs plˈʌs",
+"phonemes_gb": "fɹɒm wˈɒn slˈaʃ tˈuː kˈʌp. plˈʌs plˈʌs"
+},
+{
+"text": "item A - B; end . مرحبا. word .Ok.",
+"phonemes": "ˈaɪɾəm ɐ bˈiː; ˈɛnd . ˈæɹəbɪkmˈiːm ˈæɹəbɪkrˈɑːʔ ˈæɹəbɪkhˈɛʔ ˈæɹəbɪkbˈæ ˈæɹəbɪkælˈif. wˈɜːd .ˌoʊkˈeɪ.",
+"phonemes_gb": "ˈaɪtəm ɐ bˈiː; ˈɛnd . ˈaɹəbɪkmˈiːm ˈaɹəbɪkrˈɑːʔ ˈaɹəbɪkhˈɛʔ ˈaɹəbɪkbˈa ˈaɹəbɪkalˈif. wˈɜːd .ˌəʊkˈeɪ."
+},
+{
+"text": "bullet item slash.",
+"phonemes": "bˈʊlɪt ˈaɪɾəm slˈæʃ.",
+"phonemes_gb": "bˈʊlɪt ˈaɪtəm slˈaʃ."
+},
+{
+"text": "x, y, z, - - -",
+"phonemes": "ˈɛks, wˈaɪ, zˈiː,",
+"phonemes_gb": "ˈɛks, wˈaɪ, zˈɛd,"
+},
+{
+"text": "- at least 4 italic word.",
+"phonemes": "æt lˈiːst fˈɔːɹ ɪtˈælɪk wˈɜːd.",
+"phonemes_gb": "at lˈiːst fˈɔːɹ ɪtˈalɪk wˈɜːd."
+},
+{
+"text": "11/23/2026. braces @mention.",
+"phonemes": "ɪlˈɛvən slˈæʃ twˈɛnti θɹˈiː slˈæʃ tˈuː θˈaʊzənd twˈɛnti sˈɪks. bɹˈeɪsᵻz æt mˈɛnʃən.",
+"phonemes_gb": "ɪlˈɛvən slˈaʃ twˈɛnti θɹˈiː slˈaʃ tˈuː θˈaʊzənd ən twˈɛnti sˈɪks. bɹˈeɪsɪz at mˈɛnʃən."
+},
+{
+"text": "components; tab here",
+"phonemes": "kəmpˈoʊnənts; tˈæb hˈɪɹ",
+"phonemes_gb": "kəmpˈəʊnənts; tˈab hˈiə"
+},
+{
+"text": "11/23/2026 at least 4.",
+"phonemes": "ɪlˈɛvən slˈæʃ twˈɛnti θɹˈiː slˈæʃ tˈuː θˈaʊzənd twˈɛnti sˈɪks æt lˈiːst fˈɔːɹ.",
+"phonemes_gb": "ɪlˈɛvən slˈaʃ twˈɛnti θɹˈiː slˈaʃ tˈuː θˈaʊzənd ən twˈɛnti sˈɪks at lˈiːst fˈɔː."
+},
+{
+"text": "numpy below 2; Zoë's résumé 3. Numbered.",
+"phonemes": "nˈʌmpi bᵻlˌoʊ tˈuː; zˈoʊiz ɹˈɛzuːmˌeɪ θɹˈiː. nˈʌmbɚd.",
+"phonemes_gb": "nˈʌmpi bɪlˌəʊ tˈuː; zˈəʊiz ɹˈɛzuːmˌeɪ θɹˈiː. nˈʌmbəd."
+},
+{
+"text": "em space 100",
+"phonemes": "ˈɛm spˈeɪs wˈʌnhˈʌndɹɪd",
+"phonemes_gb": "ˈɛm spˈeɪs wˈɒnhˈʌndɹɪd"
+},
+{
+"text": "per 2. Ünïcödé.",
+"phonemes": "pɜː tˈuː. ˌuːniːkɚdˈeɪ.",
+"phonemes_gb": "pɜː tˈuː. ˌuːniːkədˈeɪ."
+},
+{
+"text": "Q1/Q2/Q3, python above 3.",
+"phonemes": "kjˈuː wˈʌn slˈæʃ kjˈuː tˈuː slˈæʃ kjˈuː θɹˈiː, pˈaɪθən əbˌʌv θɹˈiː.",
+"phonemes_gb": "kjˈuː wˈɒn slˈaʃ kjˈuː tˈuː slˈaʃ kjˈuː θɹˈiː, pˈaɪθən əbˌʌv θɹˈiː."
+},
+{
+"text": "Code block. and/or.",
+"phonemes": "kˈoʊd blˈɑːk. ænd slˈæʃ ɔːɹ.",
+"phonemes_gb": "kˈəʊd blˈɒk. and slˈaʃ ɔː."
+},
+{
+"text": "Heading, line. break Open",
+"phonemes": "hˈɛdɪŋ, lˈaɪn. bɹˈeɪk ˈoʊpən",
+"phonemes_gb": "hˈɛdɪŋ, lˈaɪn. bɹˈeɪk ˈəʊpən"
+},
+{
+"text": "yappr.exe now; file.py1; - x done - trail.",
+"phonemes": "jˈæpɚ.ˌiːˌɛksˈiː nˈaʊ; fˈaɪl.pˈaɪ wˈʌn; ˈɛks dˈʌn tɹˈeɪl.",
+"phonemes_gb": "jˈapə.ˌiːˌɛksˈiː nˈaʊ; fˈaɪl.pˈaɪ wˈɒn; ˈɛks dˈʌn tɹˈeɪl."
+},
+{
+"text": "x or y or z about $5",
+"phonemes": "ˈɛks ɔːɹ wˈaɪ ɔːɹ zˈiː ɐbˌaʊt dˈɑːlɚ fˈaɪv",
+"phonemes_gb": "ˈɛks ɔː wˈaɪ ɔː zˈɛd ɐbˌaʊt dˈɒlə fˈaɪv"
+},
+{
+"text": "TCP/IP. main.py, strike e.g.",
+"phonemes": "tˌiːsˌiːpˈiː slˈæʃ ˌaɪpˈiː. mˈeɪn.pˈaɪ, stɹˈaɪk ˈiː.dʒˈiː.",
+"phonemes_gb": "tˌiːsˌiːpˈiː slˈaʃ ˌaɪpˈiː. mˈeɪn.pˈaɪ, stɹˈaɪk ˈiː.dʒˈiː."
+},
+{
+"text": "this approx. 5 snake case name naïve café.",
+"phonemes": "ðɪs ɐpɹˈɑːks. fˈaɪv snˈeɪk kˈeɪs nˈeɪm naɪˈiːv kæfˈeɪ.",
+"phonemes_gb": "ðɪs ɐpɹˈɒks. fˈaɪv snˈeɪk kˈeɪs nˈeɪm naɪˈiːv kafˈeɪ."
+},
+{
+"text": "Heading; Dr. Whotab here a",
+"phonemes": "hˈɛdɪŋ; dˈɑːktɚ. hˈɑːɾæb hˈɪɹ ˈeɪ",
+"phonemes_gb": "hˈɛdɪŋ; dˈɒktə. hˈɒtab hˈiəɹ ˈeɪ"
+},
+{
+"text": ".venv folder TCP/IP; end . - html.",
+"phonemes": ".vˈɛnv fˈoʊldɚ tˌiːsˌiːpˈiː slˈæʃ ˌaɪpˈiː; ˈɛnd . ˌeɪtʃtˌiːˌɛmˈɛl.",
+"phonemes_gb": ".vˈɛnv fˈəʊldə tˌiːsˌiːpˈiː slˈaʃ ˌaɪpˈiː; ˈɛnd . ˌeɪtʃtˌiːˌɛmˈɛl."
+},
+{
+"text": "Hello there. $15",
+"phonemes": "həlˈoʊ ðˈɛɹ. dˈɑːlɚ fˈɪftiːn",
+"phonemes_gb": "həlˈəʊ ðˈeə. dˈɒlə fˈɪftiːn"
+},
+{
+"text": "per 1M chars bold text - x done 10:45 am.",
+"phonemes": "pɜː wˈʌn ˈɛm tʃˈɑːɹz bˈoʊld tˈɛkst ˈɛks dˈʌn tˈɛn:fˈɔːɹɾi fˈaɪv ˌeɪˈɛm.",
+"phonemes_gb": "pɜː wˈɒn ˈɛm tʃˈɑːz bˈəʊld tˈɛkst ˈɛks dˈʌn tˈɛn:fˈɔːti fˈaɪv ˌeɪˈɛm."
+},
+{
+"text": "Open yappr.exe now lead lead",
+"phonemes": "ˈoʊpən jˈæpɚ.ˌiːˌɛksˈiː nˈaʊ lˈiːd lˈiːd",
+"phonemes_gb": "ˈəʊpən jˈapə.ˌiːˌɛksˈiː nˈaʊ lˈiːd lˈiːd"
+},
+{
+"text": "end .; bold text., ---, :---:, under word.",
+"phonemes": "ˈɛnd .; bˈoʊld tˈɛkst.,, ::, ˌʌndɚ wˈɜːd.",
+"phonemes_gb": "ˈɛnd .; bˈəʊld tˈɛkst.,, ::, ˌʌndə wˈɜːd."
+},
+{
+"text": "done - etc. and; to - todo.",
+"phonemes": "dˈʌn ɛtsˈɛtɹə. ænd; tʊ tədˈuː.",
+"phonemes_gb": "dˈʌn ɛtsˈɛtɹə. and; tʊ tədˈuː."
+},
+{
+"text": "1. First step",
+"phonemes": "wˈʌn. fˈɜːst stˈɛp",
+"phonemes_gb": "wˈɒn. fˈɜːst stˈɛp"
+},
+{
+"text": "- about 1.3. bold too.",
+"phonemes": "ɐbˌaʊt wˈʌn pɔɪnt θɹˈiː. bˈoʊld tˈuː.",
+"phonemes_gb": "ɐbˌaʊt wˈɒn pɔɪnt θɹˈiː. bˈəʊld tˈuː."
+},
+{
+"text": "(see a.b). star item.",
+"phonemes": "(sˈiː ˈeɪ.bˈiː). stˈɑːɹ ˈaɪɾəm.",
+"phonemes_gb": "(sˈiː ˈeɪ.bˈiː). stˈɑːɹ ˈaɪtəm."
+},
+{
+"text": "Code block. numpy below 2.",
+"phonemes": "kˈoʊd blˈɑːk. nˈʌmpi bᵻlˌoʊ tˈuː.",
+"phonemes_gb": "kˈəʊd blˈɒk. nˈʌmpi bɪlˌəʊ tˈuː."
+},
+{
+"text": "Wait!!Wait!!Wait!!Wait!!W",
+"phonemes": "wˈeɪt!!wˈeɪt!!wˈeɪt!!wˈeɪt!!dˈʌbəljˌuː",
+"phonemes_gb": "wˈeɪt!!wˈeɪt!!wˈeɪt!!wˈeɪt!!dˈʌbəljˌuː"
+},
+{
+"text": "ait!!Wait!!Wait!!Wait!!Wait!!Wait!!Wait!!Wait!!Wa",
+"phonemes": "ˈeɪt!!wˈeɪt!!wˈeɪt!!wˈeɪt!!wˈeɪt!!wˈeɪt!!wˈeɪt!!wˈeɪt!!wˈɑː",
+"phonemes_gb": "ˈeɪt!!wˈeɪt!!wˈeɪt!!wˈeɪt!!wˈeɪt!!wˈeɪt!!wˈeɪt!!wˈeɪt!!wˈɑː"
+},
+{
+"text": "it!!Wait!!Wait!!Wait!!Wait!!Wait!!Wait!!Wait!!Wait!!Wait!!Wait!!Wait!!W",
+"phonemes": "ɪt!!wˈeɪt!!wˈeɪt!!wˈeɪt!!wˈeɪt!!wˈeɪt!!wˈeɪt!!wˈeɪt!!wˈeɪt!!wˈeɪt!!wˈeɪt!!wˈeɪt!!dˈʌbəljˌuː",
+"phonemes_gb": "ɪt!!wˈeɪt!!wˈeɪt!!wˈeɪt!!wˈeɪt!!wˈeɪt!!wˈeɪt!!wˈeɪt!!wˈeɪt!!wˈeɪt!!wˈeɪt!!wˈeɪt!!dˈʌbəljˌuː"
+},
+{
+"text": "ait!!Wait!!Wait!!Wait!!Wait!!Wait!!Wait!!Wait!!Wait!!Wait!!Wait!!Wait!!Wait!!Wait!!Wait!!",
+"phonemes": "ˈeɪt!!wˈeɪt!!wˈeɪt!!wˈeɪt!!wˈeɪt!!wˈeɪt!!wˈeɪt!!wˈeɪt!!wˈeɪt!!wˈeɪt!!wˈeɪt!!wˈeɪt!!wˈeɪt!!wˈeɪt!!wˈeɪt!!",
+"phonemes_gb": "ˈeɪt!!wˈeɪt!!wˈeɪt!!wˈeɪt!!wˈeɪt!!wˈeɪt!!wˈeɪt!!wˈeɪt!!wˈeɪt!!wˈeɪt!!wˈeɪt!!wˈeɪt!!wˈeɪt!!wˈeɪt!!wˈeɪt!!"
+},
+{
+"text": "quoted note ٣ itemsand/or,",
+"phonemes": "kwˈoʊɾᵻd nˈoʊt ˈaɪɾəmsˌænd slˈæʃ ɔːɹ,",
+"phonemes_gb": "kwˈəʊtɪd nˈəʊt ˈaɪtəmsˌand slˈaʃ ɔː,"
+},
+{
+"text": "e.g. this; 1 strike.",
+"phonemes": "ˈiː.dʒˈiː. ðˈɪs; wˈʌn stɹˈaɪk.",
+"phonemes_gb": "ˈiː.dʒˈiː. ðˈɪs; wˈɒn stɹˈaɪk."
+},
+{
+"text": "bullet item; foo.bar.baz x², ①② - line. break.",
+"phonemes": "bˈʊlɪt ˈaɪɾəm; fˈuː.bˈɑːɹ.bˈæz ˈɛks tˈuː, lˈaɪn. bɹˈeɪk.",
+"phonemes_gb": "bˈʊlɪt ˈaɪtəm; fˈuː.bˈɑː.bˈaz ˈɛks tˈuː, lˈaɪn. bɹˈeɪk."
+},
+{
+"text": "“curly” ---, - x done.",
+"phonemes": "“kˈɜːli”, ˈɛks dˈʌn.",
+"phonemes_gb": "“kˈɜːli”, ˈɛks dˈʌn."
+},
+{
+"text": "Version test hotkeys.py. b.c.",
+"phonemes": "vˈɜːʒən tˈɛst hˈɑːtkiːz.pˈaɪ. bˈiː.sˈiː.",
+"phonemes_gb": "vˈɜːʃən tˈɛst hˈɒtkiːz.pˈaɪ. bˈiː.sˈiː."
+},
+{
+"text": "Code block. D drive.",
+"phonemes": "kˈoʊd blˈɑːk. dˈiː dɹˈaɪv.",
+"phonemes_gb": "kˈəʊd blˈɒk. dˈiː dɹˈaɪv."
+}
+]

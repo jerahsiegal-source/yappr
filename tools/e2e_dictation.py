@@ -8,7 +8,7 @@ import ctypes, json, os, subprocess, sys, tempfile, time
 from ctypes import wintypes
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from yappr.paste import INPUT, KEYBDINPUT, INPUT_KEYBOARD, KEYEVENTF_KEYUP
+from winkeys import INPUT, KEYBDINPUT, INPUT_KEYBOARD, KEYEVENTF_KEYUP
 
 user32 = ctypes.WinDLL("user32")
 user32.FindWindowW.restype = wintypes.HWND
