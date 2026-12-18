@@ -84,7 +84,7 @@ Measured on one Windows 11 PC, CPU only, against the Python version. Values are 
 | RAM, peak while dictating | 968 MiB | 865 MiB |
 | RAM, peak during a 90-minute meeting | 1,552 MiB | 1,307 MiB |
 
-RAM is the working set of every Yappr process, including the window's WebView2 processes. In the 90-minute calls memory stayed flat after the first piece.
+RAM is the working set of every Yappr process, including the window's WebView2 processes. The 90-minute meetings used recorded audio fed in at 20 times normal speed, two per app. Memory stayed flat after the first piece.
 
 ## Development
 

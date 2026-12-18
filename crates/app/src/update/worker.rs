@@ -474,7 +474,7 @@ impl Worker {
     fn results(&self) -> Vec<PathBuf> {
         use sha1::{Digest, Sha1};
         let mut dirs = vec![self.state().to_path_buf()];
-        let source = read(&self.root.join("source.txt"));
+        let source = read(self.root.join("source.txt"));
         if let (false, Some(update)) = (source.is_empty(), self.state().parent()) {
             let digest = Sha1::digest(source.to_lowercase().as_bytes());
             dirs.push(update.join(&hex::encode(digest)[..10]));
