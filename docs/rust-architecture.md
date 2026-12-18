@@ -49,7 +49,7 @@ Modules (each a port of the Python file in brackets; keep public names close to 
 - `storage` (storage.py): history append/read, `safe_name`, `new_meeting_dir`, `purge`, markers, `disk_usage`.
 - `cleanup` (cleanup.py): `rule_clean`, `apply_dictionary`, `tidy`, `needs_llm`, `system_prompt`, `user_message`,
   `looks_like_cleanup`, `strip_wrappers`, `Cleaner::clean(raw, screen) -> (text, method)` over a `Chat` trait.
-- `speech_text` (speech_text.py): `clean_for_speech`, `chunks`, `Chunk { text, pause }`, `spoken_len`.
+- (`speech_text` lives in yappr-tts, owned by the TTS helper.)
 - `screen` (screen.py, logic only): `extract_terms`, `spelling_key`, `sounds_alike`, `screen_fix`, `apply_screen`,
   `ScreenTerms { emails, words }`.
 - `learn` (learn.py, logic + watcher): `tokens`, `is_respelling`, `respellings`, `add_to_dictionary` (returns new
@@ -119,7 +119,7 @@ impl Reader {
     pub fn active(&self) -> bool; pub fn paused(&self) -> bool; pub fn stats(&self) -> ReadStats;
 }
 ```
-Uses `yappr_core::speech_text::{chunks, Chunk}`. Output: WASAPI shared mode on the current default render device
+Owns `speech_text` (port of speech_text.py: `clean_for_speech`, `chunks`, `Chunk { text, pause }`, `spoken_len`) and its tests. Output: WASAPI shared mode on the current default render device
 (low latency), started/stopped on one audio thread.
 
 ## yappr-win (owner: platform helper)
