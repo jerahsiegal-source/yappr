@@ -15,7 +15,10 @@ $env:YAPPR_UPDATE_HEALTHY_WAIT_S = '8'
 $env:CARGO_PKG_VERSION = '0.2.0'
 New-Item -ItemType Directory -Force $Work,$data,"$Work\bin" | Out-Null
 Write-Host "Scratch $Work"
-rustc --edition 2021 "$repo\tools\update_host.rs" -o "$Work\bin\yappr.exe"
+cargo build --locked --release --manifest-path "$repo\packaging\native\Cargo.toml" --target-dir "$repo\packaging\native\target"
+if ($LASTEXITCODE) { throw 'fixture build failed' }
+Copy-Item "$repo\packaging\native\target\release\update-host.exe" "$Work\bin\yappr.exe" -Force
+Copy-Item "$repo\packaging\native\target\release\update-assets.exe" "$Work\bin" -Force
 if ($LASTEXITCODE) { throw 'host failed' }
 rustc --edition 2021 "$repo\packaging\launcher.rs" -o "$Work\bin\launcher.exe"
 if ($LASTEXITCODE) { throw 'launcher failed' }

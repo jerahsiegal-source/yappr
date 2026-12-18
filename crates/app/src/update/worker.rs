@@ -1,0 +1,463 @@
+use super::*;
+use anyhow::{ensure, Context, Result};
+use serde_json::{json, Value};
+use windows_sys::Win32::{
+    Foundation::{CloseHandle, WAIT_OBJECT_0},
+    System::Threading::{
+        OpenMutexW, OpenProcess, WaitForSingleObject, PROCESS_SYNCHRONIZE,
+        SYNCHRONIZATION_SYNCHRONIZE,
+    },
+};
+
+fn read(path: impl AsRef<Path>) -> String {
+    fs::read_to_string(path)
+        .unwrap_or_default()
+        .trim()
+        .to_owned()
+}
+fn atomic(path: &Path, data: &str) -> Result<()> {
+    let temp = path.with_extension(format!("{:032x}.tmp", rand::random::<u128>()));
+    fs::write(&temp, data)?;
+    fs::rename(temp, path)?;
+    Ok(())
+}
+fn command(name: impl AsRef<std::ffi::OsStr>) -> Command {
+    let mut cmd = Command::new(name);
+    cmd.creation_flags(0x08000000)
+        .stdin(Stdio::null())
+        .env("GIT_TERMINAL_PROMPT", "0");
+    cmd
+}
+fn output(cmd: &mut Command) -> Result<String> {
+    let out = cmd.output()?;
+    ensure!(
+        out.status.success(),
+        "{}",
+        String::from_utf8_lossy(&out.stderr)
+    );
+    Ok(String::from_utf8(out.stdout)?.trim().to_owned())
+}
+fn git(dir: &str, args: &[&str]) -> Result<String> {
+    output(command("git.exe").args(["-C", dir]).args(args))
+}
+fn field<'a>(p: &'a Value, key: &str) -> &'a str {
+    p[key].as_str().unwrap_or_default()
+}
+pub(super) fn version(v: &str) -> Vec<u64> {
+    v.trim_start_matches(['v', 'V'])
+        .split('.')
+        .map(|n| {
+            n.chars()
+                .take_while(char::is_ascii_digit)
+                .collect::<String>()
+                .parse()
+                .unwrap_or_default()
+        })
+        .collect()
+}
+pub(super) fn notes(body: &str) -> String {
+    let s = body
+        .lines()
+        .map(|s| s.trim().trim_start_matches(['-', '*', '•', ' ']).trim())
+        .filter(|s| !s.is_empty() && !s.starts_with('#'))
+        .collect::<Vec<_>>()
+        .join("; ");
+    if s.chars().count() > 160 {
+        format!(
+            "{}…",
+            s.chars()
+                .take(159)
+                .collect::<String>()
+                .trim_end_matches([';', ',', ' '])
+        )
+    } else {
+        s
+    }
+}
+fn unchanged(p: &Value) -> Result<()> {
+    let src = field(p, "clone");
+    let head = field(p, "head");
+    let branch = field(p, "branch");
+    if !head.is_empty() {
+        ensure!(
+            git(src, &["rev-parse", "HEAD"])? == head,
+            "folder changed since check"
+        );
+        ensure!(
+            git(src, &["branch", "--show-current"])? == branch,
+            "branch changed since check"
+        );
+        ensure!(
+            git(src, &["status", "--porcelain", "--untracked-files=no"])?.is_empty(),
+            "local edits"
+        );
+        ensure!(
+            branch.is_empty() || branch == "main",
+            "on the branch {branch}"
+        );
+        ensure!(
+            git(
+                src,
+                &["merge-base", "--is-ancestor", head, field(p, "commit")]
+            )
+            .is_ok(),
+            "changes of its own"
+        );
+    }
+    Ok(())
+}
+fn assets() -> Result<Command> {
+    #[cfg(test)]
+    if let Some(tool) = env::var_os("YAPPR_TEST_ASSETS") {
+        return Ok(command(tool));
+    }
+    Ok(command(
+        env::current_exe()?.with_file_name("update-assets.exe"),
+    ))
+}
+impl Worker {
+    fn validate(&self, p: &Value) -> Result<()> {
+        ensure!(
+            read(self.root.join("current.txt")) == field(p, "old"),
+            "install changed since check"
+        );
+        ensure!(
+            read(self.root.join(".yappr-update")) == field(p, "channel"),
+            "channel changed since check"
+        );
+        unchanged(p)
+    }
+    fn bad(&self) -> Vec<String> {
+        serde_json::from_str(&read(self.state().join("bad-versions.json"))).unwrap_or_default()
+    }
+    pub(super) fn check(&self) -> Result<String> {
+        let channel = read(self.root.join(".yappr-update"));
+        if channel == "off" {
+            return Ok("off".into());
+        }
+        let rel = if channel == "main" {
+            Value::Null
+        } else {
+            let url = env::var("YAPPR_UPDATE_RELEASES_URL").unwrap_or_else(|_| {
+                "https://api.github.com/repos/jerahsiegal-source/yappr/releases/latest".into()
+            });
+            serde_json::from_str(&output(assets()?.arg(url))?)?
+        };
+        self.find(
+            &channel,
+            rel,
+            &env::var("YAPPR_UPDATE_URL")
+                .unwrap_or_else(|_| "https://github.com/jerahsiegal-source/yappr.git".into()),
+        )
+    }
+    pub(super) fn find(&self, channel: &str, rel: Value, url: &str) -> Result<String> {
+        let old = read(self.root.join("current.txt"));
+        let src = read(self.root.join("source.txt"));
+        let main = channel == "main";
+        let link = rel["html_url"]
+            .as_str()
+            .unwrap_or("https://github.com/jerahsiegal-source/yappr/releases");
+        let mut target = field(&rel, "tag_name").to_owned();
+        let mut label = target.chars().skip(1).collect::<String>();
+        let mut summary = notes(field(&rel, "body"));
+        if !main {
+            let cur = read(self.root.join("versions").join(&old).join("tag"));
+            if !target.starts_with('v')
+                || !target.as_bytes().get(1).is_some_and(u8::is_ascii_digit)
+                || !target
+                    .bytes()
+                    .all(|b| b.is_ascii_alphanumeric() || b".+-".contains(&b))
+                || version(&target)
+                    <= version(if cur.is_empty() {
+                        env!("CARGO_PKG_VERSION")
+                    } else {
+                        &cur
+                    })
+            {
+                return Ok("current".into());
+            }
+        }
+        let mut p =
+            json!({"old":old,"channel":channel,"clone":src,"wait_pid":process::id(),"release":rel});
+        if !src.is_empty()
+            && Path::new(&src).join(".git").exists()
+            && command("git.exe").arg("--version").output().is_ok()
+        {
+            let head = git(&src, &["rev-parse", "HEAD"])?;
+            let branch = git(&src, &["branch", "--show-current"])?;
+            let reference = if main {
+                "refs/heads/main".into()
+            } else {
+                format!("refs/tags/{target}")
+            };
+            git(
+                &src,
+                &[
+                    "fetch",
+                    "--quiet",
+                    "--no-tags",
+                    "--",
+                    url,
+                    &format!("+{reference}:refs/yappr-update/candidate"),
+                ],
+            )?;
+            let commit = git(&src, &["rev-parse", "refs/yappr-update/candidate^{commit}"])?;
+            if (main || commit != head)
+                && git(&src, &["merge-base", "--is-ancestor", &commit, &head]).is_ok()
+            {
+                return Ok("current".into());
+            }
+            if main {
+                target = commit.clone();
+                label = format!("main {}", &commit[..7]);
+                summary = notes(&git(
+                    &src,
+                    &[
+                        "log",
+                        "--no-merges",
+                        "--format=%s",
+                        "-n",
+                        "3",
+                        &format!("{head}..{commit}"),
+                    ],
+                )?);
+            }
+            p["commit"] = json!(commit);
+            p["branch"] = json!(branch);
+            p["head"] = json!(head);
+        } else if main {
+            return Ok(format!("notify|main|main requires a git clone|{link}"));
+        }
+        if self.bad().contains(&target) {
+            return Ok("current".into());
+        }
+        let problem = if old.is_empty() || !matches!(channel, "main" | "releases") {
+            Some("this copy isn't set up for updates (without git or installer)".into())
+        } else if main && command("cargo.exe").arg("--version").output().is_err() {
+            Some("Cargo is unavailable".into())
+        } else {
+            self.validate(&p).err().map(|e| e.to_string())
+        };
+        if let Some(why) = problem {
+            return Ok(format!("notify|{label}|{why}|{link}"));
+        }
+        p["target"] = json!(target);
+        p["label"] = json!(label);
+        p["notes"] = json!(summary);
+        atomic(&self.plan, &p.to_string())?;
+        Ok(format!("ready|{label}"))
+    }
+    pub(super) fn plan(&self) -> Result<Value> {
+        Ok(serde_json::from_slice(&fs::read(&self.plan)?)?)
+    }
+    pub(super) fn stage(&self) -> Result<()> {
+        let mut p = self.plan()?;
+        self.validate(&p)?;
+        let id = format!("{:032x}", rand::random::<u128>());
+        let work = self.root.join("staging").join(&id);
+        let dir = self.root.join("versions").join(&id);
+        fs::create_dir_all(&work)?;
+        let result = (|| -> Result<()> {
+            let mut tool = assets()?;
+            tool.arg(&work).arg(&dir);
+            if p["channel"] == "main" {
+                let src = work.join("src");
+                output(
+                    command("git.exe")
+                        .args([
+                            "clone",
+                            "--quiet",
+                            "--no-checkout",
+                            "--local",
+                            "--",
+                            field(&p, "clone"),
+                        ])
+                        .arg(&src),
+                )?;
+                git(
+                    src.to_str().context("non-Unicode checkout")?,
+                    &["checkout", "--quiet", "--detach", field(&p, "commit")],
+                )?;
+                // PowerShell is confined to the source distribution's build tooling.
+                output(
+                    command("powershell.exe")
+                        .args([
+                            "-NoProfile",
+                            "-NonInteractive",
+                            "-ExecutionPolicy",
+                            "Bypass",
+                            "-File",
+                        ])
+                        .arg(src.join("packaging/build.ps1"))
+                        .arg("-Output")
+                        .arg(&work)
+                        .env("CARGO_TARGET_DIR", self.root.join("cargo-target")),
+                )?;
+            } else {
+                for name in ["yappr-windows-x64.zip", "yappr-windows-x64.zip.sha256"] {
+                    let mut matches = p["release"]["assets"]
+                        .as_array()
+                        .context("missing assets")?
+                        .iter()
+                        .filter(|a| a["name"] == name);
+                    let url = matches.next().context("missing asset")?["browser_download_url"]
+                        .as_str()
+                        .context("missing URL")?;
+                    ensure!(matches.next().is_none(), "duplicate asset");
+                    tool.arg(url);
+                }
+            }
+            output(&mut tool)?;
+            atomic(&dir.join("tag"), field(&p["release"], "tag_name"))?;
+            p["new"] = json!(id);
+            atomic(&self.plan, &p.to_string())
+        })();
+        let _ = fs::remove_dir_all(work);
+        if result.is_err() {
+            let _ = fs::remove_dir_all(dir);
+        }
+        result
+    }
+
+    pub(super) fn running(&self) -> bool {
+        if self.mutex.is_empty() {
+            return false;
+        }
+        let name: Vec<_> = self.mutex.encode_utf16().chain([0]).collect();
+        unsafe {
+            let h = OpenMutexW(SYNCHRONIZATION_SYNCHRONIZE, 0, name.as_ptr());
+            if h.is_null() {
+                return io::Error::last_os_error().raw_os_error() != Some(2);
+            }
+            CloseHandle(h);
+            true
+        }
+    }
+    pub(super) fn wait(&self, p: &Value) -> Result<()> {
+        let pid = p["wait_pid"].as_u64().context("missing parent")? as u32;
+        if pid != 0 {
+            unsafe {
+                let h = OpenProcess(PROCESS_SYNCHRONIZE, 0, pid);
+                if h.is_null() {
+                    ensure!(
+                        io::Error::last_os_error().raw_os_error() == Some(87),
+                        "cannot open parent"
+                    )
+                } else {
+                    let status = WaitForSingleObject(h, 180000);
+                    CloseHandle(h);
+                    ensure!(status == WAIT_OBJECT_0, "Yappr did not exit")
+                }
+            }
+        }
+        Ok(())
+    }
+    pub(super) fn switch(&self, p: &Value) -> Result<()> {
+        self.validate(p)?;
+        let id = field(p, "new");
+        ensure!(
+            id.len() == 32 && id.bytes().all(|b| b.is_ascii_hexdigit()),
+            "invalid version"
+        );
+        if p["channel"] == "main" {
+            let rev = field(p, "commit");
+            git(
+                field(p, "clone"),
+                &if field(p, "branch").is_empty() {
+                    ["checkout", "--quiet", "--detach", rev]
+                } else {
+                    ["merge", "--quiet", "--ff-only", rev]
+                },
+            )?;
+        }
+        if let Err(e) = atomic(&self.root.join("current.txt"), id) {
+            self.restore_git(p)?;
+            return Err(e);
+        }
+        Ok(())
+    }
+    fn restore_git(&self, p: &Value) -> Result<()> {
+        if p["channel"] == "main" {
+            let mut after = p.clone();
+            after["head"] = p["commit"].clone();
+            if unchanged(&after).is_ok() {
+                let rev = field(p, "head");
+                git(
+                    field(p, "clone"),
+                    &if field(p, "branch").is_empty() {
+                        ["checkout", "--quiet", "--detach", rev]
+                    } else {
+                        ["reset", "--quiet", "--keep", rev]
+                    },
+                )?;
+            }
+        }
+        Ok(())
+    }
+    pub(super) fn rollback(&self, p: &Value, why: &str) -> Result<()> {
+        let pointer = self.root.join("current.txt");
+        let back = read(&pointer) == field(p, "new");
+        if back {
+            atomic(&pointer, field(p, "old"))?;
+        }
+        let mut bad = self.bad();
+        let target = field(p, "target").to_owned();
+        if !bad.contains(&target) {
+            bad.push(target)
+        }
+        atomic(
+            &self.state().join("bad-versions.json"),
+            &json!(bad).to_string(),
+        )?;
+        self.save(p, false, why, false, back)?;
+        if back {
+            self.restore_git(p)?
+        }
+        Ok(())
+    }
+    pub(super) fn save(
+        &self,
+        p: &Value,
+        ok: bool,
+        reason: &str,
+        skipped: bool,
+        back: bool,
+    ) -> Result<()> {
+        atomic(&self.state().join("last-update.json"),&json!({"ok":ok,"reason":reason,"skipped":skipped,"rolled_back":back,"old":p["old"],"new":p["target"],"label":p["label"],"notes":p["notes"],"at":std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH)?.as_secs()}).to_string())
+    }
+    pub(super) fn result(&self, app: &impl App) {
+        let file = self.state().join("last-update.json");
+        if let Ok(r) = serde_json::from_str::<Value>(&read(&file)) {
+            if fs::remove_file(file).is_ok() {
+                if r["ok"] == true {
+                    app.notify(
+                        &format!("Updated to Yappr {}", field(&r, "label")),
+                        field(&r, "notes"),
+                    )
+                } else {
+                    app.notify("Yappr update failed", field(&r, "reason"))
+                }
+            }
+        }
+    }
+    pub(super) fn apply(&self) -> Result<()> {
+        let p = self.plan()?;
+        self.wait(&p)?;
+        if self.running() {
+            return self.save(&p, false, "Yappr already running", true, false);
+        }
+        match self.switch(&p) {
+            Err(e) => self.save(&p, false, &e.to_string(), true, false)?,
+            Ok(()) => match self.try_new(&self.root.join("versions").join(field(&p, "new"))) {
+                Ok(()) => return self.save(&p, true, "", false, false),
+                Err(e) => self.rollback(&p, &e.to_string())?,
+            },
+        }
+        if !self.running() {
+            Command::new(self.root.join("yappr.exe"))
+                .current_dir(&self.root)
+                .spawn()?;
+        }
+        Ok(())
+    }
+}

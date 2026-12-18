@@ -1,4 +1,4 @@
-# Windows PowerShell 5.1. Dot-sourced by the updater for the same verification and staging rules.
+# Windows PowerShell 5.1. Standalone installer and bridge.
 param([switch]$NoShortcut,[switch]$NoStart,[switch]$FromSource,
     [ValidateSet('releases','main','off')][string]$Channel,
     [string]$InstallDir = $env:YAPPR_INSTALL_DIR,
