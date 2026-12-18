@@ -120,8 +120,18 @@ fn remove(target: &str) -> anyhow::Result<()> {
     }
 }
 
+/// Test instances set YAPPR_TEST_CREDENTIALS=<prefix> so they keep their keys under "<prefix>-Yappr" and never
+/// read or change the real "Yappr" credentials of the person's own Yappr.
+fn namespaced(service: &str) -> String {
+    match yappr_core::config::getenv("YAPPR_TEST_CREDENTIALS") {
+        Some(p) => format!("{p}-{service}"),
+        None => service.to_string(),
+    }
+}
+
 impl yappr_core::config::Secrets for CredentialStore {
     fn get(&self, service: &str, user: &str) -> anyhow::Result<Option<String>> {
+        let service = &namespaced(service);
         let mut res = read(service)?;
         if res.as_ref().is_none_or(|c| c.user != user) {
             res = read(&compound(user, service))?;
@@ -130,6 +140,7 @@ impl yappr_core::config::Secrets for CredentialStore {
     }
 
     fn set(&self, service: &str, user: &str, secret: &str) -> anyhow::Result<()> {
+        let service = &namespaced(service);
         if let Some(existing) = read(service)? {
             // resave the existing password using a compound target
             write(
@@ -144,6 +155,7 @@ impl yappr_core::config::Secrets for CredentialStore {
     /// Deletes `service` and `user@service` where they belong to `user`. Missing is not an error
     /// (keyring raises PasswordDeleteError; the Python app ignored it).
     fn delete(&self, service: &str, user: &str) -> anyhow::Result<()> {
+        let service = &namespaced(service);
         for target in [service.to_string(), compound(user, service)] {
             if let Some(c) = read(&target)? {
                 if c.user == user {
@@ -169,6 +181,23 @@ mod tests {
             std::process::id(),
             crate::monotonic().to_bits() % 1_000_000
         )
+    }
+
+    #[test]
+    fn test_credentials_stay_out_of_the_real_service() {
+        let svc = service();
+        let prefix = format!("Ns{}", std::process::id());
+        std::env::set_var("YAPPR_TEST_CREDENTIALS", &prefix);
+        let st = CredentialStore;
+        st.set(&svc, "llm-api-key", "sk-test").unwrap();
+        assert_eq!(st.get(&svc, "llm-api-key").unwrap().as_deref(), Some("sk-test"));
+        std::env::remove_var("YAPPR_TEST_CREDENTIALS");
+        let real = read(&svc).unwrap();
+        let ns = read(&format!("{prefix}-{svc}")).unwrap();
+        let _ = remove(&svc);
+        let _ = remove(&format!("{prefix}-{svc}"));
+        assert!(real.is_none(), "wrote the real service");
+        assert_eq!(ns.map(|c| c.value).as_deref(), Some("sk-test"));
     }
 
     fn py(code: &str) -> Option<String> {

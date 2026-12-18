@@ -50,7 +50,7 @@ impl log::Log for FileLog {
         if let Some(f) = slot.as_mut() {
             let _ = f.write_all(line.as_bytes());
         }
-        if cfg!(debug_assertions) {
+        if cfg!(debug_assertions) || yappr_core::config::getenv("YAPPR_DEBUG").is_some() {
             eprint!("{line}");
         }
     }
@@ -68,6 +68,14 @@ pub fn init(dir: &Path) {
     let logger = FileLog { path: dir.join("yappr.log"), file: Mutex::new(None) };
     if log::set_boxed_logger(Box::new(logger)).is_ok() {
         log::set_max_level(log::LevelFilter::Debug);
+        // A crash in any thread lands in the log, not only on a console nobody sees.
+        let default = std::panic::take_hook();
+        std::panic::set_hook(Box::new(move |info| {
+            let thread = std::thread::current().name().unwrap_or("?").to_string();
+            log::error!("crash in thread {thread}: {info}\n{}", std::backtrace::Backtrace::force_capture());
+            log::logger().flush();
+            default(info);
+        }));
     }
 }
 

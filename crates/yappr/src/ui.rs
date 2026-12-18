@@ -328,6 +328,8 @@ fn present(hwnd: HWND, pm: &Pixmap, x: i32, y: i32) {
 // ------------------------------------------------------------------ the UI thread
 thread_local! {
     static UI: RefCell<Option<Box<UiState>>> = const { RefCell::new(None) };
+    /// The posted-job queue, reachable even while the UI state is borrowed.
+    static JOBS: RefCell<Option<Arc<Mutex<Vec<Job>>>>> = const { RefCell::new(None) };
 }
 
 /// Handle to the UI thread. Cheap to clone; every method is safe from any thread.
@@ -413,6 +415,12 @@ fn with_ui<R>(f: impl FnOnce(&mut UiState) -> R) -> Option<R> {
     UI.with(|u| u.borrow_mut().as_mut().map(|s| f(s)))
 }
 
+/// For the window procedure: Windows calls it re-entrantly (CreateWindowExW, SetWindowPos, DestroyWindow...)
+/// while code above already holds the state. Those nested messages get default handling.
+fn try_with_ui<R>(f: impl FnOnce(&mut UiState) -> R) -> Option<R> {
+    UI.with(|u| u.try_borrow_mut().ok().and_then(|mut g| g.as_mut().map(|s| f(s))))
+}
+
 impl Ui {
     /// Create the UI on the calling thread (which must then call `run`).
     pub fn create() -> Ui {
@@ -448,6 +456,7 @@ impl Ui {
                 quit: false,
             };
             UI.with(|u| *u.borrow_mut() = Some(Box::new(state)));
+            JOBS.with(|j| *j.borrow_mut() = Some(jobs.clone()));
             Ui { hwnd_owner: owner.0 as isize, jobs, level }
         }
     }
@@ -978,7 +987,7 @@ fn lparam_xy(l: LPARAM) -> (i32, i32) {
 unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM) -> LRESULT {
     // Work collected here runs after the UI state is released, so callbacks may post or toast freely.
     let mut later: Vec<Action> = Vec::new();
-    let handled = with_ui(|s| -> Option<LRESULT> {
+    let handled = try_with_ui(|s| -> Option<LRESULT> {
         if msg == WM_APP_POST && hwnd == s.owner {
             return Some(LRESULT(0));
         }
@@ -1139,7 +1148,7 @@ unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM) 
     .flatten();
     // posted jobs run outside the state borrow too
     if msg == WM_APP_POST {
-        let jobs: Vec<Job> = with_ui(|s| std::mem::take(&mut *s.jobs.lock())).unwrap_or_default();
+        let jobs: Vec<Job> = JOBS.with(|j| j.borrow().as_ref().map(|q| std::mem::take(&mut *q.lock()))).unwrap_or_default();
         for j in jobs {
             j();
         }
@@ -1163,6 +1172,30 @@ fn items_take(items: &[Option<TrayItem>]) -> Vec<Option<TrayItem>> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn creating_windows_from_a_posted_job_does_not_reenter_the_state() {
+        // CreateWindowExW calls the window procedure (WM_NCCREATE...) while the job still holds the UI
+        // state; that must fall back to default handling instead of panicking. The first release did panic.
+        let t = std::thread::spawn(|| {
+            let ui = Ui::create();
+            let noop: Action = Arc::new(|| {});
+            let cb = BarCallbacks {
+                on_notes: noop.clone(),
+                on_stop_dictation: noop.clone(),
+                on_open: noop.clone(),
+                on_moved: Arc::new(|_| {}),
+                on_hide: noop.clone(),
+                next_meeting: Arc::new(|| None),
+            };
+            ui.create_bar(cb, None, true);
+            ui.toast("hello", 1.0, None);
+            ui.show_prompt("Standup", noop);
+            ui.quit_after(700);
+            ui.run();
+        });
+        assert!(t.join().is_ok(), "UI thread panicked");
+    }
 
     #[test]
     fn origin_default_and_dragged() {
