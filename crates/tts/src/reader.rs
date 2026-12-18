@@ -1,4 +1,4 @@
-use crate::{chunks, clamp_speed, Chunk, Voice, SR};
+use crate::{chunks, clamp_speed, wasapi::Wake, Chunk, Voice, SR};
 use anyhow::Result;
 use std::{
     collections::VecDeque,
@@ -70,6 +70,14 @@ struct State {
     starved: bool,
     stats: Stats,
     error: Option<String>,
+    wake: Option<Arc<Wake>>,
+}
+impl State {
+    fn wake(&self) {
+        if let Some(w) = &self.wake {
+            w.signal()
+        }
+    }
 }
 type Report = dyn Fn(&str, f32, Stats) + Send + Sync;
 struct Shared {
@@ -141,6 +149,7 @@ impl Reader {
     pub fn toggle_pause(&self) -> bool {
         let mut s = self.inner.state.lock().unwrap();
         s.paused = s.active && !s.paused;
+        s.wake();
         s.paused
     }
     pub fn stop(&self) {
@@ -149,6 +158,7 @@ impl Reader {
         s.gen += 1;
         s.active = false;
         s.paused = false;
+        s.wake();
         s.queue.clear();
         s.current = vec![];
         s.ahead = 0;
@@ -187,8 +197,18 @@ impl Reader {
             return false;
         }
         let inner = self.inner.clone();
+        let output = match self
+            .output
+            .clone()
+            .map(|p| Wake::new().map(|w| (p, Arc::new(w))))
+        {
+            Some(Err(_)) => return false,
+            Some(Ok(o)) => Some(o),
+            None => None,
+        };
         let gen = {
             let mut s = inner.state.lock().unwrap();
+            s.wake();
             inner.voice.cancel();
             *s = State {
                 gen: s.gen + 1,
@@ -200,6 +220,7 @@ impl Reader {
                     chunks: pieces.len(),
                     ..Stats::default()
                 },
+                wake: output.as_ref().map(|o| o.1.clone()),
                 ..State::default()
             };
             inner.cv.notify_all();
@@ -208,7 +229,7 @@ impl Reader {
         let id = id.to_owned();
         let worker = inner.clone();
         thread::spawn(move || worker.produce(gen, pieces, id));
-        if let Some(path) = self.output.clone() {
+        if let Some((path, wake)) = output {
             let (tx, rx) = mpsc::channel();
             thread::spawn(move || {
                 let result = crate::output::play(
@@ -222,6 +243,8 @@ impl Reader {
                     },
                     |buf, underflow| inner.fill(gen, buf, underflow),
                     || inner.live(gen),
+                    || inner.state.lock().unwrap().paused,
+                    &wake,
                 );
                 inner.finish(gen, result);
             });
@@ -256,6 +279,7 @@ impl Shared {
         }
         s.active = false;
         s.paused = false;
+        s.wake();
         s.current = vec![];
         s.queue.clear();
         s.ahead = 0;

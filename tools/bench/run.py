@@ -361,8 +361,8 @@ def main():
             for i in range(args.start, args.start+(args.runs or SUITES[suite])):
                 for app in args.apps:
                     # A shared desktop disturbs some trials. Keep each failure on
-                    # record and repeat the trial, never more than twice.
-                    for attempt in range(3):
+                    # record and repeat the trial, at most five times.
+                    for attempt in range(6):
                         if run(suite, app, configs[app], args.out, i, port):
                             break
                         bad = args.out/"rejected"

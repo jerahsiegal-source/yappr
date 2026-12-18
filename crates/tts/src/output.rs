@@ -51,6 +51,8 @@ pub fn play(
     ready: impl FnOnce(&'static str),
     mut fill: impl FnMut(&mut [f32], bool) -> bool,
     live: impl Fn() -> bool,
+    paused: impl Fn() -> bool,
+    wake: &crate::wasapi::Wake,
 ) -> Result<()> {
     let _guard = DEVICE.lock().unwrap();
     if !live() {
@@ -59,7 +61,7 @@ pub fn play(
     ensure!(path.is_absolute(), "PortAudio requires an absolute path");
     if let Ok(speakers) = crate::wasapi::Speakers::open() {
         ready("WASAPI");
-        return speakers.play(fill, live);
+        return speakers.play(fill, live, paused, wake);
     }
     // SAFETY: Windows PortAudio ABI (32-bit unsigned long). No callbacks escape
     // this thread. Keep library, parameters and buffer alive until stream closes.

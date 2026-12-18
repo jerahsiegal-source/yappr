@@ -1,0 +1,199 @@
+2026-12-18T06:21:53-0500 read13 baseline 1
+Traceback (most recent call last):
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\run.py", line 308, in run
+    obj.launch(suite)
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\run.py", line 264, in launch
+    raise RuntimeError("unexpected hotkey before workload")
+RuntimeError: unexpected hotkey before workload
+{}
+2026-12-18T06:23:42-0500 read13 baseline 1
+Traceback (most recent call last):
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\run.py", line 308, in run
+    obj.launch(suite)
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\run.py", line 273, in launch
+    workload(self)
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\desktop.py", line 338, in workload
+    playback(run)
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\desktop.py", line 144, in playback
+    raise RuntimeError("other sound detected")
+RuntimeError: other sound detected
+{}
+2026-12-18T06:24:22-0500 read13 baseline 1
+Traceback (most recent call last):
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\run.py", line 308, in run
+    obj.launch(suite)
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\run.py", line 273, in launch
+    workload(self)
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\desktop.py", line 338, in workload
+    playback(run)
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\desktop.py", line 147, in playback
+    run.metrics["first_audio_s"] = sound(lb,t)-t
+                                   ^^^^^^^^^^^
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\desktop.py", line 127, in sound
+    return wait(lambda: next(iter(loud(lb,since)),None), 15, .01)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\run.py", line 85, in wait
+    raise TimeoutError(str(fn))
+TimeoutError: <function sound.<locals>.<lambda> at 0x000001EF7628D800>
+{}
+2026-12-18T06:24:52-0500 read13 candidate 1
+{'first_audio_s': 0.7111968000099296, 'pause_s': 0.1935786999965785, 'resume_s': 0.16975349999847822, 'stop_s': 0.015051200010930188, 'gaps': 0, 'gap_s': 0.0, 'device_underflows': 0, 'peak.ws_MiB': 427.32, 'peak.private_MiB': 667.762, 'cpu_s': 62.59375}
+2026-12-18T06:25:31-0500 read13 baseline 2
+{'first_audio_s': 0.9756850999983726, 'pause_s': 0.17288600000028964, 'resume_s': 0.16538599999330472, 'stop_s': 0.005918599999858998, 'gaps': 0, 'gap_s': 0.0, 'device_underflows': 0, 'peak.ws_MiB': 557.281, 'peak.private_MiB': 720.926, 'cpu_s': 61.828125}
+2026-12-18T06:26:11-0500 read13 candidate 2
+Traceback (most recent call last):
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\run.py", line 212, in event
+    return wait(lambda: re.search(pattern, self.read()), timeout, .01)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\run.py", line 85, in wait
+    raise TimeoutError(str(fn))
+TimeoutError: <function Run.event.<locals>.<lambda> at 0x000001EF7628D940>
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\run.py", line 308, in run
+    obj.launch(suite)
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\run.py", line 273, in launch
+    workload(self)
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\desktop.py", line 338, in workload
+    playback(run)
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\desktop.py", line 148, in playback
+    run.event(r"hotkey read \(", 3)
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\run.py", line 214, in event
+    raise TimeoutError(pattern + " " + self.read()[-500:])
+TimeoutError: hotkey read \( 2026-12-18 06:26:12,775 INFO yappr: Yappr started
+2026-12-18 06:26:17,095 INFO yappr: voice model loaded in 1.3s
+
+{'first_audio_s': 0.9991188999993028}
+2026-12-18T06:26:37-0500 read13 candidate 2
+Traceback (most recent call last):
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\run.py", line 308, in run
+    obj.launch(suite)
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\run.py", line 273, in launch
+    workload(self)
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\desktop.py", line 338, in workload
+    playback(run)
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\desktop.py", line 147, in playback
+    run.metrics["first_audio_s"] = sound(lb,t)-t
+                                   ^^^^^^^^^^^
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\desktop.py", line 127, in sound
+    return wait(lambda: next(iter(loud(lb,since)),None), 15, .01)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\run.py", line 85, in wait
+    raise TimeoutError(str(fn))
+TimeoutError: <function sound.<locals>.<lambda> at 0x000001EF7628DBC0>
+{}
+2026-12-18T06:27:04-0500 read13 candidate 2
+Traceback (most recent call last):
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\run.py", line 308, in run
+    obj.launch(suite)
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\run.py", line 264, in launch
+    raise RuntimeError("unexpected hotkey before workload")
+RuntimeError: unexpected hotkey before workload
+{}
+2026-12-18T06:29:06-0500 read13 baseline 3
+Traceback (most recent call last):
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\run.py", line 308, in run
+    obj.launch(suite)
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\run.py", line 273, in launch
+    workload(self)
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\desktop.py", line 338, in workload
+    playback(run)
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\desktop.py", line 162, in playback
+    run.metrics["pause_s"] = quiet(lb,pause)
+                             ^^^^^^^^^^^^^^^
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\desktop.py", line 134, in quiet
+    raise RuntimeError("sound persisted after pause/stop")
+RuntimeError: sound persisted after pause/stop
+{'first_audio_s': 0.9789232999901287}
+2026-12-18T06:29:36-0500 read13 baseline 3
+{'first_audio_s': 0.965565799997421, 'pause_s': 0.2657595000055153, 'resume_s': 0.7786099000077229, 'stop_s': 0.010729199988418259, 'gaps': 0, 'gap_s': 0.0, 'device_underflows': 0, 'peak.ws_MiB': 473.539, 'peak.private_MiB': 719.035, 'cpu_s': 67.234375}
+2026-12-18T06:30:19-0500 read13 candidate 3
+{'first_audio_s': 0.7870732000010321, 'pause_s': 0.18302149999362882, 'resume_s': 0.1665768999955617, 'stop_s': 0.0135833999956958, 'gaps': 0, 'gap_s': 0.0, 'device_underflows': 0, 'peak.ws_MiB': 429.047, 'peak.private_MiB': 666.867, 'cpu_s': 63.875}
+2026-12-18T06:30:58-0500 read13 baseline 4
+{'first_audio_s': 0.7853935000021011, 'pause_s': 0.1440545000077691, 'resume_s': 0.17810659999668133, 'stop_s': 0.00741389999166131, 'gaps': 0, 'gap_s': 0.0, 'device_underflows': 0, 'peak.ws_MiB': 559.293, 'peak.private_MiB': 719.945, 'cpu_s': 66.484375}
+2026-12-18T06:31:40-0500 read13 candidate 4
+Traceback (most recent call last):
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\run.py", line 308, in run
+    obj.launch(suite)
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\run.py", line 273, in launch
+    workload(self)
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\desktop.py", line 338, in workload
+    playback(run)
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\desktop.py", line 145, in playback
+    focused()
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\desktop.py", line 51, in focused
+    raise RuntimeError("editor lost focus")
+RuntimeError: editor lost focus
+{}
+2026-12-18T06:31:50-0500 read13 candidate 4
+Traceback (most recent call last):
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\run.py", line 308, in run
+    obj.launch(suite)
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\run.py", line 273, in launch
+    workload(self)
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\desktop.py", line 338, in workload
+    playback(run)
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\desktop.py", line 147, in playback
+    run.metrics["first_audio_s"] = sound(lb,t)-t
+                                   ^^^^^^^^^^^
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\desktop.py", line 127, in sound
+    return wait(lambda: next(iter(loud(lb,since)),None), 15, .01)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\run.py", line 85, in wait
+    raise TimeoutError(str(fn))
+TimeoutError: <function sound.<locals>.<lambda> at 0x000001EF7628D8A0>
+{}
+2026-12-18T06:32:23-0500 read13 candidate 4
+Traceback (most recent call last):
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\run.py", line 308, in run
+    obj.launch(suite)
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\run.py", line 273, in launch
+    workload(self)
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\desktop.py", line 338, in workload
+    playback(run)
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\desktop.py", line 150, in playback
+    focused()
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\desktop.py", line 51, in focused
+    raise RuntimeError("editor lost focus")
+RuntimeError: editor lost focus
+{'first_audio_s': 0.6302045000047656}
+2026-12-18T06:34:08-0500 read13 baseline 5
+Traceback (most recent call last):
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\run.py", line 308, in run
+    obj.launch(suite)
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\run.py", line 273, in launch
+    workload(self)
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\desktop.py", line 338, in workload
+    playback(run)
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\desktop.py", line 162, in playback
+    run.metrics["pause_s"] = quiet(lb,pause)
+                             ^^^^^^^^^^^^^^^
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\desktop.py", line 134, in quiet
+    raise RuntimeError("sound persisted after pause/stop")
+RuntimeError: sound persisted after pause/stop
+{'first_audio_s': 3.8955477999988943}
+2026-12-18T06:34:45-0500 read13 baseline 5
+{'first_audio_s': 0.8564055000024382, 'pause_s': 0.17154009999649134, 'resume_s': 0.16265959999873303, 'stop_s': 0.0060443000111263245, 'gaps': 0, 'gap_s': 0.0, 'device_underflows': 0, 'peak.ws_MiB': 554.52, 'peak.private_MiB': 718.531, 'cpu_s': 60.4375}
+2026-12-18T06:35:29-0500 read13 candidate 5
+Traceback (most recent call last):
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\run.py", line 308, in run
+    obj.launch(suite)
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\run.py", line 273, in launch
+    workload(self)
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\desktop.py", line 338, in workload
+    playback(run)
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\desktop.py", line 147, in playback
+    run.metrics["first_audio_s"] = sound(lb,t)-t
+                                   ^^^^^^^^^^^
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\desktop.py", line 127, in sound
+    return wait(lambda: next(iter(loud(lb,since)),None), 15, .01)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\run.py", line 85, in wait
+    raise TimeoutError(str(fn))
+TimeoutError: <function sound.<locals>.<lambda> at 0x000001EF7628D9E0>
+{}
+2026-12-18T06:35:54-0500 read13 candidate 5
+{'first_audio_s': 0.5826803999952972, 'pause_s': 0.2007698000088567, 'resume_s': 0.16299579999758862, 'stop_s': 0.018123799993190914, 'gaps': 0, 'gap_s': 0.0, 'device_underflows': 0, 'peak.ws_MiB': 424.645, 'peak.private_MiB': 667.281, 'cpu_s': 60.984375}
+missing trials: ['baseline read13 1', 'candidate read13 2', 'candidate read13 4']
