@@ -1,0 +1,10 @@
+test broken_event_is_local ... FAILED
+test python_calendar ... FAILED
+called `Result::unwrap()` on an `Err` value: RRule parsing error: `BAD` is not a valid frequency.
+mismatch dates
+mismatch dst
+mismatch duration
+mismatch period
+mismatch windows
+mismatch zones
+test result: FAILED. 0 passed; 2 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.01s
