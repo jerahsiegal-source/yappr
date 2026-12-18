@@ -182,18 +182,26 @@ impl State {
         s
     }
     fn tick(&mut self) {
-        let t = self.clock.elapsed().as_millis() as u64;
+        self.resync(
+            self.clock.elapsed().as_millis() as u64,
+            |k| unsafe { GetAsyncKeyState(k.into()) < 0 },
+            |s| {
+                send_keys(s);
+            },
+        );
+    }
+    fn resync(&mut self, t: u64, held: impl Fn(u8) -> bool, mut inject: impl FnMut(&[(u8, bool)])) {
         for k in MODS {
             let i = k as usize;
             let down = self.machine.down[i];
             if !down && self.heal[i].is_some_and(|at| t >= at) {
                 self.heal[i] = None;
-                if unsafe { GetAsyncKeyState(k.into()) } < 0 {
-                    send_keys(&[(MASK, false), (MASK, true), (k, true)]);
+                if held(k) {
+                    inject(&[(MASK, false), (MASK, true), (k, true)]);
                 }
             }
             if down && t - self.since[i] >= 300 {
-                let up = unsafe { GetAsyncKeyState(k.into()) } >= 0;
+                let up = !held(k);
                 if up && self.stale[i] {
                     self.feed(k, false);
                 }
@@ -405,6 +413,60 @@ mod tests {
             assert_eq!(r, [164]);
             assert_eq!(s[..4], [(162, false), (164, true), (45, false), (45, true)]);
             assert_eq!(s.contains(&(162, true)), ctrl != 162)
+        }
+    }
+    #[test]
+    fn alternate_and_reset() {
+        let mut m = Machine::new("ctrl+shift").unwrap();
+        m.key(162, true, 0);
+        assert_eq!(m.key(91, true, 10).1, [] as [Event; 0]);
+        m.key(91, false, 20);
+        assert_eq!(m.key(160, true, 30).1, ["mask", "start"]);
+        assert_eq!(m.key(160, false, 330).1, ["stop"]);
+        let mut m = Machine::new("ctrl+win").unwrap();
+        m.key(162, true, 0);
+        m.key(91, true, 1);
+        m.key(32, true, 10);
+        m.key(162, false, 50);
+        assert!(m.key(91, true, 90).0);
+        m.key(91, false, 100);
+        m.key(162, true, 500);
+        assert_eq!(m.key(91, true, 501).1, ["mask", "stop"]);
+        m.reset();
+        assert!(m.key(91, true, 600).0);
+        assert!(!m.key(91, false, 700).0);
+    }
+    #[test]
+    fn heals_and_resyncs() {
+        let (tx, rx) = mpsc::channel();
+        let mut s = State {
+            machine: Machine::new("ctrl+win").unwrap(),
+            clock: Instant::now(),
+            tx,
+            held: Arc::new([const { AtomicBool::new(false) }; 256]),
+            since: [0; 256],
+            stale: [false; 256],
+            heal: [None; 256],
+        };
+        s.heal[164] = Some(150);
+        s.feed(162, true);
+        s.resync(100, |_| true, |_| panic!());
+        let mut keys = vec![];
+        s.resync(310, |k| k == 164, |seq| keys.extend_from_slice(seq));
+        assert_eq!(keys, [(MASK, false), (MASK, true), (164, true)]);
+        assert!(s.machine.down[162]);
+        s.resync(410, |_| false, |_| panic!());
+        assert!(!s.machine.down[162]);
+        assert!(rx.try_recv().is_err());
+    }
+    #[test]
+    fn exact_modifiers() {
+        for mods in [&[162][..], &[164], &[162, 164, 160], &[162, 164, 91]] {
+            let mut m = Machine::new("ctrl+win").unwrap();
+            for &k in mods {
+                m.key(k, true, 0);
+            }
+            assert_eq!(m.key(88, true, 100), (false, &[][..]));
         }
     }
 }
