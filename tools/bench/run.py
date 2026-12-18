@@ -192,7 +192,7 @@ class Run:
                         llm_base_url=f"http://127.0.0.1:{server}/v1", use_llm_cleanup=suite=="llm",
                         # longer than the utterance, so the model is never dropped mid-dictation
                         stt_idle_unload_min=.5 if suite=="rules" else 10,
-                        meetings_dir=str(folder/"notes"), read_speed=2.0 if suite=="read20" else 1.3)
+                        meetings_dir=str(folder/"notes"), read_speed=2.0 if suite in ("read20","stops") else 1.3)
         self.row["settings"] = settings
         (folder/"settings.json").write_text(json.dumps(settings))
         (folder/".onboarded").touch()
@@ -313,6 +313,7 @@ def run(suite, app, config, out, i, port):
                 "interrupt":["read","start","stop"],
                 "read13":["read","read_pause","read_pause","read"],
                 "read20":["read","read_pause","read_pause","read"],
+                "stops":["read","read_pause","read_pause","read"]*12,
             }
             if re.findall(r"hotkey (\w+) \(",obj.read())!=expected.get(suite,[]):
                 raise RuntimeError("unexpected desktop hotkey sequence")

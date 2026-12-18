@@ -1,0 +1,4 @@
+commit 1e9c1dc2603063a8dad52ddf78af92c6c729abf6
+   Compiling yappr v0.2.0 (C:\Users\<user>\Documents\Projects\Yappr-t3-loop\crates\app)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 3.80s
+exit 0

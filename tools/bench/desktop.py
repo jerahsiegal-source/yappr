@@ -182,20 +182,58 @@ def playback(run):
             lb.pa.terminate()
 
 
+STOPS = 12
+
+
+def stops(run):
+    """Pause and stop at many seeded positions in the speech. One stop per trial, as in
+    read13/read20, lands on the same word each time and so also measures that word."""
+    import random
+    delays = random.Random(1)
+    with editor(run, True) as focused:
+        lb = Loopback()
+        taken = dict(pause=[], stop=[])
+        run.row["latencies_s"] = taken
+        try:
+            for _ in range(STOPS):
+                time.sleep(.8)
+                focused()
+                t, _ = press(CTRL,ALT,X)
+                sound(lb,t)
+                for name, vk in (("pause",P),("stop",X)):
+                    time.sleep(delays.uniform(1.5,4))
+                    focused()
+                    sound(lb,now())
+                    t, _ = press(CTRL,ALT,vk)
+                    taken[name].append(quiet(lb,t))
+                    if name=="pause":
+                        focused()
+                        t, _ = press(CTRL,ALT,P)
+                        sound(lb,t)
+            for name, values in taken.items():
+                run.metrics[name+"_median_s"] = sorted(values)[len(values)//2]
+                run.metrics[name+"_worst_s"] = max(values)
+        finally:
+            lb.s.close()
+            lb.pa.terminate()
+
+
 def js(run, code, retries=5):
     p = run.folder/f"{time.time_ns()}.js"
     tmp = p.with_suffix(".tmp")
     tmp.write_text(code)
     tmp.replace(p)
-    wait(lambda: not p.exists(),30)
-    result = json.loads(p.with_suffix(".out").read_text())
+    out = p.with_suffix(".out")
+    # Python writes the reply, then removes the request. Rust removes the request first.
+    wait(lambda: not p.exists() and out.exists(),30)
+    result = json.loads(out.read_text())
     if not result["ok"]:
         if retries and "Permission denied" in result["value"] and p.name in result["value"]:
             # Driver could not read the file, so the operation did not run.
             time.sleep(.3)
             return js(run,code,retries-1)
         raise RuntimeError(result["value"])
-    return result["value"]
+    return result.get("value")  # Rust omits an undefined result, Python sends null
 
 
 def window(run):
@@ -322,6 +360,8 @@ def meeting(run):
 def workload(run):
     if run.suite=="window":
         window(run)
+    elif run.suite=="stops":
+        stops(run)
     elif run.suite in ("long","meeting","concurrent"):
         meeting(run)
     elif run.suite in ("rules","llm","back_to_back"):

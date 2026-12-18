@@ -6,7 +6,7 @@ import statistics
 from collections import defaultdict
 from pathlib import Path
 
-REPEATS = dict(startup=3, rules=5, llm=5, back_to_back=5, read13=5, read20=5,
+REPEATS = dict(startup=3, rules=5, llm=5, back_to_back=5, read13=5, read20=5, stops=3,
                interrupt=5, window=5, meeting=3, concurrent=5, long=1, idle=1)
 
 

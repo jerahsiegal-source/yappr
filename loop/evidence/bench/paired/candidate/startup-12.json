@@ -1,0 +1,77 @@
+{
+ "suite": "startup",
+ "app": "candidate",
+ "metrics": {
+  "cold.started_s": 0.3559493000002476,
+  "cold.hotkeys_s": 0.4119866999999431,
+  "cold.cpu_s": 0.140625,
+  "warm.started_s": 0.3808372000003146,
+  "warm.hotkeys_s": 0.4344115000003512,
+  "warm.cpu_s": 0.109375
+ },
+ "machine": "MSI",
+ "os": "Windows-11-10.0.26300-SP0",
+ "cores": 16,
+ "revision": "v0.2.0",
+ "input_sha256": "6e49db6ecc812f32cb043fb3c02e4aea55329fa8df27724c5b4e2a76ed57c360",
+ "settings": {
+  "auto_update": false,
+  "llm_provider": "openai",
+  "llm_model": "bench",
+  "llm_base_url": "http://127.0.0.1:52815/v1",
+  "use_llm_cleanup": false,
+  "stt_idle_unload_min": 10,
+  "meetings_dir": "C:\\Users\\<user>\\Documents\\Projects\\Yappr-t3-loop\\tools\\bench\\data\\tmpaf5g79w9\\notes",
+  "read_speed": 1.3
+ },
+ "started": "2026-12-18T09:52:29-0500",
+ "iteration": 12,
+ "exe_sha256": "f12de3af69ba4b383e899971c6713ec72ad0c7fff86374ac3dcf98bf57441965",
+ "processes": {
+  "316640": "yappr.exe",
+  "320304": "yappr.exe"
+ },
+ "samples": [
+  [
+   0.271,
+   2.07,
+   0.438,
+   0.0
+  ],
+  [
+   0.372,
+   14.703,
+   3.465,
+   0.09375
+  ],
+  [
+   0.713,
+   2.07,
+   0.438,
+   0.01562
+  ],
+  [
+   0.817,
+   14.691,
+   3.426,
+   0.09375
+  ]
+ ],
+ "load": {
+  "cold": {
+   "wall_s": 0.41198829999939335,
+   "cpu_s": 0.140625,
+   "other_cpu_pct": 31.762886227641097
+  },
+  "warm": {
+   "wall_s": 0.43441320000056294,
+   "cpu_s": 0.109375,
+   "other_cpu_pct": 28.774447921895103
+  }
+ },
+ "events": {
+  "cold": [],
+  "warm": []
+ },
+ "fake_request_bytes": []
+}
