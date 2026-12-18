@@ -312,7 +312,7 @@ def main():
         wait_window("Yappr demo backdrop")
         # --- Yappr itself, on an empty profile
         env = {k: v for k, v in os.environ.items() if not k.startswith(("YAPPR_", "MURMUR_"))}
-        env.update(YAPPR_DATA_DIR=str(PROFILE), YAPPR_FAKE_MIC=str(BUILD / "mic.wav"), YAPPR_TEST_CHORD="ctrl+shift",
+        env.update(YAPPR_TEST_VAULT=f"YapprFixture-{os.getpid()}", YAPPR_DATA_DIR=str(PROFILE), YAPPR_FAKE_MIC=str(BUILD / "mic.wav"), YAPPR_TEST_CHORD="ctrl+shift",
                    YAPPR_WINDOW_TEST_DIR=str(BUILD / "window-drive"),
                    PYTHON_KEYRING_BACKEND="demo_keyring.FileKeyring", PYTHONPATH=str(HERE),
                    YAPPR_DEMO_KEYS=str(BUILD / "demo-keys.json"))

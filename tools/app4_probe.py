@@ -50,12 +50,15 @@ def main():
     assert app.is_file() and app.resolve().is_relative_to(install)
     env = {k: v for k, v in os.environ.items() if not k.startswith(("YAPPR_", "MURMUR_"))
            and k not in ("ESPEAK_DIR", "ORT_DYLIB_PATH", "PORTAUDIO_DLL")}
-    env.update(YAPPR_DATA_DIR=str(profile), YAPPR_RUN_FILE=str(scratch / "run"),
+    env.update(YAPPR_TEST_VAULT="YapprFixture-" + hashlib.sha1(str(profile.resolve()).lower().encode()).hexdigest()[:10],
+               YAPPR_DATA_DIR=str(profile), YAPPR_RUN_FILE=str(scratch / "run"),
                YAPPR_START_MENU=str(scratch / "menu"), YAPPR_TEST_CHORD="alt+win",
                YAPPR_EVIDENCE="loop/evidence/app5" if "--app5" in sys.argv else "loop/evidence/app4",
                YAPPR_INSTALL_DIR=str(install), YAPPR_EXE=str(app),
                PYTHONPATH=str(scratch / "base"), HF_HUB_OFFLINE="1",
                PYTHONUTF8="1", PYTHON_KEYRING_BACKEND="keyring.backends.null.Keyring")
+    if "--fixes1" in sys.argv or "--mme" in sys.argv:
+        env["YAPPR_EVIDENCE"]="loop/evidence/fixes1"
     # Gate all imports and child creation until job assignment succeeds.
     driver = "tools/app3_update.py" if "--updates" in sys.argv else "crates/app/examples/real_probe.py"
     if "--launch-install" in sys.argv:

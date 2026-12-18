@@ -17,6 +17,7 @@ jobs:
         with:
           python-version: '3.12'
       - run: |
+          "YAPPR_TEST_VAULT=YapprFixture-$([guid]::NewGuid())" >> $env:GITHUB_ENV
           "YAPPR_DATA_DIR=$env:RUNNER_TEMP\yappr-test" >> $env:GITHUB_ENV
           "YAPPR_TEST_CHORD=ctrl+shift" >> $env:GITHUB_ENV
       - run: python -m pip install pytest

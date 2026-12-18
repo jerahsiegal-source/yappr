@@ -15,6 +15,7 @@ The app embeds [web](../yappr/web) and [artwork](../yappr/assets) at compile tim
 The only Python package left at the root is the one-time upgrade bridge. Do not launch it as a development app. Python is still used for the secret scanner, fixtures and comparison tools. Use a baseline virtual environment with the original dependencies. From the repository root, in a fresh PowerShell session, extract the original modules to a new directory.
 
 ```powershell
+$env:YAPPR_TEST_VAULT = "YapprFixture-$([guid]::NewGuid())"
 $env:YAPPR_DATA_DIR = Join-Path $env:TEMP ("yappr-test-" + [guid]::NewGuid())
 $env:YAPPR_TEST_CHORD = "ctrl+shift"
 New-Item -ItemType Directory -Path $env:YAPPR_DATA_DIR | Out-Null

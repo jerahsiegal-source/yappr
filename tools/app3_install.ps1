@@ -1,6 +1,7 @@
 # Install the actual release ZIP from a disposable file-backed release feed.
 param([string]$Work = "$PWD\target",[string]$Channel = 'off',[string]$Package = "$PSScriptRoot\..\dist")
 $ErrorActionPreference = 'Stop'
+$env:YAPPR_TEST_VAULT = "YapprFixture-$([guid]::NewGuid())"
 $env:YAPPR_DATA_DIR="$Work\install-profile"
 $env:YAPPR_RUN_FILE="$Work\run"
 $env:YAPPR_START_MENU="$Work\menu"

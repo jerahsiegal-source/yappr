@@ -38,7 +38,7 @@ the current directory. The Rust program uses no Python interpreter.
 
 ## Verification
 
-Set YAPPR_DATA_DIR to an isolated scratch directory. Set KOKORO to the snapshot,
+Set YAPPR_DATA_DIR to an isolated scratch directory and YAPPR_TEST_VAULT to a unique test service. Set KOKORO to the snapshot,
 ORT_DYLIB_PATH to the runtime DLL, ESPEAK_DIR to the translator folder and
 PORTAUDIO_DLL to the output library. Run from the workspace root.
 

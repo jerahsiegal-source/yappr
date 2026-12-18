@@ -6,6 +6,8 @@ import time
 import json
 
 root = Path(os.environ["YAPPR_DATA_DIR"])
+import hashlib
+os.environ["YAPPR_TEST_VAULT"] = "YapprFixture-" + hashlib.sha1(str(root.resolve()).lower().encode()).hexdigest()[:10]
 root.mkdir()
 install = root / "package"
 env = dict(os.environ, YAPPR_INSTALL_DIR=str(install), YAPPR_RUN_FILE=str(root/"run"),

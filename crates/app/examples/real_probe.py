@@ -6,6 +6,7 @@ from pathlib import Path
 import psutil, numpy as np, soundfile as sf
 
 root=Path(os.environ['YAPPR_DATA_DIR']).resolve()
+os.environ["YAPPR_TEST_VAULT"] = "YapprFixture-" + hashlib.sha1(str(root.resolve()).lower().encode()).hexdigest()[:10]
 root.mkdir(parents=True,exist_ok=False)
 out=Path(os.getenv('YAPPR_EVIDENCE','loop/evidence/app3'))
 out.mkdir(parents=True,exist_ok=True)
@@ -20,6 +21,10 @@ with socket.socket() as s:
     port=s.getsockname()[1]
 env=dict(os.environ,YAPPR_TEST_CHORD='alt+win',YAPPR_FAKE_MIC=str(root/'mic.wav'),YAPPR_FAKE_MEETING=str(root),YAPPR_API_KEY='fixture-key',YAPPR_WINDOW_TEST_DIR=str(driver))
 (root/'settings.json').write_text(json.dumps(dict(meetings_dir=str(notes),llm_provider='openai',llm_base_url=f'http://127.0.0.1:{port}/v1',use_llm_cleanup=False)))
+if '--fixes1' in sys.argv:
+    env['YAPPR_FAKE_STT']='Recovered fixture words.'
+if '--mme' in sys.argv:
+    env['YAPPR_TEST_FAIL_WASAPI']='1'
 if '--credentials' in sys.argv or '--no-key' in sys.argv:
     env.pop('YAPPR_API_KEY')
 if '--migration-fail' in sys.argv:
@@ -198,11 +203,17 @@ def sample(speed=1.0,voice='af_heart'):
     for name in ['mic','sys']:
         sf.write(root/(name+'.wav'),np.interp(np.arange(0,len(x),sr/16000),np.arange(len(x)),x),16000)
     return len(x)/sr
-llm=subprocess.Popen([sys.executable,'tools/fake_llm.py',str(port),root/'llm.jsonl','--fixture-contract',*(['--slow-first'] if '--queue' in sys.argv or '--notices' in sys.argv else [])])
+llm=subprocess.Popen([sys.executable,'tools/fake_llm.py',str(port),root/'llm.jsonl','--fixture-contract',*(['--slow-first'] if '--fixes1' in sys.argv or '--queue' in sys.argv or '--notices' in sys.argv else [])])
 try:
     log("trial",sys.argv[1:],time.strftime("%H:%M:%S"),"cpu",psutil.cpu_percent(interval=.5),"available MiB",psutil.virtual_memory().available//1048576)
     if '--baseline' not in sys.argv:log("binary sha256",hashlib.sha256(exe.read_bytes()).hexdigest())
     start()
+    if '--mme' in sys.argv:
+        assert (exe.parent/'libportaudio64bit.dll').is_file(), 'F5 missing fallback'
+        sample(1.8)
+        assert 'backend MME' in (root/'yappr.log').read_text()
+        log('F5 MME playback verified')
+        sys.exit(0)
     if '--migration-fail' in sys.argv:
         kernel.CloseHandle(w.HANDLE(lock))
         lines=(root/'yappr.log').read_text().splitlines()
@@ -946,6 +957,46 @@ throw 'No matching window'
                 time.sleep(hold)
             finally:
                 u.keybd_event(164,0,2,0);u.keybd_event(91,0,2,0)
+        if '--fixes1' in sys.argv:
+            original=clipboard()
+            folder=notes/'sample'
+            folder.mkdir(parents=True)
+            (folder/'transcript.md').write_text('# Call\n\nFixture\n\n[00:00] **Me:** Please send the report.')
+            js("window.pywebview.api.call('resummarize',['sample']).then(()=>window.done=true);true")
+            wait(lambda:(root/'llm.jsonl').exists())
+            chord(.65)
+            time.sleep(.45)
+            live='hotkey start' in (root/'yappr.log').read_text() and not (folder/'summary.md').exists()
+            wait(lambda:(folder/'summary.md').exists())
+            wait(lambda:len(rpc('dictations'))==1)
+            log('F1 dictation started before AI returned',live)
+            time.sleep(1.3)
+            assert clipboard()==original
+            mic=root/'mic.wav'
+            with mic.open('r+b') as wav:
+                wav.truncate(16044)
+            chord(1.1)
+            time.sleep(1.6)
+            records=rpc('dictations')
+            saved=len(records)==2 and records[0]['pasted'] and 'Recovered' in js("$('#try').value")
+            log('F3 truncated WAV retained and pasted',saved,'records',len(records))
+            assert clipboard()==original
+            settings=root/'settings.json'
+            before=settings.read_bytes()
+            settings.chmod(0o444)
+            try:
+                wait(focused)
+                for code in [162,164,221,-221,-164,-162]:
+                    u.keybd_event(abs(code),0,2 if code<0 else 0,0)
+                    time.sleep(.04)
+                time.sleep(.6)
+                alive=proc.poll() is None
+                log('F2 read-only speed survived',alive)
+                assert alive and settings.read_bytes()==before and 'save failed' in (root/'yappr.log').read_text()
+            finally:
+                settings.chmod(0o666)
+            assert rpc('state') and live and saved
+            sys.exit(0)
         if '--queue' in sys.argv:
             assert rpc('save_settings',dict(use_llm_cleanup=True))['ok']
             original=clipboard()

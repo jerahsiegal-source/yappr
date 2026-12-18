@@ -8,6 +8,7 @@ if ($InstalledPython) {
 }
 $app = "$Work\install"
 $data = "$Work\profile"
+$env:YAPPR_TEST_VAULT = "YapprFixture-$([guid]::NewGuid())"
 $env:YAPPR_INSTALL_DIR = $app
 $env:YAPPR_DATA_DIR = $data
 $env:YAPPR_START_MENU = "$Work\menu"

@@ -28,7 +28,7 @@ DATA = HERE / "data"
 BASE = DATA / "base"
 SOURCE = DATA / "source"
 REV = "f8eef6011d798e5ab5ae55c688e68a4df790b0a6"
-os.environ.update(YAPPR_DATA_DIR=str(DATA), YAPPR_TEST_CHORD="alt+win")
+os.environ.update(YAPPR_TEST_VAULT=f"YapprFixture-{os.getpid()}", YAPPR_DATA_DIR=str(DATA), YAPPR_TEST_CHORD="alt+win")
 sys.path.insert(0, str(BASE / "tools"))
 
 
@@ -176,7 +176,7 @@ class Run:
                         os=platform.platform(), cores=psutil.cpu_count(), revision=REV if app=="baseline" else None,
                         input_sha256=digest(DATA / "utterance.wav"))
         self.env = {k:v for k,v in os.environ.items() if not k.startswith(("YAPPR_", "MURMUR_"))}
-        self.env.update(YAPPR_DATA_DIR=str(folder), YAPPR_TEST_CHORD="alt+win",
+        self.env.update(YAPPR_TEST_VAULT=f"YapprFixture-{os.getpid()}", YAPPR_DATA_DIR=str(folder), YAPPR_TEST_CHORD="alt+win",
                         YAPPR_FAKE_MIC=str(DATA / "utterance.wav"), YAPPR_API_KEY="bench",
                         YAPPR_ANTHROPIC_API_KEY="bench", PYTHON_KEYRING_BACKEND="keyring.backends.null.Keyring",
                         APPDATA=str(folder), LOCALAPPDATA=str(folder), WEBVIEW2_USER_DATA_FOLDER=str(folder/"edge"),

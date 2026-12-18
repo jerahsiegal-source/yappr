@@ -5,6 +5,8 @@ from ctypes import wintypes
 import psutil
 u = ctypes.windll.user32
 root = Path(os.environ["YAPPR_DATA_DIR"])
+import hashlib
+os.environ["YAPPR_TEST_VAULT"] = "YapprFixture-" + hashlib.sha1(str(root.resolve()).lower().encode()).hexdigest()[:10]
 for page in sys.argv[1:] or ("today","notes","words","settings","welcome"):
     folder = root / ("window-"+page+str(time.time_ns()))
     folder.mkdir(parents=True)
