@@ -17,6 +17,16 @@ class H(BaseHTTPRequestHandler):
     def log_message(self, *a):
         pass
 
+    def do_GET(self):
+        if self.path != "/fixture.ics" or "--reject-fixture" not in sys.argv:
+            self.send_error(404)
+            return
+        with open(log_path, "a", encoding="utf-8") as f:
+            f.write(json.dumps({"path": self.path, "method": "GET", "bytes": int(self.headers.get("Content-Length", 0))}) + "\n")
+        self.send_response(200)
+        self.end_headers()
+        self.wfile.write(b"BEGIN:VCALENDAR\r\nVERSION:2.0\r\nEND:VCALENDAR\r\n")
+
     def do_POST(self):
         n = int(self.headers.get("Content-Length", 0))
         raw = self.rfile.read(n)
@@ -35,9 +45,22 @@ class H(BaseHTTPRequestHandler):
             rec["user_text"] = msgs[-1]["content"] if msgs else ""
         except Exception:
             rec["json"] = False
+        if "--capture-synthetic" in sys.argv:
+            from pathlib import Path
+            # Only the synthetic, isolated journey. No headers or authentication data.
+            import os
+            folder = Path(log_path).resolve().parent
+            assert folder.name.startswith("trial-") and folder.parent.name == "target"
+            assert os.environ["YAPPR_TEST_VAULT"].startswith("YapprFixture-")
+            import hashlib
+            rec["sha256"] = hashlib.sha256(raw).hexdigest()
+            (folder / (rec["sha256"] + ".body")).write_bytes(raw)
         rec["binary_bytes"] = sum(1 for b in raw if b < 9 or 13 < b < 32)
         with open(log_path, "a", encoding="utf-8") as f:
             f.write(json.dumps(rec) + "\n")
+        if "--reject-fixture" in sys.argv and self.headers.get("Authorization") == "Bearer invalid-fixture":
+            self.send_error(401)
+            return
         if "--slow-first" in sys.argv:
             import time
             time.sleep(3.7)

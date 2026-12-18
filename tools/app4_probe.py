@@ -59,6 +59,11 @@ def main():
                PYTHONUTF8="1", PYTHON_KEYRING_BACKEND="keyring.backends.null.Keyring")
     if any(flag in sys.argv for flag in ("--fixes1","--mme","--mic-long","--summary-quit")):
         env["YAPPR_EVIDENCE"]="loop/evidence/fixes1"
+    if "--fixes2" in sys.argv:
+        env["YAPPR_EVIDENCE"]="loop/evidence/fixes2"
+        env["YAPPR_TEST_NOTICES"]="1"
+        env["YAPPR_DEBUG"]="1"
+        env["YAPPR_UPDATE_POLL_S"]="0.5"
     # Gate all imports and child creation until job assignment succeeds.
     driver = "tools/app3_update.py" if "--updates" in sys.argv else "crates/app/examples/real_probe.py"
     if "--launch-install" in sys.argv:
@@ -99,7 +104,7 @@ def main():
                         vault.delete_password(name, user)
                     assert vault.get_password(name, user) is None
             print("both scratch migration services empty", flush=True)
-        if "--credentials" in sys.argv:
+        if "--credentials" in sys.argv or "--fixes2" in sys.argv:
             clear_fixture_key(profile)
 
 
