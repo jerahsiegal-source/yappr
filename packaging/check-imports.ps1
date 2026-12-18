@@ -9,7 +9,7 @@ if (!$dump) { throw 'MSVC x64 dumpbin is required' }
 # Explicit Windows inbox dependencies only. A developer machine's System32
 # often contains the redistributables, so existence there is insufficient.
 $inbox = @(
-    'advapi32','bcrypt','bcryptprimitives','cfgmgr32','combase','comctl32','comdlg32','crypt32',
+    'advapi32','avrt','bcrypt','bcryptprimitives','cfgmgr32','combase','comctl32','comdlg32','crypt32',
     'd3d11','dcomp','dbghelp','dnsapi','dwmapi','dxgi','gdi32','imm32','iphlpapi',
     'kernel32','kernelbase','msvcrt','ncrypt','ntdll','ole32','oleaut32','opengl32',
     'powrprof','propsys','psapi','rpcrt4','secur32','setupapi','shell32','shlwapi',

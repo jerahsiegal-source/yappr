@@ -81,3 +81,4 @@
   - AI cleanup looked slower (2.8 vs 1.4 s, n=5). Isolated step, 15 alternating fresh processes: first call median 0.017 s Python / 0.018 s Rust, repeat 0.016 / 0.003; worst stall 2.35 s was Python. No regression in that step; more pairs (10) in the next run.
   - Read-aloud pause 33 ms slower (n=2, consistent): Rust queued 40 ms in the speaker buffer. Fixed: 20 ms buffer plus Windows multimedia scheduling. To confirm: pause time and zero gaps.
 - Harness: interactive trials now wait until nobody has used keyboard/mouse for 10 s.
+- The package check rejected af7c05d: multimedia scheduling adds avrt.dll. It is a signed Windows system file that Windows' own audio stack (AudioSes.dll) uses, so it was added to the explicit Windows list in check-imports.ps1. Rust code is unchanged since the passing tests, bridge tests and clippy at af7c05d; only package onward is repeated before the benchmark. A full run follows on the final commit.
