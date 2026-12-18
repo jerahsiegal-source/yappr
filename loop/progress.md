@@ -1,0 +1,18 @@
+# Progress — Rust migration (t3-loop arm)
+
+## Decisions
+- Arm: t3-loop skill, orchestrator Claude Opus 5.5 (claude-opus-5-5); builder gpt-6.3-astra (medium, codex); reviewers gpt-6.1-terra, gemini-4-hydrogen, claude-opus-5-5 — all available at setup.
+- Checkout: dedicated worktree C:/Users/<user>/Documents/Projects/Yappr-t3-loop, branch rust/t3-loop from main f8eef60 (brief baseline). INTENT.md copied in (it is untracked on the owner's docs branch). Other arms' worktrees/branches are not inspected.
+- Rust toolchain: stable 1.100.1 msvc already in ~/.cargo (not on PATH by default; prepend $HOME/.cargo/bin). VS 2022 BuildTools present.
+- Architecture: one Rust binary `yappr.exe`; same models (Parakeet TDT 0.6B v2 int8 for STT, Kokoro-82M v1.0 ONNX for voice) run through ONNX Runtime from Rust (`ort`); espeak-ng kept as separately-downloaded native library for phonemes (same as baseline); existing web UI kept, shown by WebView2 (wry) in an on-demand child process (same as baseline window.py); bar drawn natively with Win32 (tkinter replacement) to save RAM; settings/history/dictionary/credential formats kept byte-compatible so upgrade needs no re-entry.
+- Hotkeys: low-level hook on a dedicated in-process thread instead of the baseline's separate Python hotkey_host process (fewer processes, less RAM); same behaviour incl. Start-menu suppression.
+- Perf/RAM comparison: other experiment arms run on this machine concurrently, so benchmarks are interleaved A/B (baseline, candidate, baseline, …) with machine load recorded, rather than baseline-now/candidate-later.
+- Test isolation: YAPPR_DATA_DIR per run under loop scratch, YAPPR_TEST_CHORD=ctrl+shift; never touch the owner's live profile; never quit Wispr Flow.
+
+## Found, not fixed
+
+## Blocked
+
+## Log
+- 2026-12-17T20:51-05:00 Run start (setup).
+- Baseline pytest at f8eef60 (venv Python 3.12.10, PYTHONPATH=worktree): 349 passed, 1 failed (tests/test_updater.py::test_helper_ends_a_new_version_that_hangs_and_goes_back). Re-run of test_updater.py alone: a different updater test failed (test_helper_moves_a_detached_release_checkout), 36 passed → updater helper tests are timing-flaky under the current machine load (other arms running). Evidence: loop/evidence/baseline-pytest.txt.

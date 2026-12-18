@@ -1,0 +1,11 @@
+# now
+- Brief: C:/Users/<user>/Documents/Projects/Yappr-t3-loop/INTENT.md
+- Base: main f8eef60 · Branch: rust/t3-loop (worktree C:/Users/<user>/Documents/Projects/Yappr-t3-loop)
+- Phase: setup → build
+- Current: F0 foundation (Cargo project, config/storage/creds/migration, pipe API, window, tray) → Astra
+- Last: baseline pytest 349 pass / 1 flaky updater fail (load-dependent)
+- Next: delegate foundation to Astra; meanwhile write parity inventory (loop/evidence/parity-inventory.md)
+- Agents running: (none yet)
+- Regression check: `cargo test --release` + `cargo clippy` in worktree (PATH needs $HOME/.cargo/bin); full: + packaged-app journeys
+- Gotchas: other arms share this machine (perf = interleaved A/B, record load); Wispr Flow shares Ctrl+Win — use YAPPR_TEST_CHORD=ctrl+shift, never quit it; never use owner's live %LOCALAPPDATA%\Yappr — set YAPPR_DATA_DIR.
+- Baseline python: C:/Users/<user>/Documents/Projects/Voice-to-text/.venv/Scripts/python.exe with PYTHONPATH=<baseline checkout>
