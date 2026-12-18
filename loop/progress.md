@@ -70,3 +70,15 @@ Isolation: other experiment branches/worktrees exist on this machine (e.g. `rust
 - Machine load: CPU at 99-100% for most of the evening (other runs' rustc and tests; 17-41 foreign python/yappr processes).
   Dictation e2e worked end to end (17.9 s clip; text equals the Python reference transcript; pasted=true) but STT took 12 s under load.
   No performance number taken under this load counts for D5.
+
+### 2026-12-17 23:00-23:20
+- D7 upgrade-from-Python e2e, first run: a throwaway Python install (f8eef60) updated itself to yappr.exe through the
+  old helper and the bridge in 108 s. The helper said "update done". Two bugs found: (1) no "Yappr updated" notification
+  (the result was matched only by build ids; fixed f76ac56 with test); (2) the script read last-update.json, which the exe
+  consumes (script fixed).
+- Incident: the upgraded test exe (up1) used the Ctrl+Alt chord while the e2e helper was pressing Ctrl+Alt. It started
+  a dictation at 23:09:16 and stopped it at 23:09:42 **from the real microphone** (no fake mic was set for that instance).
+  Nothing was pasted or saved (history has only seeded lines; audio is in memory only), and I killed the instance at 23:12.
+  Prevention: instances that aren't being driven use chord win+shift plus a fake mic, and no instances run concurrently
+  with the e2e helper. The helper was told to always set YAPPR_FAKE_MIC.
+- tools/package.ps1 packaging dry run: 12 MB zip, self-check ok. release.yml uses it.
