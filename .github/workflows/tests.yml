@@ -10,9 +10,17 @@ jobs:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          # The upgrade tests extract the original Python helper with git show.
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
       - run: |
           "YAPPR_DATA_DIR=$env:RUNNER_TEMP\yappr-test" >> $env:GITHUB_ENV
           "YAPPR_TEST_CHORD=ctrl+shift" >> $env:GITHUB_ENV
+      - run: python -m pip install pytest
+      - run: python -m pytest -q tests/test_updater.py
       - run: cargo test --locked --workspace
       - run: cargo clippy --locked --workspace --all-targets -- -D warnings
       - run: ./packaging/build.ps1
