@@ -10,6 +10,7 @@
 - Test isolation: YAPPR_DATA_DIR per run under loop scratch, YAPPR_TEST_CHORD=ctrl+shift; never touch the owner's live profile; never quit Wispr Flow.
 
 ## Found, not fixed
+- Baseline quirks kept as-is for parity (inventory notes): speed slider min 0.7× but saved speed clamps to 0.8×; welcome provider switch always resets model/prices while Settings only when model was default; "Hear sample" not blocked during dictation/meeting. README/DESIGN.md text out of date vs code (bar menu has no Settings item, names of tabs/buttons, calendar card wording, welcome wizard). Migration preserves code behaviour; doc fixes limited to what the Rust change touches.
 
 ## Blocked
 
@@ -21,3 +22,4 @@
 - Phase 1 +1 builder: update (Rust updater/helper, packaging, install.ps1, Python→Rust upgrade bridge, release CI). Size guess ~2k lines + scripts.
 - Decision: existing Python installs upgrade through their OLD helper, so the new commit keeps a stdlib-only `yappr/` bridge that hands over to the Rust exe once (shortcut, Run entry, nonce). It is legacy-upgrade plumbing run by the old install, not a runtime dependency; fresh installs have no Python.
 - Phase 1 +1: bench harness builder (A/B harness, log contract, baseline numbers). Rust app must emit the timing log lines in tools/bench/LOG_CONTRACT.md.
+- Parity inventory done (Claude opus subagent: 336,333 tokens, 33 tool uses, 13 min): 466 rows P001–P466 in loop/evidence/parity-inventory.md. Decision: code behaviour is the parity reference where README differs.
