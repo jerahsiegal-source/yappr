@@ -1,0 +1,7 @@
+23:04:55 1. stand-in GitHub: clone of e5fee42 tagged v0.2.0
+23:05:55 2. old install at f8eef60
+23:06:22 3. data folder
+23:06:22 4. starting the old Python Yappr
+23:06:26    old app started; waiting for the update
+23:08:10    yappr.exe is running from the install folder after 108s
+FAIL: timed out waiting for the helper's result

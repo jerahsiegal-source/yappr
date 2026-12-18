@@ -118,6 +118,18 @@ pub fn my_ids() -> Vec<String> {
     ids
 }
 
+/// Whether an update helper's result is about this program: the version it moved to (or, if it failed, the one
+/// it went back to) is this build. The Python helper of an older install records the git commit it moved to and
+/// the release label, so a result with this version's label counts too.
+pub fn result_is_mine(r: &Value, ids: &[String], version: &str) -> bool {
+    let ok = r["ok"].as_bool() == Some(true);
+    let key = if ok { "new" } else { "old" };
+    if r[key].as_str().is_some_and(|v| ids.iter().any(|i| i == v)) {
+        return true;
+    }
+    ok && r["label"].as_str() == Some(version)
+}
+
 pub fn current_label() -> String {
     match BUILD_COMMIT {
         Some(c) => format!("{VERSION} ({})", &c[..c.len().min(7)]),
@@ -498,6 +510,17 @@ impl Updater {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn python_helper_result_counts_for_this_version() {
+        // upgrading from the Python Yappr: its helper records the git commit it moved to and the release label
+        let r = serde_json::json!({"ok": true, "old": "f8eef6011d", "new": "e5fee42338aa", "label": "0.2.0"});
+        assert!(result_is_mine(&r, &["v0.2.0".to_string()], "0.2.0"));
+        assert!(!result_is_mine(&r, &["v0.2.1".to_string()], "0.2.1"));
+        let failed = serde_json::json!({"ok": false, "old": "v0.2.0", "new": "v0.2.1", "label": "0.2.1"});
+        assert!(result_is_mine(&failed, &["v0.2.0".to_string()], "0.2.0"));
+        assert!(!result_is_mine(&failed, &["v0.2.1".to_string()], "0.2.1"));
+    }
 
     #[test]
     fn versions_compare_like_python() {

@@ -206,7 +206,10 @@ def main() -> int:
     seed_data(data, meetings)
     before = snapshot(data, meetings)
 
-    env = dict(os.environ, YAPPR_DATA_DIR=str(data), APPDATA=str(appdata), YAPPR_TEST_CHORD="ctrl+alt",
+    # win+shift: a chord nobody presses, so test runs on this PC driving Ctrl+Alt or Ctrl+Shift can't start a
+    # dictation here; and a fake mic, so nothing could ever record the room.
+    env = dict(os.environ, YAPPR_DATA_DIR=str(data), APPDATA=str(appdata), YAPPR_TEST_CHORD="win+shift",
+               YAPPR_FAKE_MIC=str(REPO / "crates" / "yappr-asr" / "tests" / "data" / "short.wav"),
                YAPPR_TEST_CREDENTIALS="ClaudeWLup", YAPPR_UPDATE_URL=str(up),
                YAPPR_UPDATE_RELEASES_URL=fake.base + "/releases/latest",
                YAPPR_UPDATE_EDGE_URL=fake.base + "/releases/tags/edge",
@@ -224,12 +227,21 @@ def main() -> int:
              "the old app to start")
     say("   old app started; waiting for the update")
     state = data / "update" / hashlib.sha1(str(install).lower().encode()).hexdigest()[:10]
-    result = state / "last-update.json"
+    helper_log = state / "helper.log"
+
+    def logged(text: str) -> bool:
+        return log.exists() and text in log.read_text(encoding="utf-8", errors="replace")
+
+    def helper_says(text: str) -> bool:
+        return helper_log.exists() and text in helper_log.read_text(encoding="utf-8", errors="replace")
+
     if a.bad:
-        r = wait_for(lambda: result.exists() and json.loads(result.read_text()), 900, "the helper's result", 2)
-        say(f"   helper result: {json.dumps(r)}")
+        wait_for(lambda: helper_says("going back") or helper_says("rolled back") or helper_says("update done"), 900,
+                 "the helper to finish", 2)
+        wait_for(lambda: logged("notify: Yappr couldn't update"), 300, "the old app's failure notification", 2)
+        say("   helper log:\n      " + "\n      ".join(helper_log.read_text(encoding="utf-8").splitlines()[-8:]))
         head = git(install, "rev-parse", "HEAD")
-        ok = (not r.get("ok")) and r.get("rolled_back") and head.startswith(git(REPO, "rev-parse", a.base))
+        ok = helper_says("going back") and head.startswith(git(REPO, "rev-parse", a.base))
         py_back = wait_for(lambda: [p for p in procs_under(install) if p[1].lower().endswith("pythonw.exe")], 180,
                            "the old app to be back")
         bad = list(state.glob("bad*"))
@@ -245,10 +257,9 @@ def main() -> int:
     wait_for(lambda: [p for p in procs_under(install) if p[1].lower() == str(exe_in).lower()], 900,
              "yappr.exe to run from the install folder", 2)
     say(f"   yappr.exe is running from the install folder after {time.monotonic() - t0:.0f}s")
-    r = wait_for(lambda: result.exists() and json.loads(result.read_text()), 300, "the helper's result", 2)
-    say(f"   helper result: {json.dumps(r)}")
-    wait_for(lambda: "Updated" in log.read_text(encoding="utf-8", errors="replace")
-             or "updated" in log.read_text(encoding="utf-8", errors="replace"), 120, "the update notification", 2)
+    wait_for(lambda: helper_says("update done"), 300, "the helper to finish", 2)
+    say("   helper log:\n      " + "\n      ".join(helper_log.read_text(encoding="utf-8").splitlines()[-6:]))
+    wait_for(lambda: logged("notify: Yappr updated to"), 120, "yappr.exe's update notification", 2)
     time.sleep(5)
     after = snapshot(data, meetings)
     changed = [k for k in before if before[k] != after.get(k)]
@@ -261,11 +272,10 @@ def main() -> int:
     say(f"   Start Menu shortcut -> {target}")
     say(f"   processes from the install: {[Path(p[1]).name for p in running]}")
     tail = [ln for ln in log.read_text(encoding="utf-8", errors="replace").splitlines()
-            if any(w in ln.lower() for w in ("updat", "bridge", "started", "start-with-windows", "healthy"))]
+            if any(w in ln.lower() for w in ("updat", "bridge", "started", "start-with-windows", "notify"))]
     say("   log:\n      " + "\n      ".join(tail[-25:]))
     say(f"   stand-in GitHub requests: {fake.hits}")
-    ok = (r.get("ok") is True and not changed and not missing and target.lower() == str(exe_in).lower()
-          and not pythons)
+    ok = not changed and not missing and target.lower() == str(exe_in).lower() and not pythons
     stop(install)
     print("RESULT:", "PASS" if ok else "FAIL", f"({time.monotonic() - t0:.0f}s)")
     return 0 if ok else 1

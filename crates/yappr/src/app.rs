@@ -358,12 +358,7 @@ impl App {
         if started_by_helper {
             // the helper writes the outcome once it sees us running; skip any older one
             let ids = updater::my_ids();
-            let mine = |r: &Option<Value>| {
-                r.as_ref().is_some_and(|r| {
-                    let key = if r["ok"].as_bool() == Some(true) { "new" } else { "old" };
-                    r[key].as_str().is_some_and(|v| ids.iter().any(|i| i == v))
-                })
-            };
+            let mine = |r: &Option<Value>| r.as_ref().is_some_and(|r| updater::result_is_mine(r, &ids, updater::VERSION));
             let mut found = false;
             for _ in 0..60 {
                 if mine(&r) {
