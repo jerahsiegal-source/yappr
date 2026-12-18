@@ -17,6 +17,9 @@ Reproduce each in a failing test first. If one does not reproduce, say so with p
 - Gemini F2 second part: when speakers cannot open, only "Couldn't play sound..." shows. F7: FLAC test with a length that is not a multiple of the frame. F8: enabling start-with-Windows works when the Run key is missing. F11: no lock held during Google's revoke request.
 - If transcribing the last meeting piece fails, the meeting still finishes: state.json records the error and the notes keep what there is.
 - Calendar: skipped unreadable events are only written with `eprintln!` (crates/core/src/calendar_watch.rs `skipped()`), which goes nowhere in the windowless app. Log one line per refresh with the number skipped to yappr.log, without titles, links or addresses. P213: show one prompt in the installed app from a feed that uses "W. Europe Standard Time" and contains one broken event.
+- P095: the new warning says only "provider error". Python's log let a user tell a bad key from a timeout. Log the category and HTTP status (401, 429, 5xx, timeout, DNS, refused, TLS), still without dictated text, prompts, replies or keys.
+- "Write the summary again" (crates/app/src/api.rs) must release its `finishing` count even if the work panics; otherwise quitting waits 10 minutes. Check the other `finishing` and `pending` counters for the same gap.
+- Read loop/evidence/fixes1/README.md: its table names rows its evidence supports. Check each claim against the artifact and regrade those rows too.
 - P208: the "Finishing meeting notes..." message stays for the whole wait.
 - `paste::tests::roundtrip` must not be able to write to the real profile. Check the other tests for the same thing.
 
