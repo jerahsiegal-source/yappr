@@ -36,6 +36,47 @@ pub trait App: Send + Sync + 'static {
     }
 }
 
+struct Interval(&'static str, u64);
+impl Interval {
+    fn duration(&self) -> Duration {
+        seconds(self.0, self.1)
+    }
+}
+const FIRST_CHECK: Interval = Interval("FIRST_CHECK", 120);
+const CHECK_EVERY: Interval = Interval("EVERY", 14400);
+const POLL: Interval = Interval("POLL", 20);
+const IDLE: Interval = Interval("IDLE", 120);
+
+#[test]
+fn schedule_defaults_and_overrides() {
+    let child = std::env::var_os("YAPPR_INTERVAL_CHILD").is_some();
+    let mut cmd = std::process::Command::new(std::env::current_exe().unwrap());
+    for (interval, key, expected, ms) in [
+        (FIRST_CHECK, "FIRST_CHECK", 120, 250),
+        (CHECK_EVERY, "EVERY", 4 * 3600, 500),
+        (POLL, "POLL", 20, 750),
+        (IDLE, "IDLE", 120, 1000),
+    ] {
+        assert_eq!(interval.0, key);
+        assert_eq!(interval.1, expected);
+        if child {
+            assert_eq!(interval.duration(), Duration::from_millis(ms));
+        } else {
+            cmd.env(
+                format!("YAPPR_UPDATE_{key}_S"),
+                (ms as f64 / 1000.).to_string(),
+            );
+        }
+    }
+    if !child {
+        assert!(cmd
+            .args(["--exact", "update::schedule_defaults_and_overrides"])
+            .env("YAPPR_INTERVAL_CHILD", "1")
+            .status()
+            .unwrap()
+            .success());
+    }
+}
 fn seconds(key: &str, default: u64) -> Duration {
     env::var(format!("YAPPR_UPDATE_{key}_S"))
         .ok()
@@ -206,7 +247,7 @@ impl Updater {
     }
     pub fn start(app: impl App, data: &Path) -> io::Result<Self> {
         let w = Worker::new(data, app.mutex_name())?;
-        Self::schedule(app, w, seconds("FIRST_CHECK", 120), Worker::check)
+        Self::schedule(app, w, FIRST_CHECK.duration(), Worker::check)
     }
     fn schedule(
         app: impl App,
@@ -217,7 +258,7 @@ impl Updater {
         let (tx, rx) = mpsc::channel();
         thread::Builder::new().name("updater".into()).spawn(move || {
             let mut next = Instant::now()+first;
-            let poll = seconds("POLL",20).max(Duration::from_millis(100));
+            let poll = POLL.duration().max(Duration::from_millis(100));
             let mut seen = HashSet::new();
             let mut pending = None;
             let mut staged = false;
@@ -230,7 +271,7 @@ impl Updater {
                     Ok(())=>true,
                 };
                 if manual || (app.auto_update() && Instant::now()>=next) {
-                    if !manual {next = Instant::now()+seconds("EVERY",14400).max(poll);}
+                    if !manual {next = Instant::now()+CHECK_EVERY.duration().max(poll);}
                     match check(&w) {
                         Ok(s) => {
                             let was_manual = pending.take()==Some(true);
@@ -278,7 +319,7 @@ impl Updater {
     }
 }
 pub(crate) fn idle_threshold() -> Duration {
-    seconds("IDLE", 120)
+    IDLE.duration()
 }
 fn handoff(
     app: &impl App,

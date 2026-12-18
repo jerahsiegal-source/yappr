@@ -605,20 +605,50 @@ mod tests {
     #[test]
     fn repeats() {
         for win in [91, 92] {
-            for first in [162, win] {
-                for up in [162, win] {
-                    let mut m = Machine::new("ctrl+win").unwrap();
-                    let other = |k| if k == win { 162 } else { win };
-                    assert_eq!(m.key(first, true, 0), (false, &[][..]));
-                    assert_eq!(m.key(other(first), true, 100).1, ["mask", "start"]);
-                    assert!(m.key(win, true, 500).0);
-                    assert_eq!(m.key(up, false, 1000).1, ["stop"]);
-                    if up == 162 {
-                        assert!(m.key(win, true, 1100).0)
+            for ctrl in [162, 163] {
+                for first in [ctrl, win] {
+                    for up in [ctrl, win] {
+                        let mut m = Machine::new("ctrl+win").unwrap();
+                        let other = |k| if k == win { ctrl } else { win };
+                        assert_eq!(m.key(first, true, 0), (false, &[][..]));
+                        assert_eq!(m.key(other(first), true, 100).1, ["mask", "start"]);
+                        assert!(m.key(win, true, 500).0);
+                        assert_eq!(m.key(up, false, 1000).1, ["stop"]);
+                        if up == ctrl {
+                            assert!(m.key(win, true, 1100).0)
+                        }
+                        m.key(other(up), false, 1200);
+                        assert!(!m.key(win, true, 1300).0);
                     }
-                    m.key(other(up), false, 1200);
-                    assert!(!m.key(win, true, 1300).0);
                 }
+            }
+        }
+    }
+    #[test]
+    fn modifier_passthrough() {
+        for extra in [160, 161, 164, 165] {
+            let mut m = Machine::new("ctrl+win").unwrap();
+            for k in [extra, 162, 91] {
+                assert_eq!(m.key(k, true, 0), (false, &[][..]));
+            }
+            for k in [91, 162, extra] {
+                assert_eq!(m.key(k, false, 400), (false, &[][..]));
+            }
+        }
+        for mods in [
+            &[162][..],
+            &[164],
+            &[162, 164, 160],
+            &[162, 164, 91],
+            &[162, 165],
+        ] {
+            for key in [88, 80, 219, 221] {
+                let mut m = Machine::new("ctrl+win").unwrap();
+                for &k in mods {
+                    assert!(!m.key(k, true, 0).0);
+                }
+                assert_eq!(m.key(key, true, 100), (false, &[][..]));
+                assert_eq!(m.key(key, false, 200), (false, &[][..]));
             }
         }
     }
