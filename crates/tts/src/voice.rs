@@ -1,10 +1,6 @@
 use crate::{clamp_speed, speech_text::rx};
 use anyhow::{ensure, Context, Result};
 use libloading::Library;
-use ort::{
-    session::{run_options::RunOptions, Session},
-    value::Tensor,
-};
 use regex::{Captures, Regex};
 use std::{
     collections::HashMap,
@@ -13,6 +9,11 @@ use std::{
     sync::{Arc, LazyLock, Mutex},
     thread,
     time::{Duration, Instant},
+};
+use yappr_ort::ort::{
+    self,
+    session::{RunOptions, Session},
+    value::Tensor,
 };
 
 pub const DEFAULT_VOICE: &str = "af_heart";
@@ -191,7 +192,6 @@ struct Model {
 }
 pub struct Voice {
     pub snapshot: PathBuf,
-    pub runtime: PathBuf,
     pub espeak: PathBuf,
     pub model_file: PathBuf,
     pub threads: usize,
@@ -199,14 +199,9 @@ pub struct Voice {
     cancel: Mutex<(u64, Option<Arc<RunOptions>>)>,
 }
 impl Voice {
-    pub fn new(
-        snapshot: impl Into<PathBuf>,
-        runtime: impl Into<PathBuf>,
-        espeak: impl Into<PathBuf>,
-    ) -> Self {
+    pub fn new(snapshot: impl Into<PathBuf>, espeak: impl Into<PathBuf>) -> Self {
         Self {
             snapshot: snapshot.into(),
-            runtime: runtime.into(),
             espeak: espeak.into(),
             model_file: MODEL_FILE.into(),
             threads: 6,
@@ -217,10 +212,6 @@ impl Voice {
     fn load(&self) -> Result<Model> {
         let path = self.snapshot.join(&self.model_file);
         ensure!(path.is_file(), "Missing Kokoro model {}", path.display());
-        ensure!(
-            self.runtime.is_absolute() && self.runtime.is_file(),
-            "Missing onnxruntime.dll"
-        );
         let mut styles = HashMap::new();
         for (name, _) in VOICES {
             let data =
@@ -233,9 +224,9 @@ impl Voice {
                     .collect(),
             );
         }
-        ort::init_from(self.runtime.to_string_lossy()).commit()?;
-        let session = Session::builder()?
-            .with_intra_threads(self.threads)?
+        let session = Session::builder(yappr_ort::environment()?)?
+            .with_intra_threads(self.threads)
+            .map_err(ort::Error::<()>::from)?
             .commit_from_file(path)?;
         Ok(Model {
             session,

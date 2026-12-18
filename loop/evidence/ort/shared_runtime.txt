@@ -1,0 +1,13 @@
+$ C:\Users\<user>\Documents\Projects\Yappr-t3-loop\target\release\examples\shared_runtime.exe
+start: working_set_bytes=4952064 private_bytes=745472
+tts ready: working_set_bytes=193683456 private_bytes=200376320
+"The quick brown fox jumps over the lazy dog." samples=63335
+clip ready: working_set_bytes=236429312 private_bytes=270360576
+both ready: working_set_bytes=927088640 private_bytes=963096576
+"The weather is beautiful today." samples=38981
+transcript="The quick brown fox jumps over the lazy dog." overlap=640.3873ms
+concurrent inference complete: working_set_bytes=928772096 private_bytes=964190208
+stt unloaded: working_set_bytes=240005120 private_bytes=277602304
+"Reading continues after transcription." samples=50541
+tts reused: working_set_bytes=240771072 private_bytes=277864448
+exit=0

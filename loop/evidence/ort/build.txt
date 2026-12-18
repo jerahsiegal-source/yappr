@@ -1,0 +1,40 @@
+   Compiling rustls v0.23.49
+   Compiling rustls-webpki v0.103.17
+   Compiling webview2-com-sys v0.39.1
+   Compiling yappr-tts v0.2.0 (C:\Users\<user>\Documents\Projects\Yappr-t3-loop\crates\tts)
+   Compiling tao v0.38.0
+   Compiling cpal v0.15.3
+   Compiling webview2-com v0.39.1
+   Compiling ureq v2.12.1
+   Compiling ureq v3.6.0
+   Compiling wry v0.58.2
+   Compiling yappr-core v0.2.0 (C:\Users\<user>\Documents\Projects\Yappr-t3-loop\crates\core)
+   Compiling yappr-stt v0.2.0 (C:\Users\<user>\Documents\Projects\Yappr-t3-loop\crates\stt)
+   Compiling yappr v0.2.0 (C:\Users\<user>\Documents\Projects\Yappr-t3-loop\crates\app)
+warning: unused dependency `yappr-core`
+  --> crates\app\Cargo.toml:13:1
+   |
+13 | yappr-core = { path = "../core" }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `yappr-core`
+warning: unused dependency `yappr-stt`
+  --> crates\app\Cargo.toml:14:1
+   |
+14 | yappr-stt = { path = "../stt" }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the dependency on `yappr-stt`
+warning: unused dependency `yappr-tts`
+  --> crates\app\Cargo.toml:15:1
+   |
+15 | yappr-tts = { path = "../tts" }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the dependency on `yappr-tts`
+warning: `yappr` (manifest) generated 3 warnings
+    Finished `release` profile [optimized] target(s) in 51.50s
+$ cargo build --release
+
+exit=0

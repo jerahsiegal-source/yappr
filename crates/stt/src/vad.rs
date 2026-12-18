@@ -1,5 +1,5 @@
 use anyhow::Result;
-use ort::value::TensorRef;
+use yappr_ort::ort::{self, value::TensorRef};
 
 pub fn boundaries(transcriber: &crate::Transcriber, x: &[f32]) -> Result<Vec<(usize, usize)>> {
     let mut state = [0f32; 256];

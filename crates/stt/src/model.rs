@@ -1,7 +1,7 @@
 use crate::{features::features, fix_spacing};
 use anyhow::{ensure, Context, Result};
-use ort::{session::Session, value::TensorRef};
 use std::{env, fs, path::PathBuf};
+use yappr_ort::ort::{self, session::Session, value::TensorRef};
 
 pub const MODEL: &str = "nemo-parakeet-tdt-0.6b-v2";
 pub const ASR: (&str, &str) = (
@@ -50,12 +50,6 @@ fn file(model: (&str, &str), name: &str) -> Result<PathBuf> {
     }
     Ok(path)
 }
-pub fn dll() -> Result<PathBuf> {
-    Ok(match env::var_os("ORT_DYLIB_PATH") {
-        Some(p) => PathBuf::from(p),
-        None => env::current_exe()?.with_file_name("onnxruntime.dll"),
-    })
-}
 fn session(
     env: &ort::environment::Environment,
     model: (&str, &str),
@@ -76,7 +70,7 @@ fn session(
 }
 
 pub struct Model {
-    env: ort::environment::Environment,
+    env: &'static ort::environment::Environment,
     encoder: Session,
     decoder: Session,
     vocab: Vec<String>,
@@ -96,7 +90,7 @@ impl Model {
             "" => "",
             _ => anyhow::bail!("Unsupported quantization: {q}"),
         };
-        let env = ort::init_from(dll()?)?.with_telemetry(false).build()?;
+        let env = yappr_ort::environment()?;
         let mut vocab = Vec::new();
         for line in fs::read_to_string(file(ASR, "vocab.txt")?)?.lines() {
             let (token, id) = line.rsplit_once(' ').context("Invalid vocabulary")?;
@@ -111,9 +105,9 @@ impl Model {
             "Invalid Parakeet vocabulary"
         );
         let mut model = Self {
-            encoder: session(&env, ASR, &format!("encoder-model{suffix}.onnx"), threads)?,
+            encoder: session(env, ASR, &format!("encoder-model{suffix}.onnx"), threads)?,
             decoder: session(
-                &env,
+                env,
                 ASR,
                 &format!("decoder_joint-model{suffix}.onnx"),
                 threads,
@@ -127,7 +121,7 @@ impl Model {
     }
     pub fn vad(&mut self) -> Result<&mut Session> {
         if self.vad.is_none() {
-            self.vad = Some(session(&self.env, VAD, "silero_vad.onnx", 1)?)
+            self.vad = Some(session(self.env, VAD, "silero_vad.onnx", 1)?)
         }
         Ok(self.vad.as_mut().unwrap())
     }

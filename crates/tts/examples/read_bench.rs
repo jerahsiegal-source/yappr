@@ -8,7 +8,7 @@ use std::{
 };
 use yappr_tts::*;
 fn main() -> Result<()> {
-    let mut voice = Voice::new(var("KOKORO")?, var("ORT_DYLIB_PATH")?, var("ESPEAK_DIR")?);
+    let mut voice = Voice::new(var("KOKORO")?, var("ESPEAK_DIR")?);
     if let Ok(file) = var("KOKORO_MODEL") {
         voice.model_file = file.into()
     }

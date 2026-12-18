@@ -4568,17 +4568,27 @@ dependencies = [
 ]
 
 [[package]]
+name = "yappr-ort"
+version = "0.2.0"
+dependencies = [
+ "anyhow",
+ "once_cell",
+ "ort",
+]
+
+[[package]]
 name = "yappr-stt"
 version = "0.2.0"
 dependencies = [
  "anyhow",
- "ort",
  "parking_lot",
  "rustfft",
  "serde_json",
  "tempfile",
  "ureq 3.6.0",
  "windows-sys 0.61.2",
+ "yappr-ort",
+ "yappr-tts",
 ]
 
 [[package]]
@@ -4587,10 +4597,10 @@ version = "0.2.0"
 dependencies = [
  "anyhow",
  "libloading 0.8.9",
- "ort",
  "regex",
  "serde_json",
  "windows 0.61.3",
+ "yappr-ort",
 ]
 
 [[package]]

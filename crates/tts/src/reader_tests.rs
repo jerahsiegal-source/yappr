@@ -185,7 +185,7 @@ fn broken_device() {
 }
 #[test]
 fn missing_model() {
-    let r = Reader::manual(Arc::new(Voice::new("missing", "missing", "missing")));
+    let r = Reader::manual(Arc::new(Voice::new("missing", "missing")));
     r.speak("Hello.", DEFAULT_VOICE, 1.);
     wait(|| !r.active());
     assert!(r.error().unwrap().contains("Kokoro"))
@@ -203,7 +203,7 @@ fn fallback() {
 }
 #[test]
 fn early_cancel() {
-    let v = Voice::new("missing", "missing", "missing");
+    let v = Voice::new("missing", "missing");
     let seq = v.sequence();
     v.cancel();
     assert_eq!(

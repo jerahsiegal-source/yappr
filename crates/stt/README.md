@@ -61,3 +61,15 @@ are outside the timers. Memory arrays contain working set, private bytes,
 peak working set, and peak pagefile usage (Windows peak process commit), in
 bytes. Peaks are process lifetime high-water marks. Machine CPU samples include
 competing workloads. With five samples nearest-rank p95 equals the maximum.
+
+## Shared runtime smoke test
+
+Set KOKORO and ESPEAK_DIR as in the TTS README, use the cached int8 model,
+and provide the absolute ORT_DYLIB_PATH or stage the DLL beside the example.
+Run from the workspace root with YAPPR_DATA_DIR pointing to scratch.
+
+    cargo run --release -p yappr-stt --example shared_runtime
+
+This generates a local speech clip, checks overlapping transcription and
+synthesis, and requires both working set and private bytes to fall on STT
+unload. The final read uses the original Kokoro session. No audio device is used.

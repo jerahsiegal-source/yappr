@@ -174,7 +174,7 @@ mod tests {
     #[test]
     fn model_lifecycle() -> Result<()> {
         let asr = model::cache(model::ASR)?;
-        if !model::dll()?.is_file()
+        if !yappr_ort::dll()?.is_file()
             || !model::cache(model::VAD)?.join("silero_vad.onnx").is_file()
             || [
                 "encoder-model.int8.onnx",

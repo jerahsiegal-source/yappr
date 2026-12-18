@@ -30,8 +30,9 @@ wheel archives (ZIP format), or use the same upstream native releases.
   Keep the GPL component outside the application payload. Supply that parent
   directory to Voice::new. eSpeak uses process-global state, so changes to
   this location take effect on restart.
-* Voice::new takes the Kokoro snapshot directory first, then the ONNX Runtime
-  DLL, then the eSpeak directory. Resolve the Hugging Face cache snapshot for
+* Voice::new takes the Kokoro snapshot directory first, then the eSpeak directory.
+  Both engines use the same runtime via yappr-ort. Set ORT_DYLIB_PATH to an
+  absolute file path or install onnxruntime.dll beside the executable. Resolve the Hugging Face cache snapshot for
   onnx-community/Kokoro-82M-v1.0-ONNX in the host. Use onnx/model_quantized.onnx
   and voices/<id>.bin for every ID in VOICES. The tested revision was
   1939ad2a8e416c0acfeecc08a694d14ef25f2231. The crate performs no downloads.

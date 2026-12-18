@@ -1,0 +1,165 @@
+    Checking stable_deref_trait v1.2.1
+    Checking writeable v0.6.4
+    Checking getrandom v0.2.17
+    Checking utf_types v1.0.0
+    Checking typenum v1.20.1
+    Checking litemap v0.8.3
+    Checking windows-result v0.4.1
+    Checking windows-strings v0.5.1
+    Checking simd-adler32 v0.3.10
+    Checking zerofrom v0.1.8
+   Compiling ring v0.17.14
+    Checking serde_core v1.0.230
+    Checking windows_x86_64_msvc v0.52.6
+    Checking icu_properties_data v2.4.0
+    Checking icu_normalizer_data v2.4.0
+    Checking crc32fast v1.5.6
+    Checking num-integer v0.1.47
+    Checking windows-targets v0.52.6
+    Checking windows-threading v0.2.1
+   Compiling rustls v0.23.49
+    Checking regex-automata v0.4.19
+    Checking yoke v0.8.4
+    Checking utf8_iter v1.1.0
+    Checking windows-core v0.61.2
+   Compiling thiserror v2.0.21
+    Checking siphasher v1.0.5
+    Checking miniz_oxide v0.9.1
+    Checking http v1.6.0
+    Checking generic-array v0.14.7
+    Checking windows-core v0.62.2
+    Checking form_urlencoded v1.2.3
+    Checking phf_shared v0.12.1
+    Checking byteorder v1.5.1
+    Checking zerovec v0.11.9
+    Checking zerotrie v0.2.5
+    Checking flate2 v1.1.11
+   Compiling time-core v0.1.9
+    Checking windows-future v0.3.2
+    Checking windows-collections v0.3.2
+    Checking windows-numerics v0.3.1
+   Compiling webview2-com-sys v0.39.1
+   Compiling num-conv v0.2.2
+    Checking block-buffer v0.10.4
+    Checking crypto-common v0.1.7
+    Checking serde v1.0.230
+    Checking phf v0.12.1
+    Checking windows-result v0.1.2
+    Checking zerocopy v0.8.66
+    Checking windows-sys v0.61.2
+    Checking tinystr v0.8.5
+    Checking potential_utf v0.1.6
+    Checking bit-vec v0.8.0
+    Checking deranged v0.5.9
+   Compiling time-macros v0.2.32
+    Checking chrono v0.4.46
+    Checking regex v1.13.2
+    Checking digest v0.10.7
+    Checking windows v0.62.2
+    Checking icu_collections v2.4.0
+    Checking raw-window-handle v0.6.2
+    Checking cpufeatures v0.2.17
+    Checking icu_locale_core v2.4.0
+    Checking powerfmt v0.2.1
+    Checking ureq-proto v0.7.2
+    Checking windows-core v0.54.0
+    Checking transpose v0.2.3
+    Checking chrono-tz v0.10.4
+    Checking bit-set v0.8.0
+    Checking windows-numerics v0.2.0
+    Checking windows-future v0.2.1
+    Checking windows-collections v0.2.0
+    Checking thiserror v1.0.69
+    Checking serde_json v1.0.157
+    Checking yappr-ort v0.2.0 (C:\Users\<user>\Documents\Projects\Yappr-t3-loop\crates\stt\runtime)
+    Checking crossbeam-utils v0.8.23
+    Checking hash32 v0.3.1
+    Checking windows-sys v0.59.0
+    Checking primal-check v0.3.4
+    Checking webpki-roots v0.26.11
+    Checking icu_provider v2.4.0
+    Checking rand_core v0.6.4
+    Checking windows-version v0.1.7
+    Checking dpi v0.1.2
+    Checking ppv-lite86 v0.2.21
+    Checking base64 v0.22.1
+    Checking crc-catalog v2.5.0
+    Checking icu_normalizer v2.4.0
+    Checking icu_properties v2.4.0
+    Checking rustfft v6.4.1
+    Checking windows v0.54.0
+    Checking crossbeam-channel v0.5.17
+    Checking tempfile v3.27.0
+    Checking crc v3.4.0
+    Checking heapless v0.8.0
+    Checking time v0.3.55
+    Checking rand_chacha v0.3.1
+    Checking ical v0.11.0
+    Checking windows v0.61.3
+    Checking fancy-regex v0.16.2
+    Checking sha2 v0.10.9
+    Checking libc v0.2.191
+    Checking getrandom v0.3.4
+    Checking md-5 v0.10.6
+    Checking num-bigint v0.4.8
+    Checking idna_adapter v1.2.2
+    Checking fdeflate v0.3.7
+    Checking idna v1.1.0
+    Checking miniz_oxide v0.8.9
+    Checking dunce v1.0.5
+    Checking dasp_sample v0.11.0
+    Checking iter-read v1.1.0
+    Checking unicode-segmentation v1.14.0
+    Checking bitflags v2.13.2
+    Checking bitflags v1.3.2
+    Checking url v2.5.9
+    Checking flacenc v0.5.1
+    Checking rrule v0.14.0
+    Checking rand v0.8.8
+    Checking sha1 v0.10.7
+    Checking serde-pickle v1.2.0
+    Checking rfd v0.15.4
+    Checking winreg v0.55.0
+    Checking hmac v0.12.1
+    Checking cookie v0.18.4
+    Checking hex v0.4.3
+    Checking png v0.17.16
+    Checking hound v3.5.1
+    Checking yappr-tts v0.2.0 (C:\Users\<user>\Documents\Projects\Yappr-t3-loop\crates\tts)
+    Checking cpal v0.15.3
+    Checking rustls-webpki v0.103.17
+    Checking ureq v3.6.0
+    Checking ureq v2.12.1
+    Checking yappr-core v0.2.0 (C:\Users\<user>\Documents\Projects\Yappr-t3-loop\crates\core)
+    Checking yappr-stt v0.2.0 (C:\Users\<user>\Documents\Projects\Yappr-t3-loop\crates\stt)
+    Checking tao v0.38.0
+    Checking webview2-com v0.39.1
+    Checking wry v0.58.2
+    Checking yappr v0.2.0 (C:\Users\<user>\Documents\Projects\Yappr-t3-loop\crates\app)
+warning: unused dependency `yappr-core`
+  --> crates\app\Cargo.toml:13:1
+   |
+13 | yappr-core = { path = "../core" }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `yappr-core`
+warning: unused dependency `yappr-stt`
+  --> crates\app\Cargo.toml:14:1
+   |
+14 | yappr-stt = { path = "../stt" }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the dependency on `yappr-stt`
+warning: unused dependency `yappr-tts`
+  --> crates\app\Cargo.toml:15:1
+   |
+15 | yappr-tts = { path = "../tts" }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the dependency on `yappr-tts`
+warning: `yappr` (manifest) generated 3 warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1m 13s
+$ cargo clippy --workspace -- -D warnings
+
+exit=0

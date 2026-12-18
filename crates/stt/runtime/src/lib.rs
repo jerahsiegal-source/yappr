@@ -1,0 +1,26 @@
+//! One process-wide CPU runtime. Model sessions belong to their respective engines.
+use anyhow::{ensure, Result};
+use once_cell::sync::OnceCell;
+pub use ort;
+use ort::environment::Environment;
+use std::{env, path::PathBuf};
+
+pub fn dll() -> Result<PathBuf> {
+    Ok(match env::var_os("ORT_DYLIB_PATH") {
+        Some(path) => PathBuf::from(path),
+        None => env::current_exe()?.with_file_name("onnxruntime.dll"),
+    })
+}
+
+pub fn environment() -> Result<&'static Environment> {
+    static ENV: OnceCell<Environment> = OnceCell::new();
+    ENV.get_or_try_init(|| {
+        let path = dll()?;
+        ensure!(
+            path.is_absolute() && path.is_file(),
+            "Expected absolute ONNX Runtime DLL path, got {}",
+            path.display()
+        );
+        Ok(ort::init_from(path)?.with_telemetry(false).build()?)
+    })
+}
