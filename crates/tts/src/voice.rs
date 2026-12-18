@@ -134,7 +134,7 @@ fn phonemes(dir: &Path, text: &str, uk: bool) -> Result<String> {
         let set =
             lib.get::<unsafe extern "C" fn(*const c_char) -> i32>(b"espeak_SetVoiceByName")?;
         ensure!(
-            set(if uk { c"en-gb" } else { c"en-us" }.as_ptr()) == 0,
+            set(if uk { c"en" } else { c"en-us" }.as_ptr()) == 0,
             "English voice unavailable"
         );
         let ipa = lib.get::<unsafe extern "C" fn(*mut *const c_char, i32, i32) -> *const c_char>(
@@ -359,6 +359,10 @@ mod native_tests {
         let Ok(path) = std::env::var("ESPEAK_DIR") else {
             return;
         };
+        // The Windows loader ships British English under lang/gmw/en.
+        let british = phonemes(Path::new(&path), "car", true).unwrap();
+        assert!(!british.is_empty());
+        assert_ne!(british, phonemes(Path::new(&path), "car", false).unwrap());
         for (text, expected) in [
             (
                 "Done. I fixed the paste bug in",

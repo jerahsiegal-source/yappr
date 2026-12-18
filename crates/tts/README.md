@@ -1,4 +1,4 @@
-﻿# Yappr read-aloud
+# Yappr read-aloud
 
 Use one shared Voice and one Reader. The host owns settings, selection,
 clipboard restoration, hotkeys and dictation state. Pass the current voice ID
@@ -63,4 +63,3 @@ a 10 ms real-time pull sink, full short reads and the first 12 seconds of the
 2,460-word input. Set LONG_SECONDS=1200 for full long listens. Sink times start
 before cleaning and end on first buffer delivery. They exclude selection and
 hardware latency. Use real loopback in the integrated app for hotkey timing.
-
