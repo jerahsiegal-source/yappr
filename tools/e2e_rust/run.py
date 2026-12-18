@@ -60,10 +60,17 @@ MY_PIDS: set[int] = set()
 
 
 # ----------------------------------------------------------------------------- small helpers
+SLOW_KEYS: list[tuple[float, float]] = []  # (when, ms): keys another program listening to the keyboard held up
+
+
 def key(vk: int, up: bool = False) -> None:
+    t0 = time.perf_counter()
     i = winkeys.INPUT(type=winkeys.INPUT_KEYBOARD)
     i.u.ki = winkeys.KEYBDINPUT(wVk=vk, wScan=0, dwFlags=winkeys.KEYEVENTF_KEYUP if up else 0, time=0, dwExtraInfo=0)
     user32.SendInput(1, ctypes.byref(i), ctypes.sizeof(winkeys.INPUT))
+    ms = (time.perf_counter() - t0) * 1000
+    if ms > 150:
+        SLOW_KEYS.append((time.time(), ms))
 
 
 def chord(*vks: int, hold: float = 0.06) -> None:
@@ -260,11 +267,13 @@ class Instance:
     def pids(self) -> set[int]:
         if not self.alive():
             return set()
-        try:
-            pr = psutil.Process(self.p.pid)
-            return {pr.pid} | {c.pid for c in pr.children(recursive=True)}
-        except psutil.Error:
-            return set()
+        for _ in range(5):
+            try:
+                pr = psutil.Process(self.p.pid)
+                return {pr.pid} | {c.pid for c in pr.children(recursive=True)}
+            except psutil.Error:  # a child ended while they were being listed
+                time.sleep(0.05)
+        return set()
 
     def kill(self):
         if not self.p:
@@ -311,7 +320,10 @@ class Instance:
         while time.time() < end:
             if out.exists():
                 time.sleep(0.05)
-                r = json.loads(out.read_text(encoding="utf-8"))
+                try:
+                    r = json.loads(out.read_text(encoding="utf-8"))
+                except ValueError:
+                    continue  # still being written
                 out.unlink()
                 return r["value"]
             time.sleep(0.1)
@@ -352,6 +364,9 @@ def redact(text: str) -> str:
 
 def record(journey: str, ok: bool | None, summary: str, excerpt: str, load: str):
     status = "PASS" if ok else ("SKIP" if ok is None else "FAIL")
+    if SLOW_KEYS:
+        excerpt += "\n\nkeys held up over 150 ms on their way through Windows: " + ", ".join(f"{time.strftime('%H:%M:%S', time.localtime(t))} {ms:.0f} ms" for t, ms in SLOW_KEYS[-20:])
+        SLOW_KEYS.clear()
     RESULTS.append((journey, status, f"{summary} (CPU load {load})"))
     (EVID / f"{journey}.txt").write_text(redact(f"{journey}: {status}\nCPU load: {load}\n{summary}\n\n{excerpt}\n"), encoding="utf-8")
     print(f"{status} {journey}: {summary}", flush=True)
@@ -630,7 +645,7 @@ def j_read():
     """e: read aloud, pause/resume, faster/slower, stop, clipboard restore, dictation interrupts playback.
     Uses chord alt+shift: with ctrl+alt as the dictation chord, Ctrl+Alt+X would start a dictation instead."""
     load = cpu_load()
-    inst = Instance("read", mic="short.wav", chord_name="alt+shift")
+    inst = Instance("read", mic="short.wav", chord_name="alt+shift", extra_env={"YAPPR_DEBUG": "1"})
     if not inst.launch():
         record("e_read_aloud", False, "no 'Yappr started'", inst.log()[-2000:], load)
         inst.cleanup(keep=True)
@@ -663,6 +678,14 @@ def j_read():
     if not focus(hwnd):
         record("e_read_aloud", None, "read target never got focus", "", load)
     else:
+        cmd = Path(str(txtfile) + ".cmd")
+        cmd.write_text("select")
+        for _ in range(60):
+            if not cmd.exists():
+                break
+            time.sleep(0.05)
+        time.sleep(0.2)
+        res["in_front"] = in_front()
         t0 = time.time()
         chord(VK["LCTRL"], VK["LALT"], VK["X"])
         sel = inst.wait_log(r"read: (\d+) chars selected", 30, since=m0)
@@ -721,7 +744,7 @@ def j_read():
         record("e_read_aloud", ok, json.dumps(res),
                "fractions are the share of 10 ms speaker-loopback blocks above RMS 0.002 (other apps can add sound)\n"
                "chord for dictation here: alt+shift (Ctrl+Alt+X is the read key, so ctrl+alt can't be the dictation chord)\n\nLOG:\n"
-               + log_lines(inst, r"hotkey|read|voice|Speed|error|ERROR|WARN", m0), load)
+               + log_lines(inst, r"hotkey|read|voice|Speed|toast|error|ERROR|WARN", m0), load)
     if lb:
         lb.close()
     kill_tree(tp.pid)
@@ -1903,7 +1926,7 @@ def j_edges():
         chosen.mkdir(exist_ok=True)
         for use in (False, True):
             old = settings(inst)["meetings_dir"]
-            inst.js("document.querySelector('#browse').click(); 1")
+            inst.js("setTimeout(()=>document.querySelector('#browse').click(),0); 1")  # the dialog holds the page until it's closed
             dlg = 0
             buf = ctypes.create_unicode_buffer(64)
             for _ in range(100):
@@ -2146,9 +2169,9 @@ def j_update():
         wait(r"toast: Updating Yappr", m, 10)
         m_read = len(inst.log())
         chord(VK["LCTRL"], VK["LALT"], VK["X"])
-        pressed = wait(r"hotkey read ", m_read, 2)
+        time.sleep(1.0)  # it has stopped listening to the keys by now, or refuses the read
         after = inst.log()[m_read:].split("Yappr started")[0]
-        checks["reading asked for while it closes for the update does nothing"] = pressed and not re.search(r"toast: (Highlight|Loading)|read: ", after)
+        checks["reading asked for while it closes for the update does nothing"] = closing and not re.search(r"toast: (Highlight|Loading)|read: ", after)
         checks["installs itself once idle"] = closing and wait(r"notify: Yappr updated to", m, 180)
         checks["new version running"] = running() == new_sha
         t.close()

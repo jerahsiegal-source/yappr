@@ -173,7 +173,7 @@ details.adv > summary { cursor: pointer; font-weight: 600; padding: 12px 0; colo
 .toast.on { opacity: 1; transform: translateX(-50%); }
 
 @media (max-width: 900px) {
-  .today { grid-template-columns: 1fr; }
+  .today, .today.with-setup { grid-template-columns: 1fr; }
   .notes { grid-template-columns: 240px minmax(0, 1fr); }
   .words-add { grid-template-columns: 1fr; }
 }

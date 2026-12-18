@@ -182,7 +182,7 @@ def main() -> int:
 
     say(f"1. stand-in GitHub: clone of {git(REPO, 'rev-parse', '--short', 'HEAD')} tagged {tag}")
     up = work / "github"
-    git(work, "clone", "--quiet", "--no-local", str(REPO), str(up))
+    git(work, "clone", "--quiet", "--no-local", "--single-branch", str(REPO), str(up))
     git(up, "branch", "-f", "main", "HEAD")
     git(up, "tag", tag)
     fake = FakeGitHub(tag, make_zip(exe, a.bad))

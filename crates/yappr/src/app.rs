@@ -694,6 +694,7 @@ impl App {
         drop(hook);
         let t_copy = t0.elapsed().as_secs_f64();
         if raw.is_none() {
+            log::info!("read: nothing was copied in {t_copy:.3}s");
             tap_key(VK_MASK); // nothing was copied; the copy keys may not have reached the app
         }
         let text = clean_for_speech(raw.as_deref().unwrap_or(""));

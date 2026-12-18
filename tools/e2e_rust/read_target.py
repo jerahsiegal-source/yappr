@@ -23,6 +23,7 @@ def grab():
 
 
 def select():
+    t.focus_set()  # the window can be in front without its text box having the focus
     t.tag_remove("sel", "1.0", "end")
     t.tag_add("sel", "1.0", "end-1c")
 
