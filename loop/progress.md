@@ -36,6 +36,12 @@ Isolation: other experiment branches/worktrees exist on this machine (e.g. `rust
 - Keep file formats byte-compatible with Python (settings/dictionary/history/usage/meetings/update state).
 - Meeting audio chunks: written as streaming 16-bit WAV (flat memory, crash-tolerant), legacy FLAC chunks still recovered.
 
+- Updates ship as a release asset `yappr-windows-x64.zip` (+ SHA-256) instead of a git fast-forward: users no longer need git or Python. Channels unchanged (`.yappr-update`: releases / main / off); `main` follows an `edge` pre-release the release workflow rebuilds on every merge. Exes built from source are notify-only (like forks with changes before).
+- Update helper = a copy of the running exe (`--update-helper plan.json`), same steps/result files/bad-versions/healthy-nonce/mutex rules as update_helper.py; plan pins the SHA-256 of the exe the check saw (replaces "HEAD unchanged").
+- Upgrade from Python Yappr: the old Python updater fast-forwards the clone, runs `python -m yappr --selfcheck`, starts `pythonw -m yappr` and waits for the healthy marker. The release keeps a tiny stdlib-only `yappr` Python bridge package for that one hop: it downloads the matching yappr.exe (checksum-verified) into the clone folder, repoints the Start Menu shortcut, and starts it with the same nonce; state dir (sha1 of folder) is identical, so the Rust app writes the marker the Python helper waits for. If the Rust app fails, the Python helper rolls the clone back as before.
+- espeak-ng (GPL-3.0) is not bundled in the release: fetched at install from the same PyPI wheel pip installed before (espeakng_loader 0.2.4, pinned SHA-256), or reused from the old venv. Keeps the licence posture unchanged.
+- Models: same files and pinned revisions as Python, in the Hugging Face cache layout, SHA-256 checked on download; an upgrading machine downloads nothing.
+
 ## Found, not fixed
 
 ## Blocked
