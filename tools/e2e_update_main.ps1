@@ -13,7 +13,7 @@ New-Item -ItemType Directory -Force $upstream,$app,$state,$env:YAPPR_DATA_DIR | 
 Write-Host "Scratch $work"
 Push-Location "$PSScriptRoot\.."
 try {
-    git archive $Base Cargo.toml Cargo.lock crates LICENSE -o "$work\base.tar"
+    git archive $Base Cargo.toml Cargo.lock crates LICENSE yappr/web yappr/assets -o "$work\base.tar"
     if ($LASTEXITCODE) { throw 'Cannot archive checkout' }
     tar.exe -xf "$work\base.tar" -C $upstream
     if ($LASTEXITCODE) { throw 'Cannot extract checkout' }

@@ -256,19 +256,30 @@ impl Updater {
                     }
                     staged=true;
                 }
-                if !ready(&app,clicked) || !app.begin_update() {continue}
-                if w.handoff().is_err() {
-                    app.cancel_update();
-                    pending=None;
-                    app.notify("Couldn't start update","Your version is unchanged.");
-                } else {
-                    app.finish_for_update();
-                    break
+                if !ready(&app,clicked){continue}
+                match handoff(&app,||w.handoff()){
+                    Ok(true)=>break,
+                    Ok(false)=>continue,
+                    Err(_)=>{
+                        pending=None;
+                        app.notify("Couldn't start update","Your version is unchanged.");
+                    }
                 }
             }
         })?;
         Ok(Self(tx))
     }
+}
+fn handoff(app: &impl App, launch: impl FnOnce() -> io::Result<()>) -> io::Result<bool> {
+    if !app.begin_update() {
+        return Ok(false);
+    }
+    if let Err(error) = launch() {
+        app.cancel_update();
+        return Err(error);
+    }
+    app.finish_for_update();
+    Ok(true)
 }
 fn ready(app: &impl App, manual: bool) -> bool {
     !app.busy() && (manual || (app.auto_update() && app.idle_for() >= seconds("IDLE", 120)))

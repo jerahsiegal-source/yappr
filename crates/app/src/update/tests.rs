@@ -622,3 +622,43 @@ fn daily_build() {
     );
     w.rollback(&p, "forced rollback").unwrap();
 }
+#[test]
+fn handoff_exclusion() {
+    use std::sync::atomic::{AtomicBool, Ordering::SeqCst};
+    struct Gate(AtomicBool);
+    impl App for Gate {
+        fn busy(&self) -> bool {
+            self.0.load(SeqCst)
+        }
+        fn idle_for(&self) -> Duration {
+            Duration::ZERO
+        }
+        fn auto_update(&self) -> bool {
+            true
+        }
+        fn notify(&self, _: &str, _: &str) {}
+        fn begin_update(&self) -> bool {
+            !self.0.swap(true, SeqCst)
+        }
+        fn cancel_update(&self) {
+            self.0.store(false, SeqCst)
+        }
+        fn finish_for_update(&self) {
+            assert!(self.busy())
+        }
+    }
+    let app = Gate(AtomicBool::new(false));
+    assert!(handoff(&app, || {
+        assert!(!ready(&app, true));
+        assert!(!handoff(&app, || panic!("second launch")).unwrap());
+        Err(io::Error::other("fixture"))
+    })
+    .is_err());
+    assert!(!app.busy());
+    assert!(handoff(&app, || {
+        assert!(app.busy());
+        Ok(())
+    })
+    .unwrap());
+    assert!(app.busy());
+}
