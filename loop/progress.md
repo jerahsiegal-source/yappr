@@ -114,3 +114,12 @@ Isolation: other experiment branches/worktrees exist on this machine (e.g. `rust
 - Incident: scan_history.py was started locally and reads every branch in the shared repository, so it read other experiments' blobs
   for about 12 minutes. It prints only findings, printed none, and was stopped. Nothing from another branch was seen or used.
 - Draft PR #15 opened so Windows CI can run.
+- 2026-12-18 03:00-03:20: CI `tests` failed 3 times for build-server reasons (no sound devices, a lint, pytest not installed); all fixed.
+  Journeys dictation, cancel_b2b, context (19/19) and recovery pass; states 27/29, the other two were one product fix and one script fix.
+- New: `.github/workflows/clean-install.yml` installs the packaged zip on a GitHub PC with every Python hidden and drives it. Its first run
+  found a release blocker: the speech model's pinned revision had been removed from Hugging Face (404), so every new install would have failed.
+  Fixed (other revisions with the same SHA-256; copies already on the PC are reused), base-fail and pass in evidence/model-revision-*.txt.
+- D5 ASR CPU risk closed: interleaved on a quiet PC (evidence/bench/asr-ab.txt), medians Python/Rust: CPU short 0.55/0.48 s, dictation
+  2.97/2.81 s, 5-min audio 40.1/43.1 s; wall short 0.198/0.184 s, dictation 0.911/0.856 s, 5-min 14.1/14.6 s; private memory 1261/716 MB.
+- INCIDENT: pushed two evidence files containing this PC's user path to my public branch (the command did not wait for the scan's answer).
+  Redacted, the two commits replaced on my own branch with a lease-checked force push within about 3 minutes. Pushes now need a clean scan.

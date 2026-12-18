@@ -6,7 +6,6 @@ members = ["crates/yappr-core", "crates/yappr-asr", "crates/yappr-tts", "crates/
 version = "0.2.0"
 edition = "2021"
 license = "MIT"
-rust-version = "1.85"
 
 [workspace.dependencies]
 anyhow = "1"
