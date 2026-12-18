@@ -71,7 +71,20 @@ The default profile is `%LOCALAPPDATA%\Yappr`. It contains settings, dictionary,
 
 ## Resource use
 
-TODO(bench) — Add paired release measurements for startup, dictation, playback, meetings, CPU and total process-tree memory after verification.
+Measured on one Windows 11 PC, CPU only, against the Python version. Values are medians. Your times depend on your PC. [Full results](loop/evidence/bench/paired/report.md).
+
+| | Python | Rust |
+|---|---:|---:|
+| Start until the hotkey works (cold) | 0.60 s | 0.43 s |
+| Key release to pasted text | 0.77 s | 0.69 s |
+| Read-aloud hotkey to first sound (1.3×) | 0.66 s | 0.57 s |
+| One 5-minute meeting piece | 19.7 s | 16.8 s |
+| RAM, idle with the voice ready | 273 MiB | 189 MiB |
+| RAM, window open | 717 MiB | 543 MiB |
+| RAM, peak while dictating | 968 MiB | 865 MiB |
+| RAM, peak during a 90-minute meeting | 1,552 MiB | 1,307 MiB |
+
+RAM is the working set of every Yappr process, including the window's WebView2 processes. In the 90-minute calls memory stayed flat after the first piece.
 
 ## Development
 
