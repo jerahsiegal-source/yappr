@@ -1,0 +1,276 @@
+{
+  "P": "Thanks Brian, I'll send the deck to Kaitlyn before Friday.",
+  "LEARN": [
+    [
+      "Thanks Brian, I'll send the deck to Kaitlyn before Friday.",
+      "Thanks Bryan, I'll send the deck to Kaitlyn before Friday.",
+      [
+        [
+          "Brian",
+          "Bryan"
+        ]
+      ]
+    ],
+    [
+      "Thanks Brian, I'll send the deck to Kaitlyn before Friday.",
+      "Thanks Brian, I'll send the deck to Caitlin before Friday.",
+      [
+        [
+          "Kaitlyn",
+          "Caitlin"
+        ]
+      ]
+    ],
+    [
+      "Hi all,\nThanks Brian, I'll send the deck to Kaitlyn before Friday.\nBest",
+      "Hi all,\nThanks Bryan, I'll send the deck to Kaitlyn before Friday.\nBest",
+      [
+        [
+          "Brian",
+          "Bryan"
+        ]
+      ]
+    ],
+    [
+      "We moved the cluster to cooper netties last week.",
+      "We moved the cluster to Kubernetes last week.",
+      [
+        [
+          "cooper netties",
+          "Kubernetes"
+        ]
+      ]
+    ],
+    [
+      "My new iphone is great.",
+      "My new iPhone is great.",
+      [
+        [
+          "iphone",
+          "iPhone"
+        ]
+      ]
+    ],
+    [
+      "Ask Mackenzie about it.",
+      "Ask McKenzie about it.",
+      [
+        [
+          "Mackenzie",
+          "McKenzie"
+        ]
+      ]
+    ],
+    [
+      "Thanks Brian, I'll send the deck to Kaitlyn before Friday.",
+      "Thanks Bryan, I'll send the deck to Caitlin before Friday.",
+      [
+        [
+          "Brian",
+          "Bryan"
+        ],
+        [
+          "Kaitlyn",
+          "Caitlin"
+        ]
+      ]
+    ],
+    [
+      "Meet with Shawn at Acme.",
+      "Meet with Sean at Acme.",
+      [
+        [
+          "Shawn",
+          "Sean"
+        ]
+      ]
+    ],
+    [
+      "Brian said hi.",
+      "Bryan said hi.",
+      [
+        [
+          "Brian",
+          "Bryan"
+        ]
+      ]
+    ],
+    [
+      "Brian, can you send the deck?",
+      "Bryan, can you send the deck?",
+      [
+        [
+          "Brian",
+          "Bryan"
+        ]
+      ]
+    ],
+    [
+      "We use nasa data.",
+      "We use NASA data.",
+      [
+        [
+          "nasa",
+          "NASA"
+        ]
+      ]
+    ]
+  ],
+  "NO_LEARN": [
+    [
+      "Thanks Brian, I'll send the deck to Kaitlyn before Friday.",
+      "Thanks, I'll get the slides over to the whole team on Monday.",
+      "rewrite"
+    ],
+    [
+      "Thanks Brian, I'll send the deck to Kaitlyn before Friday.",
+      "Thanks Brian, I'll share the slides with everyone before Friday.",
+      "partial rewrite"
+    ],
+    [
+      "Thanks Brian, I'll send the deck to Kaitlyn before Friday.",
+      "Thanks Brian, I'll send the deck to Kaitlyn.",
+      "deletion"
+    ],
+    [
+      "Thanks Brian, I'll send the deck to Kaitlyn before Friday.",
+      "",
+      "cleared the box"
+    ],
+    [
+      "Thanks Brian, I'll send the deck to Kaitlyn before Friday.",
+      "Thanks Brian, I'll send the deck to Kaitlyn before Friday morning.",
+      "added word"
+    ],
+    [
+      "Thanks Brian, I'll send the deck to Kaitlyn before Friday.",
+      "Thanks Brian, I'll send the deck to Kaitlyn before Friday. Let me know if anything changes.",
+      "added sentence"
+    ],
+    [
+      "I think their going to love it.",
+      "I think they're going to love it.",
+      "grammar"
+    ],
+    [
+      "It's better then last time.",
+      "It's better than last time.",
+      "then/than"
+    ],
+    [
+      "Send it to the team.",
+      "Send it to the group.",
+      "synonym"
+    ],
+    [
+      "Thanks Brian.",
+      "Thanks Brian!",
+      "punctuation"
+    ],
+    [
+      "brian said hi.",
+      "Brian said hi.",
+      "capitalising a sentence start"
+    ],
+    [
+      "We need 3 copies.",
+      "We need 4 copies.",
+      "a number"
+    ],
+    [
+      "Send the deck to Kaitlyn.",
+      "Send the deck to Steve.",
+      "a different person"
+    ],
+    [
+      "I'll send the meeting notes to Brian tomorrow.",
+      "I'll send the meetings notes to Brian tomorrow.",
+      "plural"
+    ],
+    [
+      "I'll send the meeting notes to Brian tomorrow.",
+      "I'll send the meeting note to Brian tomorrow.",
+      "singular"
+    ],
+    [
+      "I'll send the meeting notes to Brian tomorrow.",
+      "I'll sent the meeting notes to Brian tomorrow.",
+      "tense"
+    ],
+    [
+      "I'll send the meeting notes to Brian tomorrow.",
+      "I'll send the meeting notes to Brian's tomorrow.",
+      "possessive"
+    ],
+    [
+      "I walked to work.",
+      "I walking to work.",
+      "-ing"
+    ],
+    [
+      "Please schedule it.",
+      "Please scheduled it.",
+      "-ed"
+    ],
+    [
+      "I will call you.",
+      "I'll call you.",
+      "contraction"
+    ],
+    [
+      "That was a great talk.",
+      "That was a grand talk.",
+      "synonym"
+    ],
+    [
+      "I like the color.",
+      "I like the colour.",
+      "regional spelling"
+    ],
+    [
+      "We should analyze it.",
+      "We should analyse it.",
+      "regional spelling"
+    ],
+    [
+      "The organization grew.",
+      "The organisation grew.",
+      "regional spelling"
+    ],
+    [
+      "I'll send the meeting notes to Brian tomorrow.",
+      "I'll send the meeting notes to Brian tomorow.",
+      "a typo the user made"
+    ],
+    [
+      "Write to bryan.kim@example.com today.",
+      "Write to bryan.kim@example.com.au today.",
+      "editing an email address"
+    ],
+    [
+      "Great, see you there.",
+      "Grand, see you there.",
+      "first word of a sentence, capitalised anyway"
+    ],
+    [
+      "Please do not merge it yet.",
+      "Please do NOT merge it yet.",
+      "capitals for emphasis"
+    ],
+    [
+      "That is very good.",
+      "That is VERY good.",
+      "capitals for emphasis"
+    ],
+    [
+      "Thanks Brian, I'll send the deck to Kaitlyn before Friday.",
+      "Thanks Brian, I'll send the deck to Katie before Friday.",
+      "a different person with a similar name"
+    ],
+    [
+      "Thanks Brian, I'll send the deck to Kaitlyn before Friday.",
+      "Thanks Bruno, I'll send the deck to Kaitlyn before Friday.",
+      "a different person"
+    ]
+  ]
+}

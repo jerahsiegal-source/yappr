@@ -1,0 +1,17 @@
+﻿cargo test -p yappr-core --lib python_compat -- --ignored --nocapture
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.06s
+     Running unittests src\lib.rs (target\debug\build\yappr-core/fa6ff66e3e85859a\out\yappr_core-fa6ff66e3e85859a.exe)
+
+running 1 test
+127.0.0.1 - - [17/Dec/2026 21:27:50] "POST /v1/messages HTTP/1.1" 200 -
+127.0.0.1 - - [17/Dec/2026 21:27:50] "POST /chat/completions HTTP/1.1" 200 -
+Python baseline C:\Users\<user>\AppData\Local\Temp\yappr-core-577cd\base\yappr\config.py anthropic 2.13.0
+Python -> Rust settings, dictionary, history, usage, 3 WinVault accounts OK
+claude captured JSON bodies equal, including prompts
+openai captured JSON bodies equal, including prompts
+Rust -> Python settings, dictionary, history, usage, 3 WinVault accounts OK
+test llm::tests::python_compat ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 8 filtered out; finished in 11.59s
+
+exit code 0
