@@ -46,15 +46,34 @@ fn paths(s: &str) -> String {
             c[0].to_owned()
         }
     });
-    rx!(r#"(?i)\b(?:https?://|ftp://|www\.)[^\s<>()\[\]"'\x60]+|(?:[a-z]:[\\/]|\\\\|[\w.@+-]+\\)[^\s"'\x60<>|*?]*|(?:[~.]?\.?/)?[\w.@+-]+(?:/[\w.@+-]*)+(?::\d+(?::\d+)?(?:-\d+)?)?"#).replace_all(&s,|c:&Captures|{
-let x=&c[0];let core=x.trim_end_matches(['.',',',';',':','!','?',')']);
-let name=if core.contains("://")||core.to_ascii_lowercase().starts_with("www."){site_name(core)}
-else if core.contains('\\')||core.contains(":/")||["~/","./","../","/"].iter().any(|p|core.starts_with(p))||core.ends_with('/')||rx!(r"/[^/]*\.[a-zA-Z0-9]{1,8}(?::[\d:-]+)?$").is_match(core){
-if core.chars().all(|v|v.is_ascii_digit()||"/.-".contains(v)){return x.to_string()}
-file_name(core)
-}else{return x.to_string()};
-format!("{name}{}",&x[core.len()..])
-}).into_owned()
+    rx!(r#"(?i)\b(?:https?://|ftp://|www\.)[^\s<>()\[\]"'\x60]+|(?:[a-z]:[\\/]|\\\\|[\w.@+-]+\\)[^\s"'\x60<>|*?]*|(?:[~.]?\.?/)?[\w.@+-]+(?:/[\w.@+-]*)+(?::\d+(?::\d+)?(?:-\d+)?)?"#).replace_all(&s, replace_location).into_owned()
+}
+fn replace_location(c: &Captures) -> String {
+    let x = &c[0];
+    let core = x.trim_end_matches(['.', ',', ';', ':', '!', '?', ')']);
+    let name = if core.contains("://")
+        || core
+            .get(..4)
+            .is_some_and(|p| p.eq_ignore_ascii_case("www."))
+    {
+        site_name(core)
+    } else if core.contains('\\')
+        || core.contains(":/")
+        || ["~/", "./", "../", "/"].iter().any(|p| core.starts_with(p))
+        || core.ends_with('/')
+        || rx!(r"/[^/]*\.[a-zA-Z0-9]{1,8}(?::[\d:-]+)?$").is_match(core)
+    {
+        if core
+            .chars()
+            .all(|v| v.is_ascii_digit() || "/.-".contains(v))
+        {
+            return x.to_string();
+        }
+        file_name(core)
+    } else {
+        return x.to_string();
+    };
+    format!("{name}{}", &x[core.len()..])
 }
 pub fn clean_for_speech(input: &str) -> String {
     let text = input
@@ -124,6 +143,17 @@ pub fn clean_for_speech(input: &str) -> String {
         } else {
             s.trim().to_string()
         };
+        // Remove matched emphasis before adding line punctuation, so a
+        // closing question mark inside bold text stays a question.
+        for re in [
+            rx!(r"\*\*([^*]+)\*\*"),
+            rx!(r"__([^_]+)__"),
+            rx!(r"\x60+([^\x60]+)\x60+"),
+        ] {
+            if let std::borrow::Cow::Owned(plain) = re.replace_all(&s, "$1") {
+                s = plain
+            }
+        }
         if !s.ends_with(['.', '!', '?', ':', ';', ',']) {
             s.push('.')
         }
