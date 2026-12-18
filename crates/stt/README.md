@@ -4,7 +4,7 @@ The public Transcriber accepts mono f32 samples at 16 kHz. Use
 `Transcriber::new(yappr_stt::MODEL, "int8", 4, 10.0)`. Clones share the same
 sessions. Keep the guard from `background_priority()` alive during background
 work. Pin and unpin around a meeting to prevent idle eviction. Unload waits
-for a running inference to finish. The fair lock is released after VAD and
+for a running inference to finish. The fair lock is released every 64 VAD frames and
 after each decoded segment.
 
 ## Distribution

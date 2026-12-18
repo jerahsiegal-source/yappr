@@ -125,11 +125,11 @@ impl Model {
         model.run(&[0.; 8000])?;
         Ok(model)
     }
-    pub fn boundaries(&mut self, x: &[f32]) -> Result<Vec<(usize, usize)>> {
+    pub fn vad(&mut self) -> Result<&mut Session> {
         if self.vad.is_none() {
             self.vad = Some(session(&self.env, VAD, "silero_vad.onnx", 1)?)
         }
-        crate::vad::boundaries(self.vad.as_mut().unwrap(), x)
+        Ok(self.vad.as_mut().unwrap())
     }
     pub fn run(&mut self, x: &[f32]) -> Result<String> {
         let n = x.len() / 160;

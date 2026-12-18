@@ -114,7 +114,7 @@ impl Transcriber {
             return Ok(Vec::new());
         }
         let mut out = Vec::new();
-        for (a, b) in self.with_model(|m| m.boundaries(x))? {
+        for (a, b) in vad::boundaries(self, x)? {
             let text = self.with_model(|m| m.run(&x[a..b.min(x.len())]))?;
             if !text.is_empty() {
                 out.push((a as f64 / SR as f64, b as f64 / SR as f64, text));
