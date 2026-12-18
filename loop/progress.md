@@ -34,3 +34,4 @@
 - Mutation checks (orchestrator): stt fix_spacing currency rule disabled → tests::spacing FAILED; tts site_name www-strip removed → test_urls_become_site_names FAILED; restored → 47 pass.
 - App integration merged (682f59d → 0d05c05). Workspace tests all pass. Fixture journeys (welcome, pages via WebView, dictation hold/hands-free/re-paste into Notepad, fake meeting + summary + re-summary + crash recovery) passed; inventory: 41 rows marked, 394 pending, 31 pending-engine. Gaps: real engines not wired, updater not wired, ~40 Python app-level cases (window_api 26, meeting 8, recovery 5, startup 5, app_meeting 2) not fully ported.
 - Environment risk: other arms drive the same interactive desktop (keyboard input reached our Notepad, focus stolen). Desktop journeys need retries + outcome checks; record interference rather than treat as app failure.
+- app2 builder started (real engines, full test port + test-map, inventory journeys).
