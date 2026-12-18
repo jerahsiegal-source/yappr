@@ -1413,7 +1413,6 @@ def j_context():
     inst = Instance("calendar", mic="short.wav", settings={"calendar_ics_url": f"http://127.0.0.1:{srv.server_port}/cal.ics", "calendar_prompt_min_before": 2.0},
                     extra_env={"YAPPR_DEBUG": "1", "YAPPR_FAKE_MEETING": str(make_fake_meeting()), "YAPPR_FAKE_MEETING_SPEED": "4", "YAPPR_TEST_OPEN_WINDOW": "today"})
     card = lambda: next(((h, r) for h, title, r, vis in windows_of(inst.pids()) if title == "Yappr meeting" and vis), None)
-    page = "return document.querySelector('#main h1').textContent;"
     try:
         if not inst.launch():
             raise RuntimeError("no 'Yappr started'")
@@ -1425,14 +1424,27 @@ def j_context():
             except TimeoutError:
                 pass
             time.sleep(1)
-        check("Today shows the next meeting", "Client call - Northwind" in inst.ajs("await go('today'); await new Promise(r=>setTimeout(r,800)); return document.querySelector('#main').innerText;"))
-        tray_menu(inst, "Settings"); time.sleep(2.5)
-        p1 = inst.ajs(page)
-        tray_menu(inst, "Open Yappr"); time.sleep(2.5)
-        p2 = inst.ajs(page)
-        tray_menu(inst, "Meeting notes"); time.sleep(2.5)
-        p3 = inst.ajs(page)
-        check("the tray's Settings and Meeting notes move an open window; Open Yappr doesn't", p1 == "Settings" and p2 == p1 and p3 not in (p1, ""), (p1, p2, p3))
+        def page_has(js: str, ok, timeout: float = 40):
+            """The page's answer once `ok` accepts it, else its last answer."""
+            got, end = None, time.time() + timeout
+            while time.time() < end:
+                got = inst.ajs(js)
+                if ok(got):
+                    break
+                time.sleep(0.7)
+            return got
+
+        head = "return (document.querySelector('#main h1')||{}).textContent||'';"
+        # the calendar is looked at every 15 s; the page shows what is known when it is drawn
+        t = page_has("await go('today'); await new Promise(r=>setTimeout(r,800)); return document.querySelector('#main').innerText;", lambda x: "Northwind" in x)
+        check("Today shows the next meeting", "Client call - Northwind" in t, t[:200])
+        tray_menu(inst, "Settings")
+        p1 = page_has(head, lambda x: x == "Settings")
+        tray_menu(inst, "Open Yappr"); time.sleep(3)  # nothing should change: give it time to
+        p2 = inst.ajs(head)
+        tray_menu(inst, "Meeting notes")
+        p3 = page_has("return document.querySelector('.list') ? 'notes' : '';", lambda x: x == "notes")
+        check("the tray's Settings and Meeting notes move an open window; Open Yappr doesn't", (p1, p2, p3) == ("Settings", "Settings", "notes"), (p1, p2, p3))
         check("still one window", inst.log().count("window opened") == 1)
         c, t_card = None, 0.0
         for _ in range(400):

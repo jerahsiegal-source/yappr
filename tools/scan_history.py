@@ -85,10 +85,10 @@ def scan_history(findings: list) -> int:
         if not path or sha in seen:
             continue
         seen.add(sha)
+        if git("cat-file", "-t", sha).stdout.decode().strip() != "blob":
+            continue  # a folder: its files are listed by themselves
         if BAD_FILES.search(path) and path not in OK_FILES:
             findings.append(("user-data/recording file", path, ""))
-            continue
-        if git("cat-file", "-t", sha).stdout.decode().strip() != "blob":
             continue
         scan_text(path, git("cat-file", "-p", sha).stdout.decode("utf-8", "replace"), findings)
     return len(seen)

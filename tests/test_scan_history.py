@@ -33,3 +33,27 @@ def test_only_the_named_recordings_pass():
     for p in scan.OK_FILES:
         assert (Path(__file__).resolve().parents[1] / p).is_file(), f"{p} is gone: take it off the list"
     assert scan.BAD_FILES.search("crates/yappr-asr/tests/data/other.wav") and "crates/yappr-asr/tests/data/other.wav" not in scan.OK_FILES
+
+
+def test_history_scan_judges_files_not_folders(tmp_path, monkeypatch):
+    import subprocess
+
+    def git(*a):
+        subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@local", *a], cwd=tmp_path, check=True, capture_output=True)
+
+    git("init", "-q")
+    named = tmp_path / "crates/yappr-tts/data/lexicon/us_gold.lex"  # a named file in a folder called data
+    named.parent.mkdir(parents=True)
+    named.write_text("a b\n")
+    git("add", "-A")
+    git("commit", "-qm", "one")
+    monkeypatch.chdir(tmp_path)
+    ok = []
+    scan.scan_history(ok)
+    assert ok == []
+    (tmp_path / "call.wav").write_bytes(b"RIFF")
+    git("add", "-A")
+    git("commit", "-qm", "two")
+    bad = []
+    scan.scan_history(bad)
+    assert [(n, p) for n, p, _ in bad] == [("user-data/recording file", "call.wav")]
