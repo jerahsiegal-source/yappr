@@ -67,15 +67,29 @@ impl Drop for Clipboard {
         }
     }
 }
+fn retry<T>(
+    attempts: usize,
+    mut read: impl FnMut() -> Option<T>,
+    mut wait: impl FnMut(Duration),
+) -> Option<T> {
+    for _ in 0..attempts {
+        if let Some(value) = read() {
+            return Some(value);
+        }
+        wait(Duration::from_millis(10));
+    }
+    None
+}
+fn open_with(open: impl FnMut() -> Option<()>, wait: impl FnMut(Duration)) -> Option<()> {
+    retry(50, open, wait)
+}
 impl Clipboard {
     fn open() -> Option<Self> {
-        for _ in 0..50 {
-            if unsafe { OpenClipboard(null_mut()) } != 0 {
-                return Some(Self);
-            }
-            sleep(Duration::from_millis(10))
-        }
-        None
+        open_with(
+            || (unsafe { OpenClipboard(null_mut()) } != 0).then_some(()),
+            sleep,
+        )?;
+        Some(Self)
     }
     fn read(&self, f: u32, max: usize) -> Option<Vec<u8>> {
         unsafe {
@@ -253,8 +267,7 @@ fn deliver(
         .filter(|p| p.0 == seq())
         .map(|p| p.1)
         .unwrap_or_else(|| c.snapshot(MAX, start));
-    if !c.write(&private(text)) {
-        c.write(&old);
+    if !replace_or_restore(&private(text), &old, |s| c.write(s)) {
         return false;
     }
     drop(c);
@@ -288,6 +301,17 @@ fn deliver(
     });
     true
 }
+fn replace_or_restore(
+    new: &Snapshot,
+    old: &Snapshot,
+    mut write: impl FnMut(&Snapshot) -> bool,
+) -> bool {
+    if write(new) {
+        return true;
+    }
+    write(old);
+    false
+}
 fn changed(id: u32, ms: u64) -> bool {
     let start = Instant::now();
     while seq() == id {
@@ -298,13 +322,14 @@ fn changed(id: u32, ms: u64) -> bool {
     }
     true
 }
-pub fn copy_selection(hook: Option<&crate::hotkeys::Hook>) -> Option<String> {
-    let mut guard = PENDING.lock().unwrap();
-    let before = snapshot()?;
-    let id = seq();
-    let hwnd = foreground();
+fn request_copy(
+    window: &str,
+    mut press: impl FnMut(u8),
+    mut changed: impl FnMut(u64) -> bool,
+    focused: impl FnOnce() -> bool,
+) -> bool {
     let terminal = matches!(
-        class(hwnd).as_str(),
+        window,
         "ConsoleWindowClass"
             | "CASCADIA_HOSTING_WINDOW_CLASS"
             | "mintty"
@@ -313,6 +338,27 @@ pub fn copy_selection(hook: Option<&crate::hotkeys::Hook>) -> Option<String> {
             | "Alacritty"
             | "org.wezfurlong.wezterm"
     );
+    press(45);
+    if changed(if terminal { 600 } else { 200 }) {
+        return true;
+    }
+    if terminal || !focused() {
+        return false;
+    }
+    press(67);
+    changed(600)
+}
+fn selection_text(
+    read: impl FnMut() -> Option<String>,
+    wait: impl FnMut(Duration),
+) -> Option<String> {
+    retry(10, read, wait)
+}
+pub fn copy_selection(hook: Option<&crate::hotkeys::Hook>) -> Option<String> {
+    let mut guard = PENDING.lock().unwrap();
+    let before = snapshot()?;
+    let id = seq();
+    let hwnd = foreground();
     let press = |k| {
         if let Some(h) = hook {
             h.copy(k)
@@ -320,13 +366,12 @@ pub fn copy_selection(hook: Option<&crate::hotkeys::Hook>) -> Option<String> {
             send_keys(&copy_keys(k, held).0);
         }
     };
-    press(45);
-    let mut copied = changed(id, if terminal { 600 } else { 200 });
-    if !copied && !terminal && foreground() == hwnd {
-        press(67);
-        copied = changed(id, 600)
-    }
-    if !copied {
+    if !request_copy(
+        &class(hwnd),
+        press,
+        |ms| changed(id, ms),
+        || foreground() == hwnd,
+    ) {
         thread::spawn(move || {
             if changed(id, 2000) {
                 let late = seq();
@@ -343,14 +388,7 @@ pub fn copy_selection(hook: Option<&crate::hotkeys::Hook>) -> Option<String> {
         });
         return None;
     }
-    let mut result = None;
-    for _ in 0..10 {
-        result = get_text();
-        if result.is_some() {
-            break;
-        }
-        sleep(Duration::from_millis(10))
-    }
+    let result = selection_text(get_text, sleep);
     if let Some((token, old)) = guard.take() {
         if token == id {
             restore(&old);
@@ -365,6 +403,85 @@ pub fn copy_selection(hook: Option<&crate::hotkeys::Hook>) -> Option<String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn clipboard_failures() {
+        let mut writes = vec![];
+        let old = private("old");
+        let new = private("new");
+        assert!(!replace_or_restore(&new, &old, |s| {
+            writes.push(s.clone());
+            writes.len() > 1
+        }));
+        assert_eq!(writes, [new, old]);
+        let mut waits = vec![];
+        assert!(open_with(|| None, |d| waits.push(d)).is_none());
+        assert_eq!(waits, [Duration::from_millis(10); 50]);
+        let mut reads = 0;
+        waits.clear();
+        assert_eq!(
+            selection_text(
+                || {
+                    reads += 1;
+                    (reads == 10).then(|| "ready".to_owned())
+                },
+                |d| waits.push(d)
+            )
+            .as_deref(),
+            Some("ready")
+        );
+        assert_eq!(waits, [Duration::from_millis(10); 9]);
+        assert!(selection_text(
+            || {
+                reads += 1;
+                None
+            },
+            |_| {}
+        )
+        .is_none());
+        assert_eq!(reads, 20);
+    }
+    #[test]
+    fn terminal_copy() {
+        for name in [
+            "ConsoleWindowClass",
+            "CASCADIA_HOSTING_WINDOW_CLASS",
+            "mintty",
+            "VirtualConsoleClass",
+            "PuTTY",
+            "Alacritty",
+            "org.wezfurlong.wezterm",
+            "Edit",
+        ] {
+            for success in [false, true] {
+                for focused in [false, true] {
+                    let mut keys = vec![];
+                    let mut waits = vec![];
+                    let copied = request_copy(
+                        name,
+                        |k| keys.push(k),
+                        |ms| {
+                            waits.push(ms);
+                            success || waits.len() == 2
+                        },
+                        || focused,
+                    );
+                    if name != "Edit" {
+                        assert_eq!(keys, [45]);
+                        assert_eq!(waits, [600]);
+                        assert_eq!(copied, success);
+                    } else if success || !focused {
+                        assert_eq!(keys, [45]);
+                        assert_eq!(waits, [200]);
+                        assert_eq!(copied, success);
+                    } else {
+                        assert_eq!(keys, [45, 67]);
+                        assert_eq!(waits, [200, 600]);
+                        assert!(copied);
+                    }
+                }
+            }
+        }
+    }
     #[test]
     fn targets() {
         for (target, current, ok) in [
