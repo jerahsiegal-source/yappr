@@ -74,7 +74,7 @@ impl Worker {
         fs::write(scripts.join("worker.ps1"), include_bytes!("worker.ps1"))?;
         Ok(Self {
             root,
-            plan: state.join("plan.json"),
+            plan: state.join(format!("plan-{}.json", process::id())),
             mutex,
         })
     }

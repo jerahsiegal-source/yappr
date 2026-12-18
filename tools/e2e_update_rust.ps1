@@ -65,7 +65,7 @@ Write-Host 'PASS fresh install without Python on PATH, shortcut and speech data'
 Publish-Fixture 'v0.3.0' 'second'
 Set-Content "$data\busy" '1'
 Start-Test
-Wait-For { Get-ChildItem "$data\update" -Filter plan.json -Recurse -ErrorAction SilentlyContinue } 'first automatic check'
+Wait-For { Get-ChildItem "$data\update" -Filter plan-*.json -Recurse -ErrorAction SilentlyContinue } 'first automatic check'
 Start-Sleep 2
 if ((Get-Content "$data\ran") -ne 'first' -or (Read-Result)) { throw 'updated while busy' }
 Write-Host 'PASS deferred while busy'
@@ -77,9 +77,10 @@ foreach ($mode in 'badcheck','crash','hang') {
     Publish-Fixture $tag $mode
     Start-Test
     Wait-For { (Get-Content "$data\notice" -ErrorAction SilentlyContinue) -match 'is ready' } "manual check $tag"
+    [IO.File]::Delete("$data\restarted")
     Set-Content "$data\stop" '1'
     Wait-For { (Read-Result).rolled_back -and (Read-Result).new -eq $tag -and (Get-Content "$data\ran") -eq 'second' } "rollback $mode"
-    Start-Sleep 5
+    Wait-For { (Get-Content "$data\restarted" -ErrorAction SilentlyContinue) -eq 'second' } 'old executable restarted'
     [IO.File]::Delete("$data\stop")
 }
 Start-Test

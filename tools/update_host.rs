@@ -46,6 +46,7 @@ fn main() {
         return;
     }
     if data.join("stop").exists() {
+        fs::write(data.join("restarted"), &mode).unwrap();
         return;
     }
     let u = update::Updater::start(Host(data.clone()), &data).unwrap();
