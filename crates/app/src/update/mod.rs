@@ -15,6 +15,7 @@ use std::{
     time::{Duration, Instant},
 };
 
+mod worker;
 pub trait App: Send + Sync + 'static {
     fn busy(&self) -> bool;
     fn idle_for(&self) -> Duration;
@@ -65,13 +66,6 @@ impl Worker {
         root.to_string_lossy().to_lowercase().hash(&mut h);
         let state = data.join("update").join(format!("{:016x}", h.finish()));
         fs::create_dir_all(&state)?;
-        let scripts = state.join(script_version());
-        fs::create_dir_all(&scripts)?;
-        fs::write(
-            scripts.join("install.ps1"),
-            include_bytes!("../../../../install.ps1"),
-        )?;
-        fs::write(scripts.join("worker.ps1"), include_bytes!("worker.ps1"))?;
         Ok(Self {
             root,
             plan: state.join(format!("plan-{}.json", process::id())),
@@ -80,37 +74,6 @@ impl Worker {
     }
     fn state(&self) -> &Path {
         self.plan.parent().unwrap()
-    }
-    fn run(&self, action: &str, reason: &str) -> io::Result<String> {
-        let output = Command::new("powershell.exe")
-            .args([
-                "-NoProfile",
-                "-NonInteractive",
-                "-ExecutionPolicy",
-                "Bypass",
-                "-File",
-            ])
-            .arg(self.scripts().join("worker.ps1"))
-            .arg(action)
-            .arg(&self.plan)
-            .env("YAPPR_UPDATE_ROOT", &self.root)
-            .env("YAPPR_PARENT_PID", process::id().to_string())
-            .env("YAPPR_CURRENT_VERSION", env!("CARGO_PKG_VERSION"))
-            .env("YAPPR_UPDATE_MUTEX", &self.mutex)
-            .env("YAPPR_UPDATE_ERROR", reason)
-            .env("GIT_TERMINAL_PROMPT", "0")
-            .creation_flags(0x08000000)
-            .output()?;
-        if !output.status.success() {
-            let _ = fs::write(self.state().join("helper.log"), &output.stderr);
-            return Err(io::Error::other(
-                String::from_utf8_lossy(&output.stderr).into_owned(),
-            ));
-        }
-        Ok(String::from_utf8_lossy(&output.stdout).trim().to_owned())
-    }
-    fn scripts(&self) -> PathBuf {
-        self.state().join(script_version())
     }
     fn handoff(&self) -> io::Result<()> {
         let copy = self.state().join("helper.exe");
@@ -127,37 +90,6 @@ impl Worker {
             .stderr(Stdio::null())
             .creation_flags(0x208)
             .spawn()?;
-        Ok(())
-    }
-    fn result(&self, app: &impl App) {
-        if self.state().join("last-update.json").exists() {
-            if let Ok(s) = self.run("result", "") {
-                if let Some((title, text)) = s.split_once('|') {
-                    app.notify(title, text);
-                }
-            }
-        }
-    }
-    fn apply(&self) -> io::Result<()> {
-        let id = self.run("switch", "")?;
-        match id.as_str() {
-            "running" => return Ok(()),
-            "skip" => (),
-            _ => {
-                let version = self.root.join("versions").join(id);
-                if let Err(e) = self.try_new(&version) {
-                    self.run("rollback", &e.to_string())?;
-                } else {
-                    self.run("success", "")?;
-                    return Ok(());
-                }
-            }
-        }
-        if self.run("running", "")? != "running" {
-            Command::new(self.root.join("yappr.exe"))
-                .current_dir(&self.root)
-                .spawn()?;
-        }
         Ok(())
     }
     fn try_new(&self, dir: &Path) -> io::Result<()> {
@@ -182,7 +114,7 @@ impl Worker {
             }
             thread::sleep(Duration::from_millis(100));
         }
-        if self.run("running", "")? == "running" {
+        if self.running() {
             return Ok(());
         }
         let nonce = dir.file_name().unwrap().to_string_lossy();
@@ -196,14 +128,18 @@ impl Worker {
             .env("YAPPR_UPDATE_STATE", self.state())
             .spawn()?;
         let start = Instant::now();
-        let wait = seconds("HEALTHY_WAIT", 120);
+        let wait = if cfg!(test) {
+            Duration::from_secs(45)
+        } else {
+            seconds("HEALTHY_WAIT", 120)
+        };
         loop {
             if marker.exists() {
                 let _ = fs::remove_file(marker);
                 return Ok(());
             }
             if child.try_wait()?.is_some() {
-                if self.run("running", "")? == "running" {
+                if self.running() {
                     return Ok(());
                 }
                 return Err(io::Error::other("Yappr closed right after starting"));
@@ -216,15 +152,6 @@ impl Worker {
             thread::sleep(Duration::from_millis(200));
         }
     }
-}
-
-// A trial version can start before the old helper has finished. Never overwrite
-// the rollback scripts of a helper built with different installer code.
-fn script_version() -> String {
-    let mut hash = DefaultHasher::new();
-    include_bytes!("worker.ps1").hash(&mut hash);
-    include_bytes!("../../../../install.ps1").hash(&mut hash);
-    format!("{:016x}", hash.finish())
 }
 
 pub fn dispatch_helper() -> Option<i32> {
@@ -244,7 +171,7 @@ pub fn dispatch_helper() -> Option<i32> {
     Some(match w.apply() {
         Ok(()) => 0,
         Err(e) => {
-            eprintln!("{e}");
+            let _ = fs::write(w.state().join("helper.log"), e.to_string());
             1
         }
     })
@@ -272,9 +199,17 @@ impl Updater {
     }
     pub fn start(app: impl App, data: &Path) -> io::Result<Self> {
         let w = Worker::new(data, app.mutex_name())?;
+        Self::schedule(app, w, seconds("FIRST_CHECK", 120), Worker::check)
+    }
+    fn schedule(
+        app: impl App,
+        w: Worker,
+        first: Duration,
+        mut check: impl FnMut(&Worker) -> anyhow::Result<String> + Send + 'static,
+    ) -> io::Result<Self> {
         let (tx, rx) = mpsc::channel();
         thread::Builder::new().name("updater".into()).spawn(move || {
-            let mut next = Instant::now()+seconds("FIRST_CHECK",120);
+            let mut next = Instant::now()+first;
             let poll = seconds("POLL",20).max(Duration::from_millis(100));
             let mut seen = HashSet::new();
             let mut pending = None;
@@ -289,7 +224,7 @@ impl Updater {
                 };
                 if manual || (app.auto_update() && Instant::now()>=next) {
                     if !manual {next = Instant::now()+seconds("EVERY",14400).max(poll);}
-                    match w.run("check","") {
+                    match check(&w) {
                         Ok(s) => {
                             let was_manual = pending.take()==Some(true);
                             staged = false;
@@ -314,26 +249,37 @@ impl Updater {
                 if !clicked && !app.auto_update() {pending=None;continue}
                 if !ready(&app,clicked) {continue}
                 if !staged {
-                    if w.run("stage","").is_err() {
+                    if w.stage().is_err() {
                         pending=None;
                         app.notify("Couldn't prepare update","Your version is unchanged.");
                         continue
                     }
                     staged=true;
                 }
-                if !ready(&app,clicked) || !app.begin_update() {continue}
-                if w.handoff().is_err() {
-                    app.cancel_update();
-                    pending=None;
-                    app.notify("Couldn't start update","Your version is unchanged.");
-                } else {
-                    app.finish_for_update();
-                    break
+                if !ready(&app,clicked){continue}
+                match handoff(&app,||w.handoff()){
+                    Ok(true)=>break,
+                    Ok(false)=>continue,
+                    Err(_)=>{
+                        pending=None;
+                        app.notify("Couldn't start update","Your version is unchanged.");
+                    }
                 }
             }
         })?;
         Ok(Self(tx))
     }
+}
+fn handoff(app: &impl App, launch: impl FnOnce() -> io::Result<()>) -> io::Result<bool> {
+    if !app.begin_update() {
+        return Ok(false);
+    }
+    if let Err(error) = launch() {
+        app.cancel_update();
+        return Err(error);
+    }
+    app.finish_for_update();
+    Ok(true)
 }
 fn ready(app: &impl App, manual: bool) -> bool {
     !app.busy() && (manual || (app.auto_update() && app.idle_for() >= seconds("IDLE", 120)))

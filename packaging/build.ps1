@@ -10,7 +10,9 @@ try {
     $bin = "$($meta.target_directory)\release"
     $stage = "$bin\package-$([guid]::NewGuid().ToString('N'))"
     New-Item -ItemType Directory -Force $stage,$Output | Out-Null
-    Copy-Item "$bin\yappr.exe",LICENSE $stage
+    cargo build --locked --release --manifest-path packaging/native/Cargo.toml --target-dir "$bin\update-tools" --bin update-assets
+    if ($LASTEXITCODE) { throw 'Asset tool build failed' }
+    Copy-Item "$bin\yappr.exe","$bin\update-tools\release\update-assets.exe",LICENSE $stage
     rustc --edition 2021 -C opt-level=s -C strip=debuginfo -C link-arg=/Brepro packaging/launcher.rs -o "$stage\launcher.exe"
     if ($LASTEXITCODE) { throw 'Launcher build failed' }
     Copy-Item "$bin\*.dll" $stage
@@ -35,7 +37,9 @@ try {
             Copy-Item "yappr\$folder\*" "$stage\$folder" -Include *.js,*.html,*.css,*.ico,*.png,*.svg
         }
     }
-    $notices = foreach ($pkg in ($meta.packages | Sort-Object name,version)) {
+    $tools = cargo metadata --locked --manifest-path packaging/native/Cargo.toml --format-version 1 | ConvertFrom-Json
+    if ($LASTEXITCODE) { throw 'Missing update tool metadata' }
+    $notices = foreach ($pkg in (($meta.packages + $tools.packages) | Sort-Object name,version -Unique)) {
         "$($pkg.name) $($pkg.version) $($pkg.license) $($pkg.repository)"
         Get-ChildItem (Split-Path $pkg.manifest_path) -File | Where-Object Name -Match '^(LICENSE|COPYING|NOTICE)' | ForEach-Object { Get-Content $_.FullName -Raw -Encoding UTF8 }
     }

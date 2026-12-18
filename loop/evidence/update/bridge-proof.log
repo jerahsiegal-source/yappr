@@ -1,5 +1,5 @@
 Reset branch 'main'
-Obtaining file:///C:/Users/<user>/.t3/worktrees/Voice-to-text/t3-7ea9441e-a1938c3afeb3d8dd/target/migration-proof/clone
+Obtaining file:///C:/Users/<user>/AppData/Local/Temp/yappr-bridge2-24107/clone
   Installing build dependencies: started
   Installing build dependencies: finished with status 'done'
   Checking if build backend supports build_editable: started
@@ -11,7 +11,7 @@ Obtaining file:///C:/Users/<user>/.t3/worktrees/Voice-to-text/t3-7ea9441e-a1938c
 Building wheels for collected packages: yappr
   Building editable for yappr (pyproject.toml): started
   Building editable for yappr (pyproject.toml): finished with status 'done'
-  C:\Users\<user>\AppData\Local\Temp\pip-build-env-wwh5ddy6\overlay\Lib\site-packages\setuptools\command\editable_wheel.py:354: BuildBackendWarning: Editable installation.
+  C:\Users\<user>\AppData\Local\Temp\pip-build-env-i5gkar6m\overlay\Lib\site-packages\setuptools\command\editable_wheel.py:354: BuildBackendWarning: Editable installation.
   !!
 
           ********************************************************************************
@@ -21,8 +21,8 @@ Building wheels for collected packages: yappr
 
   !!
     with strategy, WheelFile(wheel_path, "w") as wheel_obj:
-  Created wheel for yappr: filename=yappr-0.1.0-0.editable-py3-none-any.whl size=10620 sha256=eb7971408561035ebbf5fa456f41cc8de9d804e176544ec1837335889455d7df
-  Stored in directory: C:\Users\<user>\AppData\Local\Temp\pip-ephem-wheel-cache-vepnsphh\wheels\0c\de\7d\09084c8ecdb9a0b1ffc69cefc0a97d8002176d0d19a5d9f5e9
+  Created wheel for yappr: filename=yappr-0.1.0-0.editable-py3-none-any.whl size=10586 sha256=b74f7940e8297c94c1868082b11d5b726ca7f4410a833187f9ff5eab3dc2bbef
+  Stored in directory: C:\Users\<user>\AppData\Local\Temp\pip-ephem-wheel-cache-lmnn3mzl\wheels\ce\9f\af\5438ff7eaf2a3bf6314fad91e5d6ab2afaca7c6bc033ab6de1
 Successfully built yappr
 Installing collected packages: yappr
   Attempting uninstall: yappr
@@ -31,50 +31,52 @@ Installing collected packages: yappr
       Successfully uninstalled yappr-0.1.0
 Successfully installed yappr-0.1.0
 helper SHA256 d04b9db6a298df65967a9e0abe16ffb4113331d1f2a288ac7666ff9a87ecd266
-warning: in the working copy of 'install.ps1', LF will be replaced by CRLF the next time Git touches it
-Scratch C:\Users\<user>\.t3\worktrees\Voice-to-text\t3-7ea9441e-a1938c3afeb3d8dd\target\migration-proof
-2026-12-17T21:39:30 update f8eef6011d -> 0a857d62c6 (0.2.0)
-2026-12-17T21:39:34 installing dependencies
-2026-12-17T21:40:11 The new version's self-check failed (1): Traceback (most recent call last):
+Scratch C:\Users\<user>\AppData\Local\Temp\yappr-bridge2-24107
+    Finished `release` profile [optimized] target(s) in 0.39s
+2026-12-17T22:00:56 update f8eef6011d -> b4ded6b89e (0.2.0)
+2026-12-17T22:01:00 installing dependencies
+2026-12-17T22:01:38 The new version's self-check failed (1): Traceback (most recent call last):
   File "<frozen runpy>", line 198, in _run_module_as_main
   File "<frozen runpy>", line 88, in _run_code
-  File "C:\Users\<user>\.t3\worktrees\Voice-to-text\t3-7ea9441e-a1938c3afeb3d8dd\target\migration-proof\clone\yappr\__main__.py", line 4, in <module>
+  File "C:\Users\<user>\AppData\Local\Temp\yappr-bridge2-24107\clone\yappr\__main__.py", line 4, in <module>
     main()
-  File "C:\Users\<user>\.t3\worktrees\Voice-to-text\t3-7ea9441e-a1938c3afeb3d8dd\target\migration-proof\clone\yappr\update_helper.py", line 32, in main
+  File "C:\Users\<user>\AppData\Local\Temp\yappr-bridge2-24107\clone\yappr\update_helper.py", line 32, in main
     install("-PrepareBridge", str(PENDING), "-Channel", channel,
-  File "C:\Users\<user>\.t3\worktrees\Voice-to-text\t3-7ea9441e-a1938c3afeb3d8dd\target\migration-proof\clone\yappr\update_helper.py", line 19, in install
+  File "C:\Users\<user>\AppData\Local\Temp\yappr-bridge2-24107\clone\yappr\update_helper.py", line 19, in install
     subprocess.run(["powershell.exe", "-NoProfile", "-NonInteractive", "-ExecutionPolicy",
   File "C:\Users\<user>\AppData\Local\Programs\Python\Python312\Lib\subprocess.py", line 571, in run
     raise CalledProcessError(retcode, process.args,
-subprocess.CalledProcessError: Command '['powershell.exe', '-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-File', 'C:\\Users\\<user>\\.t3\\worktrees\\Voice-to-text\\t3-7ea9441e-a1938c3afeb3d8dd\\target\\migration-proof\\clone\\install.ps1', '-NoStart', '-PrepareBridge', 'C:\\Users\\<user>\\.t3\\worktrees\\Voice-to-text\\t3-7ea9441e-a1938c3afeb3d8dd\\target\\migration-proof\\profile\\update\\90784227f1\\native-version', '-Channel', 'releases', '-Tag', 'v0.2.0']' returned non-zero exit status 1.
+subprocess.CalledProcessError: Command '['powershell.exe', '-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-File', 'C:\\Users\\<user>\\AppData\\Local\\Temp\\yappr-bridge2-24107\\clone\\install.ps1', '-NoStart', '-PrepareBridge', 'C:\\Users\\<user>\\AppData\\Local\\Temp\\yappr-bridge2-24107\\profile\\update\\036fa317a5\\native-version', '-Channel', 'releases', '-Tag', 'v0.2.0']' returned non-zero exit status 1.
 
-2026-12-17T21:40:11 update failed: The new version's self-check failed; going back to f8eef6011d
-2026-12-17T21:40:13 installing dependencies
-2026-12-17T21:40:46 old version running again
+2026-12-17T22:01:38 update failed: The new version's self-check failed; going back to f8eef6011d
+2026-12-17T22:01:50 installing dependencies
+2026-12-17T22:02:12 old version running again
 
 PASS badcheck settings dictionary history usage credential shortcut Run
-Scratch C:\Users\<user>\.t3\worktrees\Voice-to-text\t3-7ea9441e-a1938c3afeb3d8dd\target\migration-proof
-2026-12-17T21:39:30 update f8eef6011d -> 0a857d62c6 (0.2.0)
-2026-12-17T21:39:34 installing dependencies
-2026-12-17T21:40:11 The new version's self-check failed (1): Traceback (most recent call last):
+Scratch C:\Users\<user>\AppData\Local\Temp\yappr-bridge2-24107
+   Compiling yappr-update-tools v0.2.0 (C:\Users\<user>\.t3\worktrees\Voice-to-text\t3-218612ea-ad97e79d819683a8\packaging\native)
+    Finished `release` profile [optimized] target(s) in 4.47s
+2026-12-17T22:00:56 update f8eef6011d -> b4ded6b89e (0.2.0)
+2026-12-17T22:01:00 installing dependencies
+2026-12-17T22:01:38 The new version's self-check failed (1): Traceback (most recent call last):
   File "<frozen runpy>", line 198, in _run_module_as_main
   File "<frozen runpy>", line 88, in _run_code
-  File "C:\Users\<user>\.t3\worktrees\Voice-to-text\t3-7ea9441e-a1938c3afeb3d8dd\target\migration-proof\clone\yappr\__main__.py", line 4, in <module>
+  File "C:\Users\<user>\AppData\Local\Temp\yappr-bridge2-24107\clone\yappr\__main__.py", line 4, in <module>
     main()
-  File "C:\Users\<user>\.t3\worktrees\Voice-to-text\t3-7ea9441e-a1938c3afeb3d8dd\target\migration-proof\clone\yappr\update_helper.py", line 32, in main
+  File "C:\Users\<user>\AppData\Local\Temp\yappr-bridge2-24107\clone\yappr\update_helper.py", line 32, in main
     install("-PrepareBridge", str(PENDING), "-Channel", channel,
-  File "C:\Users\<user>\.t3\worktrees\Voice-to-text\t3-7ea9441e-a1938c3afeb3d8dd\target\migration-proof\clone\yappr\update_helper.py", line 19, in install
+  File "C:\Users\<user>\AppData\Local\Temp\yappr-bridge2-24107\clone\yappr\update_helper.py", line 19, in install
     subprocess.run(["powershell.exe", "-NoProfile", "-NonInteractive", "-ExecutionPolicy",
   File "C:\Users\<user>\AppData\Local\Programs\Python\Python312\Lib\subprocess.py", line 571, in run
     raise CalledProcessError(retcode, process.args,
-subprocess.CalledProcessError: Command '['powershell.exe', '-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-File', 'C:\\Users\\<user>\\.t3\\worktrees\\Voice-to-text\\t3-7ea9441e-a1938c3afeb3d8dd\\target\\migration-proof\\clone\\install.ps1', '-NoStart', '-PrepareBridge', 'C:\\Users\\<user>\\.t3\\worktrees\\Voice-to-text\\t3-7ea9441e-a1938c3afeb3d8dd\\target\\migration-proof\\profile\\update\\90784227f1\\native-version', '-Channel', 'releases', '-Tag', 'v0.2.0']' returned non-zero exit status 1.
+subprocess.CalledProcessError: Command '['powershell.exe', '-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-File', 'C:\\Users\\<user>\\AppData\\Local\\Temp\\yappr-bridge2-24107\\clone\\install.ps1', '-NoStart', '-PrepareBridge', 'C:\\Users\\<user>\\AppData\\Local\\Temp\\yappr-bridge2-24107\\profile\\update\\036fa317a5\\native-version', '-Channel', 'releases', '-Tag', 'v0.2.0']' returned non-zero exit status 1.
 
-2026-12-17T21:40:11 update failed: The new version's self-check failed; going back to f8eef6011d
-2026-12-17T21:40:13 installing dependencies
-2026-12-17T21:40:46 old version running again
-2026-12-17T21:41:11 update f8eef6011d -> 0a857d62c6 (0.2.0)
-2026-12-17T21:41:19 installing dependencies
-2026-12-17T21:42:36 update done
+2026-12-17T22:01:38 update failed: The new version's self-check failed; going back to f8eef6011d
+2026-12-17T22:01:50 installing dependencies
+2026-12-17T22:02:12 old version running again
+2026-12-17T22:02:29 update f8eef6011d -> b4ded6b89e (0.2.0)
+2026-12-17T22:02:37 installing dependencies
+2026-12-17T22:03:14 update done
 
 PASS native settings dictionary history usage credential shortcut Run
-Python exit code 0
+exit=0

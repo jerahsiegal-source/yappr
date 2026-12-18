@@ -1,40 +1,27 @@
-cargo : warning: unused field `rust-version` in `workspace.package`
-At line:2 char:221
-+ ... s failed'}; cargo clippy -p yappr --all-targets -- -D warnings 2>&1 | ...
-+                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    + CategoryInfo          : NotSpecified: (warning: unused...kspace.package`:String) [], RemoteException
-    + FullyQualifiedErrorId : NativeCommandError
-
- --> Cargo.toml:9:1
-  |
-9 | rust-version = "1.85"
-  | ^^^^^^^^^^^^
-  |
-  = note: `cargo::unused_workspace_package_fields` is set to `warn` by default
-help: consider removing the field `workspace.package.rust-version`
-warning: workspace (manifest) generated 1 warning
-    Checking yappr v0.2.0 (C:\Users\<user>\.t3\worktrees\Voice-to-text\t3-7ea9441e-a1938c3afeb3d8dd\crates\app)
+    Blocking waiting for file lock on package cache
+    Checking yappr v0.2.0 (C:\Users\<user>\AppData\Local\Temp\yu2-6abc07b\crates\app)
 warning: unused dependency `yappr-core`
-  --> crates\app\Cargo.toml:12:1
+  --> crates\app\Cargo.toml:13:1
    |
-12 | yappr-core = { path = "../core" }
+13 | yappr-core = { path = "../core" }
    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
    |
    = note: `cargo::unused_dependencies` is set to `warn` by default
 help: consider removing the dependency on `yappr-core`
 warning: unused dependency `yappr-stt`
-  --> crates\app\Cargo.toml:13:1
+  --> crates\app\Cargo.toml:14:1
    |
-13 | yappr-stt = { path = "../stt" }
+14 | yappr-stt = { path = "../stt" }
    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
    |
 help: consider removing the dependency on `yappr-stt`
 warning: unused dependency `yappr-tts`
-  --> crates\app\Cargo.toml:14:1
+  --> crates\app\Cargo.toml:15:1
    |
-14 | yappr-tts = { path = "../tts" }
+15 | yappr-tts = { path = "../tts" }
    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
    |
 help: consider removing the dependency on `yappr-tts`
 warning: `yappr` (manifest) generated 3 warnings
-    Finished `dev` profile [unoptimized + debuginfo] target(s) in 7.90s
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1m 52s
+exit=0

@@ -15,7 +15,10 @@ $env:YAPPR_UPDATE_HEALTHY_WAIT_S = '8'
 $env:CARGO_PKG_VERSION = '0.2.0'
 New-Item -ItemType Directory -Force $Work,$data,"$Work\bin" | Out-Null
 Write-Host "Scratch $Work"
-rustc --edition 2021 "$repo\tools\update_host.rs" -o "$Work\bin\yappr.exe"
+cargo build --locked --release --manifest-path "$repo\packaging\native\Cargo.toml" --target-dir "$repo\packaging\native\target"
+if ($LASTEXITCODE) { throw 'fixture build failed' }
+Copy-Item "$repo\packaging\native\target\release\update-host.exe" "$Work\bin\yappr.exe" -Force
+Copy-Item "$repo\packaging\native\target\release\update-assets.exe" "$Work\bin" -Force
 if ($LASTEXITCODE) { throw 'host failed' }
 rustc --edition 2021 "$repo\packaging\launcher.rs" -o "$Work\bin\launcher.exe"
 if ($LASTEXITCODE) { throw 'launcher failed' }
@@ -47,7 +50,16 @@ function Start-Test {
 }
 function Read-Result {
     $f = Get-ChildItem "$data\update" -Recurse -Filter last-update.json -ErrorAction SilentlyContinue | Select-Object -First 1
-    if ($f) { Get-Content $f.FullName -Raw | ConvertFrom-Json }
+    if (!$f) { return }
+    # The scheduler can consume the previous notice between enumeration and open.
+    try {
+        $share = [IO.FileShare]::ReadWrite -bor [IO.FileShare]::Delete
+        $stream = [IO.File]::Open($f.FullName, 'Open', 'Read', $share)
+        try {
+            $reader = [IO.StreamReader]::new($stream)
+            try { $reader.ReadToEnd() | ConvertFrom-Json } finally { $reader.Dispose() }
+        } finally { $stream.Dispose() }
+    } catch [IO.IOException] { return }
 }
 if ($FixturesOnly) { return }
 $env:PATH = "$env:SystemRoot\System32;$env:SystemRoot;$env:SystemRoot\System32\WindowsPowerShell\v1.0"
@@ -79,7 +91,7 @@ foreach ($mode in 'badcheck','crash','hang') {
     Wait-For { (Get-Content "$data\notice" -ErrorAction SilentlyContinue) -match 'is ready' } "manual check $tag"
     [IO.File]::Delete("$data\restarted")
     Set-Content "$data\stop" '1'
-    Wait-For { (Read-Result).rolled_back -and (Read-Result).new -eq $tag -and (Get-Content "$data\ran") -eq 'second' } "rollback $mode"
+    Wait-For { $result = Read-Result; $result.rolled_back -and $result.new -eq $tag -and (Get-Content "$data\ran") -eq 'second' } "rollback $mode"
     Wait-For { (Get-Content "$data\restarted" -ErrorAction SilentlyContinue) -eq 'second' } 'old executable restarted'
     [IO.File]::Delete("$data\stop")
 }

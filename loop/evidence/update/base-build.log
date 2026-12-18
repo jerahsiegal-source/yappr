@@ -1,0 +1,23 @@
+error[E0603]: module `run_options` is private
+  --> crates\tts\src\voice.rs:5:15
+error[E0277]: the trait bound `Cow<'_, str>: AsRef<Path>` is not satisfied
+   --> crates\tts\src\voice.rs:236:24
+error[E0599]: no method named `commit` found for enum `Result<T, E>` in the current scope
+   --> crates\tts\src\voice.rs:236:56
+error[E0061]: this function takes 1 argument but 0 arguments were supplied
+   --> crates\tts\src\voice.rs:237:23
+error[E0277]: `?` couldn't convert the error: `NonNull<OrtSessionOptions>: Sync` is not satisfied
+   --> crates\tts\src\voice.rs:238:46
+error[E0277]: `?` couldn't convert the error: `NonNull<OrtSessionOptions>: Send` is not satisfied
+   --> crates\tts\src\voice.rs:238:46
+error[E0277]: `?` couldn't convert the error: `(dyn std::any::Any + 'static): Sync` is not satisfied
+   --> crates\tts\src\voice.rs:238:46
+error[E0277]: `?` couldn't convert the error: `(dyn std::any::Any + 'static): Send` is not satisfied
+   --> crates\tts\src\voice.rs:238:46
+error[E0277]: `?` couldn't convert the error: `NonNull<OrtCustomOpDomain>: Sync` is not satisfied
+   --> crates\tts\src\voice.rs:238:46
+error[E0277]: `?` couldn't convert the error: `NonNull<OrtCustomOpDomain>: Send` is not satisfied
+   --> crates\tts\src\voice.rs:238:46
+error[E0277]: `?` couldn't convert the error: `*mut (): Sync` is not satisfied
+   --> crates\tts\src\voice.rs:238:46
+error: could not compile `yappr-tts` (lib) due to 11 previous errors
