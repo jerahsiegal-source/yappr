@@ -1,0 +1,8 @@
+commit 55f1f9468ace42aef0051a63404347fa166c70ed
+    Checking yappr-ort v0.2.0 (C:\Users\<user>\Documents\Projects\Yappr-t3-loop\crates\stt\runtime)
+    Checking yappr-core v0.2.0 (C:\Users\<user>\Documents\Projects\Yappr-t3-loop\crates\core)
+   Compiling yappr v0.2.0 (C:\Users\<user>\Documents\Projects\Yappr-t3-loop\crates\app)
+    Checking yappr-tts v0.2.0 (C:\Users\<user>\Documents\Projects\Yappr-t3-loop\crates\tts)
+    Checking yappr-stt v0.2.0 (C:\Users\<user>\Documents\Projects\Yappr-t3-loop\crates\stt)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 8.17s
+exit 0
