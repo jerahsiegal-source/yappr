@@ -145,7 +145,7 @@ fn page() {
     }
 }
 
-/// Test-only bridge for tools/e2e_window.py. Publish each complete response atomically.
+/// Test-only bridge for the installed-app probes and tools/bench. Publish each complete response atomically.
 fn test_requests(path: &std::path::Path, web: &wry::WebView) {
     let Ok(files) = std::fs::read_dir(path) else {
         return;

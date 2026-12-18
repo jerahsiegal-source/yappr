@@ -10,7 +10,7 @@ Hold **Ctrl+Win** to dictate, click **Notes** on the bar to record a meeting, or
 
 ## Install
 
-Use Windows 10 or 11 x64 with WebView2 Runtime and the Microsoft Visual C++ x64 runtime. The native app needs no Python. For a published native release, download [install.ps1](https://github.com/jerahsiegal-source/yappr/blob/main/install.ps1) from the official repository, review it and run this in its folder.
+Use Windows 10 or 11 x64 with the WebView2 Runtime. Nothing else is needed: no Python and no Visual C++ runtime to install. For a published native release, download [install.ps1](https://github.com/jerahsiegal-source/yappr/blob/main/install.ps1) from the official repository, review it and run this in its folder.
 
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File .\install.ps1 -Channel releases

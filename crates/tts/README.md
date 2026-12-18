@@ -47,7 +47,9 @@ PORTAUDIO_DLL to the output library. Run from the workspace root.
     cargo build --release -p yappr-tts --examples
     "Hello, how are you?" | target/release/examples/read_bench.exe play 1.3
 
-Use the baseline environment with PYTHONPATH set to this repository root and
+Extract the Python baseline first (`git archive f8eef60 yappr | tar -x -C target/base`,
+after creating that folder). Use the baseline environment with PYTHONPATH set to
+`target/base` and
 HF_HUB_OFFLINE=1 for the following offline comparison tools only.
 
     python tools/tts_samples.py python rust match
