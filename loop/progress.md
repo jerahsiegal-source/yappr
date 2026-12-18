@@ -62,8 +62,8 @@ Isolation: other experiment branches/worktrees exist on this machine (e.g. `rust
 ## Log
 
 ### 2026-12-17 22:20-22:55
-- Core (140 tests) + app integration committed (37a6620). First real launch of the release exe crashed right after
-  "Yappr started": RefCell re-entry in the UI window procedure. Fixed with a test that aborts on the old code (fb103d1).
+- Core (140 tests) + app integration committed (519e5fa). First real launch of the release exe crashed right after
+  "Yappr started": RefCell re-entry in the UI window procedure. Fixed with a test that aborts on the old code (1ba9d17).
 - Second launch: STT failed with "only one environment is allowed per process" (ASR and TTS each created one).
   Fixed (TTS shares the ASR env); test fails before and passes after (evidence/ort-env-*.txt).
 - Hygiene incident: the first test instance (22:35, before YAPPR_TEST_CREDENTIALS existed) read the owner's real
@@ -80,7 +80,7 @@ Isolation: other experiment branches/worktrees exist on this machine (e.g. `rust
 ### 2026-12-17 23:00-23:20
 - D7 upgrade-from-Python e2e, first run: a throwaway Python install (f8eef60) updated itself to yappr.exe through the
   old helper and the bridge in 108 s. The helper said "update done". Two bugs found: (1) no "Yappr updated" notification
-  (the result was matched only by build ids; fixed f76ac56 with test); (2) the script read last-update.json, which the exe
+  (the result was matched only by build ids; fixed 831216f with test); (2) the script read last-update.json, which the exe
   consumes (script fixed).
 - Incident: the upgraded test exe (up1) used the Ctrl+Alt chord while the e2e helper was pressing Ctrl+Alt. It started
   a dictation at 23:09:16 and stopped it at 23:09:42 **from the real microphone** (no fake mic was set for that instance).

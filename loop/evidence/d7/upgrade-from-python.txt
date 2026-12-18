@@ -1,14 +1,14 @@
-01:16:42 1. stand-in GitHub: clone of 172768a tagged v0.2.0
+01:16:42 1. stand-in GitHub: clone of a76aabe tagged v0.2.0
 01:19:26 2. old install at f8eef60
 01:20:24 3. data folder
 01:20:24 4. starting the old Python Yappr
 01:20:31    old app started; waiting for the update
 01:23:03    yappr.exe is running from the install folder after 159s
 01:23:03    helper log:
-      2026-12-18T01:20:45 update f8eef6011d -> 172768a3f8 (0.2.0)
+      2026-12-18T01:20:45 update f8eef6011d -> a76aabef8f (0.2.0)
       2026-12-18T01:20:57 installing dependencies
       2026-12-18T01:22:00 update done
-01:25:41    head: 172768a (tag v0.2.0)
+01:25:41    head: a76aabe (tag v0.2.0)
 01:25:41    data files changed: []; missing: []; new: ['data\\tts_voices.npz']
 01:25:41    Start Menu shortcut -> %USERPROFILE%\AppData\Local\Temp\claude\48bf43ee6d78f00c\19a4cd32-40b4-45ac-9947-94626051dc62\scratchpad\up3\Yappr\yappr.exe
 01:25:41    processes from the install: ['yappr.exe']
@@ -17,7 +17,7 @@
       2026-12-18 01:20:31,103 INFO yappr: Yappr started
       2026-12-18 01:20:31,103 WARNING yappr.updater: updates come from YAPPR_UPDATE_RELEASES_URL=http://127.0.0.1:53274/releases/latest, not GitHub
       2026-12-18 01:20:44,929 INFO yappr.updater: update check: update 0.2.0 
-      2026-12-18 01:20:44,990 INFO yappr.updater: updating to 0.2.0 (172768a3f8)
+      2026-12-18 01:20:44,990 INFO yappr.updater: updating to 0.2.0 (a76aabef8f)
       2026-12-18 01:21:41 INFO bridge: downloading v0.2.0 for this folder
       2026-12-18 01:21:57 INFO Yappr started
       2026-12-18 01:21:57 WARN updates come from YAPPR_UPDATE_RELEASES_URL=http://127.0.0.1:53274/releases/latest, not GitHub

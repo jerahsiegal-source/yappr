@@ -2,7 +2,7 @@
 
 - Brief: INTENT.md (worktree root). Base f8eef60 (main). Branch rust/claude-work-loop.
 - Phase: build. Code complete; working through evidence: D7 upgrade rerun, D2 parity mapping, then D3/D5/D6 on a quiet machine.
-- Last done: 172768a bridge no longer lingers (running-<nonce> marker), fail-before/pass-after saved. App 41 tests, bridge 13.
+- Last done: a76aabe bridge no longer lingers (running-<nonce> marker), fail-before/pass-after saved. App 41 tests, bridge 13.
 - Running: tools/e2e_upgrade.py (scratchpad/up3) -> loop/evidence/d7/upgrade-from-python.txt; expect RESULT: PASS. Then --bad.
 - Parity: loop/parity/{A,B,C,D}.md = 590 baseline behaviours (python ref, python test, manual check). Reviewers write
   loop/parity/{A,B,C,D}-mapped.md (rust code, rust test, e2e evidence, verdict). Then: fix GAPs, merge to loop/parity-inventory.md.
