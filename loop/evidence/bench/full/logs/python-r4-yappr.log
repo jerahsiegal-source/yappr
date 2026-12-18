@@ -1,0 +1,59 @@
+2026-12-18 04:35:31,569 INFO yappr: Yappr started
+2026-12-18 04:35:36,170 INFO yappr.tts: voice model loaded in 1.6s
+2026-12-18 04:35:46,959 WARNING yappr.calendar_watch: [redacted: 4 words]
+2026-12-18 04:36:35,182 INFO yappr: Yappr started
+2026-12-18 04:36:39,507 INFO yappr.tts: voice model loaded in 1.3s
+2026-12-18 04:36:50,449 WARNING yappr.calendar_watch: [redacted: 4 words]
+2026-12-18 04:36:56,271 INFO yappr: hotkey start (recording=False, pending=0)
+2026-12-18 04:36:58,073 INFO yappr.stt: STT model loaded in 1.8s
+2026-12-18 04:37:01,071 INFO yappr: hotkey stop (recording=True, pending=0)
+2026-12-18 04:37:01,359 INFO yappr: dictation 4.8s audio -> ready in 0.24s (stt 0.24s, rules)
+2026-12-18 04:37:01,764 INFO comtypes.client._code_cache: [redacted: 6 words]
+2026-12-18 04:37:01,764 INFO comtypes.client._code_cache: [redacted: 6 words]
+2026-12-18 04:37:01,811 INFO yappr.learn: [redacted: 11 words]
+2026-12-18 04:37:13,380 INFO yappr: hotkey start (recording=False, pending=0)
+2026-12-18 04:37:18,180 INFO yappr: hotkey stop (recording=True, pending=0)
+2026-12-18 04:37:18,385 INFO yappr: dictation 4.8s audio -> ready in 0.17s (stt 0.17s, rules)
+2026-12-18 04:37:18,760 INFO yappr.learn: [redacted: 11 words]
+2026-12-18 04:37:28,611 INFO yappr: hotkey start (recording=False, pending=0)
+2026-12-18 04:37:33,411 INFO yappr: hotkey stop (recording=True, pending=0)
+2026-12-18 04:37:33,637 INFO yappr: dictation 4.8s audio -> ready in 0.17s (stt 0.17s, rules)
+2026-12-18 04:37:34,003 INFO yappr.learn: [redacted: 11 words]
+2026-12-18 04:37:37,661 INFO yappr: hotkey start (recording=False, pending=0)
+2026-12-18 04:37:42,462 INFO yappr: hotkey stop (recording=True, pending=0)
+2026-12-18 04:37:42,685 INFO yappr: dictation 4.8s audio -> ready in 0.17s (stt 0.17s, rules)
+2026-12-18 04:37:43,049 INFO yappr.learn: [redacted: 11 words]
+2026-12-18 04:37:46,683 INFO yappr: hotkey start (recording=False, pending=0)
+2026-12-18 04:38:04,689 INFO yappr: hotkey stop (recording=True, pending=0)
+2026-12-18 04:38:04,749 INFO yappr: dictation 17.9s audio -> ready in 0.00s (stt 0.00s, rules)
+2026-12-18 04:38:05,123 INFO yappr.learn: [redacted: 11 words]
+2026-12-18 04:38:08,769 INFO yappr: hotkey start (recording=False, pending=0)
+2026-12-18 04:38:26,774 INFO yappr: hotkey stop (recording=True, pending=0)
+2026-12-18 04:38:26,905 INFO yappr: dictation 18.0s audio -> ready in 0.00s (stt 0.00s, rules)
+2026-12-18 04:38:27,259 INFO yappr.learn: [redacted: 11 words]
+2026-12-18 04:38:30,953 INFO yappr: hotkey start (recording=False, pending=0)
+2026-12-18 04:38:48,957 INFO yappr: hotkey stop (recording=True, pending=0)
+2026-12-18 04:38:49,028 INFO yappr: dictation 17.9s audio -> ready in 0.02s (stt 0.00s, rules)
+2026-12-18 04:38:49,383 INFO yappr.learn: [redacted: 11 words]
+2026-12-18 04:38:59,222 INFO yappr: hotkey start (recording=False, pending=0)
+2026-12-18 04:39:17,226 INFO yappr: hotkey stop (recording=True, pending=0)
+2026-12-18 04:39:17,361 INFO yappr: dictation 18.0s audio -> ready in 0.00s (stt 0.00s, rules)
+2026-12-18 04:39:17,720 INFO yappr.learn: [redacted: 11 words]
+2026-12-18 04:39:30,082 INFO yappr: hotkey start (recording=False, pending=0)
+2026-12-18 04:39:48,087 INFO yappr: hotkey stop (recording=True, pending=0)
+2026-12-18 04:39:48,142 INFO yappr: dictation 17.9s audio -> ready in 0.00s (stt 0.00s, rules)
+2026-12-18 04:39:48,495 INFO yappr.learn: [redacted: 11 words]
+2026-12-18 04:40:20,213 INFO yappr.stt: STT model unloaded (idle)
+2026-12-18 04:40:30,179 INFO yappr: hotkey read (recording=False, pending=0)
+2026-12-18 04:40:30,907 INFO yappr: read: 114 chars selected, copy 0.016s
+2026-12-18 04:40:36,793 INFO yappr.tts: read finished at 1.3x: 114 chars, 3 chunks, first audio 0.781s (first synth 0.75s), gaps 0 (0.00s), device underflows 0
+2026-12-18 04:40:40,480 INFO yappr: hotkey read (recording=False, pending=0)
+2026-12-18 04:40:40,652 INFO yappr: read: 1449 chars selected, copy 0.000s
+2026-12-18 04:40:43,837 INFO yappr: hotkey read_pause (recording=False, pending=0)
+2026-12-18 04:40:46,254 INFO yappr: hotkey read_pause (recording=False, pending=0)
+2026-12-18 04:40:48,471 INFO yappr: hotkey read (recording=False, pending=0)
+2026-12-18 04:40:48,507 INFO yappr.tts: read stopped at 1.3x: 1449 chars, 14 chunks, first audio 0.547s (first synth 0.531s), gaps 0 (0.00s), device underflows 0
+2026-12-18 04:41:19,587 INFO yappr.stt: STT model loaded in 1.6s
+2026-12-18 04:41:23,083 INFO yappr.meeting: meeting chunk 0 transcribed (10+10 segments)
+2026-12-18 04:41:50,601 WARNING yappr.calendar_watch: [redacted: 4 words]
+2026-12-18 04:42:05,326 INFO yappr.stt: STT model unloaded (idle)

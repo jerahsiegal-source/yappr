@@ -16,6 +16,13 @@ crates/yappr        the app: wiring (port of app.py), the bar and meeting prompt
                     update helper (`yappr.exe --update-helper <plan.json>`).
 ```
 
+The exe itself needs no C++ runtime (`+crt-static`), so the update helper, a copy of it run from another
+folder, works alone. The inference engine is Microsoft's own CPU build of `onnxruntime.dll`, the version the
+Python app used, shipped next to the exe with the C++ runtime files it needs (`tools/get_onnxruntime.ps1` fetches
+it, checks its pinned SHA-256 and Microsoft's signature). It's loaded by full path on first use. Linking the
+engine into the exe made every launch slower (antivirus reads the whole file each time) and tied start-up to
+DirectX files some PCs don't have.
+
 ## Process model
 
 | Python | Rust |

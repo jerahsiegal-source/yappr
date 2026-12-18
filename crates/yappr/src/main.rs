@@ -38,6 +38,7 @@ fn selfcheck() -> i32 {
             std::fs::remove_file(&probe)?;
             Ok(())
         })),
+        ("speech engine", Box::new(|| yappr_asr::ort_env().map(|_| ()))),
     ];
     for (name, check) in checks {
         if let Err(e) = check() {

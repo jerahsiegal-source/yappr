@@ -1,0 +1,9 @@
+# yappr.exe carries the Microsoft C++ runtime itself: a new PC may not have it, and the update helper is a copy of
+# yappr.exe that runs from another folder.
+[target.x86_64-pc-windows-msvc]
+rustflags = ["-C", "target-feature=+crt-static"]
+
+# ONNX Runtime for `cargo test` and `cargo run` (tools\get_onnxruntime.ps1 puts it there). The installed app uses
+# the copy next to yappr.exe.
+[env]
+ORT_DYLIB_PATH = { value = "target/onnxruntime/onnxruntime.dll", relative = true }

@@ -1,6 +1,6 @@
 //! The process-wide ONNX Runtime environment and session construction.
 
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 use anyhow::{anyhow, Context, Result};
 use once_cell::sync::OnceCell;
@@ -11,10 +11,22 @@ use ort::session::Session;
 
 static ENV: OnceCell<Environment> = OnceCell::new();
 
+/// onnxruntime.dll next to the exe; for tests and `cargo run`, where .cargo/config.toml says. Always a full path:
+/// Windows has an older onnxruntime.dll of its own, which a bare name would find.
+fn runtime_dll() -> PathBuf {
+    let beside = std::env::current_exe().unwrap_or_default().with_file_name("onnxruntime.dll");
+    match std::env::var_os("ORT_DYLIB_PATH") {
+        Some(p) if !beside.is_file() => p.into(),
+        _ => beside,
+    }
+}
+
 /// The one ONNX Runtime environment of the process (ort allows only one). Shared with yappr-tts.
 pub fn ort_env() -> Result<&'static Environment> {
     ENV.get_or_try_init(|| {
-        ort::init()
+        let dll = runtime_dll();
+        ort::init_from(&dll)
+            .map_err(|e| anyhow!("ONNX Runtime didn't load from {}: {e}", dll.display()))?
             .with_name("yappr")
             .with_telemetry(false)
             .build()

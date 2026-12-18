@@ -55,7 +55,7 @@ Pressing Ctrl+Win to dictate stops the reading, so the mic doesn't hear it.
 
 ## Install
 
-Requirements: Windows 10/11 (64-bit), about 1 GB of disk. Nothing else: Yappr is one program, `yappr.exe`.
+Requirements: Windows 10/11 (64-bit), about 1 GB of disk. Nothing else to install: everything Yappr needs is in its own folder.
 
 Download `yappr-windows-x64.zip` from the [latest release](https://github.com/jerahsiegal-source/yappr/releases/latest), unzip it into a folder you'll keep (for example `%LOCALAPPDATA%\Programs\Yappr`), and run:
 
@@ -175,7 +175,9 @@ Yappr is a Rust workspace (`crates/`, see [docs/rust-architecture.md](docs/rust-
 
 ```powershell
 # Rust stable (rustup.rs) and the Visual Studio C++ build tools
+./tools/get_onnxruntime.ps1                  # the speech engine (ONNX Runtime, pinned by SHA-256) into target\onnxruntime
 cargo build --release                       # target\release\yappr.exe
+powershell -ExecutionPolicy Bypass -File tools\package.ps1 -Exe target\release\yappr.exe   # dist\yappr-windows-x64.zip
 $env:YAPPR_TEST_CHORD = "ctrl+shift"; cargo test --workspace -- --test-threads=1
 python -m pytest -q tests                   # the Python-to-exe upgrade bridge (standard library only)
 python tools\third_party.py --check         # THIRD-PARTY-NOTICES.md is up to date

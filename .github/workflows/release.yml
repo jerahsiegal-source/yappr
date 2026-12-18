@@ -39,6 +39,9 @@ jobs:
         run: python tools/release_check.py "${{ github.ref_name }}"
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
+      - name: ONNX Runtime
+        shell: pwsh
+        run: ./tools/get_onnxruntime.ps1
       - name: Full test suite
         env:
           YAPPR_TEST_CHORD: ctrl+shift

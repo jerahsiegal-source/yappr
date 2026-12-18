@@ -69,7 +69,7 @@ def crates() -> list[dict]:
 def render(pkgs: list[dict]) -> str:
     lines = ["# Third-party notices", "",
              "Yappr is MIT-licensed (see LICENSE). yappr.exe includes the following open-source crates, each under its own",
-             "licence. ONNX Runtime is linked in statically through the `ort` crate (MIT, Microsoft).", "",
+             "licence. ONNX Runtime (onnxruntime.dll, MIT, Microsoft) and the Microsoft Visual C++ runtime (msvcp140*.dll,", "vcruntime140*.dll, under Microsoft's redistribution terms) are unmodified files next to yappr.exe.", "",
              "## Compiled into yappr.exe", "", "| Crate | Version | Licence | Source |", "|---|---|---|---|"]
     for p in pkgs:
         lines.append(f"| {p['name']} | {p['version']} | {p.get('license') or 'see source'} | {p.get('repository') or ''} |")

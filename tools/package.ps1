@@ -3,7 +3,7 @@
 #
 #   powershell -ExecutionPolicy Bypass -File tools\package.ps1 -Exe target\release\yappr.exe -Out dist
 #
-# The packaged exe must pass its own --selfcheck (assets decode, data folder writable) before the zip is made.
+# The packaged exe must pass its own --selfcheck (assets decode, data folder writable, speech engine loads) before the zip is made.
 param([Parameter(Mandatory = $true)][string]$Exe, [string]$Out = "dist")
 $ErrorActionPreference = "Stop"
 $repo = Split-Path -Parent $PSScriptRoot
@@ -18,6 +18,12 @@ foreach ($f in "install.ps1", "LICENSE", "THIRD-PARTY-NOTICES.md", "README.md", 
 $lex = Join-Path $repo "crates\yappr-tts\data\lexicon"
 if (-not (Test-Path (Join-Path $lex "us_gold.lex"))) { throw "lexicons missing: $lex" }
 Copy-Item $lex (Join-Path $stage "lexicons") -Recurse
+
+# the speech engine and the C++ runtime it needs (tools\get_onnxruntime.ps1)
+& (Join-Path $PSScriptRoot "get_onnxruntime.ps1")
+foreach ($f in "onnxruntime.dll", "msvcp140.dll", "msvcp140_1.dll", "vcruntime140.dll", "vcruntime140_1.dll") {
+  Copy-Item (Join-Path $repo "target\onnxruntime\$f") $stage
+}
 
 # yappr.exe is a windowed program: Start-Process -Wait is what waits for it and gives its exit code.
 $check = Join-Path $Out "selfcheck-data"

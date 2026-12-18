@@ -7,7 +7,7 @@ lines short and about what people will notice. New work goes under "Unreleased" 
 
 ## 0.2.0
 
-- Yappr is now one program, yappr.exe. It no longer needs Python, and it uses less memory.
+- Yappr no longer needs Python: it's now a small Windows program, yappr.exe, that uses less memory.
 - Read aloud sounds more natural and gets more names, numbers and abbreviations right.
 - Your settings, words, notes, history, keys and calendar stay as they are. You can delete the old .venv folder to free about 300 MB.
 - Fixed Start opening after a long Ctrl+Win hold. If another window takes focus, click where you want the text and press Alt+Shift+Z.

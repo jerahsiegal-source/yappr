@@ -103,6 +103,8 @@ def make_zip(exe: Path, bad: bool) -> bytes:
                 z.write(REPO / name, name)
         for lex in sorted((REPO / "crates" / "yappr-tts" / "data" / "lexicon").glob("*.lex")):
             z.write(lex, f"lexicons/{lex.name}")  # as tools/package.ps1 ships them
+        for dll in sorted((REPO / "target" / "onnxruntime").glob("*.dll")):
+            z.write(dll, dll.name)
     return buf.getvalue()
 
 

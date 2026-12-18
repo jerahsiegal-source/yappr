@@ -22,6 +22,9 @@ jobs:
         with:
           components: clippy
       - uses: Swatinem/rust-cache@v2
+      - name: ONNX Runtime
+        shell: pwsh
+        run: ./tools/get_onnxruntime.ps1
       - name: Build
         run: cargo build --workspace --all-targets --locked
       - name: Tests

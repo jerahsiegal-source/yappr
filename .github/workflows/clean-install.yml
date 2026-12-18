@@ -54,6 +54,7 @@ jobs:
           YAPPR_E2E_EXE: C:\Yappr\yappr.exe
           YAPPR_E2E_OLD_EXE: ${{ github.workspace }}\built\a\yappr.exe
           YAPPR_E2E_CLEAN_PC: "1"
+          YAPPR_E2E_NO_SOUND: "1"
           PYTHONIOENCODING: utf-8
         run: C:\harness\python.exe -u tools/e2e_rust/run.py clean_pc dictation cancel_b2b window_meeting first_run recovery actions app context states update
       - uses: actions/upload-artifact@v4

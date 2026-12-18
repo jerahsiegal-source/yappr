@@ -38,7 +38,8 @@ import winkeys  # noqa: E402
 
 EXE = Path(os.environ.get("YAPPR_E2E_EXE", REPO / "target" / "app" / "release" / "yappr.exe"))
 DATA = REPO / "crates" / "yappr-asr" / "tests" / "data"
-E2E_ROOT = Path(os.environ.get("YAPPR_E2E_ROOT") or Path(tempfile.gettempdir()) / "yappr-e2e")
+E2E_ROOT = Path(os.environ.get("YAPPR_E2E_ROOT") or Path(tempfile.gettempdir()).resolve() / "yappr-e2e")  # resolve: no short names (RUNNER~1)
+NO_SOUND = os.environ.get("YAPPR_E2E_NO_SOUND") == "1"  # a PC without speakers: the checks that need them are named as skipped
 EVID = REPO / "loop" / "evidence" / "e2e"
 # espeak-ng: YAPPR_ESPEAK_DIR, else where yappr.exe --download-models puts it
 ESPEAK = os.environ.get("YAPPR_ESPEAK_DIR") or str(Path(os.environ.get("LOCALAPPDATA", "")) / "Yappr" / "espeak-ng")
@@ -1051,7 +1052,7 @@ def j_actions():
         copied = winkeys.get_clipboard_text()
         if mine:
             winkeys.restore_clipboard(mine)
-        check("dictation reader, and Copy text copies", "Hello there." in t[0] and "tidied up by your AI helper" in t[0] and t[1] == "Copied" and copied == "Hello there.", t)
+        check("dictation reader, and Copy text copies", "Hello there." in t[0] and "tidied up by your AI helper" in t[0] and t[1] == "Copied" and copied == "Hello there.", [*t, copied])
 
         # settings
         t = inst.ajs(wait + "await go('settings'); await wait(600); window.__asked=[]; const el=()=>document.querySelector('[data-k=\"retention_days\"]');"
@@ -1067,9 +1068,10 @@ def j_actions():
         a = inst.wait_log(r"notify: [^\n]*", 90, since=m0)
         check("Check now answers", a is not None, a.group(0) if a else "")
         m0 = inst.mark()
-        inst.ajs("const v=document.querySelector('[data-k=\"read_voice\"]'); v.value='bf_emma'; document.querySelector('[data-k=\"read_speed\"]').value='1.6'; document.querySelector('#sample').click(); return 1;")
-        a = inst.wait_log(r"read finished[^\n]*", 120, since=m0)
-        check("Hear sample plays, and keeps the voice and speed", a is not None and "at 1.6x" in a.group(0) and settings()["read_voice"] == "bf_emma" and settings()["read_speed"] == 1.6,
+        if not NO_SOUND:
+          inst.ajs("const v=document.querySelector('[data-k=\"read_voice\"]'); v.value='bf_emma'; document.querySelector('[data-k=\"read_speed\"]').value='1.6'; document.querySelector('#sample').click(); return 1;")
+          a = inst.wait_log(r"read finished[^\n]*", 120, since=m0)
+          check("Hear sample plays, and keeps the voice and speed", a is not None and "at 1.6x" in a.group(0) and settings()["read_voice"] == "bf_emma" and settings()["read_speed"] == 1.6,
               a.group(0) if a else "")
         vis = lambda: (inst.bar() or (0, 0, False))[2]
         v0 = vis()
@@ -1591,7 +1593,10 @@ def j_states():
             kill_tree(tp.pid)
             txt.unlink(missing_ok=True)
 
-    part("reading", reading, mic="short.wav")
+    if NO_SOUND:
+        seen.append("skip reading (needs speakers)")
+    else:
+        part("reading", reading, mic="short.wav")
 
     # ---- a microphone that can't be opened, then one that can
     bad, mic = E2E_ROOT / "bad.wav", E2E_ROOT / "mic.wav"
@@ -1747,6 +1752,8 @@ def j_update():
     if not lex.is_dir():
         lex = REPO / "crates" / "yappr-tts" / "data" / "lexicon"
     shutil.copytree(lex, root / "lexicons")
+    for dll in (REPO / "target" / "onnxruntime").glob("*.dll"):
+        shutil.copy2(dll, root)
     (root / ".yappr-update").write_text("main\n")
     sha = lambda p: hashlib.sha256(Path(p).read_bytes()).hexdigest()  # noqa: E731
     old_sha, new_sha = sha(old_exe), sha(EXE)
@@ -1887,15 +1894,21 @@ def j_clean_pc():
 
     inst = Instance("cleanpc", mic="short.wav", extra_env={"YAPPR_TEST_OPEN_WINDOW": "settings"})
     checks: dict[str, bool] = {"starts": inst.launch()}
-    inst.wait_log(r"window opened", 60)
-    time.sleep(3)
-    modules = []
+    wait_page(inst)
+    inst.ajs("await go('settings'); await new Promise(r=>setTimeout(r,1000)); return 1;")
+    checks["the voice loads"] = inst.wait_log(r"voice model loaded in", 120) is not None
+    modules, paths = [], {}
     for pid in inst.pids():
         try:
-            modules += [Path(m.path).name.lower() for m in psutil.Process(pid).memory_maps()]
+            for m in psutil.Process(pid).memory_maps():
+                modules.append(Path(m.path).name.lower())
+                if pid == inst.p.pid:
+                    paths[Path(m.path).name.lower()] = Path(m.path).parent
         except psutil.Error:
             pass
     checks["modules could be listed"] = "yappr.exe" in modules
+    own = ("onnxruntime.dll", "msvcp140.dll", "vcruntime140.dll")  # a new PC may not have the C++ runtime
+    checks["the speech engine and C++ runtime are the ones in Yappr's folder"] = all(str(paths.get(n)).lower() == str(EXE.parent).lower() for n in own)
     checks["no Python library loaded"] = not [m for m in modules if "python" in m or m.endswith(".pyd")]
     checks["no python program running from it"] = not [p for p in inst.pids() if "python" in psutil.Process(p).name().lower()]
     checks["off at first"] = run_value() is None
@@ -1915,8 +1928,8 @@ def j_clean_pc():
     inst.env["YAPPR_TEST_OPEN_WINDOW"] = "settings"
     inst.mark()
     inst.launch()
-    inst.wait_log(r"window opened", 60, since=inst._mark)
-    time.sleep(3)
+    wait_page(inst)
+    inst.ajs("await go('settings'); await new Promise(r=>setTimeout(r,1000)); return 1;")
     checks["still on after a restart"] = inst.js("document.querySelector('#startup').checked") is True
     checks["switch turns off"] = inst.ajs(click) is False and run_value() is None
     failing = [k for k, v in checks.items() if not v]
