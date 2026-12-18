@@ -1,0 +1,3 @@
+{
+  "baseline": {"command": ["{pythonw}", "-m", "yappr"], "cwd": "{base}", "data_env": "YAPPR_DATA_DIR", "log": "yappr.log"}
+}
