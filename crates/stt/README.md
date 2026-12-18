@@ -10,16 +10,9 @@ after each decoded segment.
 ## Distribution
 
 Use stable Rust 1.92+ for ort rc.15 (tested with the installed MSVC toolchain).
-At packaging time unpack the official onnxruntime 1.32.0 cp312 Windows x64
-CPU wheel as a ZIP. Run the following with the extracted folder as WheelRoot
-and the shipping executable directory as Destination.
-
-```powershell
-./crates/stt/stage-runtime.ps1 -WheelRoot $unpacked -Destination $bin
-```
-
-The script checks the native library hash and copies only the DLL and notices.
-Ship the Microsoft Visual C++ x64 runtime as an installer prerequisite.
+Run `packaging/build.ps1` to stage the SHA-256 pinned Microsoft
+onnxruntime-win-x64-1.32.0 CPU release, notices and app-local Visual C++
+runtime from the MSVC x64 redistributable directory.
 There is no Python runtime dependency. For development ORT_DYLIB_PATH can
 override the executable-relative DLL path. Telemetry is disabled.
 The int8 model revisions are pinned in src/model.rs to the baseline cache.
@@ -46,7 +39,8 @@ $py="$venv/Scripts/python.exe"
 & $py crates/stt/tests/corpus.py
 & $py crates/stt/tests/features.py
 cargo build --release -p yappr-stt --example compare
-./crates/stt/stage-runtime.ps1 -WheelRoot "$venv/Lib/site-packages" -Destination target/release/examples
+./packaging/build.ps1
+Copy-Item target/release/onnxruntime-win-x64-1.32.0/lib/*.dll target/release/examples
 $env:ORT_DYLIB_PATH="$pwd/target/release/examples/onnxruntime.dll"
 cargo test -p yappr-stt -- --nocapture
 cargo clippy -p yappr-stt -- -D warnings

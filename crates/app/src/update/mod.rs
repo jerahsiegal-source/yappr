@@ -83,9 +83,9 @@ impl Worker {
         self.plan.parent().unwrap()
     }
     fn handoff(&self) -> io::Result<()> {
-        let copy = self.state().join("helper.exe");
-        fs::copy(env::current_exe()?, &copy)?;
-        Command::new(copy)
+        // Switching current.txt retains the previous version. Keep its
+        // helper beside the matching app-local runtime, including on rollback.
+        Command::new(env::current_exe()?)
             .arg("--update-helper")
             .arg(&self.plan)
             .env("YAPPR_UPDATE_MUTEX", &self.mutex)
