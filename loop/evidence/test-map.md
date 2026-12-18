@@ -97,7 +97,7 @@ Baseline f8eef60. 198 functions in 19 files, excluding test_updater.py. 197 mapp
 | `tests/test_llm.py::test_openai_compatible_joins_prompt_parts` | `crates/core/src/llm_tests.rs::openai` |
 | `tests/test_llm.py::test_meeting_summary_keeps_thinking_and_logs_cost` | `crates/core/src/llm_tests.rs::messages` |
 | `tests/test_llm.py::test_refusal_raises_so_dictation_falls_back_to_rules` | `crates/core/src/llm_tests.rs::messages` |
-| `tests/test_llm.py::test_no_key_means_unavailable` | `crates/core/src/llm_tests.rs::messages` |
+| `tests/test_llm.py::test_no_key_means_unavailable` | `crates/app/src/regression.rs::profile_files_and_usage` |
 | `tests/test_llm.py::test_factory_picks_provider` | `crates/core/src/llm_tests.rs::messages`, `crates/core/src/llm_tests.rs::openai` |
 | `tests/test_llm.py::test_new_install_defaults_to_claude_haiku` | `crates/core/tests/storage.rs::legacy_provider` |
 | `tests/test_llm.py::test_settings_saved_before_claude_support_keep_openai` | `crates/core/tests/storage.rs::legacy_provider` |

@@ -1,0 +1,5 @@
+2026-12-17 22:55:28,734 INFO yappr: Yappr started
+2026-12-17 22:55:31,267 INFO yappr: window opened (welcome)
+2026-12-17 22:55:33,482 INFO yappr: voice model loaded in 1.7s
+2026-12-17 22:55:46,646 INFO yappr: read finished at 2.0x: 107 chars, 4 chunks, first audio 1.101s (first synth 0.526s), gaps 0 (0.00s), device underflows 0
+2026-12-17 22:56:17,993 INFO yappr: meeting chunk 0 transcribed

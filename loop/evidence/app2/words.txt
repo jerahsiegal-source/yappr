@@ -1,0 +1,13 @@
+Today
+Notes
+My words
+Settings
+My words
+
+Names and words Yappr should always spell your way. If it keeps writing something else instead, add that under “Sounds like”.
+
+Word
+Sounds like (optional, separate with commas)
+Add word
+No words yet.
+Add names, brands or jargon Yappr gets wrong, and it will spell them your way.
