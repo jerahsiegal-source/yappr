@@ -29,16 +29,23 @@ Times are T3 thread creation to last update (UTC), so the end can be up to a few
 | docs | 06:40 | 06:49 | merged |
 | app4, retry | 06:40 | by 08:05 | merged |
 | app5 | 08:03 | 09:07 | merged |
+| Review 1: Terra, Gemini, Opus | not collected | not collected | all CHANGES (5, 6, 5 of 10); Opus failed twice creating its checkout, third start worked |
+| Row audit (Claude Opus 5.5 subagent) | 13:24 | 13:34 | 131 of 438 pass rows corrected |
+| calendar (Astra) | not collected | not collected | merged |
+| fixes1 (Astra) | not collected | not collected | merged |
+| fixes2 (Astra) | not collected | running | |
 
 ## Tokens and cost
 Orchestrator and Claude subagent tokens come from this session's own Claude Code log. Filled in at finish. Codex token counts are not exposed by the T3 tools and stay marked unavailable. No total cost is claimed.
 
 ## Questions, approvals, pauses
 - No question has been put to the owner during the run. No approval was requested or given.
-- The conversation was compacted once.
+- The conversation was compacted at least twice.
 - The benchmark waited for another experiment's benchmark to finish, so neither run disturbed the other.
 
 ## Incidents
 - The app3 builder left 72 processes (about 9 GB) running from 23:38 to about 01:30 local time. Any experiment measuring in that window was affected by this run.
 - Isolation: the repo's secret scan reads every branch by default. One run of it was stopped without output. A T3 thread listing taken for the timings above also showed titles and status of the other arms' threads. None was opened and nothing from them was used.
 - The unpushed branch history was rewritten once to remove the Windows username from logs (evidence/commit-map.txt).
+- Windows stopped releasing the memory of exited programs (evidence/bench/machine-memory.md). The benchmark was held back until the PC restarted at 08:20 local time on 18 December. This run did not restart it.
+- The builder that gathered the parity evidence also graded it, and the orchestrator accepted 438 passing rows after sampling. Three reviewers and an independent audit found 131 rows wrong. Grading is now done by a different agent.

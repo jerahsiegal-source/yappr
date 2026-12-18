@@ -1,0 +1,12 @@
+commit c9ba49bec6fbdf8d9a7198c4184420842cc1d487
+   Compiling yappr-ort v0.2.0 (C:\Users\<user>\Documents\Projects\Yappr-t3-loop\crates\stt\runtime)
+   Compiling yappr-tts v0.2.0 (C:\Users\<user>\Documents\Projects\Yappr-t3-loop\crates\tts)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.59s
+     Running unittests src\lib.rs (target\debug\build\yappr-tts/8f78c8957c718c2a\out\yappr_tts-8f78c8957c718c2a.exe)
+
+running 1 test
+test wasapi::pause_resume_and_stop_wake_the_speakers ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 40 filtered out; finished in 0.98s
+
+exit 0

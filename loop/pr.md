@@ -9,7 +9,7 @@
 
 ## Verification so far
 
-On 775dcb7: 189 Rust tests pass, none fail and three are ignored. The three kept Python bridge tests, Clippy with warnings denied, the secret scan, the package build, an install without Python on PATH, the self-check and the import audit also pass ([output](evidence/orchestrator-775dcb7/)). The [acceptance matrix](evidence/acceptance-matrix.md) lists what each result proves.
+On c9ba49b: 197 Rust tests pass, none fail and five are ignored (hardware, disposable-folder and comparison tests; the speaker test passes when run separately). The three kept Python bridge tests, Clippy with warnings denied, the secret scan, the package build, an install without Python on PATH, the self-check and the import audit also pass ([output](evidence/orchestrator-fixes1/)). The [acceptance matrix](evidence/acceptance-matrix.md) lists what each result proves.
 
 Installed probes ([app4](evidence/app4/README.md), [app5](evidence/app5/README.md)) exercised the versioned executable with isolated profiles, synthetic inputs and a local AI stand-in. [Bridge results](evidence/update/bridge-proof.log) cover the old helper. See the [regression map](evidence/test-map.md), [updater map](evidence/update/test-map.md) and [parity inventory](evidence/parity-inventory.md) for coverage and evidence types.
 
