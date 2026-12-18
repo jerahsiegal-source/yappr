@@ -252,7 +252,13 @@ fn default_devices_signature_is_stable() {
     let a = default_devices_signature().unwrap();
     let b = default_devices_signature().unwrap();
     assert_eq!(a, b);
-    assert!(a.0.is_some() && a.1.is_some(), "{a:?}");
+    // named exactly when Windows has such a device (build servers have no sound devices at all)
+    let speakers = unsafe { windows::Win32::Media::Audio::waveOutGetNumDevs() } > 0;
+    assert_eq!(
+        (a.0.is_some(), a.1.is_some()),
+        (speakers, !input_devices().is_empty()),
+        "{a:?}"
+    );
 }
 
 fn write_wav(path: &std::path::Path, audio: &[f32], rate: u32) {

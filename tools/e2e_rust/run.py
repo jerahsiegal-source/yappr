@@ -1,7 +1,7 @@
 """End-to-end journeys against the real yappr.exe (the Rust port), driven by real keys, the real window and files.
 
     python tools/e2e_rust/run.py [journey ...]      # default: all
-    journeys: dictation (a,b,c,i)  cancel_b2b (c-cancel,d)  read (e)  window_meeting (f,g,j)  first_run (h)  recovery (k)  actions (l)  app (m)  context (n)
+    journeys: dictation (a,b,c,i)  cancel_b2b (c-cancel,d)  read (e)  window_meeting (f,g,j)  first_run (h)  recovery (k)  actions (l)  app (m)  context (n)  states (o)
 
 Every instance gets a fresh data folder under E2E_ROOT, a test chord (never Ctrl+Win), a test credential prefix,
 dead update URLs and tools/fake_llm.py as its AI service. Only processes this script started are ever killed.
@@ -401,22 +401,25 @@ def j_dictation():
     if not t.focused:
         record("a_hold_dictate", None, "test target never got focus (not a product failure)", "", load)
     else:
+        fg = [user32.GetForegroundWindow() == t.hwnd]  # was our window in front: before, just after release, at the end
         inst.press_chord_down()
         time.sleep(2.0)
         listen_px = bar_pixels(inst)
         time.sleep(17.705 + 0.5 - 2.0)
         inst.press_chord_up()
         t_stop = time.time()
+        fg.append(user32.GetForegroundWindow() == t.hwnd)
         time.sleep(0.4)
         proc_px = bar_pixels(inst)
-        txt = t.wait_text(lambda s: len(s) > 20, 240)
+        txt = t.wait_text(lambda s: len(s) > 20, 60)
         lat = time.time() - t_stop
+        fg.append(user32.GetForegroundWindow() == t.hwnd)
         m = inst.wait_log(r"dictation [\d.]+s audio -> ready in", 30, since=m0)
         time.sleep(1.5)
         h = inst.history()
         ok = bool(txt) and "Jonathan" in txt and bool(h) and h[-1].get("pasted") is True and m is not None
         record("a_hold_dictate", ok,
-               f"pasted {len(txt)} chars (~{lat:.0f}s after release); history pasted={h[-1].get('pasted') if h else None}; log line={'yes' if m else 'no'}",
+               f"pasted {len(txt)} chars (~{lat:.0f}s after release); history pasted={h[-1].get('pasted') if h else None}; log line={'yes' if m else 'no'}; test window in front before/release/end={fg}",
                f"TARGET TEXT: {txt}\n\nHISTORY LAST: {json.dumps(h[-1]) if h else None}\n\nLOG:\n" +
                log_lines(inst, r"hotkey|dictation|STT model|error|ERROR|WARN", m0), load)
         time.sleep(2)
@@ -501,7 +504,9 @@ def j_cancel_b2b():
     if t.focused:
         # 1. a short tap (< 0.3 s) cancels
         taps = []
-        for _ in range(3):
+        for _ in range(10):  # on a busy machine a tap can come out longer than 0.3 s, which is a dictation, not a tap
+            if sum(x < 0.25 for x in taps) == 3:
+                break
             a, b = inst.chord_vks
             key(a); key(b); t1 = time.perf_counter(); time.sleep(0.05); key(b, True); t2 = time.perf_counter(); key(a, True)
             taps.append(round(t2 - t1, 3))
@@ -513,8 +518,9 @@ def j_cancel_b2b():
         time.sleep(25)
         txt = t.text()
         cancels = len(re.findall(r"hotkey cancel", inst.log()[m0:]))
-        ok = not inst.history() and cancels >= 4 and not re.search(r"dictation [\d.]+s audio", inst.log()[m0:]) and "Maria" not in txt
-        record("c_cancel", ok, f"3 taps held {taps}s (sender side) + 1 chord+K; cancel events={cancels} (want 4); history rows={len(inst.history())}; target text={txt!r}",
+        short, unsure = sum(x < 0.25 for x in taps), sum(0.25 <= x < 0.35 for x in taps)
+        ok = short == 3 and not inst.history() and short + 1 <= cancels <= short + 1 + unsure and not re.search(r"dictation [\d.]+s audio", inst.log()[m0:]) and "Maria" not in txt
+        record("c_cancel", ok, f"taps held {taps}s (sender side; the {short} under 0.3 s must cancel) + 1 chord+K; cancel events={cancels} (want {short + 1}); history rows={len(inst.history())}; target text={txt!r}",
                "Python has no Esc-to-cancel (baseline yappr/hotkeys.py has no VK_ESCAPE); cancel = tap <0.3 s or chord+other key.\n\nLOG:\n"
                + log_lines(inst, r"hotkey|dictation|error|ERROR|WARN", m0), load)
     else:
@@ -1098,8 +1104,8 @@ def j_actions():
     inst.cleanup(keep=os.environ.get("YAPPR_E2E_KEEP") == "1")
 
 
-def tray_menu(inst: Instance, pick: str | None = None) -> list[str]:
-    """Open the tray icon's menu as a right-click does; its labels. `pick`: choose that item (else the menu is closed)."""
+def tray_menu(inst: Instance, pick: str | None = None, on_bar: bool = False) -> list[str]:
+    """Open the tray icon's menu (or the bar's) as a right-click does; its labels. `pick`: choose that item (else the menu is closed)."""
     ES = ctypes.create_unicode_buffer(64)
     owner = 0
     CB = ctypes.WINFUNCTYPE(wintypes.BOOL, wintypes.HWND, wintypes.LPARAM)
@@ -1122,7 +1128,10 @@ def tray_menu(inst: Instance, pick: str | None = None) -> list[str]:
         return found.get("h", 0)
 
     owner = scan("YapprUi", "Yappr")
-    user32.PostMessageW(wintypes.HWND(owner), 0x8000 + 2, 0, 0x7B)  # WM_APP_TRAY, WM_CONTEXTMENU
+    if on_bar:
+        user32.PostMessageW(wintypes.HWND(inst.bar()[0]), 0x0205, 0, (10 << 16) | 10)  # WM_RBUTTONUP
+    else:
+        user32.PostMessageW(wintypes.HWND(owner), 0x8000 + 2, 0, 0x7B)  # WM_APP_TRAY, WM_CONTEXTMENU
     pop = 0
     for _ in range(50):
         time.sleep(0.1)
@@ -1417,13 +1426,8 @@ def j_context():
         if not inst.launch():
             raise RuntimeError("no 'Yappr started'")
         inst.wait_log(r"window opened", 60)
-        for _ in range(60):
-            try:
-                if inst.js("document.readyState + '|' + (document.querySelector('#main h1')||{}).textContent", 10).startswith("complete|"):
-                    break
-            except TimeoutError:
-                pass
-            time.sleep(1)
+        wait_page(inst)
+
         def page_has(js: str, ok, timeout: float = 40):
             """The page's answer once `ok` accepts it, else its last answer."""
             got, end = None, time.time() + timeout
@@ -1484,8 +1488,203 @@ def j_context():
     record("n_context", not bad, f"{len(checks) - len(bad)}/{len(checks)} behaviours work; failing={bad}", "\n".join(seen) + "\n\nLOG:\n" + logs[-9000:], load)
 
 
+def wait_page(inst: Instance):
+    """Until the window's page is drawn and can talk to the app."""
+    for _ in range(60):
+        try:
+            if inst.js("!!document.querySelector('#main .page')", 10):
+                return
+        except TimeoutError:
+            pass
+        time.sleep(1)
+    raise TimeoutError("the window never showed a page")
+
+
+def j_states():
+    """o: what Yappr says and does when something is missing, fails or is already going on."""
+    load = cpu_load()
+    checks: dict[str, bool] = {}
+    seen: list[str] = []
+    logs = ""
+
+    def check(name: str, ok: bool, got=""):
+        checks[name] = bool(ok)
+        seen.append(f"{'ok  ' if ok else 'FAIL'} {name}: {got!r}"[:600])
+
+    def part(name: str, body, **kw):
+        nonlocal logs
+        kw.setdefault("extra_env", {})["YAPPR_DEBUG"] = "1"
+        inst = Instance(name, chord_name="alt+shift", **kw)
+        try:
+            if not inst.launch():
+                raise RuntimeError("no 'Yappr started'")
+            body(inst)
+            check(f"no crashes or page errors ({name})", not log_lines(inst, r"window page:|crash in thread"))
+        except Exception:  # noqa: BLE001
+            import traceback
+            check(f"harness {name}", False, traceback.format_exc()[-500:])
+        logs += f"\n==== {name}\n" + inst.log()
+        inst.cleanup()
+
+    saw = lambda inst, text, since, timeout=30: inst.wait_log(r"toast: " + re.escape(text), timeout, since=since) is not None
+    stop_button = lambda inst: click_window(inst.bar()[0], inst.bar()[1][2] - inst.bar()[1][0] - 24, (inst.bar()[1][3] - inst.bar()[1][1]) / 2)
+    read_key = lambda: chord(VK["LCTRL"], VK["LALT"], VK["X"])
+    settings = lambda inst: json.loads((inst.data / "settings.json").read_text(encoding="utf-8"))
+
+    # ---- reading: before the voice is loaded, while reading, while dictating hands-free; and the bar's Stop and menu
+    def reading(inst: Instance):
+        m0 = inst.mark()
+        txt = E2E_ROOT / "states_text.txt"
+        txt.write_text(READ_TEXT, encoding="utf-8")
+        tp = subprocess.Popen([PY, str(HERE / "read_target.py"), "Yappr read target", str(txt)])
+        MY_PIDS.add(tp.pid)
+        saved = winkeys.snapshot_clipboard(budget_s=2.0)
+        try:
+            hwnd = 0
+            for _ in range(200):
+                time.sleep(0.05)
+                hwnd = next((h for h, t, _, vis in windows_of(tree(tp.pid)) if t == "Yappr read target" and vis), 0)
+                if hwnd:
+                    break
+            time.sleep(0.3)
+            if not focus(hwnd):
+                raise RuntimeError("the read window didn't get the focus")
+            before = tray_menu(inst)
+            early = "voice model loaded" not in inst.log()
+            if not focus(hwnd):
+                raise RuntimeError("the read window didn't get the focus")
+            read_key()
+            said = saw(inst, "Loading voice…", m0, 15)
+            check("reading before the voice is loaded says so, then reads", said or not early, (early, said))
+            inst.wait_log(r"voice model loaded in", 120)
+            time.sleep(3)
+            during = tray_menu(inst)
+            check("the tray offers Stop reading aloud only while reading", "Stop reading aloud" in during and "Stop reading aloud" not in before, (before, during))
+            tray_menu(inst, "Stop reading aloud")
+            check("and it stops", inst.wait_log(r"read stopped[^\n]*|read \S+ at", 20, since=m0) and "Stop reading aloud" not in tray_menu(inst))
+            # hands-free: reading is refused, the bar's Stop ends it
+            focus(hwnd)
+            m1 = inst.mark()
+            inst.press_chord_down(); time.sleep(0.15); key(VK["SPACE"]); key(VK["SPACE"], True); time.sleep(0.1); inst.press_chord_up()
+            inst.wait_log(r"hotkey handsfree", 10, since=m1)
+            time.sleep(1.5)
+            read_key()
+            check("reading is refused while dictating", saw(inst, "Not while recording", m1, 10))
+            time.sleep(2.6)  # the message gives the bar back
+            stop_button(inst)
+            check("the bar's Stop ends a hands-free dictation", inst.wait_log(r"dictation [\d.]+s audio|toast: Didn't catch that", 90, since=m1))
+            menu = tray_menu(inst, on_bar=True)
+            check("the bar's own menu", menu == ["Open Yappr", "Hide the bar", "-", "Drag the bar to move it"], menu)
+        finally:
+            if saved:
+                winkeys.restore_clipboard(saved)
+            kill_tree(tp.pid)
+            txt.unlink(missing_ok=True)
+
+    part("reading", reading, mic="short.wav")
+
+    # ---- a microphone that can't be opened, then one that can
+    bad, mic = E2E_ROOT / "bad.wav", E2E_ROOT / "mic.wav"
+    sf.write(str(bad), np.zeros(8000, np.float32), 8000, subtype="PCM_16")  # a rate the microphone path refuses
+    shutil.copyfile(bad, mic)
+
+    def no_mic(inst: Instance):
+        t = Target("mic")
+        try:
+            m0 = inst.mark()
+            inst.press_chord_down(); time.sleep(1.0); inst.press_chord_up()
+            check("a microphone that won't open says so", saw(inst, "Microphone unavailable", m0, 15))
+            shutil.copyfile(DATA / "short.wav", mic)
+            focus(t.hwnd)
+            inst.press_chord_down(); time.sleep(4.9); inst.press_chord_up()
+            check("and the next dictation works", "Maria" in t.wait_text(lambda x: "Maria" in x, 120), t.text())
+        finally:
+            t.close()
+
+    part("no-mic", no_mic, extra_env={"YAPPR_FAKE_MIC": str(mic)})
+
+    # ---- notes that can't start, and notes whose summary fails, then works
+    def no_notes(inst: Instance):
+        m0 = inst.mark()
+        tray_menu(inst, "Take meeting notes")
+        check("notes that can't start say so", saw(inst, "Couldn't start recording. Check your microphone.", m0, 20))
+        check("and leave no folder", not meeting_dirs(inst), [d.name for d in meeting_dirs(inst)])
+        check("and can be tried again", "Take meeting notes" in tray_menu(inst))
+
+    part("no-notes", no_notes, extra_env={"YAPPR_FAKE_MEETING": str(E2E_ROOT / "missing")})
+
+    def no_summary(inst: Instance):
+        wait_page(inst)
+        m0 = inst.mark()
+        tray_menu(inst, "Take meeting notes")
+        for _ in range(40):
+            time.sleep(0.5)
+            if meeting_dirs(inst):
+                break
+        time.sleep(6)
+        d = meeting_dirs(inst)[0]
+        t = inst.ajs("await go('notes',{mode:'meetings'}); await new Promise(r=>setTimeout(r,900)); return document.querySelector('#main').innerText;")
+        check("notes being taken show as being written", "still being written" in t or "writing notes" in t, t[:200])
+        stop_button(inst)
+        check("a summary that fails says so", saw(inst, "Couldn't finish the notes. Try again in Yappr → Notes", m0, 240))
+        check("and keeps the transcript", "Henderson" in (d / "transcript.md").read_text(encoding="utf-8"))
+        r = inst.ajs(f"return await api('save_settings', {{llm_base_url: 'http://127.0.0.1:{LLM_PORT}/v1'}});")
+        t = inst.ajs("await go('notes',{mode:'meetings'}); await new Promise(r=>setTimeout(r,900)); document.querySelector('#resum').click();"
+                     "for(let i=0;i<60;i++){await new Promise(r=>setTimeout(r,500)); const x=document.querySelector('#toast').textContent; if(/Summary updated|Couldn/.test(x)) return x;} return 'no toast';")
+        check("Write the summary again then works", r["ok"] and t == "Summary updated" and "fake summary" in (d / "summary.md").read_text(encoding="utf-8"), t)
+
+    part("no-summary", no_summary, settings={"llm_base_url": "http://127.0.0.1:9/v1"},
+         extra_env={"YAPPR_FAKE_MEETING": str(make_fake_meeting()), "YAPPR_FAKE_MEETING_SPEED": "8", "YAPPR_TEST_OPEN_WINDOW": "today"})
+
+    # ---- settings: keys stay in the key store, switching services, spelling switches, the bar's place
+    secret = "e2e-" + "k" * 24
+
+    def keys(inst: Instance):
+        wait_page(inst)
+        pause = "const wait=(ms)=>new Promise(r=>setTimeout(r,ms));"
+        inst.ajs(pause + f"await go('settings'); await wait(700); document.querySelector('#key').value={json.dumps(secret)}; document.querySelector('#savekey').click(); await wait(1500); return 1;")
+        t = inst.ajs("const st=await api('state'); return [st.has_key[st.settings.llm_provider], JSON.stringify(st), document.querySelector('#s-ai').innerText];")
+        kept = [p.name for p in inst.data.rglob("*") if p.is_file() and secret.encode() in p.read_bytes()]
+        check("a key is saved, never shown to the page, the log or a file", t[0] is True and secret not in t[1] and "Key saved" in t[2] and not kept, (t[0], kept))
+        inst.ajs("return await api('set_api_key', (await api('state')).settings.llm_provider, '');")
+        check("and can be removed", inst.ajs("const st=await api('state'); return st.has_key[st.settings.llm_provider];") is False)
+        a = settings(inst)["llm_model"] if "llm_model" in settings(inst) else ""
+        t = inst.ajs(pause + "const d=(await api('state')).provider_defaults; await go('settings'); await wait(600); const p=document.querySelector('#prov'); p.value='openai'; p.dispatchEvent(new Event('change')); await wait(1500); const s=(await api('state')).settings; return [s.llm_provider, s.llm_model, s.price_in_per_m, s.price_out_per_m, d.openai];")
+        check("switching AI takes that service's model and prices when they were the defaults", t[0] == "openai" and t[1:4] == t[4], (a, t))
+        t = inst.ajs(pause + "const on=(k,v)=>{const e=document.querySelector(`[data-k=\"${k}\"]`); e.checked=v; e.dispatchEvent(new Event('change'));}; on('learn_from_edits',false); await wait(900); on('screen_context',true); await wait(900); return document.querySelector('#s-spelling').innerText;")
+        check("spelling switches are saved", settings(inst)["learn_from_edits"] is False and settings(inst)["screen_context"] is True and "never password boxes" in t)
+        t = inst.ajs("await api('add_word','Kiyosaki','key a saki'); await api('add_word','kiyosaki',''); return (await api('state')).dictionary;")
+        check("a word typed again in another case replaces the first", t == [{"word": "kiyosaki", "sounds_like": []}], t)
+        h, r, _ = inst.bar()
+        inst.ajs("return await api('save_settings',{bar_position:[0.2,0.3]});")  # not a setting the page may change
+        check("the page can't set what isn't on it", settings(inst).get("bar_position", []) == [])
+
+    part("keys", keys, settings={"llm_provider": "claude", "llm_base_url": "", "llm_model": "claude-haiku-5-5"}, extra_env={"YAPPR_API_KEY": "", "YAPPR_TEST_OPEN_WINDOW": "today"})
+
+    # ---- the welcome closed early comes back; people who already dictated never see it
+    d = E2E_ROOT / f"welcome-{time.strftime('%H%M%S')}"
+    for n in (1, 2):
+        inst = Instance("welcome", chord_name="alt+shift", onboarded=False, data=None if n == 1 else d, extra_env={"YAPPR_DEBUG": "1"})
+        if n == 1:
+            d = inst.data
+        m = inst.mark()
+        inst.launch()
+        check(f"the welcome opens (start {n})", inst.wait_log(r"window opened \(welcome\)", 30, since=m))
+        inst.kill()
+    (d / "history.jsonl").write_text(json.dumps({"ts": "2026-12-01T09:00:00+00:00", "raw": "hi", "text": "Hi.", "method": "rules", "pasted": True}) + "\n", encoding="utf-8")
+    inst = Instance("welcome", chord_name="alt+shift", onboarded=False, data=d)
+    m = inst.mark()
+    inst.launch()
+    time.sleep(4)
+    check("someone who already dictated skips the welcome", "window opened" not in inst.log()[m:])
+    inst.cleanup()
+
+    bad_ = [k for k, v in checks.items() if not v]
+    record("o_states", not bad_, f"{len(checks) - len(bad_)}/{len(checks)} behaviours work; failing={bad_}", "\n".join(seen) + "\n\nLOG:\n" + logs[-12000:], load)
+
+
 JOURNEYS = {"dictation": j_dictation, "cancel_b2b": j_cancel_b2b, "read": j_read, "window_meeting": j_window_meeting,
-            "first_run": j_first_run, "recovery": j_recovery, "actions": j_actions, "app": j_app, "context": j_context}
+            "first_run": j_first_run, "recovery": j_recovery, "actions": j_actions, "app": j_app, "context": j_context, "states": j_states}
 
 
 def write_results():
