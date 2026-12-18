@@ -547,7 +547,9 @@ mod tests {
         assert!(c.write(&all));
         assert_eq!(c.text().unwrap(), "keep me");
         assert!(c.read(f, MAX).unwrap().starts_with(&data));
-        assert!(c.read(PRIVACY[0], MAX).is_some());
+        for format in *PRIVACY {
+            assert!(c.read(format, MAX).unwrap().starts_with(&[0; 4]));
+        }
         assert!(c.write(&old));
         drop(c);
         assert!(set_text("original"));

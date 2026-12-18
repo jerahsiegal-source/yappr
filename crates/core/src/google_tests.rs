@@ -85,6 +85,10 @@ impl Fake {
                         .into_string()
                         .unwrap()
                 };
+                let missing = ureq::get(&format!("{}/favicon.ico", a["redirect_uri"]))
+                    .timeout(Duration::from_secs(5))
+                    .call();
+                assert!(matches!(missing, Err(ureq::Error::Status(404, _))));
                 vec![
                     get("state=wrong&code=evil"),
                     get(&format!(
@@ -110,7 +114,10 @@ fn connect_pkce_wrong_state() {
     let server=f.serve(vec![("/token",json!({"refresh_token":"rt1","access_token":"at1","expires_in":3600,"id_token":id,"scope":format!("openid email {CALENDAR_SCOPE}")}))]);
     let (r, a, pages) = f.browser(false);
     assert_eq!(r.unwrap(), "me@example.com");
-    assert!(pages[0].contains("out of date") && pages[1].contains("connected"));
+    assert!(pages[0].contains("That sign-in link is out of date"));
+    assert!(pages[0].contains("Go back to Yappr and click Connect again."));
+    assert!(pages[1].contains("Yappr is connected to Google"));
+    assert!(pages[1].contains("You can close this tab and go back to Yappr."));
     assert!(a["redirect_uri"].starts_with("http://127.0.0.1:"));
     assert_eq!(a["code_challenge_method"], "S256");
     assert_eq!(a["access_type"], "offline");
@@ -130,12 +137,10 @@ fn connect_pkce_wrong_state() {
 #[test]
 fn cancelled() {
     let f = Fake::new();
-    assert!(f
-        .browser(true)
-        .0
-        .unwrap_err()
-        .to_string()
-        .contains("cancelled"));
+    let (result, _, pages) = f.browser(true);
+    assert!(pages[1].contains("Not connected"));
+    assert!(pages[1].contains("Nothing was shared with Yappr. You can close this tab."));
+    assert!(result.unwrap_err().to_string().contains("cancelled"));
     assert!(!f.g.connected() && f.s.try_recv().unwrap().is_none())
 }
 #[test]

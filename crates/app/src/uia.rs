@@ -291,6 +291,22 @@ impl Settling {
 }
 #[test]
 fn settling_and_focus_loss() {
+    for ms in [2999, 3000] {
+        let start = Instant::now();
+        let mut s = Settling::new("Brian".into(), start);
+        assert!(s.poll(Some("Bryan".into()), start, &mut |_| panic!()));
+        let mut seen = vec![];
+        assert!(!s.poll(None, start + Duration::from_millis(ms), &mut |v| {
+            seen.push(v.to_owned());
+            true
+        }));
+        assert_eq!(seen.len(), usize::from(ms == 3000));
+        assert!(!s.poll(
+            Some("other".into()),
+            start + Duration::from_secs(5),
+            &mut |_| panic!()
+        ));
+    }
     for left in [true, false] {
         let start = Instant::now();
         let mut s = Settling::new("Brian".into(), start);

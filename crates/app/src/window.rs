@@ -131,6 +131,16 @@ pub fn run(page: &str) -> Result<()> {
 }
 #[test]
 fn page() {
+    for (arg, expected) in [
+        ("notes", "notes"),
+        ("Settings", "Settings"),
+        ("", "today"),
+        ("a2", "today"),
+        ("n-o", "today"),
+        ("a b", "today"),
+    ] {
+        assert!(build_html(arg).contains(&format!(r#"data-start="{expected}""#)));
+    }
     let h = build_html("x\" onload=\"alert(1)");
     assert!(h.contains("data-start=\"today\""));
     for s in [

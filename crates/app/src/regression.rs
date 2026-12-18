@@ -53,6 +53,7 @@ fn notes_list_and_reader() {
         "[0:00:01] hello\n[0:30:00] goodbye",
     )
     .unwrap();
+    fs::write(d.join(".murmur-meeting"), "legacy").unwrap();
     let row = notes::list(root.path(), 1);
     assert_eq!(
         row[0],
@@ -228,6 +229,14 @@ fn window_roundtrip() {
         .unwrap();
     let state = || call("state", vec![]);
     let initial = state();
+    assert_eq!(
+        initial["provider_defaults"],
+        json!({"claude":["claude-haiku-5-5",0.10,0.50],"openai":["gpt-4.1-nano",0.10,0.40]})
+    );
+    assert_eq!(initial["onboarded"], false);
+    std::fs::write(d.path().join("history.jsonl"), "").unwrap();
+    assert_eq!(state()["onboarded"], true);
+    std::fs::remove_file(d.path().join("history.jsonl")).unwrap();
     assert_eq!(
         initial["providers"],
         json!({"claude":"Claude (Anthropic)","openai":"OpenAI-compatible"})
