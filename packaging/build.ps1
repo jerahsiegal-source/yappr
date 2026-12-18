@@ -35,10 +35,21 @@ try {
     if ((Get-FileHash $cache).Hash -ne 'aaa1d04fcf86bd31e84b90bc0cbde80e632bd0720dcc5d8ba05c4fe45c09d127') {
         throw 'ONNX Runtime checksum mismatch'
     }
-    Expand-Archive -LiteralPath $cache -DestinationPath $bin -Force
-    Copy-Item "$bin\$ort\lib\*.dll" $stage -Force
-    Copy-Item "$bin\$ort\LICENSE" "$stage\ONNX-LICENSE.txt"
-    Copy-Item "$bin\$ort\ThirdPartyNotices.txt" "$stage\ONNX-ThirdPartyNotices.txt"
+    # Avoid unpacking the SDK, import libraries and large debug symbols.
+    Add-Type -AssemblyName System.IO.Compression.FileSystem
+    $runtime = [IO.Compression.ZipFile]::OpenRead($cache)
+    try {
+        foreach ($item in 'lib/onnxruntime.dll','lib/onnxruntime_providers_shared.dll','LICENSE','ThirdPartyNotices.txt') {
+            $entry = $runtime.GetEntry("$ort/$item")
+            if (!$entry) { throw "Missing ONNX Runtime entry $item" }
+            $name = switch ($item) {
+                'LICENSE' { 'ONNX-LICENSE.txt' }
+                'ThirdPartyNotices.txt' { 'ONNX-ThirdPartyNotices.txt' }
+                default { $entry.Name }
+            }
+            [IO.Compression.ZipFileExtensions]::ExtractToFile($entry, "$stage\$name")
+        }
+    } finally { $runtime.Dispose() }
     # Audit the separately installed speech DLL from the same pinned MSI.
     # Keep installer variables local and never include the extracted tree in the ZIP.
     $installer = "$PSScriptRoot\..\install.ps1"

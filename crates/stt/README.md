@@ -40,7 +40,8 @@ $py="$venv/Scripts/python.exe"
 & $py crates/stt/tests/features.py
 cargo build --release -p yappr-stt --example compare
 ./packaging/build.ps1
-Copy-Item target/release/onnxruntime-win-x64-1.32.0/lib/*.dll target/release/examples
+Expand-Archive dist/yappr-windows-x64.zip target/stt-runtime -Force
+Copy-Item target/stt-runtime/*.dll target/release/examples
 $env:ORT_DYLIB_PATH="$pwd/target/release/examples/onnxruntime.dll"
 cargo test -p yappr-stt -- --nocapture
 cargo clippy -p yappr-stt -- -D warnings
