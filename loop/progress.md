@@ -42,8 +42,31 @@ Isolation: other experiment branches/worktrees exist on this machine (e.g. `rust
 - espeak-ng (GPL-3.0) is not bundled in the release: fetched at install from the same PyPI wheel pip installed before (espeakng_loader 0.2.4, pinned SHA-256), or reused from the old venv. Keeps the licence posture unchanged.
 - Models: same files and pinned revisions as Python, in the Hugging Face cache layout, SHA-256 checked on download; an upgrading machine downloads nothing.
 
+- yappr/ becomes the stdlib bridge package (web/ and assets/ stay, compiled into the exe): smallest layout change; old installs run `-m yappr`.
+- Python tests of removed modules are replaced by Rust ports (core 140, win 71, asr, tts); mapping in loop/parity-inventory.md. Python-internals dev tools removed; e2e scripts use tools/winkeys.py.
+- Test chord ctrl+alt for this run's journeys: other runs on this machine press Ctrl+Shift (they drove the bench's instance). Read keys stay Ctrl+LeftAlt+X/P/[/] like Python; the newest hook (ours) swallows them.
+- YAPPR_TEST_CREDENTIALS=<prefix>: test instances keep keys under <prefix>-Yappr. Python test instances share the real "Yappr" entry; this is test-only and leaves normal behaviour unchanged.
+- One ONNX Runtime environment per process: yappr-tts uses yappr_asr::ort_env().
+- Python baseline for benchmarks: Voice-to-text checkout (f8eef60 + docs) or the pinned worktree ../Yappr-claude-baseline (f8eef60).
+
 ## Found, not fixed
 
 ## Blocked
 
 ## Log
+
+### 2026-12-17 22:20-22:55
+- Core (140 tests) + app integration committed (37a6620). First real launch of the release exe crashed right after
+  "Yappr started": RefCell re-entry in the UI window procedure. Fixed with a test that aborts on the old code (fb103d1).
+- Second launch: STT failed with "only one environment is allowed per process" (ASR and TTS each created one).
+  Fixed (TTS shares the ASR env); test fails before and passes after (evidence/ort-env-*.txt).
+- Hygiene incident: the first test instance (22:35, before YAPPR_TEST_CREDENTIALS existed) read the owner's real
+  "Yappr" credential entry and found a Google refresh token, so the calendar watcher tried a fetch. It failed before any
+  network call: no OAuth client exists in the test install folder or the test data dir (google.rs access_token returns
+  "isn't set up" first). Every test instance since uses YAPPR_TEST_CREDENTIALS. Python test instances behave the same (shared
+  "Yappr" service); the baseline checkout has no Google client file either, so no calendar fetch from those.
+- Disk hit 0 bytes free at ~22:40 (shared machine). It truncated crates/yappr-tts/Cargo.toml, which I restored from my last read,
+  and I deleted target/core, target/win and target/debug. Watch free space.
+- Machine load: CPU at 99-100% for most of the evening (other runs' rustc and tests; 17-41 foreign python/yappr processes).
+  Dictation e2e worked end to end (17.9 s clip; text equals the Python reference transcript; pasted=true) but STT took 12 s under load.
+  No performance number taken under this load counts for D5.
