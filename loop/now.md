@@ -10,6 +10,8 @@
   - TTS  rust/t3-loop-tts      task …df660688-0273-4e21-9adf-405f12626c25
   - core rust/t3-loop-core     task …cc7d0482-c971-4ece-82dc-5d5d498082e6
   - plat rust/t3-loop-platform task …3f443e76-c352-427f-abb0-2be1bdb689bf
+  - upd  rust/t3-loop-update   task …bf0960ed-c8f2-45f3-9e98-4524ee6b4e32
+  - parity inventory: Claude opus subagent (Agent tool, background) → loop/evidence/parity-inventory.md
   (full ids: node:delegated-task:command%3Amcp%3Ac47f1fc6-c2c2-45e7-afc6-22f0347ae842%3Adelegate-task%3A<uuid>)
 - Regression check: `cargo test --release` + `cargo clippy` in worktree (PATH needs $HOME/.cargo/bin); full: + packaged-app journeys
 - Gotchas: other arms share this machine (perf = interleaved A/B, record load); Wispr Flow shares Ctrl+Win — use YAPPR_TEST_CHORD=ctrl+shift, never quit it; never use owner's live %LOCALAPPDATA%\Yappr — set YAPPR_DATA_DIR.
