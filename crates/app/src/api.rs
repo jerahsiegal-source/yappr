@@ -159,14 +159,10 @@ impl App {
         let ok = json!(true);
         Ok(match method {
             "log" => {
-                if config::getenv("YAPPR_TEST_VAULT").is_some() && a.starts_with("probe-") {
-                    self.log(format!(
-                        "window page: {}",
-                        a.chars().take(500).collect::<String>()
-                    ));
-                } else {
-                    self.warn("window page error");
-                }
+                self.warn(format!(
+                    "window page: {}",
+                    a.chars().take(500).collect::<String>()
+                ));
                 ok
             }
             "state" => {

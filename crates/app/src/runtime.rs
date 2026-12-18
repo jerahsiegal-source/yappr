@@ -168,7 +168,7 @@ impl App {
             && config::getenv("YAPPR_TEST_NOTICES").is_some()
             && matches!(
                 msg,
-                "Loading voice?" | "Paused" | "Reading" | "Finishing meeting notes?"
+                "Loading voice\u{2026}" | "Paused" | "Reading" | "Finishing meeting notes\u{2026}"
             )
         {
             self.log(format!("bar {msg} for {seconds}s"));
