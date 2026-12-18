@@ -1556,6 +1556,13 @@ def j_states():
             early = "voice model loaded" not in inst.log()
             if not focus(hwnd):
                 raise RuntimeError("the read window didn't get the focus")
+            cmd = Path(str(txt) + ".cmd")
+            cmd.write_text("select")  # the menu took the focus; select the text again
+            for _ in range(50):
+                if not cmd.exists():
+                    break
+                time.sleep(0.05)
+            time.sleep(0.2)
             read_key()
             said = saw(inst, "Loading voice…", m0, 15)
             check("reading before the voice is loaded says so, then reads", said or not early, (early, said))
@@ -1662,7 +1669,7 @@ def j_states():
         inst.ajs("return await api('save_settings',{bar_position:[0.2,0.3]});")  # not a setting the page may change
         check("the page can't set what isn't on it", settings(inst).get("bar_position", []) == [])
 
-    part("keys", keys, settings={"llm_provider": "claude", "llm_base_url": "", "llm_model": "claude-haiku-5-5"}, extra_env={"YAPPR_API_KEY": "", "YAPPR_TEST_OPEN_WINDOW": "today"})
+    part("keys", keys, settings={"llm_provider": "claude", "llm_base_url": "https://api.openai.com/v1", "llm_model": "claude-haiku-5-5"}, extra_env={"YAPPR_API_KEY": "", "YAPPR_TEST_OPEN_WINDOW": "today"})
 
     # ---- the welcome closed early comes back; people who already dictated never see it
     d = E2E_ROOT / f"welcome-{time.strftime('%H%M%S')}"

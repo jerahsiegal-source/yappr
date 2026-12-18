@@ -1,14 +1,14 @@
 g_meeting: PASS
-CPU load: 56%
+CPU load: 28%
 meeting folder finished=True; files=['.yappr-meeting', 'state.json', 'summary.md', 'transcript.md']; transcript has speech=True; both speakers=True; summary.md from fake LLM=True; meeting_active while recording=True; LLM calls=1
 
-STATE mid: {"title": "Meeting", "started": "2026-12-17T23:47:12", "chunk_s": 300, "failed_chunks": [], "finished": false}
-STATE end: {"title": "Meeting", "started": "2026-12-17T23:47:12", "chunk_s": 300, "failed_chunks": [], "finished": true, "error": null}
+STATE mid: {"title": "Meeting", "started": "2026-12-18T02:52:38", "chunk_s": 300, "failed_chunks": [], "finished": false}
+STATE end: {"title": "Meeting", "started": "2026-12-18T02:52:38", "chunk_s": 300, "failed_chunks": [], "finished": true, "error": null}
 
 TRANSCRIPT (first 1500):
 # Meeting
 
-Thursday, December 17, 2026 at 23:47
+Friday, December 18, 2026 at 02:52
 
 [0:00:01] **Me:** Good morning everyone, thanks for joining the weekly planning call. Thanks, Daniel. Before we start, I want to flag that the Henderson contract is due on the 23rd.
 
@@ -33,7 +33,7 @@ Thursday, December 17, 2026 at 23:47
 SUMMARY:
 # Meeting
 
-Thursday, December 17, 2026 at 23:47
+Friday, December 18, 2026 at 02:52
 
 ## Summary
 - (fake summary)
@@ -47,4 +47,4 @@ Full transcript: [transcript.md](transcript.md)
 LLM requests: ['/v1/chat/completions']
 
 LOG:
-2026-12-17 23:50:38 INFO meeting chunk 0 transcribed (10+10 segments)
+2026-12-18 02:53:14 INFO meeting chunk 0 transcribed (10+10 segments)

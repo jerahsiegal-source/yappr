@@ -407,7 +407,6 @@ struct UiState {
     tray_added: bool,
     taskbar_created: u32,
     level: Arc<Mutex<f64>>,
-    jobs: Arc<Mutex<Vec<Job>>>,
     quit: bool,
 }
 
@@ -452,7 +451,6 @@ impl Ui {
                 tray_added: false,
                 taskbar_created: RegisterWindowMessageW(w!("TaskbarCreated")),
                 level: level.clone(),
-                jobs: jobs.clone(),
                 quit: false,
             };
             UI.with(|u| *u.borrow_mut() = Some(Box::new(state)));
@@ -617,11 +615,6 @@ impl Ui {
         });
     }
 
-    /// Bar layout for the current state (for tests and the e2e checks).
-    pub fn bar_text(&self) -> Option<String> {
-        None
-    }
-
     // ---- meeting prompt
     pub fn show_prompt(&self, title: &str, on_start: Action) {
         let title = title.to_string();
@@ -675,10 +668,6 @@ impl Ui {
                 me.toast(&title, 4.0, None);
             }
         });
-    }
-
-    pub fn has_tray(&self) -> bool {
-        true
     }
 }
 

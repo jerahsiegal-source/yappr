@@ -1,35 +1,24 @@
-e_read_aloud: FAIL
-CPU load: 97%
-{"selected_chars": null, "clipboard_restored_after_capture": true, "sound_while_reading": 0.0, "sound_while_paused": 0.0, "sound_after_resume": 0.0, "read_speed_saved": 1.4, "read_speed_before": 1.3, "sound_after_speed_change": 0.0, "sound_after_stop": 0.0, "read_stats_line": false, "clipboard_after_stop": true, "typed_into_target": false, "sound_during_dictation": 0.0, "playing_before_dictation": 0.0, "sound_after_dictation_start_and_release": 0.0, "read_stats_after_interrupt": false}
+e_read_aloud: PASS
+CPU load: 100%
+{"selected_chars": 1060, "clipboard_restored_after_capture": true, "sound_while_reading": 0.8725388601036269, "sound_while_paused": 0.0, "sound_after_resume": 0.93, "read_speed_saved": 1.5, "read_speed_before": 1.3, "sound_after_speed_change": 0.9, "sound_after_stop": 0.0, "read_stats_line": true, "clipboard_after_stop": true, "typed_into_target": false, "sound_during_dictation": 0.0, "playing_before_dictation": 0.9233333333333333, "sound_after_dictation_start_and_release": 0.0, "read_stats_after_interrupt": true}
 
 fractions are the share of 10 ms speaker-loopback blocks above RMS 0.002 (other apps can add sound)
 chord for dictation here: alt+shift (Ctrl+Alt+X is the read key, so ctrl+alt can't be the dictation chord)
 
 LOG:
-2026-12-18 00:08:10 WARN missed key-up for vk 0xa4; resyncing
-2026-12-18 00:08:14 INFO hotkey read_pause (recording=False, pending=0)
-2026-12-18 00:08:18 INFO hotkey read_faster (recording=False, pending=0)
-
-=== NOTE (added by hand) ===
-The two FAIL runs above (00:00 and 00:06) are not valid: the app never logged "hotkey read" and logged
-"missed key-up for vk 0xa4; resyncing". Other experiments' yappr.exe instances started at 00:01-00:04
-(newer low-level keyboard hooks are called first and swallow Ctrl+Alt+X). Loopback stayed silent.
-
-Clean run at 23:35 (only other-instance noise ended 23:11), copied from the console output; it FAILED only on a harness
-bug (read_speed_before was read as null because settings.json had no read_speed; default is 1.3):
-{"selected_chars": 1060, "clipboard_restored_after_capture": true, "sound_while_reading": 0.68, "sound_while_paused": 0.0,
- "sound_after_resume": 0.87, "read_speed_saved": 1.5 (1.3 +3x0.1 -1x0.1), "sound_after_speed_change": 0.0 (2 s window; see gaps),
- "sound_after_stop": 0.0, "read_stats_line": true, "clipboard_after_stop": true, "playing_before_dictation": 0.37,
- "sound_during_dictation": 0.0, "sound_after_dictation_start_and_release": 0.0, "read_stats_after_interrupt": true}
-LOG (23:35):
-23:35:32 INFO hotkey read
-23:35:33 INFO read: 1060 chars selected, copy 0.038s
-23:35:42 INFO hotkey read_pause / 23:35:45 INFO hotkey read_pause
-23:35:49-50 INFO hotkey read_faster x3, read_slower x1
-23:35:53 INFO hotkey read
-23:35:53 INFO read stopped at 1.5x: 1059 chars, 13 chunks, first audio 1.340s (first synth Some(1.269)s), gaps 2 (3.77s), device underflows 0
-23:35:57 INFO hotkey read / 23:35:58 INFO read: 1060 chars selected, copy 0.048s
-23:36:03 INFO hotkey start
-23:36:03 INFO read stopped at 1.5x: 1059 chars, 13 chunks, first audio 1.644s (first synth Some(1.583)s), gaps 1 (1.54s), device underflows 0
-23:36:05 INFO hotkey stop / 23:36:13 INFO dictation 2.6s audio -> ready in 6.47s (stt 6.42s, rules)
-Observation: after the speed change, the speakers stayed silent for at least 2 s (gaps 2, 3.77 s) at 97% CPU load.
+2026-12-18 02:51:00 INFO hotkey read (recording=False, pending=0)
+2026-12-18 02:51:01 INFO read: 1060 chars selected, copy 0.027s
+2026-12-18 02:51:11 INFO hotkey read_pause (recording=False, pending=0)
+2026-12-18 02:51:14 INFO hotkey read_pause (recording=False, pending=0)
+2026-12-18 02:51:17 INFO hotkey read_faster (recording=False, pending=0)
+2026-12-18 02:51:18 INFO hotkey read_faster (recording=False, pending=0)
+2026-12-18 02:51:18 INFO hotkey read_faster (recording=False, pending=0)
+2026-12-18 02:51:19 INFO hotkey read_slower (recording=False, pending=0)
+2026-12-18 02:51:25 INFO hotkey read (recording=False, pending=0)
+2026-12-18 02:51:25 INFO read stopped at 1.5x: 1059 chars, 13 chunks, first audio 0.611s (first synth 0.558s), gaps 1 (2.55s), device underflows 0
+2026-12-18 02:51:29 INFO hotkey read (recording=False, pending=0)
+2026-12-18 02:51:29 INFO read: 1060 chars selected, copy 0.027s
+2026-12-18 02:51:34 INFO hotkey start (recording=False, pending=0)
+2026-12-18 02:51:34 INFO read stopped at 1.5x: 1059 chars, 13 chunks, first audio 0.382s (first synth 0.345s), gaps 0 (0.00s), device underflows 0
+2026-12-18 02:51:37 INFO hotkey stop (recording=True, pending=0)
+2026-12-18 02:51:38 INFO dictation 2.6s audio -> ready in 1.18s (stt 1.17s, rules)

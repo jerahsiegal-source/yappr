@@ -1,6 +1,6 @@
 j_single_instance: PASS
-CPU load: 77%
+CPU load: 29%
 second launch exit code=0; first still alive=True; 'already running' logged=True
 
 LOG:
-2026-12-17 23:45:55 INFO already running
+2026-12-18 02:52:11 INFO already running

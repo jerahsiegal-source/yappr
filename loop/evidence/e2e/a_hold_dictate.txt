@@ -1,14 +1,13 @@
-a_hold_dictate: FAIL
-CPU load: 68%
-pasted 0 chars (~241s after release); history pasted=False; log line=yes
+a_hold_dictate: PASS
+CPU load: 23%
+pasted 139 chars (~1s after release); history pasted=True; log line=yes; test window in front before/release/end=[True, True, True]
 
-TARGET TEXT: 
+TARGET TEXT: Hi Jonathan, the meeting with Preyurum on moved to March 14 at 3:30 p.m. The budget is $42,500, up 12% from last year. Call me at 555-0137-
 
-HISTORY LAST: {"ts": "2026-12-18T07:23:24+00:00", "raw": "Hi Jonathan, the meeting with Preyurum on moved to March 14 at 3:30 p.m. The budget is $42,500, up 12% from last year. Call me at 555-0137-", "text": "Hi Jonathan, the meeting with Preyurum on moved to March 14 at 3:30 p.m. The budget is $42,500, up 12% from last year. Call me at 555-0137-", "method": "llm", "audio_s": 18.3, "stt_s": 0.0, "ready_s": 0.04, "pasted": false}
+HISTORY LAST: {"ts": "2026-12-18T07:56:28+00:00", "raw": "Hi Jonathan, the meeting with Preyurum on moved to March 14 at 3:30 p.m. The budget is $42,500, up 12% from last year. Call me at 555-0137-", "text": "Hi Jonathan, the meeting with Preyurum on moved to March 14 at 3:30 p.m. The budget is $42,500, up 12% from last year. Call me at 555-0137-", "method": "llm", "audio_s": 18.4, "stt_s": 0.0, "ready_s": 0.02, "pasted": true}
 
 LOG:
-2026-12-18 02:22:35 INFO hotkey start (recording=False, pending=0)
-2026-12-18 02:22:40 INFO STT model loaded in 5.1s
-2026-12-18 02:22:54 INFO hotkey stop (recording=True, pending=0)
-2026-12-18 02:23:24 WARN modifier keys held too long; not pasting (Alt+Shift+Z pastes it)
-2026-12-18 02:23:24 INFO dictation 18.3s audio -> ready in 0.04s (stt 0.00s, llm)
+2026-12-18 02:56:10 INFO hotkey start (recording=False, pending=0)
+2026-12-18 02:56:13 INFO STT model loaded in 3.5s
+2026-12-18 02:56:28 INFO hotkey stop (recording=True, pending=0)
+2026-12-18 02:56:28 INFO dictation 18.4s audio -> ready in 0.02s (stt 0.00s, llm)

@@ -8,7 +8,6 @@ pub const SKIP_SVG: &[u8] = include_bytes!("../../../yappr/assets/skip.svg");
 pub const SKIP_BAR_PNG: &[u8] = include_bytes!("../../../yappr/assets/skip-bar.png");
 pub const SKIP_BAR_LISTEN_PNG: &[u8] = include_bytes!("../../../yappr/assets/skip-bar-listen.png");
 pub const ICON_64_PNG: &[u8] = include_bytes!("../../../yappr/assets/yappr-64.png");
-pub const ICON_ICO: &[u8] = include_bytes!("../../../yappr/assets/yappr.ico");
 
 pub fn skip_data_url() -> String {
     format!("data:image/svg+xml;base64,{}", base64::engine::general_purpose::STANDARD.encode(SKIP_SVG))

@@ -299,7 +299,12 @@ impl MeetingSession {
         let factory: CaptureFactory = o.capture.unwrap_or_else(|| {
             Box::new(move |m, s| Ok(Box::new(yappr_win::capture::MeetingCapture::new(m, s, &mic)) as Box<dyn MeetingSource>))
         });
-        let capture = factory(tracks[0].clone(), tracks[1].clone())?;
+        let capture = factory(tracks[0].clone(), tracks[1].clone()).inspect_err(|_| {
+            for t in &tracks {
+                t.close();
+            }
+            let _ = std::fs::remove_dir_all(&dir); // nothing was recorded: leave no stray folder
+        })?;
         let sh = Arc::new(Shared {
             dir,
             audio_dir,
@@ -361,7 +366,11 @@ impl MeetingSession {
             return;
         }
         if let Some(h) = self.monitor.lock().take() {
-            let _ = h.join(); // it enqueues chunks / may be reopening a device; let it finish
+            // it enqueues chunks / may be reopening a device; let it finish, but never wait for a stuck driver
+            let end = Instant::now() + Duration::from_secs(15);
+            while !h.is_finished() && Instant::now() < end {
+                std::thread::sleep(Duration::from_millis(10));
+            }
         }
         self.capture.lock().stop();
         let end = self.sh.tracks.iter().map(|t| t.pos()).max().unwrap_or(0);
@@ -395,10 +404,6 @@ impl MeetingSession {
 
     pub fn levels(&self) -> f32 {
         self.sh.tracks.iter().map(|t| t.peak()).fold(0.0, f32::max)
-    }
-
-    pub fn error(&self) -> Option<String> {
-        self.sh.error.lock().clone()
     }
 
     fn monitor_loop(self: Arc<Self>) {
@@ -781,6 +786,25 @@ mod tests {
         assert_eq!(read_wav_chunk(&t.path(0)).unwrap().len(), 16_000);
         assert_eq!(read_wav_chunk(&t.path(2)).unwrap().len(), 8_000);
         let _ = std::fs::remove_dir_all(&d);
+    }
+
+    #[test]
+    fn notes_that_cannot_start_leave_no_folder() {
+        let tmp = Tmp::new("no-start");
+        let r = MeetingSession::new(MeetingOptions {
+            meetings_dir: tmp.0.clone(),
+            title: "Plan".into(),
+            stt: Arc::new(FakeStt::default()),
+            summarize: Arc::new(|_, _| anyhow::bail!("not used")),
+            dictionary: Arc::new(|| Arc::new(Vec::new())),
+            on_status: Arc::new(|_| {}),
+            chunk_s: 1,
+            capture: Some(Box::new(|_, _| anyhow::bail!("no such device"))),
+            mic_device: String::new(),
+            event: None,
+        });
+        assert!(r.is_err());
+        assert_eq!(std::fs::read_dir(&tmp.0).unwrap().count(), 0);
     }
 
     // ---------------------------------------------------------- recovery (port of tests/test_recovery.py)
