@@ -173,7 +173,10 @@ mod tests {
     use std::process::Command;
     use yappr_core::config::Secrets;
 
-    const PY: &str = r"%USERPROFILE%\Documents\Projects\Voice-to-text\.venv\Scripts\python.exe";
+    /// A Python with the `keyring` package, for the interop checks (YAPPR_TEST_PYTHON); skipped without it.
+    fn test_python() -> String {
+        std::env::var("YAPPR_TEST_PYTHON").unwrap_or_default()
+    }
 
     fn service() -> String {
         format!(
@@ -201,10 +204,10 @@ mod tests {
     }
 
     fn py(code: &str) -> Option<String> {
-        if !std::path::Path::new(PY).exists() {
+        if !std::path::Path::new(&test_python()).is_file() {
             return None;
         }
-        let out = Command::new(PY)
+        let out = Command::new(test_python())
             .args(["-c", code])
             .output()
             .expect("run python");

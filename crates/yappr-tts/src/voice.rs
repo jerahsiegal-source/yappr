@@ -288,7 +288,8 @@ pub fn default_files() -> Result<VoiceFiles> {
     });
     let model_file = std::env::var("YAPPR_KOKORO_MODEL").unwrap_or_else(|_| crate::MODEL_FILE.to_string());
     let espeak_dir = std::env::var("YAPPR_ESPEAK_DIR").map(PathBuf::from).unwrap_or_else(|_| {
-        PathBuf::from(r"%USERPROFILE%\Documents\Projects\Voice-to-text\.venv\Lib\site-packages\espeakng_loader")
+        // where the app installs it (yappr.exe --download-models)
+        PathBuf::from(std::env::var("LOCALAPPDATA").unwrap_or_default()).join("Yappr").join("espeak-ng")
     });
     let lex = std::env::var("YAPPR_LEXICON_DIR").map(PathBuf::from).ok().or_else(|| {
         let d = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("data").join("lexicon");

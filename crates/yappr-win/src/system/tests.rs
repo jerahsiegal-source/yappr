@@ -122,8 +122,9 @@ fn mutex_excludes_a_second_instance() {
 /// The Python app and the Rust app compute the same lock name and exclude each other.
 #[test]
 fn single_instance_interoperates_with_python() {
-    let py = r"%USERPROFILE%\Documents\Projects\Voice-to-text\.venv\Scripts\python.exe";
-    if !Path::new(py).exists() {
+    let py = std::env::var("YAPPR_TEST_PYTHON").unwrap_or_default(); // a Python for the interop check
+    let py = py.as_str();
+    if !Path::new(py).is_file() {
         eprintln!("python venv not found; interop not checked");
         return;
     }

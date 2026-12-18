@@ -3,7 +3,10 @@
 use super::*;
 use std::process::Command;
 
-const PY: &str = r"%USERPROFILE%\Documents\Projects\Voice-to-text\.venv\Scripts\python.exe";
+/// A Python with the old Yappr's packages, for the interop checks (YAPPR_TEST_PYTHON); skipped without it.
+fn py() -> String {
+    std::env::var("YAPPR_TEST_PYTHON").unwrap_or_default()
+}
 
 /// Tests that read YAPPR_FAKE_MIC or open real devices run one at a time.
 static AUDIO: parking_lot::Mutex<()> = parking_lot::Mutex::new(());
@@ -117,12 +120,12 @@ fn resampler_passthrough_and_rate() {
 /// The Rust Resampler gives the same samples as the Python one (skipped without the venv).
 #[test]
 fn resampler_matches_python() {
-    if !std::path::Path::new(PY).exists() {
+    if !std::path::Path::new(&py()).is_file() {
         return;
     }
     let repo = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
     let code = "import numpy as np\nfrom yappr.meeting import Resampler\nfor rate in (44100, 48000):\n  r = Resampler(rate)\n  x = (np.sin(np.arange(rate) * 2*np.pi*997/rate) * 0.5 + np.sin(np.arange(rate)*0.37)*0.2).astype(np.float32)\n  out = np.concatenate([r.process(x[i:i+int(rate*0.1)+7]) for i in range(0, rate, int(rate*0.1)+7)])\n  print(rate, len(out), ' '.join(repr(float(v)) for v in out[::97]))\n";
-    let out = Command::new(PY)
+    let out = Command::new(py())
         .args(["-c", code])
         .current_dir(&repo)
         .output()
@@ -193,11 +196,11 @@ fn input_devices_match_python_sounddevice() {
     for d in &ours {
         assert!(d.ends_with(", MME") && d.chars().count() <= 31 + 5, "{d}");
     }
-    if !std::path::Path::new(PY).exists() {
+    if !std::path::Path::new(&py()).is_file() {
         return;
     }
     let code = "import json, sounddevice as sd\napi = next(i for i, a in enumerate(sd.query_hostapis()) if 'MME' in a['name'])\nprint(json.dumps(sorted({f\"{d['name']}, MME\" for d in sd.query_devices() if d['max_input_channels'] > 0 and d['hostapi'] == api})))";
-    let out = Command::new(PY).args(["-c", code]).output().unwrap();
+    let out = Command::new(py()).args(["-c", code]).output().unwrap();
     assert!(
         out.status.success(),
         "{}",
