@@ -199,7 +199,13 @@ impl App {
             }
             "open_link" => json!(open_link(a, open)?),
             "toggle_meeting" => {
-                self.toggle(None);
+                // Today refreshes once after the RPC returns. Complete just the
+                // capture transition here, not transcription or summarization.
+                if let Some(action) = self.start_toggle(None) {
+                    action
+                        .join()
+                        .map_err(|_| anyhow::anyhow!("Meeting action failed"))?;
+                }
                 ok
             }
             "google_status" => self.status(),

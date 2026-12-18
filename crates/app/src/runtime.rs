@@ -153,14 +153,20 @@ impl App {
         }
     }
     pub fn toggle(self: &Arc<Self>, event: Option<Event>) {
+        drop(self.start_toggle(event));
+    }
+    pub(crate) fn start_toggle(
+        self: &Arc<Self>,
+        event: Option<Event>,
+    ) -> Option<thread::JoinHandle<()>> {
         let _gate = self.gate.lock().unwrap();
         if self.closing.load(SeqCst)
             || !reserve_action(&self.switching, &self.active, event.is_some())
         {
-            return;
+            return None;
         }
         let app = self.clone();
-        thread::spawn(move || {
+        Some(thread::spawn(move || {
             if app.in_call() {
                 if event.is_none() {
                     app.end_call()
@@ -189,7 +195,7 @@ impl App {
                 }
             }
             app.switching.store(false, SeqCst);
-        });
+        }))
     }
     fn end_call(&self) {
         let meeting = self.call.lock().unwrap().take();
