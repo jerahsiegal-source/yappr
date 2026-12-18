@@ -1,4 +1,4 @@
-"""From repository root with PYTHONPATH=. and baseline environment."""
+"""From repository root with PYTHONPATH pointing to extracted f8eef60 and baseline environment."""
 import json, os, subprocess, sys, wave
 from pathlib import Path
 import numpy as np
