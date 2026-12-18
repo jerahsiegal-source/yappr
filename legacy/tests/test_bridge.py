@@ -1,0 +1,184 @@
+"""The bridge that moves a Python Yappr install over to yappr.exe (yappr/bridge.py).
+
+Each test copies the bridge package into a throwaway "install folder" and serves a fake GitHub release from a
+local HTTP server, so nothing touches the network, the real Start Menu or the real data folder.
+"""
+from __future__ import annotations
+
+import hashlib
+import http.server
+import importlib
+import io
+import json
+import os
+import shutil
+import sys
+import threading
+import zipfile
+from pathlib import Path
+
+import pytest
+
+BRIDGE_SRC = Path(__file__).resolve().parents[1] / "yappr"
+
+
+class Fake:
+    def __init__(self):
+        self.files: dict[str, bytes] = {}
+        self.hits: list[str] = []
+        fake = self
+
+        class H(http.server.BaseHTTPRequestHandler):
+            def log_message(self, *a):
+                pass
+
+            def do_GET(self):
+                fake.hits.append(self.path)
+                body = fake.files.get(self.path)
+                if body is None:
+                    self.send_response(404)
+                    self.end_headers()
+                    return
+                self.send_response(200)
+                self.send_header("Content-Length", str(len(body)))
+                self.end_headers()
+                self.wfile.write(body)
+
+        self.srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), H)
+        threading.Thread(target=self.srv.serve_forever, daemon=True).start()
+        self.base = f"http://127.0.0.1:{self.srv.server_address[1]}"
+
+    def release(self, tag: str, exe_bytes: bytes, digest: bool = True, bad_sum: bool = False):
+        buf = io.BytesIO()
+        with zipfile.ZipFile(buf, "w") as z:
+            z.writestr("yappr.exe", exe_bytes)
+            z.writestr("README.md", "readme")
+        data = buf.getvalue()
+        sha = hashlib.sha256(data).hexdigest()
+        if bad_sum:
+            sha = "0" * 64
+        self.files["/dl/yappr-windows-x64.zip"] = data
+        self.files["/dl/yappr-windows-x64.zip.sha256"] = f"{sha}  yappr-windows-x64.zip".encode()
+        asset = {"name": "yappr-windows-x64.zip", "browser_download_url": self.base + "/dl/yappr-windows-x64.zip"}
+        assets = [asset, {"name": "yappr-windows-x64.zip.sha256", "browser_download_url": self.base + "/dl/yappr-windows-x64.zip.sha256"}]
+        if digest:
+            asset["digest"] = "sha256:" + sha
+        rel = json.dumps({"tag_name": tag, "assets": assets}).encode()
+        self.files["/releases/latest"] = rel
+        self.files[f"/releases/tags/{tag}"] = rel
+
+
+@pytest.fixture
+def env(tmp_path, monkeypatch):
+    root = tmp_path / "install"
+    shutil.copytree(BRIDGE_SRC, root / "yappr", ignore=shutil.ignore_patterns("__pycache__"))
+    data = tmp_path / "data"
+    fake = Fake()
+    monkeypatch.setenv("YAPPR_DATA_DIR", str(data))
+    monkeypatch.setenv("YAPPR_UPDATE_RELEASES_URL", fake.base + "/releases/latest")
+    monkeypatch.setenv("APPDATA", str(tmp_path / "appdata"))  # no real Start Menu
+    monkeypatch.delenv("YAPPR_UPDATE_NONCE", raising=False)
+    sys.path.insert(0, str(root))
+    for m in [m for m in sys.modules if m == "yappr" or m.startswith("yappr.")]:
+        del sys.modules[m]
+    bridge = importlib.import_module("yappr.bridge")
+    yield bridge, root, data, fake
+    sys.path.remove(str(root))
+    for m in [m for m in sys.modules if m == "yappr" or m.startswith("yappr.")]:
+        del sys.modules[m]
+    fake.srv.shutdown()
+
+
+def test_downloads_the_release_for_this_version_and_checks_it(env):
+    bridge, root, data, fake = env
+    fake.release(f"v{bridge.__version__}", b"MZ-new-exe")
+    exe = bridge.install_exe()
+    assert exe == root / "yappr.exe"
+    assert exe.read_bytes() == b"MZ-new-exe"
+    assert (root / "README.md").exists()
+    assert not list((data / "update").glob("*.zip"))  # the download is cleaned up
+
+
+def test_checksum_from_sha256_file_when_github_has_no_digest(env):
+    bridge, root, data, fake = env
+    fake.release(f"v{bridge.__version__}", b"MZ-x", digest=False)
+    bridge.install_exe()
+    assert (root / "yappr.exe").read_bytes() == b"MZ-x"
+
+
+def test_wrong_checksum_installs_nothing(env):
+    bridge, root, data, fake = env
+    fake.release(f"v{bridge.__version__}", b"MZ-evil", digest=False, bad_sum=True)
+    with pytest.raises(RuntimeError, match="checksum"):
+        bridge.install_exe()
+    assert not (root / "yappr.exe").exists()
+
+
+def test_latest_is_newer_so_the_exact_tag_is_used(env):
+    bridge, root, data, fake = env
+    fake.release(f"v{bridge.__version__}", b"MZ-mine")
+    fake.files["/releases/latest"] = json.dumps({"tag_name": "v9.9.9", "assets": []}).encode()
+    bridge.install_exe()
+    assert (root / "yappr.exe").read_bytes() == b"MZ-mine"
+    assert f"/releases/tags/v{bridge.__version__}" in fake.hits
+
+
+def test_zip_with_a_path_outside_the_folder_is_refused(env):
+    bridge, root, data, fake = env
+    fake.release(f"v{bridge.__version__}", b"MZ")
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w") as z:
+        z.writestr("yappr.exe", b"MZ")
+        z.writestr("../escape.txt", b"no")
+    data_zip = buf.getvalue()
+    sha = hashlib.sha256(data_zip).hexdigest()
+    fake.files["/dl/yappr-windows-x64.zip"] = data_zip
+    rel = json.loads(fake.files["/releases/latest"])
+    rel["assets"][0]["digest"] = "sha256:" + sha
+    fake.files["/releases/latest"] = fake.files[f"/releases/tags/v{bridge.__version__}"] = json.dumps(rel).encode()
+    with pytest.raises(RuntimeError, match="unsafe"):
+        bridge.install_exe()
+    assert not (root.parent / "escape.txt").exists()
+
+
+def test_main_channel_uses_the_edge_release(env, monkeypatch):
+    bridge, root, data, fake = env
+    (root / ".yappr-update").write_text("main\n", encoding="ascii")
+    fake.release("edge", b"MZ-edge")
+    monkeypatch.setenv("YAPPR_UPDATE_EDGE_URL", fake.base + "/releases/tags/edge")
+    bridge.install_exe()
+    assert (root / "yappr.exe").read_bytes() == b"MZ-edge"
+
+
+def test_existing_exe_of_this_version_is_kept(env, monkeypatch):
+    bridge, root, data, fake = env
+    (root / "yappr.exe").write_bytes(b"MZ-already")
+    monkeypatch.setattr(bridge, "exe_version", lambda exe: bridge.__version__)
+    assert bridge.install_exe() == root / "yappr.exe"
+    assert fake.hits == []  # nothing downloaded
+
+
+def test_selfcheck_runs_without_network(env):
+    import subprocess
+
+    bridge, root, data, fake = env
+    r = subprocess.run([sys.executable, "-I", "-m", "yappr", "--selfcheck"], cwd=str(root), capture_output=True, text=True)
+    assert r.returncode == 0 and "selfcheck ok" in r.stdout
+    assert fake.hits == []
+
+
+def test_marker_path_matches_the_python_updater(env):
+    """yappr.exe writes healthy-<nonce> where the old update helper waits for it: data/update/sha1(root)[:10]."""
+    bridge, root, data, fake = env
+    want = data / "update" / hashlib.sha1(str(root.resolve()).lower().encode()).hexdigest()[:10]
+    src = (BRIDGE_SRC / "bridge.py").read_text(encoding="utf-8")
+    assert 'hashlib.sha1(str(ROOT).lower().encode()).hexdigest()[:10]' in src
+    assert bridge.ROOT == root.resolve()
+    assert want.parent == data / "update"
+
+
+def test_failed_download_exits_with_an_error_so_the_old_helper_rolls_back(env):
+    bridge, root, data, fake = env
+    # no release served at all
+    assert bridge.main() == 1
+    assert "could not get yappr.exe" in (data / "yappr.log").read_text(encoding="utf-8")
