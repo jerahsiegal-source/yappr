@@ -4,29 +4,36 @@
 
 **An open-source, local alternative to Wispr Flow, for Windows.** Starring Skip, the original yapper.
 
-Local-first hotkey dictation, meeting notes and read-aloud for Windows. Bring your own AI key.
+Hold **Ctrl+Win** to dictate, click **Notes** on the bar to record a meeting, or select text and press **Ctrl+Alt+X** to hear it. Speech recognition and read-aloud run locally on the CPU. AI cleanup and meeting summaries are optional.
 
-## See it in action
+[Watch the original walkthrough](https://github.com/user-attachments/assets/71ffa7cf-e1b3-449f-89d5-8aa980b931bd)
 
-A 50-second walkthrough: dictating into any app, having text read aloud, and adding your own AI key.
+## Install
 
-https://github.com/user-attachments/assets/71ffa7cf-e1b3-449f-89d5-8aa980b931bd
+Use Windows 10 or 11 x64 with WebView2 Runtime and the Microsoft Visual C++ x64 runtime. The native app needs no Python. For a published native release, download [install.ps1](https://github.com/jerahsiegal-source/yappr/blob/main/install.ps1) from the official repository, review it and run this in its folder.
 
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\install.ps1 -Channel releases
+```
 
-Yappr does three things:
+Before the first native release, use the [source build](#development). The installer fetches the release ZIP and checksum from GitHub, downloads missing speech files and runs a self-check. Open **Yappr** from Start. The launcher lives at `%LOCALAPPDATA%\Programs\Yappr\yappr.exe`.
 
-1. **Dictation anywhere.** Hold **Ctrl+Win** and talk, then let go, and cleaned-up text is pasted into whatever text box you're in.
-2. **Meeting notes.** Click **Notes** on the small bar at the bottom of your screen, or accept the prompt when a calendar meeting starts. Yappr records your mic and the call audio, transcribes it on your machine, and writes a summary with next steps.
-3. **Read aloud.** Highlight text anywhere and press **Ctrl+Alt+X**. A natural-sounding voice reads it to you, at the speed you choose. It's made for listening to AI replies: file paths are read as just the file name, links as the site name, and markdown symbols aren't read out.
+Try dictation in the welcome window. Use the tray icon by the clock to open Settings, select your microphone or enable **Start Yappr when Windows starts**. Drag the bar to move it or right-click to hide it. Hotkeys still work.
 
-Speech-to-text runs **locally** (NVIDIA Parakeet, on the CPU). **Audio never leaves your computer.** Only the transcribed *text* is sent to the AI model you choose, for cleanup and summaries. If you turn on *Use spellings from my screen*, the only screen text that goes with it is the few names and email addresses from the window you're dictating into that match what you said. Without a key, Yappr still works and uses local cleanup rules. Read-aloud is fully local too (the open [Kokoro](https://huggingface.co/hexgrad/Kokoro-82M) voice, Apache-2.0, on the CPU): free, and Yappr never sends the text you highlight anywhere. (It's copied through the Windows clipboard for a moment, so if you've turned on Windows clipboard history or cloud clipboard sync, Windows sees it like any other copy.)
+### Updates and upgrades
+
+- **releases** is the fresh-install default. Automatic checks run every few hours. Installation waits for idle time with the window closed and no active session. If the new build fails startup, the updater tries to restore the previous version and remembers the failure.
+- **Settings → General → Update Yappr automatically** controls background checks. **Check now** and the tray's **Check for updates now** still work with that switch off. Rerun the installer with `-Channel off` to disable both kinds of checks.
+- For **main**, run `install.ps1` with `-FromSource -Channel main` from a clean Git clone on main. Keep the clone and build tools. Updates build from source and require a fast-forward. Local tracked edits or a conflicting branch can leave you with a notification only. Rerun the release command above to switch back.
+- **From Python Yappr**, let the old updater finish. Its one-time bridge stages and checks the native app before switching shortcuts. It needs the matching published tag unless building main with Cargo. If you have no updater, quit the old app and run the installer manually. Start from the new shortcut. Keep your old files until you verify your settings, keys and notes.
+- **From Murmur**, the installer replaces the shortcut and migrates existing startup registration. On first normal launch Yappr copies legacy profile files if it has no settings yet, tries to copy missing API keys and keeps an existing `Documents\Murmur\Meetings` folder unless another path is configured.
 
 ## Hotkeys
 
 | Keys | What it does |
 |---|---|
-| Hold **Ctrl+Win** | Dictate while held; release to paste |
-| **Ctrl+Win**, then **Space** | Hands-free: keeps listening after you let go |
+| Hold **Ctrl+Win** | Dictate while held and release to paste |
+| **Ctrl+Win**, then **Space** | Keep listening hands-free after you let go |
 | **Ctrl+Win** (while hands-free) | Stop and paste |
 | **Alt+Shift+Z** | Paste the last result again (if it didn't land) |
 | Ctrl+Win + any other key | Ignored, so Windows shortcuts like Ctrl+Win+→ still work |
@@ -38,157 +45,53 @@ If a different window has focus when the text is ready, Yappr skips the automati
 
 Yappr puts your previous clipboard text back after pasting, and asks Windows not to keep dictations in clipboard history.
 
-> If another dictation app (e.g. Wispr Flow) is running with the same hotkey, quit it; otherwise both will react. The same goes for another read-aloud tool bound to Ctrl+Alt+X.
+Other tools using the same shortcut can react too. Choose a different binding in the other tool to avoid conflicts.
 
 ## Read aloud
 
-Highlight text in any app (browser, AI chat, Claude, Cursor, Word, a PDF…) and press **Ctrl+Alt+X**. Yappr copies the highlight for you (your clipboard is put back right after), cleans it up for listening and starts speaking in under a second, even for a long reply: the first few words are voiced first, and the rest is prepared while you listen.
+Choose among eight US and UK voices in **Settings → Read aloud** and use **Hear sample**. Yappr copies the selection briefly, restores clipboard text and prepares more speech as you listen. It shortens paths to filenames and links to site names, reads tables by row and skips fenced code in prose. Select code alone to hear it. Dictating stops playback.
 
-**Settings → Read aloud** has the voice (8 voices: US and UK, female and male), a speed slider and a *Hear sample* button. What gets cleaned up:
+## AI helper and spelling
 
-- `D:\home\me\project\yappr\app.py:42` → "app.py" (Windows, Unix and relative paths, with or without line numbers)
-- `https://www.github.com/org/repo/...` → "github.com"
-- `**bold**`, `# headings`, bullets, table pipes and backticks aren't read; tables are read row by row
-- code blocks inside a reply are announced as "Code block" and skipped (if you highlight only code, it's read)
+In **Settings → AI helper**, choose Claude or an OpenAI-compatible service. For the latter, check the Base URL and model before entering a key. Use **Test connection** and **Save** beside the key. Other settings save automatically. The usage estimate uses your configured token prices. Your provider handles billing.
 
-Pressing Ctrl+Win to dictate stops the reading, so the mic doesn't hear it.
+Turn off **Tidy up my dictation with AI** to use local rules while keeping AI summaries. Without a key you can still dictate, read aloud and save transcripts.
 
-## Install
+Use **My words** for preferred spellings and **Sounds like** for common mistakes. Under **Settings → Spelling**, **Learn from my fixes** watches for corrections after a paste and offers Undo. **Use spellings from my screen** is off by default. Read [what the AI provider receives](SECURITY.md) before enabling it.
 
-Requirements: Windows 10/11, Python 3.10–3.13 (3.12 recommended), about 1 GB of disk.
+## Meetings and Google Calendar
 
-```powershell
-git clone https://github.com/jerahsiegal-source/yappr.git
-cd yappr
-powershell -ExecutionPolicy Bypass -File install.ps1
-```
+Get everyone's permission before recording. Click **Notes** on the bar, then **Stop** to finish. Yappr captures your mic and system playback, including sounds from other apps. It transcribes chunks locally and removes processed audio. Interrupted sessions can leave audio for recovery on restart.
 
-The installer creates `.venv`, installs dependencies, downloads the speech and voice models once (~750 MB) and adds **Yappr** to the Start Menu. Start it from there. A small pill appears at the bottom-centre of the screen, and a tray icon appears next to the clock.
+Open **Notes** to view the timestamped transcript and summary or choose **Write the summary again** after adding a key. **Settings → Meetings** controls the notes folder, retention and calendar link. Paste a private ICS URL or [set up Google Calendar](docs/google-setup.md) and click **Connect Google Calendar**. Google takes priority over ICS. The **Meeting starting** prompt offers **Take notes** and **Not now**. A calendar event alone never starts recording.
 
-### Updates
+## Files and privacy
 
-Yappr keeps itself up to date. Every few hours it checks GitHub for a new release. When there is one, it waits until you haven't used Yappr for a couple of minutes (never in the middle of a dictation, read-aloud or meeting), installs it, restarts, and shows a notification saying what changed. If the new version doesn't start, Yappr goes back to the one you had and skips that version. Your settings, history, AI key and meeting notes aren't touched.
+The default profile is `%LOCALAPPDATA%\Yappr`. It contains settings, dictionary, raw and cleaned dictation history, usage estimates and logs. Keys and Google refresh tokens use Windows Credential Manager. Meeting folders under `%USERPROFILE%\Documents\Yappr\Meetings` contain `transcript.md`, `summary.md` and `state.json`. Retention defaults to 90 days for history and meeting folders. Back up anything you want to keep elsewhere. See [Security](SECURITY.md) for network and storage details.
 
-- **Check now:** tray icon → **Check for updates now**, or Settings → General → **Check now**.
-- **Turn it off:** Settings → General → **Update Yappr automatically**. Check now still works.
-- **Follow every change, not just releases:** run `install.ps1 -Channel main` (or `-Channel releases` to go back, `-Channel off` to never check). The choice is saved in `.yappr-update` in the Yappr folder.
+## Resource use
 
-Yappr only updates a folder that is an exact copy of this repository. If you've edited files, committed your own changes, switched to another branch or downloaded a zip, it leaves your copy alone and only tells you that a new version is out. A fork without changes of its own updates normally.
-
-**Installed before automatic updates existed?** Update by hand once, and from then on it happens on its own:
-
-```powershell
-git pull
-powershell -ExecutionPolicy Bypass -File install.ps1
-```
-
-### Upgrading from Murmur
-
-Yappr used to be called Murmur. Pull the latest code and run `install.ps1` again. It swaps the old **Murmur** Start Menu shortcut for **Yappr**. The first time Yappr starts, it copies over your settings, dictionary, history and the API keys saved in Credential Manager. It also moves the start-with-Windows entry over if you had one turned on. Your meeting notes stay in `Documents\Murmur\Meetings`, and Yappr keeps saving there. Nothing in the old Murmur folders is moved or deleted, so you can remove `%LOCALAPPDATA%\Murmur` yourself once you're happy. The old `MURMUR_*` environment variables still work.
-
-## Set up your AI key (optional, recommended)
-
-Right-click the bar (or tray icon → **Settings…**) → **AI cleanup**:
-
-- **Provider**:
-  - **Claude (Anthropic)**, the default. Uses `claude-haiku-5-5`: fast and cheap. Get a key at console.anthropic.com → API keys.
-  - **OpenAI-compatible**: any chat-completions API. Set a **Base URL** and a model, for example:
-    - OpenAI: `https://api.openai.com/v1` with `gpt-4.1-nano`
-    - OpenRouter: `https://openrouter.ai/api/v1`
-    - Groq: `https://api.groq.com/openai/v1`
-    - Google Gemini: `https://generativelanguage.googleapis.com/v1beta/openai`
-- **API key**: stored in Windows Credential Manager (one per provider), never in a file, and sent only to the provider you picked over https. See [SECURITY.md](SECURITY.md) for the details, and set a monthly spending limit in your provider's console.
-- **$ / 1M tokens**: filled in for the default models, and used only for the local cost log shown on that tab.
-- Click **Test connection**, then **Save**.
-
-To keep dictation fully local and use AI only for meeting summaries, untick **Use AI cleanup for dictation**.
-
-### What it costs
-
-Measured request sizes: a 30-second dictation is about 400 input and 100 output tokens. A 90-minute meeting summary is about 24k input and 1k output tokens. At Claude Haiku 5.5 prices ($0.10 in / $0.50 out per 1M tokens; gpt-4.1-nano is about the same):
-
-| Usage per month | Approx. cost |
-|---|---|
-| 100 dictations/day (3,000) | ~$0.27 |
-| 20 meetings of 90 min | ~$0.06 |
-
-The **AI cleanup** tab shows your real 30-day spend and a monthly projection from `usage.jsonl`.
-
-## Meetings
-
-- Click **Notes** on the bar to start, and **■ Stop** to finish. The bar shows a timer and live audio levels while recording.
-- Yappr records two tracks: **Me** (your mic) and **Others** (whatever your speakers play). That works for Google Meet in a browser, Zoom, Teams, Slack, Discord and so on, with no bots joining the call.
-- Long calls are fine. Audio goes to disk in 5-minute pieces, and each piece is transcribed during the call and then deleted. Memory stays flat, and the notes are ready seconds after you stop.
-- Output goes to `Documents\Yappr\Meetings\<date time title>\`:
-  - `summary.md`: Summary, Decisions, **Next steps**, Open questions, and Key moments with timestamps
-  - `transcript.md`: the full timestamped transcript (`[0:42:17] **Others:** …`)
-- **Settings → Meetings → Summarize again** re-runs the summary, for example after adding your key.
-
-### Calendar prompt
-
-When a meeting is about to start, Yappr asks "Start notes?". It never records on its own. All-day and "free" events are ignored.
-
-**Google Calendar:** **Settings → Meetings → Connect Google Calendar**. Google's sign-in opens in your browser. Yappr asks only to read your calendar events and see your email address, and can never change your calendar. Once you're connected:
-
-- meetings you've declined don't trigger the prompt;
-- notes are named after the event, and `summary.md` lists who was invited, the Meet link and a link back to the event. Attendee *names* (never email addresses) go to the AI so it spells them right;
-- clicking **Notes** during a calendar meeting picks up that meeting's details too.
-
-**Disconnect** in the same place cancels Yappr's access at Google and deletes the saved sign-in. You can also remove it at [myaccount.google.com/connections](https://myaccount.google.com/connections).
-
-> Google sign-in needs a Google Cloud "client ID". Until Yappr ships with a reviewed one, set up your own (about 10 minutes, free): see [docs/google-setup.md](docs/google-setup.md).
-
-**Any other calendar (Outlook, iCloud…):** paste its private iCal/ICS link under **Settings → Meetings → Use another calendar instead**. For Google that's Settings → your calendar → **Secret address in iCal format**.
-
-## Dictionary
-
-**Settings → Dictionary**: add words Yappr should always spell your way (names, products, jargon). Fill in *Sounds like* with what the transcript writes instead (e.g. `Siobhan` ← `syabin, shivawn`). The dictionary applies to dictation, meeting transcripts and summaries.
-
-**Learn from my fixes** (on by default, Settings → Spelling): for 2 minutes after a paste, Yappr watches that text box (never a password box) through Windows UI Automation. When you respell a name it typed, it adds your spelling to My words and offers Undo. Nothing else from the box is kept.
-
-## Storage, privacy and retention
-
-| What | Where | Kept |
-|---|---|---|
-| Settings, dictionary, dictation history, cost log, app log | `%LOCALAPPDATA%\Yappr` | history: 90 days (adjustable) |
-| Meeting notes | `Documents\Yappr\Meetings` (changeable; point it at a Google Drive folder to back up) | 90 days (adjustable) |
-| Meeting audio | inside the meeting folder while recording | deleted as soon as each piece is transcribed |
-| Dictation audio | memory only | never written to disk |
-| API key | Windows Credential Manager | until you remove it |
-| Google sign-in (if connected) | Windows Credential Manager (`Yappr / google-refresh-token`); your email address in `settings.json` | until you click Disconnect |
-| Text you read aloud | memory only (your clipboard is restored right after copying it) | never written to disk |
-| Text read from other apps (the box Yappr pasted into; with screen spellings on, the page or document you're dictating into, never password boxes, other tabs or the address bar) | memory only | until the next dictation; only a respelled name you typed is saved, to My words |
-
-Network use: only the AI endpoint you configure (text only), your calendar (the iCal link, or Google Calendar at `oauth2.googleapis.com` and `www.googleapis.com` if you connected it), and a one-time model download from Hugging Face.
-
-## Resource use (i7-12650H laptop)
-
-- Idle: ~90 MB RAM, ~0% CPU, plus the read-aloud voice (below). The speech model unloads after 10 idle minutes (adjustable).
-- Read aloud: the voice model stays loaded (about 200–300 MB) so reading starts in under a second at any time. It loads a few seconds after Yappr starts, so startup isn't slower. First words 0.4–0.8 s after the hotkey; no gaps up to 2.0×.
-- While dictating: the model loads in ~2 s *while you talk*, using ~800 MB RAM until it unloads.
-- Latency: text is pasted 0.2–0.7 s after you release the keys (local rules). Add your AI model's response time, typically 0.3–1 s.
-- Meetings: about 6–15 s of background CPU per 5 minutes of call, at low priority.
+TODO(bench) — Add paired release measurements for startup, dictation, playback, meetings, CPU and total process-tree memory after verification.
 
 ## Development
 
+Use stable Rust for x64 MSVC, Visual Studio C++ Build Tools with the Windows SDK, Git and PowerShell. From the repository root run the following commands. The last one installs the local build for your Windows account.
+
 ```powershell
-.venv\Scripts\python.exe -m pip install -e .[dev]
-.venv\Scripts\python.exe -m pytest -q
-git config core.hooksPath .githooks   # blocks commits that would add a key or personal data
+$env:YAPPR_DATA_DIR = Join-Path $env:TEMP ("yappr-test-" + [guid]::NewGuid())
+$env:YAPPR_TEST_CHORD = "ctrl+shift"
+cargo test --workspace --locked
+cargo clippy --workspace --locked --all-targets -- -D warnings
+powershell -NoProfile -ExecutionPolicy Bypass -File .\packaging\build.ps1
+powershell -NoProfile -ExecutionPolicy Bypass -File .\install.ps1 -FromSource -Channel off -NoStart
 ```
 
-`tools/` holds the end-to-end checks used during development: real hotkeys with a WAV file standing in for the mic (`YAPPR_FAKE_MIC`), a synthetic two-person meeting generator, a network/privacy logger and resource measurements. Set `YAPPR_TEST_CHORD=ctrl+shift` to run them without colliding with apps bound to Ctrl+Win, and `YAPPR_DATA_DIR` to keep test data separate.
+The scratch variables isolate app tests only. The installer still changes your installation and shortcuts. Use a disposable Windows account for installation tests. See the [workspace guide](crates/README.md) for baseline comparisons and [packaging notes](packaging/README.md) for update checks.
 
 ### Releasing
 
-People get updates when a release is published, so a release is the moment a change reaches everyone:
-
-1. Move the "Unreleased" notes in `CHANGELOG.md` under a new `## 0.2.0` heading. Those lines become the notification text after an update, so keep them short.
-2. Set the same version in `pyproject.toml` and `yappr/__init__.py`, and commit to `main`.
-3. Tag and push: `git tag v0.2.0` then `git push origin v0.2.0`.
-
-`.github/workflows/release.yml` checks that the tag matches the version, runs the full test suite on Windows and only then publishes the release. If anything fails, nothing is published. `tools/e2e_update.py` runs the whole update flow against a throwaway install and a local stand-in for GitHub.
+Move the release notes under a matching version heading in [CHANGELOG.md](CHANGELOG.md), update the workspace version and lockfile, and keep the bridge in the tagged tree. After review and Windows checks, tag the approved commit on main with `v` followed by the version. Pushing that tag triggers [release.yml](.github/workflows/release.yml). It checks ancestry, version and notes, runs tests and Clippy, builds and publishes `dist/yappr-windows-x64.zip` and its `.sha256` file.
 
 ## License
 
-MIT. Read-aloud uses the Kokoro voice model (Apache-2.0) through [kokoro-onnx](https://github.com/thewh1teagle/kokoro-onnx) (MIT), which installs [espeak-ng](https://github.com/espeak-ng/espeak-ng) (GPL-3.0) for pronunciation; it is downloaded as a separate package, not bundled in this repo.
+Yappr's own code is [MIT licensed](LICENSE). See [third-party notices](docs/licenses.md) for the native runtime, downloaded models and pronunciation engine.
