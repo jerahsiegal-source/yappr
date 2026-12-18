@@ -291,14 +291,19 @@ pub fn test_connection(store: &Store, s: &Settings, key: &str) -> Value {
 pub fn plain_error(e: &str) -> &'static str {
     let s = e.to_lowercase();
     let has = |a: &[&str]| a.iter().any(|x| s.contains(x));
-    if has(&[
+    let timeout = has(&["timeout", "timed out", "os error 10060"]);
+    // Transport errors first: an address or port in them can look like a status code.
+    let transport = has(&[
         "dns",
         "tls",
         "network error",
         "io error",
         "connection failed",
         "connect error",
-    ]) {
+    ]);
+    if transport && timeout {
+        "The AI service took too long to answer. Check your internet connection and try again."
+    } else if transport {
         "Couldn't reach the AI service. Check your internet connection and the service address."
     } else if has(&[
         "401",
@@ -323,7 +328,7 @@ pub fn plain_error(e: &str) -> &'static str {
         "insufficient",
     ]) {
         "The AI service says the account is out of credit or busy. Check billing on its website."
-    } else if has(&["timeout", "timed out"]) {
+    } else if timeout {
         "The AI service took too long to answer. Check your internet connection and try again."
     } else if has(&[
         "getaddrinfo",
@@ -349,9 +354,20 @@ fn fixes2_network() {
         "Dns Failed: resolve dns name",
         "Connection refused",
         "TLS handshake failed",
-        "Network Error: timed out reading response",
+        "Connection Failed: Connect error: refused (127.0.0.1:40100)",
     ] {
         assert_eq!(plain_error(s),"Couldn't reach the AI service. Check your internet connection and the service address.","{s}");
+    }
+    for s in [
+        "Network Error: timed out reading response",
+        "Connection Failed: Connect error: no answer (os error 10060)",
+        "timeout",
+    ] {
+        assert_eq!(
+            plain_error(s),
+            "The AI service took too long to answer. Check your internet connection and try again.",
+            "{s}"
+        );
     }
 }
 

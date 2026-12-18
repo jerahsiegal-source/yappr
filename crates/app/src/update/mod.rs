@@ -126,8 +126,12 @@ impl Worker {
                 if src.is_file() && !dest.exists() {
                     fs::rename(src, dest)?;
                 } else if name == "bad-versions.json" && src.is_file() {
-                    let mut versions: Vec<String> = serde_json::from_slice(&fs::read(&dest)?)?;
-                    for v in serde_json::from_slice::<Vec<String>>(&fs::read(&src)?)? {
+                    // A damaged list counts as empty, as everywhere else.
+                    let list = |p: &Path| -> io::Result<Vec<String>> {
+                        Ok(serde_json::from_slice(&fs::read(p)?).unwrap_or_default())
+                    };
+                    let mut versions = list(&dest)?;
+                    for v in list(&src)? {
                         if !versions.contains(&v) {
                             versions.push(v);
                         }

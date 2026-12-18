@@ -1,0 +1,37 @@
+RED: old behaviour put back for the timeout text and the damaged list
+test bar::prompt_titles ... ok
+test pipe::tests::roundtrip ... ok
+test runtime::integration::panicking_piece_fails_the_dictation ... ok
+test regression::python_settings_roundtrip ... ok
+test update::tests::fixes2_python_state ... FAILED
+test regression::window_roundtrip ... ok
+test paste::tests::roundtrip ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 128 filtered out; finished in 0.18s
+test paste::tests::roundtrip ... ok
+test update::tests::selfcheck_failure ... ok
+thread 'update::tests::fixes2_python_state' (289424) panicked at crates\app\src\update\tests.rs:775:50:
+test result: FAILED. 7 passed; 1 failed; 0 ignored; 0 measured; 121 filtered out; finished in 7.42s
+error: test failed, to rerun pass `-p yappr --lib`
+test llm::fixes2_network ... FAILED
+test llm::tests::connection_test_and_timeout ... FAILED
+thread 'llm::fixes2_network' (290080) panicked at crates\core\src\llm.rs:366:9:
+thread 'llm::tests::connection_test_and_timeout' (290084) panicked at crates\core\src\llm_tests.rs:293:5:
+test result: FAILED. 0 passed; 2 failed; 0 ignored; 0 measured; 19 filtered out; finished in 0.11s
+error: test failed, to rerun pass `-p yappr-core --lib`
+error: 2 targets failed:
+
+GREEN: fixed code
+test bar::prompt_titles ... ok
+test pipe::tests::roundtrip ... ok
+test runtime::integration::panicking_piece_fails_the_dictation ... ok
+test regression::python_settings_roundtrip ... ok
+test update::tests::fixes2_python_state ... ok
+test regression::window_roundtrip ... ok
+test paste::tests::roundtrip ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 128 filtered out; finished in 0.18s
+test paste::tests::roundtrip ... ok
+test update::tests::selfcheck_failure ... ok
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 121 filtered out; finished in 6.91s
+test llm::fixes2_network ... ok
+test llm::tests::connection_test_and_timeout ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 19 filtered out; finished in 0.11s

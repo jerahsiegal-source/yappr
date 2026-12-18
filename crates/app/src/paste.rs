@@ -411,17 +411,7 @@ pub fn copy_selection(hook: Option<&crate::hotkeys::Hook>) -> Option<String> {
         |ms| changed(id, ms),
         || foreground() == hwnd,
     ) {
-        let last = last_input();
-        let pid = window_pid(hwnd);
-        thread::spawn(move || {
-            restore_late(
-                id,
-                hwnd,
-                pid,
-                || last.is_none() || last_input() != last,
-                &before,
-            )
-        });
+        thread::spawn(move || restore_late(id, &before));
         return None;
     }
     let result = selection_text(get_text, sleep);
@@ -755,13 +745,7 @@ mod tests {
             drop(c);
             assert_eq!(GetClipboardOwner(), owner);
             assert_ne!(GetAncestor(owner, GA_ROOT), target);
-            restore_late(
-                id,
-                target as usize,
-                window_pid(target as usize),
-                || false,
-                &before,
-            );
+            restore_late(id, &before);
             assert_eq!(get_text().as_deref(), Some("external"));
             assert_ne!(DestroyWindow(owner), 0);
             assert_ne!(DestroyWindow(target), 0);
@@ -770,50 +754,18 @@ mod tests {
     }
 }
 
-fn restore_late(
-    id: u32,
-    hwnd: usize,
-    pid: u32,
-    input_changed: impl FnOnce() -> bool,
-    before: &Snapshot,
-) {
+/// Puts the clipboard back if the app copies after the wait gave up. Like the Python
+/// app it does not ask who owns the copy: OLE and browser copies come from hidden
+/// windows or helper processes.
+fn restore_late(id: u32, before: &Snapshot) {
     if changed(id, 2000) {
         let late = seq();
         sleep(Duration::from_millis(50));
         let _lock = PENDING.lock().unwrap();
         if let Some(c) = Clipboard::open() {
-            if seq() == late
-                && late_owner(
-                    hwnd,
-                    unsafe { GetAncestor(GetClipboardOwner(), GA_ROOT) } as usize,
-                    pid,
-                    window_pid(unsafe { GetClipboardOwner() } as usize),
-                    input_changed(),
-                )
-            {
+            if seq() == late {
                 c.write(before);
             }
         }
     }
-}
-fn window_pid(hwnd: usize) -> u32 {
-    let mut pid = 0;
-    unsafe { GetWindowThreadProcessId(hwnd as _, &mut pid) };
-    pid
-}
-fn last_input() -> Option<u32> {
-    let mut input = LASTINPUTINFO {
-        cbSize: size_of::<LASTINPUTINFO>() as _,
-        dwTime: 0,
-    };
-    (unsafe { GetLastInputInfo(&mut input) } != 0).then_some(input.dwTime)
-}
-fn late_owner(hwnd: usize, root: usize, a: u32, b: u32, input: bool) -> bool {
-    !input && hwnd != 0 && (hwnd == root || (a != 0 && a == b))
-}
-#[test]
-fn fixes2_late() {
-    assert!(late_owner(1, 2, 11, 11, false));
-    assert!(!late_owner(1, 2, 11, 12, false));
-    assert!(!late_owner(1, 1, 11, 11, true));
 }

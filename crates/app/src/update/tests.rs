@@ -429,6 +429,18 @@ fn failure(mode: &str, why: &str) {
     assert!(r["reason"].as_str().unwrap().contains(why), "{r}");
     assert_eq!(a.head(), a.old);
     ran(&a.w, "old");
+    let log = fs::read_to_string(a.w.state().join("helper.log")).unwrap();
+    let mut from = 0;
+    for step in [
+        "waiting for exit",
+        "switching version",
+        "running self-check",
+        "rolling back",
+    ] {
+        from += log[from..]
+            .find(step)
+            .unwrap_or_else(|| panic!("no {step} in {log}"));
+    }
     assert_eq!(
         fs::read_to_string(a.w.root.join("current.txt")).unwrap(),
         "previous"
@@ -757,6 +769,11 @@ fn fixes2_python_state() {
         rx.try_iter().collect::<Vec<_>>(),
         ["Yappr updated to 9|Welcome"]
     );
+    // Both folders hold a list and one is damaged: updates keep working.
+    fs::create_dir_all(&old).unwrap();
+    fs::write(old.join("bad-versions.json"), "{damaged").unwrap();
+    let w = Worker::new(d.path(), String::new()).unwrap();
+    assert_eq!(w.bad(), ["broken"]);
 }
 #[test]
 fn fixes2_helper_log() {

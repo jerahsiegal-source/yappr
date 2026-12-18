@@ -44,6 +44,10 @@ fn worker() -> Sender<Job> {
     });
     tx
 }
+fn guarded<T>(work: impl FnOnce() -> Result<T>) -> Result<T> {
+    std::panic::catch_unwind(std::panic::AssertUnwindSafe(work))
+        .unwrap_or_else(|_| Err(anyhow::anyhow!("internal error")))
+}
 struct Recording {
     mic: MicRecorder,
     target: usize,
@@ -336,7 +340,8 @@ impl App {
             self.log(format!("STT submitted {} samples", audio.len()));
         }
         let _ = self.stt_worker.send(Box::new(move || {
-            let _ = tx.send(stt.transcribe(&audio));
+            // A lost piece must fail the dictation, not shorten it silently.
+            let _ = tx.send(guarded(|| stt.transcribe(&audio)));
         }));
     }
     fn stop(self: &Arc<Self>, mut rec: Recording, cancel: bool) -> Result<()> {
@@ -365,14 +370,16 @@ impl App {
         let app = self.clone();
         self.finish_worker
             .send(Box::new(move || {
-                if let Err(e) = app.finish(
-                    rec.parts,
-                    rec.target,
-                    rec.terms,
-                    now,
-                    duration,
-                    (paste::paste_text, |text, target| app.watch(text, target)),
-                ) {
+                if let Err(e) = guarded(|| {
+                    app.finish(
+                        rec.parts,
+                        rec.target,
+                        rec.terms,
+                        now,
+                        duration,
+                        (paste::paste_text, |text, target| app.watch(text, target)),
+                    )
+                }) {
                     app.error(format!(
                         "dictation failed: {}",
                         yappr_core::llm::diagnostic(&e)
@@ -1672,6 +1679,30 @@ mod integration {
             panic!("worker failed")
         }));
         assert_eq!(app.finishing.load(SeqCst), 0);
+    }
+    #[test]
+    fn panicking_piece_fails_the_dictation() {
+        let (tx, parts) = mpsc::channel();
+        tx.send(Ok("first half".into())).unwrap();
+        tx.send(guarded(|| panic!("decoder"))).unwrap();
+        drop(tx);
+        let (_d, app, _) = setup();
+        let mut pasted = false;
+        let result = app.finish(
+            parts,
+            0,
+            None,
+            Instant::now(),
+            1.,
+            (
+                |_, _| {
+                    pasted = true;
+                    true
+                },
+                |_, _| {},
+            ),
+        );
+        assert!(result.is_err() && !pasted);
     }
     #[test]
     fn fixes2_device_error() {

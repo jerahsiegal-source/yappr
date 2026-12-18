@@ -292,7 +292,7 @@ fn connection_test_and_timeout() {
     assert_eq!(diagnostic(&timeout), "timeout", "{timeout}");
     assert_eq!(
         plain_error(&timeout.to_string()),
-        "Couldn't reach the AI service. Check your internet connection and the service address.",
+        "The AI service took too long to answer. Check your internet connection and try again.",
         "{timeout}"
     );
     assert!(now.elapsed() < Duration::from_secs(5));

@@ -818,14 +818,23 @@ struct Badge {
     side: i32,
 }
 
+fn prompt_title(title: &str) -> String {
+    if title.is_empty() {
+        "Untitled meeting".into()
+    } else {
+        title.chars().take(48).collect()
+    }
+}
+#[test]
+fn prompt_titles() {
+    assert_eq!(prompt_title(""), "Untitled meeting");
+    assert_eq!(prompt_title("Review"), "Review");
+    assert_eq!(prompt_title(&"\u{e9}".repeat(60)), "\u{e9}".repeat(48));
+}
+
 /// Independently dismissible, non-activating calendar card, including when the bar is hidden.
 pub fn meeting_prompt(title: &str, dismiss: impl Fn() -> bool) -> bool {
-    let title = if title.is_empty() {
-        "Untitled meeting"
-    } else {
-        title
-    };
-    let title: String = title.chars().take(48).collect();
+    let title = prompt_title(title);
     // The bar has registered this class before the calendar worker starts. Each
     // prompt owns its own message queue so close cannot stop the tray loop.
     unsafe {
