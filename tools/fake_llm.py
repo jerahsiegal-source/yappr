@@ -25,6 +25,11 @@ class H(BaseHTTPRequestHandler):
             body = json.loads(raw)
             msgs = body.get("messages", [])
             rec["json"] = True
+            if "--fixture-contract" in sys.argv:
+                rec["model"] = body.get("model")
+                rec["max_tokens"] = body.get("max_tokens")
+                rec["fixture_spelling"] = "Reportly" in str(msgs[:-1])
+                rec["fixture_email"] = "sam@localhost" in str(msgs)
             rec["keys"] = sorted(body)
             rec["message_types"] = sorted({type(m.get("content")).__name__ for m in msgs})
             rec["user_text"] = msgs[-1]["content"] if msgs else ""

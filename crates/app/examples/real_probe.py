@@ -20,6 +20,13 @@ with socket.socket() as s:
     port=s.getsockname()[1]
 env=dict(os.environ,YAPPR_TEST_CHORD='alt+win',YAPPR_FAKE_MIC=str(root/'mic.wav'),YAPPR_FAKE_MEETING=str(root),YAPPR_API_KEY='fixture-key',YAPPR_WINDOW_TEST_DIR=str(driver))
 (root/'settings.json').write_text(json.dumps(dict(meetings_dir=str(notes),llm_provider='openai',llm_base_url=f'http://127.0.0.1:{port}/v1',use_llm_cleanup=False)))
+if '--credentials' in sys.argv:
+    env.pop('YAPPR_API_KEY')
+if '--retention' in sys.argv:
+    env['YAPPR_TEST_OPEN_WINDOW']='today'
+    (root/'history.jsonl').write_text('{"ts":"2000-01-01T00:00:00+00:00","text":"expired"}\n')
+    (notes/'unrelated').mkdir(parents=True)
+    (notes/'unrelated'/'keep').write_text('untouched')
 if '--tray' in sys.argv:
     from datetime import datetime, timedelta, timezone
     start_time=datetime.now(timezone.utc)+timedelta(minutes=1)
@@ -29,13 +36,16 @@ if '--tray' in sys.argv:
         'SUMMARY:Planning fixture\nURL:https://meet.google.com/abc-defg-hij\nEND:VEVENT\nEND:VCALENDAR\n')
     settings=json.loads((root/'settings.json').read_text())
     settings.update(calendar_ics_url=feed.as_uri(),calendar_prompt_min_before=5)
-    (root/'settings.json').write_text(json.dumps(settings))
+    if '--refresh' not in sys.argv:
+        (root/'settings.json').write_text(json.dumps(settings))
 for k in ['mic','sys']:
     x,sr=sf.read('target/speech.wav')
     sf.write(root/(k+'.wav'),np.interp(np.arange(0,len(x),sr/16000),np.arange(len(x)),x),16000)
-def wait(f,seconds=90):
+def wait(f,seconds=30):
     end=time.time()+seconds
     while time.time()<end:
+        if proc is not None and proc.poll() is not None:
+            raise RuntimeError(f'host exited with {proc.returncode}')
         v=f()
         if v:return v
         time.sleep(.15)
@@ -59,14 +69,12 @@ def js(script,retries=5):
     tmp.rename(p)
     q=p.with_suffix('.out')
     wait(q.exists)
-    time.sleep(.1)
     def read():
         try:return json.loads(q.read_text(encoding='utf8'))
         except (OSError,ValueError):return None
     result=wait(read)
     if result.get('ok') is False:
         if retries and 'Permission denied' in str(result) and p.name in str(result):
-            time.sleep(.3)
             return js(script,retries-1)
         raise RuntimeError(result['value'])
     return result.get('value')
@@ -75,6 +83,7 @@ def rpc(name,*args):
     r=wait(lambda:js("window.probe"))
     assert 'error' not in r,r
     return r['result']
+proc=None
 def start():
     global proc,h
     if '--baseline' in sys.argv:
@@ -87,17 +96,36 @@ def start():
     def visible():
         return next((hwnd for p in psutil.Process(proc.pid).children() if (hwnd:=window(p.pid))),None)
     h=wait(visible)
+    log("host",proc.pid,"window",h)
     wait(lambda:js("document.readyState==='complete' && !!window.pywebview && !!document.querySelector('#welcome')"))
 def stop():
-    if proc.poll() is None:
-        for child in psutil.Process(proc.pid).children():
-            child.terminate()
+    if proc and proc.poll() is None:
+        tree=psutil.Process(proc.pid).children(recursive=True)
         proc.terminate()
-        proc.wait()
+        proc.wait(timeout=10)
+        for child in tree:
+            try:child.terminate()
+            except psutil.NoSuchProcess:pass
+        _,alive=psutil.wait_procs(tree,timeout=10)
+        assert not alive,alive
 def log(*args):
     print(*args,flush=True)
     with (out/'probe.txt').open('a',encoding='utf8') as f:print(*args,file=f)
-def sample(speed=1.0):
+def clipboard():
+    wait(lambda:u.OpenClipboard(None))
+    try:
+        u.GetClipboardData.restype=c.c_void_p
+        kernel=c.windll.kernel32
+        kernel.GlobalLock.restype=c.c_void_p
+        handle=c.c_void_p(u.GetClipboardData(13))
+        if not handle:return None
+        ptr=kernel.GlobalLock(handle)
+        try:return c.wstring_at(ptr)
+        finally:kernel.GlobalUnlock(handle)
+    finally:u.CloseClipboard()
+def sample(speed=1.0,voice='af_heart'):
+    log('sample',voice,speed,'cpu before',psutil.cpu_percent(interval=.5),
+        'available MiB',psutil.virtual_memory().available//1048576)
     import pyaudiowpatch as pa
     p=pa.PyAudio()
     d=p.get_default_wasapi_loopback()
@@ -109,24 +137,34 @@ def sample(speed=1.0):
         return None,pa.paContinue
     count=(root/'yappr.log').read_text(encoding='utf8').count('read finished')
     with p.open(format=pa.paFloat32,channels=n,rate=sr,input=True,input_device_index=d['index'],stream_callback=save) as stream:
-        assert rpc('hear_sample','af_heart',speed)
+        assert rpc('hear_sample',voice,speed)
         wait(lambda:(root/'yappr.log').read_text(encoding='utf8').count('read finished')>count,90)
-        time.sleep(.3)
+        wait(lambda:bool(buf),3)
     p.terminate()
     x=np.frombuffer(b''.join(buf),dtype='f').reshape(-1,n).mean(axis=1)
+    log('cpu during',psutil.cpu_percent(),'available MiB',psutil.virtual_memory().available//1048576)
     log('loopback frames',len(x),'rate',sr,'rms',float(np.mean(x*x)**.5))
     assert np.max(abs(x))>.001
+    if '--speed' in sys.argv or '--voices' in sys.argv:
+        return len(x)/sr
     for name in ['mic','sys']:
         sf.write(root/(name+'.wav'),np.interp(np.arange(0,len(x),sr/16000),np.arange(len(x)),x),16000)
     return len(x)/sr
-llm=subprocess.Popen([sys.executable,'tools/fake_llm.py',str(port),root/'llm.jsonl'])
+llm=subprocess.Popen([sys.executable,'tools/fake_llm.py',str(port),root/'llm.jsonl','--fixture-contract'])
 try:
     log("trial",sys.argv[1:],time.strftime("%H:%M:%S"),"cpu",psutil.cpu_percent(interval=.5),"available MiB",psutil.virtual_memory().available//1048576)
     if '--baseline' not in sys.argv:log("binary sha256",hashlib.sha256(exe.read_bytes()).hexdigest())
     start()
+    if '--retention' in sys.argv:
+        assert rpc('state')['onboarded']
+        wait(lambda:'retention purge:' in (root/'yappr.log').read_text(),10)
+        assert (root/'history.jsonl').read_text()==''
+        assert (notes/'unrelated'/'keep').read_text()=='untouched'
+        log('expired history purged on startup and unmarked folder intact')
+        sys.exit(0)
     log('welcome',wait(lambda:js("document.querySelector('#welcome').innerText.slice(0,160)")))
     snap('welcome')
-    if '--tray' in sys.argv:
+    if any(mode in sys.argv for mode in ('--tray','--bar','--quit')):
         def bars():
             found=[]
             @c.WINFUNCTYPE(w.BOOL,w.HWND,w.LPARAM)
@@ -143,17 +181,148 @@ try:
                 return True
             u.EnumWindows(each,0)
             return sorted(found)
+        if '--quit' in sys.argv:
+            bar=wait(bars)[0][1]
+            def menu():
+                handles=[]
+                @c.WINFUNCTYPE(w.BOOL,w.HWND,w.LPARAM)
+                def inspect(hwnd,_):
+                    pid=w.DWORD()
+                    u.GetWindowThreadProcessId(hwnd,c.byref(pid))
+                    if pid.value==proc.pid:
+                        name=c.create_unicode_buffer(64)
+                        u.GetClassNameW(hwnd,name,64)
+                        if name.value=='#32768' and u.IsWindowVisible(hwnd):
+                            handles.append(hwnd)
+                    return True
+                u.EnumWindows(inspect,0)
+                return next(iter(handles),None)
+            def choose(label):
+                assert u.PostMessageW(bar,0x800a,0,0x205)
+                popup=wait(menu,8)
+                u.SendMessageW.restype=c.c_ssize_t
+                handle=w.HANDLE(u.SendMessageW(popup,0x1e1,0,0))
+                labels=[]
+                for index in range(u.GetMenuItemCount(handle)):
+                    buf=c.create_unicode_buffer(96)
+                    u.GetMenuStringW(handle,index,buf,96,0x400)
+                    labels.append(buf.value)
+                log('tray menu',labels)
+                index=labels.index(label)
+                rect=w.RECT()
+                assert u.GetMenuItemRect(None,handle,index,c.byref(rect))
+                pt=w.POINT((rect.left+rect.right)//2,(rect.top+rect.bottom)//2)
+                old=w.POINT()
+                assert u.GetCursorPos(c.byref(old))
+                try:
+                    assert u.SetCursorPos(pt.x,pt.y)
+                    assert u.WindowFromPoint(pt)==popup and menu()==popup
+                    for flag in (2,4):
+                        u.mouse_event(flag,0,0,0,0)
+                    wait(lambda:not menu(),6)
+                finally:
+                    u.SetCursorPos(old.x,old.y)
+            if '--menu' in sys.argv:
+                choose('Hide the bar')
+                wait(lambda:not bars() and not rpc('state')['settings']['show_bar'],6)
+                choose('Show the bar')
+                wait(lambda:bars() and rpc('state')['settings']['show_bar'],6)
+                choose('Check for updates now')
+                wait(lambda:'Updates are off' in (root/'yappr.log').read_text(),8)
+                js("$('#skip1').click();true")
+                wait(lambda:js("!!$('#skip2')"))
+                js("$('#skip2').click();true")
+                wait(lambda:js("!!$('#done')"))
+                js("$('#done').click();true")
+                wait(lambda:js("$('#welcome').hidden"))
+                choose('Meeting notes')
+                wait(lambda:js("!!document.querySelector('[data-mode=dictations]')"),8)
+                choose('Settings')
+                wait(lambda:js("!!$('#prov')"),8)
+                log('tray visibility, check, notes and settings routes passed')
+                wait(lambda:'voice model loaded' in (root/'yappr.log').read_text())
+                assert rpc('hear_sample','af_heart',.8)
+                wait(lambda:rpc('state')['settings']['read_speed']==.8)
+                choose('Stop reading aloud')
+                wait(lambda:'read stopped' in (root/'yappr.log').read_text(),8)
+                log('tray stopped playback')
+                sys.exit(0)
+            choose('Take meeting notes')
+            wait(lambda:rpc('state')['meeting_active'])
+            wait(lambda:any(notes.glob('*/audio/*.flac')),10)
+            recorded=time.monotonic()
+            wait(lambda:time.monotonic()-recorded>sf.info(root/'mic.wav').duration)
+            choose('Quit Yappr')
+            assert proc.wait(timeout=150)==0 and not u.IsWindow(h)
+            folder=next(notes.iterdir())
+            assert 'report' in (folder/'transcript.md').read_text()
+            assert 'fake summary' in (folder/'summary.md').read_text()
+            log('tray quit finished meeting and closed window')
+            sys.exit(0)
+        if '--bar' in sys.argv:
+            bar=wait(bars)[0][1]
+            def rect():
+                r=w.RECT()
+                assert u.GetWindowRect(bar,c.byref(r))
+                return (r.left,r.top,r.right,r.bottom)
+            original=rect()
+            ex=u.GetWindowLongW(bar,-20)
+            assert ex&0x08000000 and ex&8 and ex&128
+            point=w.POINT()
+            assert u.GetCursorPos(c.byref(point))
+            def capture():
+                info=(w.DWORD*18)()
+                info[0]=c.sizeof(info)
+                assert u.GetGUIThreadInfo(u.GetWindowThreadProcessId(bar,None),info)
+                return c.cast(c.byref(info,24),c.POINTER(w.HWND))[0]
+            try:
+                assert u.PostMessageW(bar,0x201,1,0)
+                wait(lambda:capture()==bar,5)
+                assert u.SetCursorPos(max(0,point.x-120) if point.x>120 else point.x+120,
+                                      max(0,point.y-100) if point.y>100 else point.y+100)
+                assert u.PostMessageW(bar,0x200,1,0)
+                wait(lambda:rect()!=original,5)
+            finally:
+                u.PostMessageW(bar,0x202,0,0)
+                wait(lambda:capture()!=bar,5)
+                u.SetCursorPos(point.x,point.y)
+            wait(lambda:rpc('state')['bar_moved'])
+            pos=json.loads((root/'settings.json').read_text())['bar_position']
+            log('drag',original,rect(),pos,hex(ex))
+            assert len(pos)==2 and all(0<=v<=1 for v in pos)
+            js("go('settings','general');true")
+            wait(lambda:js("!!$('#barreset')"))
+            js("$('#barreset').click();true")
+            wait(lambda:not rpc('state')['bar_moved'] and rect()==original)
+            assert json.loads((root/'settings.json').read_text())['bar_position']==[]
+            log('bar returned to original bounds')
+            sys.exit(0)
+        if '--refresh' in sys.argv:
+            assert not rpc('today').get('next_meeting')
+            assert rpc('save_settings',dict(calendar_ics_url=feed.as_uri(),calendar_prompt_min_before=5))['ok']
         wait(lambda:len(bars())==2)
         (_,bar),(_,prompt)=bars()
         assert u.GetWindowLongW(prompt,-20)&0x08000000
         assert u.GetWindowLongW(bar,-20)&0x08000000
         assert rpc('today')['next_meeting']['title']=='Planning fixture'
+        js("go('today');true")
+        wait(lambda:js("document.querySelector('.next')?.innerText.includes('Planning fixture')"))
+        card=js("document.querySelector('.next').innerText")
+        log('next card',card)
+        assert 'Yappr will offer to take notes' in card and 'Take notes now' in card
         dpi=u.GetDpiForWindow(prompt)
-        assert u.PostMessageW(prompt,0x202,0,(84*dpi//96<<16)+(110*dpi//96))
+        if '--refresh' in sys.argv:
+            rpc('toggle_meeting')
+            log('new feed applied without restart, untitled meeting started via API')
+        else:
+            assert u.PostMessageW(prompt,0x202,0,(84*dpi//96<<16)+(110*dpi//96))
         wait(lambda:rpc('state')['meeting_active'] and len(bars())==1)
         state=json.loads(next(notes.glob('*/state.json')).read_text())
         assert state['title']=='Planning fixture',state.keys()
-        log('calendar prompt accepted, named meeting, noactivate and dismissal passed')
+        js("go('today');true")
+        wait(lambda:js("document.querySelector('.next')?.innerText.includes('Taking notes now')"))
+        assert js("!document.querySelector('.next').innerText.includes('Starts in')")
+        log('calendar named meeting, noactivate and dismissal passed')
         rpc('toggle_meeting')
         wait(lambda:next(iter(notes.glob('*/summary.md')),None),180)
         u.ShowWindow(h,6)
@@ -167,6 +336,27 @@ try:
         wait(lambda:(root/'yappr.log').read_text().count('window opened')==2)
         log('tray callback reopened closed window')
         sys.exit(0)
+    if '--voices' in sys.argv or '--speed' in sys.argv:
+        wait(lambda:'voice model loaded' in (root/'yappr.log').read_text())
+        if '--voices' in sys.argv:
+            for voice in 'af_heart af_bella af_nicole am_michael am_fenrir am_puck bf_emma bm_george'.split():
+                assert sample(1.,voice)>1
+                assert json.loads((root/'settings.json').read_text())['read_voice']==voice
+            idle=time.monotonic()
+            wait(lambda:time.monotonic()-idle>=65)
+            log("idle seconds",time.monotonic()-idle)
+            assert sample(2.)>1
+        else:
+            for speed in (1.,2.,2.):assert sample(speed)>1
+        if '--baseline' not in sys.argv:
+            modules=sorted({m.path for m in psutil.Process(proc.pid).memory_maps()
+                            if m.path.lower().endswith(('.exe','.dll'))})
+            (out/'modules.txt').write_text('\n'.join(modules),encoding='utf8')
+            for dll in ['onnxruntime','vcruntime140','vcruntime140_1','msvcp140','msvcp140_1','espeak-ng']:
+                paths=[Path(m) for m in modules if Path(m).stem.lower()==dll]
+                log('loaded',dll,paths)
+                assert paths and all(m.is_relative_to(exe.parents[2]) for m in paths)
+        sys.exit(0)
     if '--compare' in sys.argv:
         wait(lambda:'voice model loaded' in (root/'yappr.log').read_text())
         for speed in (1.,2.):
@@ -179,7 +369,111 @@ try:
             wait(lambda:len(list(notes.glob('*/summary.md')))>=int(speed),180)
             log('transcript',sorted(notes.glob('*/transcript.md'))[-1].read_text(encoding='utf8'))
         sys.exit(0)
+    if '--credentials' in sys.argv:
+        assert not rpc('state')['has_key']['openai']
+        assert rpc('state')['settings']['llm_base_url']==f'http://127.0.0.1:{port}/v1'
+        try:
+            js("$('#skip1').click();true")
+            wait(lambda:js("!!$('#wkey')"))
+            assert js("$('#wkey').type")=='password'
+            assert js("$('#next2').click();$('#wkeyrow .msg').innerText")=='! Paste your key first, or skip for now.'
+            js("$('#wkey').value='synthetic-app4';$('#next2').click();true")
+            wait(lambda:js("$('#wkeyrow .msg')?.innerText.includes('Key saved')"),8)
+            wait(lambda:js("!!$('#done')"))
+            assert rpc('state')['has_key']['openai']
+            js("$('#done').click();true")
+            wait(lambda:js("$('#welcome').hidden"))
+            js("go('settings');true")
+            wait(lambda:js("!!$('#savekey')"))
+            assert js("$('#key').placeholder.includes('(saved)') && $('#key').type==='password'")
+            assert js("$('#savekey').click();$('#toast').innerText")=='Paste your key first'
+            js("$('#key').value='synthetic-app4-replaced';$('#savekey').click();true")
+            wait(lambda:js("$('#toast').innerText==='Key saved'"),6)
+            assert all('synthetic-app4' not in f.read_text() for f in root.iterdir() if f.is_file() and f.suffix in ('.json','.log','.jsonl'))
+            log('welcome rejected empty key, local test and save advanced, Settings masked, rejected empty and replaced')
+        finally:
+            assert not rpc('set_api_key','openai','')
+            assert not rpc('state')['has_key']['openai']
+            log('scratch provider credential removed')
+        assert rpc('test_connection','openai',f'http://127.0.0.1:{port}/v1','fixture','')['message']=='Add your key first.'
+        sys.exit(0)
+    if '--models' in sys.argv:
+        assert rpc('save_settings',dict(llm_model='fixture-default',llm_summary_model=''))['ok']
+        assert rpc('add_word','Reportly','report')
+        rpc('toggle_meeting')
+        wait(lambda:rpc('state')['meeting_active'])
+        began=time.monotonic()
+        wait(lambda:time.monotonic()-began>sf.info(root/'mic.wav').duration+.5)
+        rpc('toggle_meeting')
+        folder=wait(lambda:next(iter(notes.glob('*/summary.md')),None),90).parent
+        transcript=(folder/'transcript.md').read_text()
+        log('dictionary meeting',transcript)
+        assert 'Reportly' in transcript
+        assert rpc('save_settings',dict(llm_summary_model='fixture-summary'))['ok']
+        state_file=folder/'state.json'
+        state=json.loads(state_file.read_text())
+        state['event']={'attendees':[{'name':'Sam','email':'sam@localhost'}]}
+        state_file.write_text(json.dumps(state))
+        assert rpc('resummarize',folder.name)
+        requests=[json.loads(line) for line in (root/'llm.jsonl').read_text().splitlines()]
+        log('summary requests',requests)
+        assert [r['model'] for r in requests]==['fixture-default','fixture-summary']
+        assert all(r['fixture_spelling'] and not r['fixture_email'] for r in requests)
+        sys.exit(0)
+    if '--failures' in sys.argv:
+        mic=root/'mic.wav'
+        mic.rename(root/'absent.wav')
+        rpc('toggle_meeting')
+        wait(lambda:'meeting start failed' in (root/'yappr.log').read_text())
+        assert not rpc('state')['meeting_active'] and not list(notes.glob('*'))
+        log('failed capture cleaned up')
+        (root/'absent.wav').rename(mic)
+        rpc('toggle_meeting')
+        wait(lambda:rpc('state')['meeting_active'])
+        llm.terminate()
+        llm.wait()
+        then=time.monotonic()
+        wait(lambda:time.monotonic()-then>sf.info(mic).duration+.5)
+        rpc('toggle_meeting')
+        folder=next(notes.iterdir())
+        wait(lambda:json.loads((folder/'state.json').read_text()).get('error'),150)
+        assert 'report' in (folder/'transcript.md').read_text()
+        log('summary failure retained transcript',json.loads((folder/'state.json').read_text())['error'])
+        sys.exit(0)
+    if '--fields' in sys.argv:
+        initial=rpc('state')
+        log('defaults',initial['settings'],'voices',initial['voices'])
+        feed=root/'empty.ics'
+        feed.write_text('BEGIN:VCALENDAR\nVERSION:2.0\nEND:VCALENDAR\n')
+        changes=dict(llm_provider='openai',llm_base_url=f'http://127.0.0.1:{port}/v1',
+            llm_model='mock-text',llm_summary_model='mock-summary',price_in_per_m=1.2,
+            price_out_per_m=3.4,use_llm_cleanup=True,learn_from_edits=False,
+            screen_context=True,stt_idle_unload_min=0,mic_device='',meetings_dir=str(root/'Custom'),
+            retention_days=7,calendar_ics_url=feed.as_uri(),calendar_prompt_min_before=0,
+            read_voice='bm_george',read_speed=1.6,show_bar=False,auto_update=False)
+        assert set(initial['settings'])==set(changes)
+        for key,bad,part in [('retention_days',0,'at least 1 day'),('price_in_per_m',-1,'below 0'),
+                             ('read_speed','','empty'),('read_speed','bad','number')]:
+            result=rpc('save_settings',{**changes,key:bad})
+            log('rejected',key,bad,result)
+            assert not result['ok'] and part in str(result)
+            assert rpc('state')['settings']==initial['settings']
+        result=rpc('save_settings',{**changes,'stt_threads':33,'bar_position':[.1,.2],
+                                    'llm_timeout_s':8,'google_email':'bad','stt_model':'bad'})
+        assert result['ok'] and result['settings']==changes,result
+        saved=json.loads((root/'settings.json').read_text())
+        log('saved',saved)
+        assert all(saved[k]==v for k,v in changes.items())
+        assert saved['stt_threads']==4 and saved['bar_position']==[] and saved['llm_timeout_s']==4
+        assert saved['stt_model']=='nemo-parakeet-tdt-0.6b-v2' and not saved['google_email']
+        assert rpc('state')['settings']==changes
+        for value,bound in [(.1,.8),(2.5,2.)]:
+            r=rpc('save_settings',dict(read_voice='unknown',read_speed=value))
+            assert r['settings']['read_voice']=='af_heart' and r['settings']['read_speed']==bound
+        log('all editable fields, atomic rejection, read-only fields, voice fallback and bounds passed')
+        sys.exit(0)
     if '--settings' in sys.argv:
+        sys.path.insert(0,str(Path('target/base').resolve()))
         from yappr.settings_ui import input_devices
         assert rpc('microphones')==input_devices(),(rpc('microphones'),input_devices())
         log('MME',input_devices(),'version',rpc('state')['version'])
@@ -243,7 +537,8 @@ try:
         js("$('#mt').click();true")
         wait(lambda:js("document.body.innerText.includes('Taking notes now')"))
         snap('active')
-        time.sleep(3)
+        started=time.monotonic()
+        wait(lambda:time.monotonic()-started>sf.info(root/'mic.wav').duration+.3)
         js("$('#mt').click();true")
         wait(lambda:next(iter(notes.glob('*/summary.md')),None))
         go('notes')
@@ -256,6 +551,42 @@ try:
         wait(lambda:js("$('#toast').innerText==='Summary updated'"))
         log('updated',js("$('#toast').innerText"))
         shutil.copy(root/'llm.jsonl',out/'ui.jsonl')
+        sys.exit(0)
+    if '--memory' in sys.argv:
+        pid=psutil.Process(proc.pid)
+        kernel=c.windll.kernel32
+        kernel.OpenThread.restype=w.HANDLE
+        def priorities():
+            levels={}
+            for thread in pid.threads():
+                handle=w.HANDLE(kernel.OpenThread(0x0040,False,thread.id))
+                if handle:
+                    try:levels[thread.id]=kernel.GetThreadPriority(handle)
+                    finally:kernel.CloseHandle(handle)
+            return levels
+        wait(lambda:'voice model loaded' in (root/'yappr.log').read_text())
+        log('host thread priorities',priorities())
+        assert 2 in priorities().values()
+        initial=pid.memory_info().private
+        log('before meeting private bytes',initial)
+        assert rpc('save_settings',{'stt_idle_unload_min':0.01})['ok']
+        rpc('toggle_meeting')
+        wait(lambda:rpc('state')['meeting_active'])
+        wait(lambda:pid.memory_info().private>initial+400_000_000,60)
+        loaded=time.monotonic()
+        wait(lambda:time.monotonic()-loaded>17)
+        pinned=pid.memory_info().private
+        assert pinned>initial+400_000_000
+        log('after STT idle sweep during meeting private bytes',pinned)
+        rpc('toggle_meeting')
+        classes=set()
+        def finished():
+            classes.add(pid.nice())
+            return next(iter(notes.glob('*/summary.md')),None)
+        wait(finished,90)
+        log('meeting priority classes',sorted(classes),'after',pid.nice())
+        wait(lambda:pid.memory_info().private<pinned-300_000_000,45)
+        log('after idle unload private bytes',pid.memory_info().private)
         sys.exit(0)
     if '--fast' in sys.argv:
         wait(lambda:'voice model loaded' in (root/'yappr.log').read_text())
@@ -284,7 +615,10 @@ try:
         log('after idle private bytes',pid.memory_info().private)
         shutil.copy(root/'yappr.log',out/'fast.log')
         sys.exit(0)
-    if any(flag in sys.argv for flag in ('--keys','--read','--during')):
+    if any(flag in sys.argv for flag in ('--keys','--read','--during','--learn','--button','--extended')):
+        def clear_modifiers():
+            return not any(u.GetAsyncKeyState(k)&0x8000 for k in (91,92,160,161,162,163,164,165))
+        wait(clear_modifiers,15)
         def focused():
             if u.GetForegroundWindow()!=h:
                 u.ShowWindow(h,9)
@@ -305,6 +639,113 @@ try:
                 time.sleep(hold)
             finally:
                 u.keybd_event(164,0,2,0);u.keybd_event(91,0,2,0)
+        if '--extended' in sys.argv:
+            audio,sr=sf.read(root/'mic.wav')
+            other,rate=sf.read('target/extra.wav')
+            extra=np.interp(np.arange(0,len(other),rate/sr),np.arange(len(other)),other)
+            sf.write(root/'mic.wav',np.concatenate([audio,np.zeros(7*sr),extra]),sr)
+            assert rpc('save_settings',{'use_llm_cleanup':True})['ok']
+            assert rpc('add_word','Reportly','report')
+            chord(max(17.,sf.info(root/'mic.wav').duration+.2))
+            row=wait(lambda:rpc('last_dictation'))
+            log('extended dictation',row)
+            wait(lambda:js("$('#try').value.toLowerCase().includes('report') && $('#try').value.toLowerCase().includes('friday')"),10)
+            assert (root/'llm.jsonl').is_file()
+            requests=[json.loads(line) for line in (root/'llm.jsonl').read_text().splitlines()]
+            log('cleanup requests',requests)
+            assert len(requests)==1 and requests[0]['max_tokens']==256
+            assert 'Reportly' in requests[0]['user_text'] and requests[0]['fixture_spelling']
+            sys.exit(0)
+        if '--button' in sys.argv or '--learn' in sys.argv:
+            def click_button():
+                bar=u.FindWindowW('YapprBar',None)
+                pid=w.DWORD()
+                u.GetWindowThreadProcessId(bar,c.byref(pid))
+                if pid.value!=proc.pid:
+                    raise RuntimeError('bar not owned by this trial')
+                r=w.RECT()
+                assert u.GetWindowRect(bar,c.byref(r))
+                old=w.POINT()
+                assert u.GetCursorPos(c.byref(old))
+                try:
+                    assert u.SetCursorPos(r.right-30,(r.top+r.bottom)//2)
+                    assert u.PostMessageW(bar,0x201,1,0)
+                    assert u.PostMessageW(bar,0x202,0,0)
+                    wait(lambda:('hotkey stop' in (root/'yappr.log').read_text()
+                                  if '--button' in sys.argv else not rpc('state')['dictionary']),4)
+                finally:
+                    u.SetCursorPos(old.x,old.y)
+            if '--button' in sys.argv:
+                chord(.15,True)
+                began=time.monotonic()
+                wait(lambda:time.monotonic()-began>sf.info(root/'mic.wav').duration)
+                click_button()
+                wait(lambda:js("$('#try').value==='Please send the report today.'"),8)
+                log('bar Stop ended hands-free and pasted once')
+            else:
+                if '--native' in sys.argv:
+                    # A disposable, public Win32 edit control with a real UIA provider.
+                    code = '''
+import ctypes as c
+from ctypes import wintypes as w
+u=c.windll.user32
+edit=u.CreateWindowExW(0,'EDIT','',0x10cf0084,40,40,540,190,None,None,None,None)
+assert edit
+u.SetForegroundWindow(edit)
+u.SetFocus(edit)
+print(edit,flush=True)
+msg=w.MSG()
+while u.GetMessageW(c.byref(msg),None,0,0)>0:
+    u.TranslateMessage(c.byref(msg))
+    u.DispatchMessageW(c.byref(msg))
+'''
+                    editor=subprocess.Popen([sys.executable,'-c',code],stdout=subprocess.PIPE)
+                    edit=int(editor.stdout.readline())
+                    try:
+                        u.keybd_event(164,0,0,0)
+                        u.keybd_event(164,0,2,0)
+                        u.SetForegroundWindow(edit)
+                        wait(lambda:u.GetForegroundWindow()==edit,5)
+                        try:
+                            u.keybd_event(91,0,0,0)
+                            u.keybd_event(164,0,0,0)
+                            started=time.monotonic()
+                            wait(lambda:time.monotonic()-started>2.8,6)
+                        finally:
+                            u.keybd_event(164,0,2,0)
+                            u.keybd_event(91,0,2,0)
+                        def content():
+                            value=c.create_unicode_buffer(128)
+                            u.SendMessageW(edit,13,128,value)
+                            return value.value
+                        wait(lambda:content()=='Please send the report today.',8)
+                        began=time.monotonic()
+                        wait(lambda:time.monotonic()-began>1.2)
+                        assert u.GetForegroundWindow()==edit
+                        assert u.SendMessageW(edit,12,0,'Please send the Reporte today.')
+                        words=wait(lambda:rpc('state')['dictionary'],10)
+                        assert 'Reporte' in str(words)
+                        log('native edit learned',words)
+                        click_button()
+                        assert 'Reporte' not in (root/'yappr.log').read_text()
+                        log('Undo removed correction without logging edited text')
+                    finally:
+                        editor.terminate()
+                        editor.wait(timeout=10)
+                    sys.exit(0)
+                chord(2.9)
+                wait(lambda:js("$('#try').value==='Please send the report today.'"))
+                began=time.monotonic()
+                wait(lambda:time.monotonic()-began>1.2)
+                assert focused()
+                js("$('#try').value='Please send the Reporte today.';$('#try').dispatchEvent(new Event('input',{bubbles:true}));true")
+                words=wait(lambda:rpc('state')['dictionary'],10)
+                log('learned correction',words)
+                assert 'Reporte' in str(words)
+                click_button()
+                assert 'Reporte' not in (root/'yappr.log').read_text()
+                log('Undo removed correction without logging edited text')
+            sys.exit(0)
         if '--during' in sys.argv:
             rpc('toggle_meeting')
             wait(lambda:rpc('state')['meeting_active'])
@@ -340,6 +781,7 @@ try:
             snap('said')
             sys.exit(0)
         if '--read' in sys.argv:
+            wait(lambda:'voice model loaded' in (root/'yappr.log').read_text())
             def key(k):
                 assert focused()
                 for code in [162,164,k,-k,-164,-162]:
@@ -347,52 +789,83 @@ try:
                     time.sleep(.035)
             def logged(term):
                 return term in (root/'yappr.log').read_text(encoding='utf8')
-            def clipboard():
-                wait(lambda:u.OpenClipboard(None))
-                try:
-                    u.GetClipboardData.restype=c.c_void_p
-                    kernel=c.windll.kernel32
-                    kernel.GlobalLock.restype=c.c_void_p
-                    handle=c.c_void_p(u.GetClipboardData(13))
-                    if not handle:return None
-                    ptr=kernel.GlobalLock(handle)
-                    try:return c.wstring_at(ptr)
-                    finally:kernel.GlobalUnlock(handle)
-                finally:u.CloseClipboard()
             wait(focused,10)
             assert js("$('#try').value='Please send the report today. Read the next chapter carefully. '.repeat(12);$('#try').select();document.activeElement.id")=='try'
+            if '--long' in sys.argv:
+                assert rpc('save_settings',dict(read_speed=2.))['ok']
             before=clipboard()
+            log('selection cpu before',psutil.cpu_percent(interval=.5),'available MiB',psutil.virtual_memory().available//1048576)
+            assert js("$('#try').focus();$('#try').select();$('#try').selectionEnd-$('#try').selectionStart")==756
             key(88)
-            wait(lambda:logged('chars selected'))
+            wait(lambda:logged('chars selected'),12)
             assert logged('756 chars selected') or logged('755 chars selected')
-            log('clipboard restored',before==clipboard())
+            assert before==clipboard()
+            log('clipboard restored',True,'text present',before is not None)
+            if '--long' in sys.argv:
+                wait(lambda:logged('read finished at 2.0x'),180)
+                log('selection cpu during',psutil.cpu_percent(),'available MiB',psutil.virtual_memory().available//1048576)
+                assert not (root/'llm.jsonl').exists()
+                assert 'Read the next chapter' not in (root/'yappr.log').read_text()
+                sys.exit(0)
             key(80)
-            time.sleep(.7)
+            wait(lambda:logged('hotkey read_pause'),4)
             key(221)
             wait(lambda:rpc('state')['settings']['read_speed']==1.4)
             key(80)
-            time.sleep(.6)
+            wait(lambda:(root/'yappr.log').read_text().count('hotkey read_pause')>=2,4)
             chord(2.8)
             wait(lambda:logged('read stopped') and logged('dictation '))
             log('dictation interrupt',logged('read stopped'),'speed',rpc('state')['settings']['read_speed'])
             shutil.copy(root/'yappr.log',out/'selection.log')
             sys.exit(0)
+        wait(focused,10)
+        assert js("$('#try').focus();$('#try').value='';document.activeElement.id")=='try'
+        for k in 'yappr test':
+            assert u.GetForegroundWindow()==h
+            u.keybd_event(ord(k.upper()),0,0,0)
+            u.keybd_event(ord(k.upper()),0,2,0)
+        wait(lambda:js("$('#try').value.toLowerCase()==='yappr test'"),5)
+        assert js("$('#try').value='';true")
+        assert 'hook reinstalled' not in (root/'yappr.log').read_text()
+        log('normal typing exactly once, no hook replacement')
         chord(.075)
-        time.sleep(.5)
+        wait(lambda:'hotkey cancel' in (root/'yappr.log').read_text(),5)
         assert rpc('last_dictation') is None
         log('tap cancelled')
+        original=clipboard()
         chord(2.7)
+        released=time.monotonic()
+        wait(lambda:js("$('#try').value==='Please send the report today.'"),8)
+        log('observed release to exact paste seconds',time.monotonic()-released)
         wait(lambda:rpc('last_dictation'))
+        wait(lambda:clipboard()==original,4)
+        log('clipboard Unicode restored after paste')
         wait(lambda:js("!$('#next1').disabled"))
         log('practice recognized',js("$('#got').innerText"),'matched',js("$('#try').value==='Please send the report today.'"))
         chord(.15,True)
-        time.sleep(2.7)
+        began=time.monotonic()
+        wait(lambda:time.monotonic()-began>sf.info(root/'mic.wav').duration+.3)
         chord(.1)
         wait(lambda:len(rpc('dictations'))>=2)
-        time.sleep(1.3)
+        wait(lambda:js("$('#try').value.length>=58"),8)
         matched=js("$('#try').value==='Please send the report today.Please send the report today.'")
+        wait(lambda:clipboard()==original,4)
         log('hands-free matched',matched,'length',js("$('#try').value.length"))
         assert matched
+        assert focused()
+        assert js("$('#try').focus();$('#try').value='';document.activeElement.id")=='try'
+        try:
+            for code in (164,160,90,-90):
+                u.keybd_event(abs(code),0,2 if code<0 else 0,0)
+            wait(lambda:'hotkey paste_last' in (root/'yappr.log').read_text(),2)
+            assert js("$('#try').value")=='' and clipboard()==original
+            log('repaste deferred with Alt and Shift held')
+        finally:
+            for code in (160,164):
+                u.keybd_event(code,0,2,0)
+        wait(lambda:js("$('#try').value==='Please send the report today.'"),8)
+        wait(lambda:clipboard()==original,4)
+        log('re-paste matched')
         shutil.copy(root/'yappr.log',out/'keys.log')
         shutil.copy(root/'history.jsonl',out/'keys.jsonl')
         sys.exit(0)
@@ -407,6 +880,18 @@ try:
     assert not rpc('save_settings',{'retention_days':0})['ok']
     assert rpc('save_settings',{'read_speed':2.4})['settings']['read_speed']==2
     if '--pages' in sys.argv:
+        # Check the live WebView and renderer, including all subresource requests.
+        assert js("document.title")=='Yappr'
+        details=js("[innerWidth,innerHeight,devicePixelRatio,getComputedStyle(document.body).backgroundColor,document.images.length]")
+        log('webview',details)
+        log('icon',bool(u.SendMessageW(h,0x7f,1,0) or u.SendMessageW(h,0x7f,0,0)))
+        flags=['--disable-background-networking','--disable-component-update','--disable-sync',
+               '--no-pings','--disable-breakpad','--disable-client-side-phishing-detection']
+        children=psutil.Process(proc.pid).children(recursive=True)
+        views=[x.cmdline() for x in children if x.name().lower()=='msedgewebview2.exe']
+        assert views
+        log('browser flags',[(flag,any(flag in v for v in views)) for flag in flags])
+        log('CSS media',js('Array.from(document.styleSheets[0].cssRules).filter(r=>r.media).map(r=>r.conditionText)'))
         js("document.querySelector('#skip1').click();true")
         wait(lambda:js("!!document.querySelector('#skip2')"))
         snap('welcome2')
@@ -419,18 +904,27 @@ try:
         assert rpc('finish_onboarding')
     assert rpc('state')['onboarded']
     if '--pages' in sys.argv:
-        for page in ['today','words','settings','notes']:
+        pages=['notes'] if '--history' in sys.argv else ['today','words','settings','notes']
+        for page in pages:
             js(f"window.pageDone=false;go('{page}').then(()=>window.pageDone=true);true")
             wait(lambda:js('window.pageDone'))
             snap('empty-'+page)
             assert 'Something went wrong' not in (out/('empty-'+page+'.txt')).read_text(encoding='utf8')
             log('page',page)
+            if page=='today':
+                assert js("!!$('#hide-setup')")
+                js("$('#hide-setup').click();true")
+                wait(lambda:rpc('state')['checklist_hidden'] and js("!$('#hide-setup')"))
+                assert (root/'.checklist-hidden').is_file()
+                log('checklist hidden')
             if page=='words':
                 js("$('#ww').value='Ada';$('#wa').value='a da, add a';$('#wf').requestSubmit();true")
                 wait(lambda:js("!!document.querySelector('[data-del]')"))
+                assert 'Ada' in js("$('#toast').innerText")
                 log('added',js("[$('#wl').innerText,$('#ww').value,$('#wa').value,document.activeElement.id]"))
                 js("document.querySelector('[data-del]').click();true")
                 wait(lambda:js("!document.querySelector('[data-del]')"))
+                assert js("$('#toast').innerText")=='Removed'
                 log('removed',rpc('state')['dictionary'])
             if page=='settings':
                 log('private inputs',js("[$('#key').type,document.querySelector('[data-k=calendar_ics_url]').type]"))
@@ -448,13 +942,43 @@ try:
                 wait(lambda:js("document.body.innerText.includes('No dictations yet')"))
                 snap('dictations')
 
+        for bad in ('..',str(root),'bad/subdir'):
+            try:rpc('meeting',bad)
+            except AssertionError as err:assert 'No such meeting' in str(err)
+            else:raise AssertionError('allowed invalid meeting directory')
+        log('meeting traversal, absolute and nested IDs refused')
+        from datetime import datetime, timezone
+        item=dict(ts=datetime.now(timezone.utc).isoformat(),audio_s=2.9,method='rules',
+                  pasted=False,raw='Um, synthetic draft.',ready_s=.2,stt_s=.1,text='Synthetic draft.')
+        (root/'history.jsonl').write_text(json.dumps(item)+'\n')
+        js("go('notes',{mode:'dictations'});true")
+        wait(lambda:js("!!$('#said')"),8)
+        snap('unpasted')
+        assert js("$('#said').innerText")=='Synthetic draft.'
+        assert js("document.body.innerText.includes('Alt+Shift+Z')")
+        js("document.querySelector('.more').open=true;true")
+        raw=js("document.querySelector('.more pre').textContent")
+        log('expanded original',raw)
+        assert raw=='Um, synthetic draft.'
+        # Intercept the DOM copy command so this check cannot overwrite the user's clipboard.
+        assert js("document.execCommand=k=>{window.copied=[k,document.activeElement.value];return true};$('#copy').click();copied")==['copy','Synthetic draft.']
+        assert js("$('#toast').innerText")=='Copied'
+        log('unpasted hint, raw detail, selected copy payload and toast')
+        resources=js("performance.getEntriesByType('resource').filter(r=>/^(https?:|wss?:)/.test(r.name)).length")
+        assert resources==0
+        log('remote page resources',resources)
         sys.exit(0)
     # Exercise recovery independently if the desktop audio device is unavailable.
     fixture='--fixture' in sys.argv
     duration=sf.info(root/'sys.wav').duration if fixture else sample()
     rpc('toggle_meeting')
     wait(lambda:rpc('state')['meeting_active'])
-    time.sleep(duration+1)
+    pending=next(notes.glob('*/state.json')).parent.name
+    detail=rpc('meeting',pending)
+    assert 'Notes are still being written' in str(detail) and detail['title']==pending[16:]
+    log('unfinished notes',detail)
+    then=time.monotonic()
+    wait(lambda:time.monotonic()-then>duration+1)
     rpc('toggle_meeting')
     row=wait(lambda:next((m for m in rpc('meetings') if m['ready']),None))
     log('notes',rpc('meeting',row['id']))
@@ -479,7 +1003,8 @@ try:
     assert not rpc('open_link','https://meet.google.com.example.org/')
     rpc('toggle_meeting')
     wait(lambda:rpc('state')['meeting_active'])
-    time.sleep(duration+1)
+    then=time.monotonic()
+    wait(lambda:time.monotonic()-then>duration+1)
     for k in ['mic','sys']:
         x,sr=sf.read('target/speech.wav')
         sf.write(root/(k+'.wav'),np.interp(np.arange(0,len(x),sr/16000),np.arange(len(x)),x),16000)
@@ -488,11 +1013,11 @@ try:
     start()
     recovered=wait(lambda:next((p.parent for p in notes.glob('*/state.json') if json.loads(p.read_text()).get('recovered')),None))
     log('recovered',recovered.name,(recovered/'transcript.md').read_text())
-    shutil.copytree(recovered,out/'recovered',dirs_exist_ok=True)
+    assert 'report' in (recovered/'transcript.md').read_text().lower()
+    shutil.copytree(recovered,out/'recovered',dirs_exist_ok=True,ignore=shutil.ignore_patterns('audio'))
     for page in ['today','words','settings','notes']:
         js(f"window.pageDone=false;go('{page}').then(()=>window.pageDone=true);true")
         wait(lambda:js('window.pageDone'))
-        time.sleep(.5)
         body=js("document.body.innerText.slice(0,160)")
         assert "Something went wrong" not in body
         log(page,body)
