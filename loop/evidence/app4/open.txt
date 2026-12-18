@@ -1,0 +1,165 @@
+P006 pending: checks.txt covers capture and cancellation logic. No installed waveform, cancellation or watcher timing observation
+P007 pending: checks.txt covers capture and cancellation logic. No installed waveform, cancellation or watcher timing observation
+P008 pending: during.jsonl uses a WAV. Physical mic-in-use icon cannot be inferred
+P011 pending: checks.txt covers capture and cancellation logic. No installed waveform, cancellation or watcher timing observation
+P018 pending: checks.txt runtime and message tests exercise this branch, no installed toast capture
+P019 pending: checks.txt queued_target and update_exclusion. Concurrent starts not directly exercised
+P020 pending: checks.txt queued_target and update_exclusion. Concurrent starts not directly exercised
+P022 pending: checks.txt runtime and message tests exercise this branch, no installed toast capture
+P023 pending: extended-history.jsonl records skipped paste. Specific fallback announcement only tested via queued_target
+P028 pending: during.log shows quick STT in parallel with meeting. No model allocation or preload trace
+P029 pending: checks.txt covers capture and cancellation logic. No installed waveform, cancellation or watcher timing observation
+P030 pending: checks.txt covers capture and cancellation logic. No installed waveform, cancellation or watcher timing observation
+P035 pending: checks.txt exercises transitions. No independent desktop trace for this key sequence
+P036 pending: checks.txt hook machine verified mask event, output not captured independently
+P037 pending: checks.txt exercises transitions. No independent desktop trace for this key sequence
+P038 pending: checks.txt exercises transitions. No independent desktop trace for this key sequence
+P039 pending: checks.txt exercises transitions. No independent desktop trace for this key sequence
+P040 pending: checks.txt exercises transitions. No independent desktop trace for this key sequence
+P044 pending: checks.txt exercises transitions. No independent desktop trace for this key sequence
+P048 pending: checks.txt exercises transitions. No independent desktop trace for this key sequence
+P049 pending: checks.txt exercises transitions. No independent desktop trace for this key sequence
+P050 pending: checks.txt exercises transitions. No independent desktop trace for this key sequence
+P051 pending: checks.txt exercises transitions. No independent desktop trace for this key sequence
+P052 pending: --keys and --read show passthrough and clean commands, no independent hook observed injected tags or co-existence with the default chord
+P053 n/a: replaced by in-process hook thread (decision in progress.md)
+P054 n/a: replaced by in-process hook thread (decision in progress.md)
+P056 pending: checks.txt exercises transitions. No independent desktop trace for this key sequence
+P057 pending: checks.txt startup_errors covers startup only. No panic injected into live callback
+P060 pending: checks.txt exercises transitions. No independent desktop trace for this key sequence
+P061 pending: checks.txt exercises transitions. No independent desktop trace for this key sequence
+P062 pending: checks.txt exercises transitions. No independent desktop trace for this key sequence
+P063 pending: --keys confirms key events, no independent measurement of last-use resets
+P064 pending: --keys and --read show passthrough and clean commands, no independent hook observed injected tags or co-existence with the default chord
+P066 pending: checks.txt covers clipboard and target guards. No installed reproduction of this focus, format or terminal case
+P067 pending: checks.txt covers clipboard and target guards. No installed reproduction of this focus, format or terminal case
+P068 pending: checks.txt covers clipboard and target guards. No installed reproduction of this focus, format or terminal case
+P070 pending: checks.txt covers clipboard and target guards. No installed reproduction of this focus, format or terminal case
+P072 pending: checks.txt covers clipboard and target guards. No installed reproduction of this focus, format or terminal case
+P075 pending: checks.txt covers clipboard and target guards. No installed reproduction of this focus, format or terminal case
+P078 pending: checks.txt covers clipboard and target guards. No installed reproduction of this focus, format or terminal case
+P079 pending: checks.txt covers clipboard and target guards. No installed reproduction of this focus, format or terminal case
+P081 pending: checks.txt covers clipboard and target guards. No installed reproduction of this focus, format or terminal case
+P082 pending: checks.txt covers clipboard and target guards. No installed reproduction of this focus, format or terminal case
+P083 pending: checks.txt covers clipboard and target guards. No installed reproduction of this focus, format or terminal case
+P093 pending: extended-request.jsonl shows transcript wrapping and fixture terminology, no exact full-prompt comparison
+P094 pending: extended-request.jsonl confirms 256 tokens, text::fallback checks configured timeout. Upper budget formula not exercised on a long enough request
+P107 pending: checks.txt covers provider logic. No complete installed default, usage or test-request comparison
+P108 pending: checks.txt covers provider logic. No complete installed default, usage or test-request comparison
+P110 pending: checks.txt covers provider logic. No complete installed default, usage or test-request comparison
+P113 pending: checks.txt covers provider logic. No complete installed default, usage or test-request comparison
+P124 pending: checks.txt covers spelling and watcher logic. Native editor trial did not exercise this scenario
+P125 pending: checks.txt covers spelling and watcher logic. Native editor trial did not exercise this scenario
+P130 pending: checks.txt covers spelling and watcher logic. Native editor trial did not exercise this scenario
+P133 pending: checks.txt covers spelling and watcher logic. Native editor trial did not exercise this scenario
+P134 pending: checks.txt covers spelling and watcher logic. Native editor trial did not exercise this scenario
+P135 pending: checks.txt covers spelling and watcher logic. Native editor trial did not exercise this scenario
+P138 pending: checks.txt covers spelling and watcher logic. Native editor trial did not exercise this scenario
+P139 pending: partial test only. runtime context_and_announcements, text::hints and uia::tests::privacy
+P140 pending: checks.txt covers spelling and watcher logic. Native editor trial did not exercise this scenario
+P141 pending: checks.txt covers spelling and watcher logic. Native editor trial did not exercise this scenario
+P146 pending: checks.txt covers spelling and watcher logic. Native editor trial did not exercise this scenario
+P147 pending: checks.txt covers spelling and watcher logic. Native editor trial did not exercise this scenario
+P148 pending: partial test only. runtime context_and_announcements, text::hints and uia::tests::privacy
+P150 pending: checks.txt runtime and message tests exercise this branch, no installed toast capture
+P151 pending: checks.txt covers selection, playback and cancellation. No installed observation of this specific race or boundary
+P152 pending: checks.txt covers selection, playback and cancellation. No installed observation of this specific race or boundary
+P153 pending: checks.txt covers selection, playback and cancellation. No installed observation of this specific race or boundary
+P154 pending: checks.txt runtime and message tests exercise this branch, no installed toast capture
+P156 pending: checks.txt covers selection, playback and cancellation. No installed observation of this specific race or boundary
+P169 pending: checks.txt covers selection, playback and cancellation. No installed observation of this specific race or boundary
+P172 pending: checks.txt covers selection, playback and cancellation. No installed observation of this specific race or boundary
+P179 pending: selection.log and --read --long verify log and mock endpoint only. No OS-wide disk trace
+P181 pending: checks.txt covers meeting logic. Short installed fixture did not exercise this full scenario
+P182 pending: checks.txt covers meeting logic. Short installed fixture did not exercise this full scenario
+P185 pending: during.md and meeting/fixture-transcript.md cover WAV fixtures, no physical microphone route tested
+P186 pending: checks.txt covers meeting logic. Short installed fixture did not exercise this full scenario
+P187 pending: checks.txt covers meeting logic. Short installed fixture did not exercise this full scenario
+P195 pending: checks.txt covers meeting logic. Short installed fixture did not exercise this full scenario
+P199 pending: active.txt confirms active meeting, no blinking indicator or pixel timing check
+P200 pending: checks.txt covers meeting logic. Short installed fixture did not exercise this full scenario
+P203 pending: checks.txt covers meeting logic. Short installed fixture did not exercise this full scenario
+P204 pending: checks.txt covers meeting logic. Short installed fixture did not exercise this full scenario
+P211 pending: checks.txt covers meeting logic. Short installed fixture did not exercise this full scenario
+P214 pending: --tray --refresh verified settings-triggered fetch. No five-minute refresh observation
+P218 pending: checks.txt covers calendar logic. No live consent or complete calendar state comparison
+P220 pending: checks.txt covers calendar logic. No live consent or complete calendar state comparison
+P222 pending: checks.txt covers calendar logic. No live consent or complete calendar state comparison
+P225 blocked: live Google consent, account display and revocation need owner account
+P226 pending: checks.txt covers calendar logic. No live consent or complete calendar state comparison
+P230 blocked: live Google consent, account display and revocation need owner account
+P233 blocked: live Google consent, account display and revocation need owner account
+P234 blocked: live Google consent, account display and revocation need owner account
+P236 pending: checks.txt covers calendar logic. No live consent or complete calendar state comparison
+P241 pending: checks.txt covers individual rules. No installed end-to-end observation for this case
+P242 pending: checks.txt covers individual rules. No installed end-to-end observation for this case
+P244 pending: --retention checked launch purge. No six-hour observation
+P264 pending: --fields exercised a custom folder and settings.txt shows Browse. Native picker not operated
+P268 blocked: live Google consent, account display and revocation need owner account
+P278 pending: --pages measured 1040x700 viewport, title, background and icon, --tray reopened window. Minimum size and taskbar grouping not exercised
+P281 pending: --pages --history reported zero remote page resources and observed WebView flags. No OS-wide network or private-mode trace
+P282 pending: checks.txt covers individual rules. No installed end-to-end observation for this case
+P289 pending: --pages reports registered media queries, no live theme switch, focus or narrow-window walkthrough
+P290 pending: probe.txt exercises part of API. See checks.txt for remaining mock and dispatch tests
+P311 pending: notes.txt shows folder command. Explorer opening skipped to avoid unowned processes
+P320 pending: --pages checked numeric validation, retention cancel and bar persistence, not every change toast
+P329 pending: --fields exercised a custom folder and settings.txt shows Browse. Native picker not operated
+P340 pending: --bar topmost, tool and noactivate flags and rectangle verified. Pixel colors not sampled
+P341 pending: checks.txt bar_states_and_tray verifies states and action bindings, missing direct render or interaction proof
+P342 pending: checks.txt bar_states_and_tray verifies states and action bindings, missing direct render or interaction proof
+P344 pending: checks.txt bar_states_and_tray verifies states and action bindings, missing direct render or interaction proof
+P345 pending: checks.txt bar_states_and_tray verifies states and action bindings, missing direct render or interaction proof
+P349 pending: checks.txt bar_states_and_tray verifies states and action bindings, missing direct render or interaction proof
+P351 pending: --pages hides and restores bar. Hotkeys while hidden across restart not exercised
+P352 pending: benchmark outstanding. no isolated idle bar CPU trace
+P353 pending: --bar and --tray prove live UI callbacks. Missing embedded image and tray fallback not exercised
+P354 pending: --bar and --tray prove live UI callbacks. Missing embedded image and tray fallback not exercised
+P357 pending: --quit saw Paste last dictation and --keys repasted. No actual tray repaste yet
+P364 pending: notification entries logged under test, no safe way to disable Windows tray in live session
+P373 pending: checks.txt runtime and message tests exercise this branch, no installed toast capture
+P374 pending: checks.txt exercises individual messages, no complete toast catalogue comparison
+P377 pending: yappr.log and selection.log show launch, second instance, background voice completion and warm latency. Not all startup ordering and memory bounds instrumented
+P381 pending: --pages observed main icon only. Prompt icon and missing-resource case not covered
+P382 pending: modules.txt shows no Python numerical library. Numeric thread caps not measured
+P384 pending: checks.txt scheduler tested with accelerated timing, no observation of default intervals
+P394 pending: checks.txt covers exclusion. Installed update did not exercise every simultaneous action
+P395 pending: jobs.txt --updates verifies shutdown and restart. No bar toast and exact exit timing measured
+P396 pending: native helper now runs from the retained version. Python helper copy no longer applies
+P399 pending: installed native ZIP contains dependencies. Manifest-based pip installation retired
+P404 pending: checks.txt covers exclusion. Installed update did not exercise every simultaneous action
+P405 pending: checks.txt covers individual rules. No installed end-to-end observation for this case
+P409 pending: channels.txt verified releases default, main preserved, explicit off and releases with ActivateBridge. Development checkout default-off not established
+P411 pending: install with already cached models only. Offline cache miss and first-time download not tested
+P412 pending: checks.txt and channels.txt verify redirected shortcut, Run, legacy removal and NoShortcut. No default post-install launch or description check
+P413 pending: no remote CI or release publication in this checkout
+P415 pending: checks.txt covers individual rules. No installed end-to-end observation for this case
+P416 pending: checks.txt covers individual rules. No installed end-to-end observation for this case
+P417 pending: checks.txt covers individual rules. No installed end-to-end observation for this case
+P418 pending: checks.txt covers individual rules. No installed end-to-end observation for this case
+P419 pending: checks.txt covers individual rules. No installed end-to-end observation for this case
+P420 pending: checks.txt migration fixture uses custom vault, no production migration startup log under scratch
+P422 pending: checks.txt covers individual rules. No installed end-to-end observation for this case
+P423 pending: checks.txt covers individual rules. No installed end-to-end observation for this case
+P424 pending: checks.txt covers individual rules. No installed end-to-end observation for this case
+P426 pending: install removed legacy shortcut. No owner Python install modified
+P429 pending: checks.txt covers individual rules. No installed end-to-end observation for this case
+P431 pending: local-only fake provider and calendar fixtures. No machine-wide network trace
+P432 pending: --pages --history reported zero remote page resources and observed WebView flags. No OS-wide network or private-mode trace
+P433 pending: checks.txt covers individual rules. No installed end-to-end observation for this case
+P434 pending: partial test only. runtime context_and_announcements, text::hints and uia::tests::privacy
+P439 pending: checks.txt covers individual rules. No installed end-to-end observation for this case
+P444 pending: real ONNX inference and modules.txt confirm engine. Arena, intra-op threads and lock scope not observable from host
+P445 pending: real ONNX inference and modules.txt confirm engine. Arena, intra-op threads and lock scope not observable from host
+P447 pending: --memory found a priority 2 thread. No external attribution of its role, former helper retired
+P448 pending: --memory and --voices observed background load and warm reading. No isolated model allocation measurement
+P449 pending: --voices 65 s idle check does not cover 10-minute warming schedule
+P450 pending: real ONNX inference and modules.txt confirm engine. Arena, intra-op threads and lock scope not observable from host
+P453 pending: benchmark outstanding. no isolated idle footprint with closed window
+P454 pending: benchmark outstanding. no 30-minute call or per-chunk CPU trace
+P455 pending: benchmark outstanding. no frame-rate or text-cache instrumentation
+P456 pending: accelerated scheduler cannot prove two-minute default
+P459 pending: checks.txt covers exclusion. Installed update did not exercise every simultaneous action
+P461 pending: checks.txt covers spelling and watcher logic. Native editor trial did not exercise this scenario
+P462 pending: checks.txt covers spelling and watcher logic. Native editor trial did not exercise this scenario
+P464 pending: --keys verified repaste, --pages showed hint. Menu action not used to paste
+P466 pending: during.log shows quick STT in parallel with meeting. No model allocation or preload trace

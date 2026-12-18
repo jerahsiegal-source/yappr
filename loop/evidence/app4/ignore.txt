@@ -1,0 +1,6 @@
+.gitignore:11:*.wav	recording.wav
+.gitignore:20:google-client.json	google-client.json
+.gitignore:21:client_secret*.json	client_secret_probe.json
+.gitignore:17:.env	.env
+.gitignore:23:.yappr-update	.yappr-update
+.gitignore:10:data/	data/example
