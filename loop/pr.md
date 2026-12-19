@@ -17,9 +17,10 @@ Code at 9625fe4: 241 Rust tests pass, none fail, five are ignored (hardware, dis
 
 437 of 466 [parity rows](evidence/parity-inventory.md) pass. The [acceptance matrix](evidence/acceptance-matrix.md) says what each result proves and on which build.
 
+The first Windows CI run found two failures. One was a test that did not accept short temp folder names. The other was a real crash: Windows could unload the audio DLL while the audio library still used it. Both are fixed ([with and without the fix](evidence/fixes5/red-green.txt)), and 242 Rust tests now pass here and on GitHub. The journeys and benchmark above ran before this fix.
+
 ## Open before release
 
-- Windows CI. It runs when this PR opens.
 - The secret scan reads every branch in the repository and fails on files that are not in this one. [The same scan on this branch alone](evidence/final/secret-scan.txt) finds nothing.
 - A live Google sign-in and disconnect (5 parity rows) and an install on a clean Windows PC.
 - 22 parity rows that need real hardware or a disposable PC, such as changing headset during a call.

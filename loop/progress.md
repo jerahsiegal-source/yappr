@@ -126,3 +126,5 @@
 - 2026-12-18 14:30 Speech comparison repeated on 9625fe4: 25/25 clips and 67/67 meeting segments identical to the saved Python output.
 - 2026-12-18 14:35 Stop: D3, D5, D6, D7, D9, D10 pass. D1, D2, D4, D8 blocked on the owner.
 - 2026-12-18 14:45 Pushed rust/t3-loop. The secret scan workflow failed: it reads every branch. 269 findings, 0 in a path of this branch or main. The workflow was left alone (narrowing a security check is the owner's decision). Same scanner run on a clone holding only this branch: evidence/final/secret-scan.txt.
+- 2026-12-19 Owner: "You can open a PR, you can merge, you can do all of that stuff. I think this looks good." and asked for the installed app on this PC to be replaced. PR #16 opened.
+- First Windows CI run failed twice. (1) The instance-name test did not expand a short temp path; test fixed. (2) Access violation in cpal: its process-wide IMMDeviceEnumerator outlived MMDevApi.dll, which Windows unloads after the last COM thread ends. Fixed in audio::device() by holding COM for the process (CoIncrementMTAUsage). Red and green on GitHub: evidence/fixes5. No reviewer has read this change.
