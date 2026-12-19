@@ -8,7 +8,7 @@ use std::{
     path::{Path, PathBuf},
     sync::{
         mpsc::{self, RecvTimeoutError, Sender},
-        Arc, Mutex,
+        Arc, Mutex, Once,
     },
     thread::{self, JoinHandle},
     time::{Duration, Instant},
@@ -175,6 +175,12 @@ fn python_mme_capture() {
     assert!(!matches_mic("Mic, MME", endpoint));
 }
 fn device(name: &str, output: bool) -> Result<Device> {
+    // cpal keeps one COM object for the whole process. Without this, Windows can
+    // unload its DLL when the last COM thread ends, and the next call crashes.
+    static COM: Once = Once::new();
+    COM.call_once(|| {
+        let _ = unsafe { windows::Win32::System::Com::CoIncrementMTAUsage() };
+    });
     let host = cpal::default_host();
     if output {
         return host.default_output_device().context("no default speakers");
@@ -188,6 +194,23 @@ fn device(name: &str, output: bool) -> Result<Device> {
         }
     }
     host.default_input_device().context("no default microphone")
+}
+#[test]
+fn devices_survive_the_last_com_thread() {
+    // Alone in its own process, because other tests keep COM loaded.
+    if std::env::var_os("YAPPR_COM_CHILD").is_none() {
+        let status = std::process::Command::new(std::env::current_exe().unwrap())
+            .args(["--exact", "audio::devices_survive_the_last_com_thread"])
+            .env("YAPPR_COM_CHILD", "1")
+            .status()
+            .unwrap();
+        assert!(status.success(), "child process: {status}");
+        return;
+    }
+    // A PC without sound devices returns an error here, which is fine.
+    for _ in 0..3 {
+        thread::spawn(|| drop(device("", false))).join().unwrap();
+    }
 }
 enum Packet {
     Audio(usize, Vec<f32>),
