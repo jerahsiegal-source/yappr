@@ -201,9 +201,10 @@ fn fixes2_murmur_instance() {
         return;
     }
     let d = tempfile::tempdir().unwrap();
-    let digest = hex::encode(Sha1::digest(
-        d.path().to_string_lossy().to_lowercase().as_bytes(),
-    ));
+    // The temp folder can have a short name, such as RUNNER~1 on GitHub.
+    let path = fs::canonicalize(d.path()).unwrap();
+    let path = path.to_string_lossy().to_lowercase();
+    let digest = hex::encode(Sha1::digest(path.trim_start_matches(r"\\?\")));
     assert!(std::process::Command::new(env::current_exe().unwrap())
         .args(["--exact", "startup::fixes2_murmur_instance"])
         .env_remove("YAPPR_DATA_DIR")

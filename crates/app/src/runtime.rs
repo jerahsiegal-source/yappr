@@ -1228,7 +1228,7 @@ mod integration {
                 .env("YAPPR_FAKE_MIC", d.path().join("mic.wav"))
                 .env("YAPPR_FAKE_MEETING", d.path())
                 .status()?;
-            assert!(status.success());
+            assert!(status.success(), "child process: {status}");
             return Ok(());
         }
         for on in [true, false] {
