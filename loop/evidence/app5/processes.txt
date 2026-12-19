@@ -1,0 +1,6 @@
+2026-12-18T04:03:59.8470623-05:00
+Get-CimInstance Win32_Process, excluding this PowerShell PID 1259012
+Filter executable path under checkout or command line containing absolute checkout path
+ProcessId Name
+0 matching processes
+Job supervisor survivor lists empty 49 of 49

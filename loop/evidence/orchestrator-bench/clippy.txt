@@ -1,0 +1,6 @@
+commit af7c05d0a5bd5fa994a9e0676804418862d367f0
+    Checking yappr-tts v0.2.0 (C:\Users\<user>\Documents\Projects\Yappr-t3-loop\crates\tts)
+   Compiling yappr v0.2.0 (C:\Users\<user>\Documents\Projects\Yappr-t3-loop\crates\app)
+    Checking yappr-stt v0.2.0 (C:\Users\<user>\Documents\Projects\Yappr-t3-loop\crates\stt)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 7.32s
+exit 0

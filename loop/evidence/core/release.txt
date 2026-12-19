@@ -1,0 +1,4 @@
+﻿cargo build --release -p yappr-core --locked
+   Compiling yappr-core v0.2.0 (C:\Users\<user>\.t3\worktrees\Voice-to-text\t3-1f020235-577cd054a5c1b506\crates\core)
+    Finished `release` profile [optimized] target(s) in 14.83s
+exit code 0

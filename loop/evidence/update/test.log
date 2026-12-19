@@ -1,0 +1,68 @@
+   Compiling yappr v0.2.0 (C:\Users\<user>\AppData\Local\Temp\yu2-6abc07b\crates\app)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 7.68s
+     Running unittests src\lib.rs (C:\Users\<user>\.t3\worktrees\Voice-to-text\t3-218612ea-ad97e79d819683a8\target\debug\build\yappr/6d6b4da0fe5cd653\out\yappr-6d6b4da0fe5cd653.exe)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 18 filtered out; finished in 0.00s
+
+     Running unittests src\main.rs (C:\Users\<user>\.t3\worktrees\Voice-to-text\t3-218612ea-ad97e79d819683a8\target\debug\build\yappr/d51bca910b22ca83\out\yappr-d51bca910b22ca83.exe)
+
+running 35 tests
+test update::tests::busy_always_defers ... ok
+test update::tests::changed_pointer ... ok
+test update::tests::already_running ... ok
+test update::tests::ahead has been running for over 60 seconds
+test update::tests::changed_channel has been running for over 60 seconds
+test update::tests::changed_channel ... ok
+test update::tests::daily_build ... ignored, run via tools/e2e_update_main.ps1 with a disposable workspace
+test update::tests::ahead ... ok
+test update::tests::commit_before_staging has been running for over 60 seconds
+test update::tests::crash has been running for over 60 seconds
+test update::tests::detached has been running for over 60 seconds
+test update::tests::diverged has been running for over 60 seconds
+test update::tests::commit_before_staging ... ok
+test update::tests::edited has been running for over 60 seconds
+test update::tests::diverged ... ok
+test update::tests::detached ... ok
+test update::tests::crash ... ok
+test update::tests::edited ... ok
+test update::tests::handoff_exclusion ... ok
+test update::tests::fast_forward_only has been running for over 60 seconds
+test update::tests::fork ... ok
+test update::tests::initial_check ... ok
+test update::tests::feature ... ok
+test update::tests::fast_forward_only ... ok
+test update::tests::hang has been running for over 60 seconds
+test update::tests::late_branch has been running for over 60 seconds
+test update::tests::late_commit has been running for over 60 seconds
+test update::tests::hang ... ok
+test update::tests::late_edit has been running for over 60 seconds
+test update::tests::late_commit ... ok
+test update::tests::manual_during_background ... ok
+test update::tests::manual_ignores_idle_and_preference ... ok
+test update::tests::notes_format ... ok
+test update::tests::off ... ok
+test update::tests::late_branch ... ok
+test update::tests::result_consumed_once ... ok
+test update::tests::late_edit ... ok
+test update::tests::main_changes has been running for over 60 seconds
+test update::tests::main_changes ... ok
+test update::tests::releases_only has been running for over 60 seconds
+test update::tests::rollback_keeps_later_commit has been running for over 60 seconds
+test update::tests::selfcheck_failure has been running for over 60 seconds
+test update::tests::releases_only ... ok
+test update::tests::rollback_keeps_later_commit ... ok
+test update::tests::selfcheck_failure ... ok
+test update::tests::started_during_install ... ok
+test update::tests::versions ... ok
+test update::tests::zip_link ... ok
+test update::tests::skip_bad has been running for over 60 seconds
+test update::tests::unconfigured ... ok
+test update::tests::starts_new has been running for over 60 seconds
+test update::tests::starts_new ... ok
+test update::tests::skip_bad ... ok
+
+test result: ok. 34 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 551.47s
+
+exit=0

@@ -1,0 +1,20 @@
+Scratch C:\Users\<user>\AppData\Local\Temp\yappr-468c63a4-445c-4312-8ed1-9bedf85f05a0
+    Finished `release` profile [optimized] target(s) in 4.06s
+PASS refused wrong checksum
+Yappr installed in C:\Users\<user>\AppData\Local\Temp\yappr-468c63a4-445c-4312-8ed1-9bedf85f05a0\install (releases)
+PASS fresh install without Python on PATH, shortcut and speech data
+PASS first automatic check
+PASS deferred while busy
+PASS idle restart and healthy nonce
+PASS manual check v0.4.0
+PASS rollback badcheck
+PASS old executable restarted
+PASS manual check v0.5.0
+PASS rollback crash
+PASS old executable restarted
+PASS manual check v0.6.0
+PASS rollback hang
+PASS old executable restarted
+PASS skips bad release
+["v0.4.0","v0.5.0","v0.6.0"]
+exit=0

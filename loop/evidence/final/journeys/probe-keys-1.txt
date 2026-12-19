@@ -1,0 +1,33 @@
+trial-1797621753757867000 ['--keys'] 502968
+trial ['--keys'] 14:22:33 cpu 34.9 available MiB 8209
+binary sha256 371be97552c61ac9859bf0ff58f32e46155cf8bfb71ced01e837c3494160bbda
+host 503492 window 2032878
+welcome Step 1 of 3
+Hi, I'm Yappr. Let's try it.
+
+Click in the box below, then hold Ctrl + Win and say something, like what you had for breakfast. Let go, and your word
+normal typing exactly once, no hook replacement
+tap cancelled
+observed release to exact paste seconds 0.4529999999977008
+clipboard Unicode restored after paste
+practice recognized ✓ That's it. Works in any app: email, chat, documents. matched True
+hands-free matched True length 58
+repaste deferred with Alt and Shift held
+re-paste matched
+2026-12-18 14:22:38,347 INFO yappr.runtime: hotkey start (recording=False, pending=0)
+2026-12-18 14:22:38,348 INFO yappr.runtime: speech preload requested, screen read started=false
+2026-12-18 14:22:38,421 INFO yappr.runtime: hotkey cancel (recording=True, pending=0)
+2026-12-18 14:22:38,884 INFO yappr.runtime: hotkey start (recording=False, pending=0)
+2026-12-18 14:22:38,885 INFO yappr.runtime: speech preload requested, screen read started=false
+2026-12-18 14:22:39,027 INFO yappr.runtime: voice model loaded in 1.1s
+2026-12-18 14:22:41,584 INFO yappr.runtime: hotkey stop (recording=True, pending=0)
+2026-12-18 14:22:41,788 INFO yappr.runtime: dictation 2.6s audio -> ready in 0.17s (stt 0.16s, rules)
+2026-12-18 14:22:43,591 INFO yappr.runtime: hotkey start (recording=False, pending=0)
+2026-12-18 14:22:43,591 INFO yappr.runtime: speech preload requested, screen read started=false
+2026-12-18 14:22:43,592 INFO yappr.runtime: hotkey handsfree (recording=True, pending=0)
+2026-12-18 14:22:46,779 INFO yappr.runtime: hotkey stop (recording=True, pending=0)
+2026-12-18 14:22:46,944 INFO yappr.runtime: dictation 3.1s audio -> ready in 0.13s (stt 0.13s, rules)
+2026-12-18 14:22:48,409 INFO yappr.runtime: hotkey paste_last (recording=False, pending=0)
+end cpu 33.1
+job before cleanup []
+job survivors []

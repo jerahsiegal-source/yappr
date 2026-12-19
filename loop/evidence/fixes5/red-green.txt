@@ -1,0 +1,17 @@
+Same test binary source on GitHub windows-latest (no sound devices), commit ea7f8a8. 0xc0000005 is an access violation: cpal called a COM object whose DLL Windows had unloaded.
+The crash does not occur on the development PC, with or without the fix.
+
+== without the fix
+test audio::devices_survive_the_last_com_thread ... FAILED
+test runtime::integration::capture_failures_and_recovery ... FAILED
+child process: exit code: 0xc0000005
+child process: exit code: 0xc0000005
+test result: FAILED. 0 passed; 2 failed; 0 ignored; 0 measured; 131 filtered out; finished in 0.07s
+== with the fix
+test audio::devices_survive_the_last_com_thread ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 132 filtered out; finished in 0.01s
+test audio::devices_survive_the_last_com_thread ... ok
+test runtime::integration::capture_failures_and_recovery ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 132 filtered out; finished in 0.16s
+test runtime::integration::capture_failures_and_recovery ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 131 filtered out; finished in 0.19s

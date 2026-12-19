@@ -1,0 +1,10 @@
+commit 9625fe43617e64e89f674c7c63261ca1db3f1d58
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.14s
+     Running unittests src\lib.rs (target\debug\build\yappr-tts/8f78c8957c718c2a\out\yappr_tts-8f78c8957c718c2a.exe)
+
+running 1 test
+test wasapi::pause_resume_and_stop_wake_the_speakers ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 41 filtered out; finished in 0.98s
+
+exit 0

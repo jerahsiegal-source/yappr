@@ -1,0 +1,16 @@
+[package]
+name = "yappr-stt"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+anyhow = "1"
+yappr-ort = { path = "runtime" }
+rustfft = "6"
+parking_lot = "0.12"
+windows-sys = { version = "0.61", features = ["Win32_System_Threading", "Win32_System_ProcessStatus"] }
+
+[dev-dependencies]
+yappr-tts = { path = "../tts" }
+serde_json = "1"

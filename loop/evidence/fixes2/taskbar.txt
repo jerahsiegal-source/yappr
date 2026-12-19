@@ -1,0 +1,6 @@
+9:25:40 AM
+scratch pid 257292 title [Yappr]
+scratch pid 257540 title [YapprBar]
+yappr - 1 running window
+Taskbar.TaskListButtonAutomationPeer
+9:26:27 AM

@@ -1,0 +1,13 @@
+{"engine": "python", "load": {"n": 5, "median": 4.859000000004016, "p95": 7.797000000005937}, "ws_mib": {"n": 4, "median": 230.982421875, "p95": 231.3515625}, "private_mib": {"n": 4, "median": 226.220703125, "p95": 226.5234375}}
+{"engine": "python", "speed": 1.3, "label": "short", "audio": {"n": 5, "median": 1.953, "p95": 3.094}, "synth": {"n": 5, "median": 1.922, "p95": 2.969}, "gaps": 3, "gap_s": 2.2319999999999998}
+{"engine": "python", "speed": 1.3, "label": "long", "audio": {"n": 5, "median": 1.75, "p95": 2.375}, "synth": {"n": 5, "median": 1.719, "p95": 2.313}, "gaps": 6, "gap_s": 7.388}
+{"engine": "python", "speed": 2.0, "label": "short", "audio": {"n": 5, "median": 1.0, "p95": 9.0}, "synth": {"n": 5, "median": 0.984, "p95": 8.984}, "gaps": 2, "gap_s": 0.26}
+{"engine": "python", "speed": 2.0, "label": "long", "audio": {"n": 5, "median": 0.984, "p95": 1.219}, "synth": {"n": 5, "median": 0.953, "p95": 1.125}, "gaps": 4, "gap_s": 1.979}
+{"engine": "python", "errors": 21, "words": 1448, "wer": 0.014502762430939226}
+{"engine": "rust", "load": {"n": 5, "median": 2.8217421, "p95": 3.1487097}, "ws_mib": {"n": 5, "median": 183.67578125, "p95": 183.890625}, "private_mib": {"n": 5, "median": 190.62890625, "p95": 190.94921875}}
+{"engine": "rust", "speed": 1.3, "label": "short", "audio": {"n": 5, "median": 0.9723958, "p95": 1.8336777}, "synth": {"n": 5, "median": 0.8948353, "p95": 1.7929268}, "gaps": 3, "gap_s": 2.4007500000000017}
+{"engine": "rust", "speed": 1.3, "label": "long", "audio": {"n": 5, "median": 0.9932937, "p95": 1.7334885}, "synth": {"n": 5, "median": 0.9835324, "p95": 1.7154565000000002}, "gaps": 3, "gap_s": 4.479083333333298}
+{"engine": "rust", "speed": 2.0, "label": "short", "audio": {"n": 5, "median": 0.9052282, "p95": 1.6948639}, "synth": {"n": 5, "median": 0.8909786, "p95": 1.6223802}, "gaps": 2, "gap_s": 1.931666666666668}
+{"engine": "rust", "speed": 2.0, "label": "long", "audio": {"n": 5, "median": 0.821294, "p95": 0.9644632}, "synth": {"n": 5, "median": 0.8136985, "p95": 0.9389185}, "gaps": 10, "gap_s": 7.424999999999975}
+{"engine": "rust", "errors": 8, "words": 1448, "wer": 0.0055248618784530384}
+{"max_pair_delta_db": 3.033366451579927e-05}

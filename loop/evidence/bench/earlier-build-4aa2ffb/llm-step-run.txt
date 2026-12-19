@@ -1,0 +1,17 @@
+import subprocess,sys,os,socket,time,statistics as st,psutil
+port='18878'; srv=subprocess.Popen([sys.executable,'tools/bench/data/base/tools/fake_llm.py',port,'target/llmprobe/req.jsonl'])
+try:
+    end=time.time()+20
+    while socket.socket().connect_ex(('127.0.0.1',int(port))):
+        assert time.time()<end and srv.poll() is None; time.sleep(.05)
+    env=dict(os.environ,PYTHONPATH='tools/bench/data/base',YAPPR_DATA_DIR=os.path.abspath('target/llmprobe'))
+    res={'python':[],'rust':[]}; psutil.cpu_percent()
+    for i in range(15):
+        for a,cmd in (('python',[sys.executable,'target/llmprobe/probe.py',port]),('rust',[os.path.abspath('target/release/examples/llm_probe.exe'),port])):
+            o=subprocess.run(cmd+[f'target/llmprobe/u-{a}-{i}-{os.getpid()}'],env=env,capture_output=True,text=True)
+            p=o.stdout.split(); assert p[1::2]==['llm']*3,(a,o.stdout,o.stderr[-300:]); res[a].append([float(x) for x in p[::2]])
+    print('cpu',psutil.cpu_percent())
+    for a,v in res.items():
+        for k,n in ((0,'first'),(1,'second')):
+            x=sorted(r[k] for r in v); print(a,n,'median %.4f p95 %.4f'%(st.median(x),x[14]),x)
+finally: srv.terminate(); srv.wait()

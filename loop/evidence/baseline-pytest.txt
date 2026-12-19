@@ -1,0 +1,5 @@
+Baseline f8eef6011d798e5ab5ae55c688e68a4df790b0a6, Python 3.12.10, 2026-12-17 ~20:55 EST, other experiment arms running concurrently (several python.exe/pythonw.exe processes).
+Full suite: 1 failed, 349 passed in 265.60s
+  FAILED tests/test_updater.py::test_helper_ends_a_new_version_that_hangs_and_goes_back (FileNotFoundError ...hang.pid)
+Rerun tests/test_updater.py: 1 failed, 36 passed in 299.41s
+  FAILED tests/test_updater.py::test_helper_moves_a_detached_release_checkout

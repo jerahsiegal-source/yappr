@@ -1,0 +1,10 @@
+2026-12-18 14:18:49,683 INFO yappr.runtime: Yappr started
+2026-12-18 14:18:50,522 INFO yappr.runtime: window opened (welcome)
+2026-12-18 14:18:52,745 INFO yappr.runtime: already running
+2026-12-18 14:18:53,586 INFO yappr.runtime: voice model loaded in 1.0s
+2026-12-18 14:18:59,542 INFO yappr.runtime: STT model loaded in 1.7s
+2026-12-18 14:19:02,632 INFO yappr.runtime: meeting chunk 0 transcribed (1+1 segments)
+2026-12-18 14:19:09,558 INFO yappr.runtime: Yappr started
+2026-12-18 14:19:10,434 INFO yappr.runtime: window opened (notes)
+2026-12-18 14:19:11,359 INFO yappr.runtime: STT model loaded in 1.8s
+2026-12-18 14:19:13,508 INFO yappr.runtime: voice model loaded in 0.9s

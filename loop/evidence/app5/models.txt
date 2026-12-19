@@ -1,0 +1,18 @@
+PASS transport failure propagated
+config.json 97
+decoder_joint-model.int8.onnx 8998286
+encoder-model.int8.onnx 652184014
+vocab.txt 9384
+config.json 30
+silero_vad.onnx 2327524
+onnx/model_quantized.onnx 92361116
+voices/af_heart.bin 522240
+voices/af_bella.bin 522240
+voices/af_nicole.bin 522240
+voices/am_michael.bin 522240
+voices/am_fenrir.bin 522240
+voices/am_puck.bin 522240
+voices/bf_emma.bin 522240
+voices/bm_george.bin 522240
+PASS empty cache 15 files, 760058371 bytes
+PASS second install no more downloads

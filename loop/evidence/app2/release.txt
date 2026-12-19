@@ -1,0 +1,2 @@
+Compiling yappr v0.2.0 (<checkout>\crates\app)
+    Finished `release` profile [optimized] target(s) in 2m 36s

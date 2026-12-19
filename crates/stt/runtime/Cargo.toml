@@ -1,0 +1,13 @@
+[package]
+name = "yappr-ort"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+anyhow = "1"
+once_cell = "1"
+ort = { version = "=2.0.0-rc.15", default-features = false, features = ["std", "load-dynamic", "api-22"] }
+
+ureq="3"
+tempfile="3"

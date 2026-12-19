@@ -1,0 +1,22 @@
+running 12 tests
+test audio::tests::too_early ... ok
+test audio::tests::quiet ... ok
+test vad::tests::continuous_speech_splits_at_limit ... ok
+test vad::tests::merge_pads_and_clips ... ok
+test audio::tests::trim ... ok
+test audio::tests::short_gap ... ok
+test tests::skips_short_and_silent_audio ... ok
+test audio::tests::middle ... ok
+test tests::spacing ... ok
+test audio::tests::longest ... ok
+Max absolute feature error 0.00000071525574
+test tests::numpy_features ... ok
+test tests::model_lifecycle ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.73s
+
+   Doc-tests yappr_stt
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

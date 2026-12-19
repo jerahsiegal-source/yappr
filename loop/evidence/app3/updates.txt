@@ -1,0 +1,109 @@
+daily
+2026-12-18 00:15:47,938 INFO yappr: Yappr started
+2026-12-18 00:15:54,252 INFO yappr: hotkey start (recording=False, pending=0)
+2026-12-18 00:15:58,746 INFO yappr: hotkey stop (recording=True, pending=0)
+2026-12-18 00:16:28,297 INFO yappr: Yappr started
+2026-12-18 00:16:36,873 INFO yappr: hotkey start (recording=False, pending=0)
+2026-12-18 00:16:41,404 INFO yappr: hotkey stop (recording=True, pending=0)
+2026-12-18 00:17:43,710 INFO yappr: hotkey start (recording=False, pending=0)
+2026-12-18 00:17:48,312 INFO yappr: hotkey stop (recording=True, pending=0)
+2026-12-18 00:18:28,264 INFO yappr: hotkey start (recording=False, pending=0)
+2026-12-18 00:18:32,864 INFO yappr: hotkey stop (recording=True, pending=0)
+2026-12-18 00:22:47,048 INFO yappr: Updating Yappr
+2026-12-18 00:23:09,774 INFO yappr: Yappr started
+2026-12-18 00:23:10,283 INFO yappr: notification: Yappr updated to main e709699
+PASS installed scheduler, staged main build and healthy restart 06a6e95227f570b3b7344e72c593f124efe1f3c8 -> e70969908a2f0761bd7f8e71ec48cb0586c69264
+
+bridge3
+helper SHA256 d04b9db6a298df65967a9e0abe16ffb4113331d1f2a288ac7666ff9a87ecd266
+2026-12-18T00:23:59 update f8eef6011d -> bac9cfc5af (0.2.0)
+2026-12-18T00:24:15 installing dependencies
+2026-12-18T00:31:11 update failed: The new version's self-check failed; going back to f8eef6011d
+2026-12-18T00:31:20 installing dependencies
+2026-12-18T00:32:01 old version running again
+PASS badcheck settings dictionary history usage credential shortcut Run
+2026-12-18T00:23:59 update f8eef6011d -> bac9cfc5af (0.2.0)
+2026-12-18T00:24:15 installing dependencies
+2026-12-18T00:31:11 update failed: The new version's self-check failed; going back to f8eef6011d
+2026-12-18T00:31:20 installing dependencies
+2026-12-18T00:32:01 old version running again
+2026-12-18T00:32:10 update f8eef6011d -> bac9cfc5af (0.2.0)
+2026-12-18T00:32:14 installing dependencies
+2026-12-18T00:33:09 update done
+PASS native settings dictionary history usage credential shortcut Run
+
+update6
+PASS window opened
+PASS automatic check
+PASS open window deferred automatic install
+PASS window running
+PASS window void window.pywebview.api.call('toggle_m
+PASS recording
+PASS window running
+PASS window void window.pywebview.api.call('check_up
+PASS 0.3.0 is ready
+PASS manual check deferred during meeting
+PASS window running
+PASS window void window.pywebview.api.call('toggle_m
+PASS post-update restart
+PASS healthy nonce, launcher pointer, result consumed
+PASS window running
+PASS window void window.pywebview.api.call('save_set
+PASS disabled automatic updates
+PASS window running
+PASS window void window.pywebview.api.call('check_up
+PASS 0.4.0 is ready
+PASS couldn't update to 0.4.0
+PASS rollback badcheck
+PASS window running
+PASS window void window.pywebview.api.call('check_up
+PASS 0.5.0 is ready
+PASS couldn't update to 0.5.0
+PASS rollback crash
+PASS window running
+PASS window void window.pywebview.api.call('check_up
+PASS 0.6.0 is ready
+PASS couldn't update to 0.6.0
+PASS rollback hang
+PASS window running
+PASS window void window.pywebview.api.call('check_up
+PASS Yappr is up to date
+PASS window running
+PASS window void window.pywebview.api.call('check_up
+PASS Couldn't check for updates
+PASS window running
+PASS window void window.pywebview.api.call('check_up
+PASS 0.7.0 is out
+2026-12-18 00:23:23,513 INFO yappr: Yappr started
+2026-12-18 00:24:13,836 INFO yappr: notification: Yappr 0.3.0 is ready
+2026-12-18 00:24:41,745 INFO yappr: Updating Yappr
+2026-12-18 00:25:27,655 INFO yappr: Yappr started
+2026-12-18 00:25:27,928 INFO yappr: notification: Yappr updated to 0.3.0
+2026-12-18 00:26:30,502 INFO yappr: notification: Yappr 0.4.0 is ready
+2026-12-18 00:26:52,023 INFO yappr: Updating Yappr
+2026-12-18 00:27:02,711 INFO yappr: Yappr started
+2026-12-18 00:27:02,727 INFO yappr: notification: Yappr couldn't update to 0.4.0
+2026-12-18 00:28:26,679 INFO yappr: notification: Yappr 0.5.0 is ready
+2026-12-18 00:28:28,656 INFO yappr: Updating Yappr
+2026-12-18 00:28:43,319 INFO yappr: Yappr started
+2026-12-18 00:28:43,321 INFO yappr: notification: Yappr couldn't update to 0.5.0
+2026-12-18 00:29:24,581 INFO yappr: notification: Yappr 0.6.0 is ready
+2026-12-18 00:29:25,705 INFO yappr: Updating Yappr
+2026-12-18 00:32:49,114 INFO yappr: Yappr started
+2026-12-18 00:32:49,163 INFO yappr: notification: Yappr couldn't update to 0.6.0
+2026-12-18 00:33:09,520 INFO yappr: notification: Yappr is up to date
+2026-12-18 00:33:11,453 INFO yappr: notification: Couldn't check for updates
+2026-12-18 00:33:13,801 INFO yappr: notification: Yappr 0.7.0 is out
+
+update-red
+2026-12-18 00:41:58,818 INFO yappr: Yappr started
+2026-12-18 00:42:03,626 INFO yappr: Updating Yappr
+TimeoutError: couldn't update to 0.6.0
+
+update7
+PASS couldn't update to 0.6.0
+PASS automatic retry after intentionally lost launcher start
+2026-12-18 00:40:54,450 INFO yappr: Yappr started
+2026-12-18 00:40:57,065 INFO yappr: Updating Yappr
+2026-12-18 00:41:28,369 INFO yappr: Yappr started
+2026-12-18 00:41:28,373 INFO yappr: notification: Yappr couldn't update to 0.6.0

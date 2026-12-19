@@ -1,0 +1,139 @@
+{
+ "suite": "startup",
+ "app": "baseline",
+ "metrics": {
+  "cold.started_s": 0.43376249999982974,
+  "cold.hotkeys_s": 0.5995774999992136,
+  "cold.cpu_s": 0.5,
+  "warm.started_s": 0.3831059999993158,
+  "warm.hotkeys_s": 0.5446474000000308,
+  "warm.cpu_s": 0.515625
+ },
+ "machine": "MSI",
+ "os": "Windows-11-10.0.26300-SP0",
+ "cores": 16,
+ "revision": "f8eef6011d798e5ab5ae55c688e68a4df790b0a6",
+ "input_sha256": "6e49db6ecc812f32cb043fb3c02e4aea55329fa8df27724c5b4e2a76ed57c360",
+ "settings": {
+  "auto_update": false,
+  "llm_provider": "openai",
+  "llm_model": "bench",
+  "llm_base_url": "http://127.0.0.1:52815/v1",
+  "use_llm_cleanup": false,
+  "stt_idle_unload_min": 10,
+  "meetings_dir": "C:\\Users\\<user>\\Documents\\Projects\\Yappr-t3-loop\\tools\\bench\\data\\tmphl6whu79\\notes",
+  "read_speed": 1.3
+ },
+ "started": "2026-12-18T09:51:31-0500",
+ "iteration": 10,
+ "exe_sha256": "c946a75fdc676012b084f6dc056506bfca5098dad04c407419ce7605bd85108c",
+ "processes": {
+  "318648": "pythonw.exe",
+  "318732": "pythonw.exe",
+  "318808": "pythonw.exe",
+  "318880": "pythonw.exe",
+  "318988": "pythonw.exe",
+  "319004": "pythonw.exe",
+  "319032": "pythonw.exe",
+  "319216": "pythonw.exe"
+ },
+ "samples": [
+  [
+   0.047,
+   2.09,
+   0.504,
+   0.0
+  ],
+  [
+   0.16,
+   26.352,
+   12.828,
+   0.14062
+  ],
+  [
+   0.26,
+   44.324,
+   26.074,
+   0.23438
+  ],
+  [
+   0.362,
+   51.852,
+   30.203,
+   0.32812
+  ],
+  [
+   0.465,
+   78.762,
+   42.734,
+   0.42188
+  ],
+  [
+   0.576,
+   87.203,
+   49.418,
+   0.5
+  ],
+  [
+   0.611,
+   1.992,
+   0.484,
+   0.0
+  ],
+  [
+   0.712,
+   26.102,
+   12.691,
+   0.09375
+  ],
+  [
+   0.815,
+   44.887,
+   26.68,
+   0.1875
+  ],
+  [
+   0.921,
+   53.441,
+   31.07,
+   0.29688
+  ],
+  [
+   1.042,
+   84.664,
+   46.797,
+   0.42188
+  ],
+  [
+   1.145,
+   89.312,
+   51.742,
+   0.51562
+  ]
+ ],
+ "load": {
+  "cold": {
+   "wall_s": 0.5995785999994041,
+   "cpu_s": 0.5,
+   "other_cpu_pct": 26.548593879127473
+  },
+  "warm": {
+   "wall_s": 0.5446486999999252,
+   "cpu_s": 0.515625,
+   "other_cpu_pct": 27.971011406071646
+  }
+ },
+ "events": {
+  "cold": [
+   "2026-12-18 09:51:32,651 INFO yappr: Yappr started",
+   "2026-12-18 09:51:32,790 INFO yappr: hotkey start (recording=False, pending=0)",
+   "2026-12-18 09:51:32,799 INFO yappr: hotkey cancel (recording=True, pending=0)"
+  ],
+  "warm": [
+   "2026-12-18 09:51:33,205 INFO yappr: Yappr started",
+   "2026-12-18 09:51:33,345 INFO yappr: hotkey start (recording=False, pending=0)",
+   "2026-12-18 09:51:33,350 INFO yappr: hotkey cancel (recording=True, pending=0)"
+  ]
+ },
+ "fake_request_bytes": []
+}

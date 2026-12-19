@@ -1,0 +1,10 @@
+channel releases options NoShortcut True
+channel main options Channel main
+channel main options  
+channel off options Channel off
+channel off options  
+channel releases options Channel releases
+channel releases options  
+shortcut target and icon verified, legacy gone, Yappr - hotkey dictation, read-aloud and meeting notes
+This looks like a development folder, so automatic updates are off here. -Channel releases turns them on.
+channel off options  

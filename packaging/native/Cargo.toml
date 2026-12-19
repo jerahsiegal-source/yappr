@@ -1,0 +1,28 @@
+[workspace]
+
+[package]
+name = "yappr-update-tools"
+version = "0.2.0"
+edition = "2021"
+publish = false
+
+[[bin]]
+name = "update-host"
+path = "../../tools/update_host.rs"
+
+[[bin]]
+name = "update-assets"
+path = "assets.rs"
+
+[dependencies]
+ureq = "2.12"
+url = "2"
+zip = { version = "4", default-features = false, features = ["deflate"] }
+sha2 = "0.10"
+serde_json = "1"
+rand = "0.8"
+anyhow = "1"
+windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_System_Threading", "Win32_Security"] }
+
+[dev-dependencies]
+tempfile = "3"

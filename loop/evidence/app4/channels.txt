@@ -1,0 +1,5 @@
+PASS ActivateBridge default -> releases NoShortcut NoStart
+PASS ActivateBridge main -> main NoShortcut NoStart
+PASS ActivateBridge kept -> main NoShortcut NoStart
+PASS ActivateBridge off -> off NoShortcut NoStart
+PASS ActivateBridge releases -> releases NoShortcut NoStart

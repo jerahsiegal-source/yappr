@@ -1,0 +1,95 @@
+cargo test -p yappr update::
+warning: unused field `rust-version` in `workspace.package`
+ --> Cargo.toml:9:1
+  |
+9 | rust-version = "1.85"
+  | ^^^^^^^^^^^^
+  |
+  = note: `cargo::unused_workspace_package_fields` is set to `warn` by default
+help: consider removing the field `workspace.package.rust-version`
+warning: workspace (manifest) generated 1 warning
+   Compiling yappr v0.2.0 (C:\Users\<user>\.t3\worktrees\Voice-to-text\t3-7ea9441e-a1938c3afeb3d8dd\crates\app)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.91s
+     Running unittests src\main.rs (target\debug\build\yappr/5be2a46f3b184ca2\out\yappr-5be2a46f3b184ca2.exe)
+
+running 3 tests
+test update::tests::busy_always_defers ... ok
+test update::tests::manual_ignores_idle_and_preference ... ok
+test update::tests::real_git_and_release_checks has been running for over 60 seconds
+test update::tests::real_git_and_release_checks ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 102.59s
+
+cargo test exit 0
+cargo clippy -p yappr --all-targets -- -D warnings
+warning: unused field `rust-version` in `workspace.package`
+ --> Cargo.toml:9:1
+  |
+9 | rust-version = "1.85"
+  | ^^^^^^^^^^^^
+  |
+  = note: `cargo::unused_workspace_package_fields` is set to `warn` by default
+help: consider removing the field `workspace.package.rust-version`
+warning: workspace (manifest) generated 1 warning
+    Checking yappr v0.2.0 (C:\Users\<user>\.t3\worktrees\Voice-to-text\t3-7ea9441e-a1938c3afeb3d8dd\crates\app)
+warning: unused dependency `yappr-core`
+  --> crates\app\Cargo.toml:12:1
+   |
+12 | yappr-core = { path = "../core" }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `yappr-core`
+warning: unused dependency `yappr-stt`
+  --> crates\app\Cargo.toml:13:1
+   |
+13 | yappr-stt = { path = "../stt" }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the dependency on `yappr-stt`
+warning: unused dependency `yappr-tts`
+  --> crates\app\Cargo.toml:14:1
+   |
+14 | yappr-tts = { path = "../tts" }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the dependency on `yappr-tts`
+warning: `yappr` (manifest) generated 3 warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.83s
+cargo clippy exit 0
+cargo build -p yappr --release --locked
+warning: unused field `rust-version` in `workspace.package`
+ --> Cargo.toml:9:1
+  |
+9 | rust-version = "1.85"
+  | ^^^^^^^^^^^^
+  |
+  = note: `cargo::unused_workspace_package_fields` is set to `warn` by default
+help: consider removing the field `workspace.package.rust-version`
+warning: workspace (manifest) generated 1 warning
+   Compiling yappr v0.2.0 (C:\Users\<user>\.t3\worktrees\Voice-to-text\t3-7ea9441e-a1938c3afeb3d8dd\crates\app)
+warning: unused dependency `yappr-core`
+  --> crates\app\Cargo.toml:12:1
+   |
+12 | yappr-core = { path = "../core" }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `yappr-core`
+warning: unused dependency `yappr-stt`
+  --> crates\app\Cargo.toml:13:1
+   |
+13 | yappr-stt = { path = "../stt" }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the dependency on `yappr-stt`
+warning: unused dependency `yappr-tts`
+  --> crates\app\Cargo.toml:14:1
+   |
+14 | yappr-tts = { path = "../tts" }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the dependency on `yappr-tts`
+warning: `yappr` (manifest) generated 3 warnings
+    Finished `release` profile [optimized] target(s) in 3.75s
+cargo build exit 0

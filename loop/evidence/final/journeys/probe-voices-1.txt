@@ -1,0 +1,55 @@
+trial-1797621558480267100 ['--voices'] 498160
+trial ['--voices'] 14:19:18 cpu 26.1 available MiB 8413
+binary sha256 371be97552c61ac9859bf0ff58f32e46155cf8bfb71ced01e837c3494160bbda
+host 498032 window 1574094
+welcome Step 1 of 3
+Hi, I'm Yappr. Let's try it.
+
+Click in the box below, then hold Ctrl + Win and say something, like what you had for breakfast. Let go, and your word
+sample af_heart 1.0 cpu before 36.9 available MiB 8059
+cpu during 35.6 available MiB 8030
+loopback frames 318240 rate 48000 rms 0.2907116711139679
+sample af_bella 1.0 cpu before 22.4 available MiB 8037
+cpu during 33.6 available MiB 8002
+loopback frames 320640 rate 48000 rms 0.3022618591785431
+sample af_nicole 1.0 cpu before 28.6 available MiB 8007
+cpu during 35.9 available MiB 7948
+loopback frames 440160 rate 48000 rms 0.2490181177854538
+sample am_michael 1.0 cpu before 36.8 available MiB 7953
+cpu during 33.9 available MiB 7941
+loopback frames 364800 rate 48000 rms 0.21307727694511414
+sample am_fenrir 1.0 cpu before 14.6 available MiB 7965
+cpu during 37.1 available MiB 7971
+loopback frames 306240 rate 48000 rms 0.2870676815509796
+sample am_puck 1.0 cpu before 28.6 available MiB 7968
+cpu during 33.3 available MiB 7964
+loopback frames 322080 rate 48000 rms 0.3023565709590912
+sample bf_emma 1.0 cpu before 27.3 available MiB 7959
+cpu during 37.0 available MiB 7979
+loopback frames 367200 rate 48000 rms 0.2863742411136627
+sample bm_george 1.0 cpu before 41.6 available MiB 7989
+cpu during 30.9 available MiB 7963
+loopback frames 426720 rate 48000 rms 0.31669580936431885
+idle seconds 65.03099999999904
+sample af_heart 2.0 cpu before 27.9 available MiB 7866
+cpu during 35.4 available MiB 7864
+loopback frames 175680 rate 48000 rms 0.3006385266780853
+loaded onnxruntime [WindowsPath('C:/Users/<user>/Documents/Projects/Yappr-t3-loop/target/install/versions/42eeb5750799434aa0ccf792a593389a/onnxruntime.dll')]
+loaded vcruntime140 [WindowsPath('C:/Users/<user>/Documents/Projects/Yappr-t3-loop/target/install/versions/42eeb5750799434aa0ccf792a593389a/vcruntime140.dll')]
+loaded vcruntime140_1 [WindowsPath('C:/Users/<user>/Documents/Projects/Yappr-t3-loop/target/install/versions/42eeb5750799434aa0ccf792a593389a/vcruntime140_1.dll')]
+loaded msvcp140 [WindowsPath('C:/Users/<user>/Documents/Projects/Yappr-t3-loop/target/install/versions/42eeb5750799434aa0ccf792a593389a/msvcp140.dll')]
+loaded msvcp140_1 [WindowsPath('C:/Users/<user>/Documents/Projects/Yappr-t3-loop/target/install/versions/42eeb5750799434aa0ccf792a593389a/msvcp140_1.dll')]
+loaded espeak-ng [WindowsPath('C:/Users/<user>/Documents/Projects/Yappr-t3-loop/target/install/espeak-ng.dll')]
+2026-12-18 14:19:23,447 INFO yappr.runtime: voice model loaded in 0.9s
+2026-12-18 14:19:31,832 INFO yappr.runtime: read finished at 1.0x: 107 chars, 4 chunks, first audio 0.410s (first synth 0.401s), gaps 0 (0.00s), device underflows 0, backend WASAPI
+2026-12-18 14:19:39,531 INFO yappr.runtime: read finished at 1.0x: 107 chars, 4 chunks, first audio 0.435s (first synth 0.429s), gaps 0 (0.00s), device underflows 0, backend WASAPI
+2026-12-18 14:19:49,759 INFO yappr.runtime: read finished at 1.0x: 107 chars, 4 chunks, first audio 0.526s (first synth 0.521s), gaps 0 (0.00s), device underflows 0, backend WASAPI
+2026-12-18 14:19:58,340 INFO yappr.runtime: read finished at 1.0x: 107 chars, 4 chunks, first audio 0.452s (first synth 0.444s), gaps 0 (0.00s), device underflows 0, backend WASAPI
+2026-12-18 14:20:05,934 INFO yappr.runtime: read finished at 1.0x: 107 chars, 4 chunks, first audio 0.401s (first synth 0.391s), gaps 0 (0.00s), device underflows 0, backend WASAPI
+2026-12-18 14:20:13,781 INFO yappr.runtime: read finished at 1.0x: 107 chars, 4 chunks, first audio 0.379s (first synth 0.379s), gaps 0 (0.00s), device underflows 0, backend WASAPI
+2026-12-18 14:20:22,432 INFO yappr.runtime: read finished at 1.0x: 107 chars, 4 chunks, first audio 0.447s (first synth 0.444s), gaps 0 (0.00s), device underflows 0, backend WASAPI
+2026-12-18 14:20:32,457 INFO yappr.runtime: read finished at 1.0x: 107 chars, 4 chunks, first audio 0.544s (first synth 0.538s), gaps 0 (0.00s), device underflows 0, backend WASAPI
+2026-12-18 14:21:42,662 INFO yappr.runtime: read finished at 2.0x: 107 chars, 4 chunks, first audio 0.246s (first synth 0.239s), gaps 0 (0.00s), device underflows 0, backend WASAPI
+end cpu 28.4
+job before cleanup []
+job survivors []

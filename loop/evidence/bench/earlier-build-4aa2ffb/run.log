@@ -1,0 +1,478 @@
+2026-12-18T05:24:33-0500 startup baseline 1
+{'cold.started_s': 1.438147699998808, 'cold.hotkeys_s': 3.978878599999007, 'cold.cpu_s': 1.15625, 'warm.started_s': 0.7008586999872932, 'warm.hotkeys_s': 2.6344062999996822, 'warm.cpu_s': 1.046875}
+2026-12-18T05:24:41-0500 startup candidate 1
+{'cold.started_s': 0.9360402000020258, 'cold.hotkeys_s': 0.9880532000097446, 'cold.cpu_s': 0.375, 'warm.started_s': 0.7112487000122201, 'warm.hotkeys_s': 0.7624820000055479, 'warm.cpu_s': 0.296875}
+2026-12-18T05:24:45-0500 startup baseline 2
+{'cold.started_s': 1.1825486000016099, 'cold.hotkeys_s': 1.543419099994935, 'cold.cpu_s': 1.15625, 'warm.started_s': 0.9360793999949237, 'warm.hotkeys_s': 1.2956584000057774, 'warm.cpu_s': 1.109375}
+2026-12-18T05:24:50-0500 startup candidate 2
+{'cold.started_s': 0.6081265000102576, 'cold.hotkeys_s': 0.6585951000015484, 'cold.cpu_s': 0.234375, 'warm.started_s': 0.5495503999991342, 'warm.hotkeys_s': 0.6012009999976726, 'warm.cpu_s': 0.234375}
+2026-12-18T05:24:51-0500 startup baseline 3
+{'cold.started_s': 0.8112278000044171, 'cold.hotkeys_s': 1.2218755000067176, 'cold.cpu_s': 0.96875, 'warm.started_s': 0.7853515000024345, 'warm.hotkeys_s': 1.0907657999923686, 'warm.cpu_s': 0.96875}
+2026-12-18T05:24:56-0500 startup candidate 3
+{'cold.started_s': 0.5277773999987403, 'cold.hotkeys_s': 0.5787383999995654, 'cold.cpu_s': 0.25, 'warm.started_s': 0.5481283999979496, 'warm.hotkeys_s': 0.5991016000043601, 'warm.cpu_s': 0.25}
+2026-12-18T05:24:57-0500 startup baseline 4
+{'cold.started_s': 0.7796821999945678, 'cold.hotkeys_s': 1.1386481000081403, 'cold.cpu_s': 1.0625, 'warm.started_s': 0.8357301000069128, 'warm.hotkeys_s': 1.2482560000062222, 'warm.cpu_s': 1.109375}
+2026-12-18T05:25:00-0500 startup candidate 4
+{'cold.started_s': 0.6652634000056423, 'cold.hotkeys_s': 0.7546943000052124, 'cold.cpu_s': 0.3125, 'warm.started_s': 0.5182139999960782, 'warm.hotkeys_s': 0.9483501999930013, 'warm.cpu_s': 0.265625}
+2026-12-18T05:25:02-0500 startup baseline 5
+{'cold.started_s': 1.0116675999888685, 'cold.hotkeys_s': 3.5636792999866884, 'cold.cpu_s': 1.109375, 'warm.started_s': 0.7689709999976913, 'warm.hotkeys_s': 2.7067373000027146, 'warm.cpu_s': 0.96875}
+2026-12-18T05:25:11-0500 startup candidate 5
+{'cold.started_s': 0.7014161999977659, 'cold.hotkeys_s': 0.7578467999992426, 'cold.cpu_s': 0.296875, 'warm.started_s': 0.5975585999985924, 'warm.hotkeys_s': 0.6487255999963963, 'warm.cpu_s': 0.234375}
+2026-12-18T05:25:14-0500 startup baseline 6
+{'cold.started_s': 0.8036520000023302, 'cold.hotkeys_s': 1.1094014999980573, 'cold.cpu_s': 1.03125, 'warm.started_s': 0.644066799999564, 'warm.hotkeys_s': 0.9539795000018785, 'warm.cpu_s': 0.859375}
+2026-12-18T05:25:17-0500 startup candidate 6
+{'cold.started_s': 0.5941047000087565, 'cold.hotkeys_s': 0.6454732000129297, 'cold.cpu_s': 0.28125, 'warm.started_s': 0.6155874000105541, 'warm.hotkeys_s': 0.6674335999996401, 'warm.cpu_s': 0.265625}
+2026-12-18T05:25:19-0500 startup baseline 7
+{'cold.started_s': 0.9089614999975311, 'cold.hotkeys_s': 1.3131903000030434, 'cold.cpu_s': 0.984375, 'warm.started_s': 0.708710599996266, 'warm.hotkeys_s': 1.0185569000022952, 'warm.cpu_s': 0.921875}
+2026-12-18T05:25:22-0500 startup candidate 7
+{'cold.started_s': 0.8485302999906708, 'cold.hotkeys_s': 0.9017568999988725, 'cold.cpu_s': 0.296875, 'warm.started_s': 0.5565758000011556, 'warm.hotkeys_s': 0.6077878000069177, 'warm.cpu_s': 0.296875}
+2026-12-18T05:25:26-0500 startup baseline 8
+{'cold.started_s': 0.8246221000008518, 'cold.hotkeys_s': 1.1324887999944622, 'cold.cpu_s': 1.03125, 'warm.started_s': 0.7176563999964856, 'warm.hotkeys_s': 1.0103568999911658, 'warm.cpu_s': 0.984375}
+2026-12-18T05:25:28-0500 startup candidate 8
+{'cold.started_s': 0.7257134999963455, 'cold.hotkeys_s': 0.7771464999968885, 'cold.cpu_s': 0.21875, 'warm.started_s': 0.6460003000102006, 'warm.hotkeys_s': 0.696787700013374, 'warm.cpu_s': 0.28125}
+2026-12-18T05:25:32-0500 startup baseline 9
+{'cold.started_s': 2.122216199990362, 'cold.hotkeys_s': 2.4295526999922004, 'cold.cpu_s': 0.875, 'warm.started_s': 0.6928970000008121, 'warm.hotkeys_s': 0.9502314999990631, 'warm.cpu_s': 0.890625}
+2026-12-18T05:25:35-0500 startup candidate 9
+{'cold.started_s': 0.5981478999892715, 'cold.hotkeys_s': 0.6505254999938188, 'cold.cpu_s': 0.25, 'warm.started_s': 0.5754631999880075, 'warm.hotkeys_s': 0.6281311999919126, 'warm.cpu_s': 0.234375}
+2026-12-18T05:25:39-0500 startup baseline 10
+{'cold.started_s': 0.8065819999901578, 'cold.hotkeys_s': 1.1121561999898404, 'cold.cpu_s': 0.9375, 'warm.started_s': 0.6591932000010274, 'warm.hotkeys_s': 0.9664784999913536, 'warm.cpu_s': 0.9375}
+2026-12-18T05:25:41-0500 startup candidate 10
+{'cold.started_s': 0.515912600007141, 'cold.hotkeys_s': 0.5666876000032062, 'cold.cpu_s': 0.234375, 'warm.started_s': 0.5594822999992175, 'warm.hotkeys_s': 0.6111784999957308, 'warm.cpu_s': 0.234375}
+2026-12-18T05:25:43-0500 startup baseline 11
+{'cold.started_s': 0.7982349999947473, 'cold.hotkeys_s': 1.1065753000002587, 'cold.cpu_s': 0.84375, 'warm.started_s': 0.677578499991796, 'warm.hotkeys_s': 0.9886217000021134, 'warm.cpu_s': 0.921875}
+2026-12-18T05:25:46-0500 startup candidate 11
+{'cold.started_s': 0.6755889999913052, 'cold.hotkeys_s': 0.7281080999964615, 'cold.cpu_s': 0.28125, 'warm.started_s': 0.599452399997972, 'warm.hotkeys_s': 0.6508394999982556, 'warm.cpu_s': 0.21875}
+2026-12-18T05:25:50-0500 startup baseline 12
+{'cold.started_s': 0.7742589999979828, 'cold.hotkeys_s': 1.0807698999997228, 'cold.cpu_s': 0.921875, 'warm.started_s': 0.8515544000110822, 'warm.hotkeys_s': 1.160332900006324, 'warm.cpu_s': 1.078125}
+2026-12-18T05:25:53-0500 startup candidate 12
+{'cold.started_s': 0.6437317999952938, 'cold.hotkeys_s': 0.6961059999885038, 'cold.cpu_s': 0.25, 'warm.started_s': 0.5850170999910915, 'warm.hotkeys_s': 0.6375734999892302, 'warm.cpu_s': 0.21875}
+2026-12-18T05:25:56-0500 startup baseline 13
+{'cold.started_s': 0.8687126000004355, 'cold.hotkeys_s': 1.3263071999972453, 'cold.cpu_s': 1.0, 'warm.started_s': 1.03989110000839, 'warm.hotkeys_s': 1.7464228000026196, 'warm.cpu_s': 0.96875}
+2026-12-18T05:25:59-0500 startup candidate 13
+{'cold.started_s': 0.6325662000017473, 'cold.hotkeys_s': 0.7890335999982199, 'cold.cpu_s': 0.3125, 'warm.started_s': 0.6393693999998504, 'warm.hotkeys_s': 0.6910339999885764, 'warm.cpu_s': 0.34375}
+2026-12-18T05:26:03-0500 startup baseline 14
+{'cold.started_s': 0.909552099998109, 'cold.hotkeys_s': 1.2164755999983754, 'cold.cpu_s': 0.921875, 'warm.started_s': 0.7907504999893717, 'warm.hotkeys_s': 1.099928199997521, 'warm.cpu_s': 0.890625}
+2026-12-18T05:26:07-0500 startup candidate 14
+{'cold.started_s': 0.5667072000069311, 'cold.hotkeys_s': 0.6181282000034116, 'cold.cpu_s': 0.3125, 'warm.started_s': 0.6067866999947, 'warm.hotkeys_s': 0.6586818999930983, 'warm.cpu_s': 0.359375}
+2026-12-18T05:26:10-0500 startup baseline 15
+{'cold.started_s': 0.7347691000031773, 'cold.hotkeys_s': 1.0929412999976194, 'cold.cpu_s': 0.875, 'warm.started_s': 0.8566694000037387, 'warm.hotkeys_s': 1.165568099997472, 'warm.cpu_s': 1.125}
+2026-12-18T05:26:13-0500 startup candidate 15
+{'cold.started_s': 0.7870860999973956, 'cold.hotkeys_s': 0.8388398999959463, 'cold.cpu_s': 0.28125, 'warm.started_s': 0.4984600000025239, 'warm.hotkeys_s': 0.5492933999921661, 'warm.cpu_s': 0.234375}
+2026-12-18T05:26:15-0500 startup baseline 16
+{'cold.started_s': 2.4486343000025954, 'cold.hotkeys_s': 2.8105933999904664, 'cold.cpu_s': 0.9375, 'warm.started_s': 0.80671999999322, 'warm.hotkeys_s': 1.1144729999941774, 'warm.cpu_s': 0.90625}
+2026-12-18T05:26:21-0500 startup candidate 16
+{'cold.started_s': 0.6965868999977829, 'cold.hotkeys_s': 0.7479201999958605, 'cold.cpu_s': 0.28125, 'warm.started_s': 0.5735088000074029, 'warm.hotkeys_s': 0.6776057999959448, 'warm.cpu_s': 0.34375}
+2026-12-18T05:26:23-0500 startup baseline 17
+{'cold.started_s': 1.0975354999973206, 'cold.hotkeys_s': 1.506661699997494, 'cold.cpu_s': 1.140625, 'warm.started_s': 0.9174702999880537, 'warm.hotkeys_s': 1.4753775999997742, 'warm.cpu_s': 1.125}
+2026-12-18T05:26:27-0500 startup candidate 17
+{'cold.started_s': 0.6044161000027088, 'cold.hotkeys_s': 0.6562744000111707, 'cold.cpu_s': 0.265625, 'warm.started_s': 0.5723638000054052, 'warm.hotkeys_s': 0.6231467000034172, 'warm.cpu_s': 0.234375}
+2026-12-18T05:26:31-0500 startup baseline 18
+{'cold.started_s': 0.7321060999965994, 'cold.hotkeys_s': 0.9878367999917828, 'cold.cpu_s': 0.859375, 'warm.started_s': 1.161461000010604, 'warm.hotkeys_s': 1.4159594000084326, 'warm.cpu_s': 0.859375}
+2026-12-18T05:26:33-0500 startup candidate 18
+{'cold.started_s': 0.5048644000053173, 'cold.hotkeys_s': 0.5558102000068175, 'cold.cpu_s': 0.25, 'warm.started_s': 0.5920273999945493, 'warm.hotkeys_s': 0.6433671999984654, 'warm.cpu_s': 0.234375}
+2026-12-18T05:26:35-0500 startup baseline 19
+{'cold.started_s': 0.7557312999997521, 'cold.hotkeys_s': 1.0624442999978783, 'cold.cpu_s': 0.90625, 'warm.started_s': 0.7610214000014821, 'warm.hotkeys_s': 1.1226653000048827, 'warm.cpu_s': 0.953125}
+2026-12-18T05:26:38-0500 startup candidate 19
+{'cold.started_s': 0.5685594999958994, 'cold.hotkeys_s': 0.6196952000027522, 'cold.cpu_s': 0.25, 'warm.started_s': 0.5758153999922797, 'warm.hotkeys_s': 0.6263341000012588, 'warm.cpu_s': 0.265625}
+2026-12-18T05:26:41-0500 startup baseline 20
+{'cold.started_s': 0.8318258000072092, 'cold.hotkeys_s': 1.1406283999967854, 'cold.cpu_s': 0.921875, 'warm.started_s': 0.7799815999896964, 'warm.hotkeys_s': 1.088975999999093, 'warm.cpu_s': 1.0}
+2026-12-18T05:26:43-0500 startup candidate 20
+{'cold.started_s': 0.5674675000045681, 'cold.hotkeys_s': 0.6185712000005879, 'cold.cpu_s': 0.203125, 'warm.started_s': 0.6188245000084862, 'warm.hotkeys_s': 0.6699233000108507, 'warm.cpu_s': 0.25}
+missing trials: []
+2026-12-18T05:26:48-0500 rules baseline 1
+{'ready.ws_MiB': 270.699, 'ready.private_MiB': 249.375, 'paste_s': 0.9470908999937819, 'peak.ws_MiB': 958.637, 'peak.private_MiB': 1036.898, 'active_cpu_s': 5.203125, 'unloaded.ws_MiB': 252.895, 'unloaded.private_MiB': 303.734, 'cpu_s': 5.484375}
+2026-12-18T05:27:21-0500 rules candidate 1
+{'ready.ws_MiB': 190.684, 'ready.private_MiB': 192.566, 'paste_s': 5.80568299999868, 'peak.ws_MiB': 850.824, 'peak.private_MiB': 875.215, 'active_cpu_s': 6.98437, 'unloaded.ws_MiB': 142.961, 'unloaded.private_MiB': 196.613, 'cpu_s': 7.0625}
+2026-12-18T05:27:54-0500 rules baseline 2
+{'ready.ws_MiB': 271.848, 'ready.private_MiB': 249.211, 'paste_s': 1.0350107999984175, 'peak.ws_MiB': 944.105, 'peak.private_MiB': 969.84, 'active_cpu_s': 6.04687, 'unloaded.ws_MiB': 240.344, 'unloaded.private_MiB': 306.707, 'cpu_s': 6.421875}
+2026-12-18T05:28:28-0500 rules candidate 2
+Traceback (most recent call last):
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\run.py", line 304, in run
+    raise RuntimeError("unexpected desktop hotkey sequence")
+RuntimeError: unexpected desktop hotkey sequence
+{'ready.ws_MiB': 188.645, 'ready.private_MiB': 192.539, 'paste_s': 2.4705549999926006, 'peak.ws_MiB': 871.512, 'peak.private_MiB': 931.836, 'active_cpu_s': 5.15625, 'unloaded.ws_MiB': 146.895, 'unloaded.private_MiB': 196.348, 'cpu_s': 5.234375}
+2026-12-18T05:29:00-0500 rules candidate 2
+{'ready.ws_MiB': 190.438, 'ready.private_MiB': 192.246, 'paste_s': 4.199438800002099, 'peak.ws_MiB': 850.82, 'peak.private_MiB': 866.688, 'active_cpu_s': 6.4375, 'unloaded.ws_MiB': 170.891, 'unloaded.private_MiB': 204.422, 'cpu_s': 6.5}
+2026-12-18T05:29:34-0500 rules baseline 3
+{'ready.ws_MiB': 274.148, 'ready.private_MiB': 250.062, 'paste_s': 4.1491470000037225, 'peak.ws_MiB': 948.797, 'peak.private_MiB': 973.461, 'active_cpu_s': 7.453125, 'unloaded.ws_MiB': 265.996, 'unloaded.private_MiB': 307.328, 'cpu_s': 7.734375}
+2026-12-18T05:30:08-0500 rules candidate 3
+{'ready.ws_MiB': 190.277, 'ready.private_MiB': 192.0, 'paste_s': 2.4015057000069646, 'peak.ws_MiB': 907.977, 'peak.private_MiB': 936.016, 'active_cpu_s': 7.468745, 'unloaded.ws_MiB': 178.723, 'unloaded.private_MiB': 196.984, 'cpu_s': 7.5625}
+2026-12-18T05:30:58-0500 rules baseline 4
+{'ready.ws_MiB': 273.477, 'ready.private_MiB': 249.48, 'paste_s': 3.632258500001626, 'peak.ws_MiB': 991.582, 'peak.private_MiB': 1041.309, 'active_cpu_s': 7.843755, 'unloaded.ws_MiB': 259.375, 'unloaded.private_MiB': 307.617, 'cpu_s': 8.171875}
+2026-12-18T05:31:32-0500 rules candidate 4
+{'ready.ws_MiB': 190.129, 'ready.private_MiB': 192.273, 'paste_s': 6.71586290000414, 'peak.ws_MiB': 850.727, 'peak.private_MiB': 896.402, 'active_cpu_s': 8.218755, 'unloaded.ws_MiB': 139.734, 'unloaded.private_MiB': 197.41, 'cpu_s': 8.296875}
+2026-12-18T05:32:06-0500 rules baseline 5
+Traceback (most recent call last):
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\run.py", line 294, in run
+    obj.launch(suite)
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\run.py", line 261, in launch
+    workload(self)
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\desktop.py", line 330, in workload
+    dictate(run,2 if run.suite=="back_to_back" else 1,focused)
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\desktop.py", line 116, in dictate
+    raise ValueError("wrong audio duration")
+ValueError: wrong audio duration
+{'ready.ws_MiB': 273.793, 'ready.private_MiB': 249.969}
+2026-12-18T05:32:41-0500 rules baseline 5
+{'ready.ws_MiB': 274.078, 'ready.private_MiB': 250.148, 'paste_s': 4.214922400002251, 'peak.ws_MiB': 999.047, 'peak.private_MiB': 1041.789, 'active_cpu_s': 8.906255, 'unloaded.ws_MiB': 270.027, 'unloaded.private_MiB': 310.34, 'cpu_s': 9.28125}
+2026-12-18T05:33:24-0500 rules candidate 5
+{'ready.ws_MiB': 190.062, 'ready.private_MiB': 191.84, 'paste_s': 4.420954799992614, 'peak.ws_MiB': 904.262, 'peak.private_MiB': 934.578, 'active_cpu_s': 7.28125, 'unloaded.ws_MiB': 146.57, 'unloaded.private_MiB': 197.059, 'cpu_s': 7.375}
+missing trials: []
+2026-12-18T05:34:00-0500 llm baseline 1
+Traceback (most recent call last):
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\run.py", line 294, in run
+    obj.launch(suite)
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\run.py", line 261, in launch
+    workload(self)
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\desktop.py", line 330, in workload
+    dictate(run,2 if run.suite=="back_to_back" else 1,focused)
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\desktop.py", line 118, in dictate
+    raise ValueError("wrong cleanup path or paste ordering")
+ValueError: wrong cleanup path or paste ordering
+{'ready.ws_MiB': 273.797, 'ready.private_MiB': 249.938}
+2026-12-18T05:34:26-0500 llm baseline 1
+{'ready.ws_MiB': 273.559, 'ready.private_MiB': 249.598, 'paste_s': 1.7075480000057723, 'peak.ws_MiB': 960.438, 'peak.private_MiB': 998.223, 'active_cpu_s': 5.562505, 'cpu_s': 5.5625}
+2026-12-18T05:34:50-0500 llm candidate 1
+{'ready.ws_MiB': 190.277, 'ready.private_MiB': 191.984, 'paste_s': 2.8486254999879748, 'peak.ws_MiB': 897.238, 'peak.private_MiB': 934.137, 'active_cpu_s': 4.84375, 'cpu_s': 4.84375}
+2026-12-18T05:35:16-0500 llm baseline 2
+{'ready.ws_MiB': 272.82, 'ready.private_MiB': 250.738, 'paste_s': 1.8567253999935929, 'peak.ws_MiB': 952.406, 'peak.private_MiB': 970.562, 'active_cpu_s': 6.09375, 'cpu_s': 6.09375}
+2026-12-18T05:35:56-0500 llm candidate 2
+{'ready.ws_MiB': 190.234, 'ready.private_MiB': 191.98, 'paste_s': 1.5304849000094691, 'peak.ws_MiB': 908.828, 'peak.private_MiB': 934.969, 'active_cpu_s': 5.531245, 'cpu_s': 5.53125}
+2026-12-18T05:36:22-0500 llm baseline 3
+{'ready.ws_MiB': 273.469, 'ready.private_MiB': 249.586, 'paste_s': 1.1879591000033543, 'peak.ws_MiB': 944.844, 'peak.private_MiB': 979.508, 'active_cpu_s': 5.312505, 'cpu_s': 5.3125}
+2026-12-18T05:36:51-0500 llm candidate 3
+{'ready.ws_MiB': 190.574, 'ready.private_MiB': 192.547, 'paste_s': 3.01517280000553, 'peak.ws_MiB': 901.469, 'peak.private_MiB': 933.91, 'active_cpu_s': 5.109375, 'cpu_s': 5.109375}
+2026-12-18T05:37:20-0500 llm baseline 4
+{'ready.ws_MiB': 273.902, 'ready.private_MiB': 249.934, 'paste_s': 1.2949294999998529, 'peak.ws_MiB': 940.457, 'peak.private_MiB': 980.172, 'active_cpu_s': 5.437505, 'cpu_s': 5.4375}
+2026-12-18T05:37:51-0500 llm candidate 4
+{'ready.ws_MiB': 190.621, 'ready.private_MiB': 192.457, 'paste_s': 1.533287799989921, 'peak.ws_MiB': 881.742, 'peak.private_MiB': 934.207, 'active_cpu_s': 5.218755, 'cpu_s': 5.21875}
+2026-12-18T05:38:19-0500 llm baseline 5
+{'ready.ws_MiB': 274.289, 'ready.private_MiB': 250.434, 'paste_s': 1.359933900006581, 'peak.ws_MiB': 987.328, 'peak.private_MiB': 1037.43, 'active_cpu_s': 5.265625, 'cpu_s': 5.265625}
+2026-12-18T05:38:51-0500 llm candidate 5
+{'ready.ws_MiB': 190.586, 'ready.private_MiB': 192.324, 'paste_s': 4.000299000006635, 'peak.ws_MiB': 914.07, 'peak.private_MiB': 937.359, 'active_cpu_s': 8.40625, 'cpu_s': 8.40625}
+missing trials: []
+2026-12-18T05:39:25-0500 back_to_back baseline 1
+Traceback (most recent call last):
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\run.py", line 294, in run
+    obj.launch(suite)
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\run.py", line 261, in launch
+    workload(self)
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\desktop.py", line 330, in workload
+    dictate(run,2 if run.suite=="back_to_back" else 1,focused)
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\desktop.py", line 114, in dictate
+    raise ValueError("editor content differs from dictation history")
+ValueError: editor content differs from dictation history
+{'ready.ws_MiB': 272.223, 'ready.private_MiB': 251.215, 'paste_s': 21.658707399998093}
+2026-12-18T05:40:34-0500 back_to_back baseline 1
+{'ready.ws_MiB': 272.75, 'ready.private_MiB': 250.215, 'paste_s': 13.644305299996631, 'back_to_back_s': 1.2610421999997925, 'peak.ws_MiB': 970.469, 'peak.private_MiB': 1039.57, 'active_cpu_s': 10.249995, 'cpu_s': 10.25}
+2026-12-18T05:41:18-0500 back_to_back candidate 1
+Traceback (most recent call last):
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\run.py", line 294, in run
+    obj.launch(suite)
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\run.py", line 261, in launch
+    workload(self)
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\desktop.py", line 330, in workload
+    dictate(run,2 if run.suite=="back_to_back" else 1,focused)
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\desktop.py", line 92, in dictate
+    _, released = press(ALT, WIN, hold=12.35, before_release=focused)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\desktop.py", line 69, in press
+    before_release()
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\desktop.py", line 51, in focused
+    raise RuntimeError("editor lost focus")
+RuntimeError: editor lost focus
+{'ready.ws_MiB': 190.555, 'ready.private_MiB': 192.355}
+2026-12-18T05:41:56-0500 back_to_back candidate 1
+{'ready.ws_MiB': 190.387, 'ready.private_MiB': 192.598, 'paste_s': 13.035794600000372, 'back_to_back_s': 1.2442740999977104, 'peak.ws_MiB': 885.141, 'peak.private_MiB': 936.078, 'active_cpu_s': 8.57812, 'cpu_s': 8.578125}
+2026-12-18T05:42:34-0500 back_to_back baseline 2
+{'ready.ws_MiB': 273.59, 'ready.private_MiB': 251.23, 'paste_s': 12.58513110000058, 'back_to_back_s': 1.1045613999885973, 'peak.ws_MiB': 973.473, 'peak.private_MiB': 1043.293, 'active_cpu_s': 9.73438, 'cpu_s': 9.75}
+2026-12-18T05:43:27-0500 back_to_back candidate 2
+{'ready.ws_MiB': 190.211, 'ready.private_MiB': 191.93, 'paste_s': 12.602268300004653, 'back_to_back_s': 0.8886547000001883, 'peak.ws_MiB': 885.277, 'peak.private_MiB': 935.781, 'active_cpu_s': 8.718745, 'cpu_s': 8.71875}
+2026-12-18T05:44:08-0500 back_to_back baseline 3
+{'ready.ws_MiB': 271.922, 'ready.private_MiB': 249.332, 'paste_s': 12.858774899999844, 'back_to_back_s': 1.1397552999987965, 'peak.ws_MiB': 979.844, 'peak.private_MiB': 1042.035, 'active_cpu_s': 9.953125, 'cpu_s': 9.953125}
+2026-12-18T05:44:51-0500 back_to_back candidate 3
+{'ready.ws_MiB': 190.809, 'ready.private_MiB': 192.488, 'paste_s': 13.124234700007946, 'back_to_back_s': 0.9727849000046263, 'peak.ws_MiB': 894.176, 'peak.private_MiB': 934.902, 'active_cpu_s': 8.57813, 'cpu_s': 8.578125}
+2026-12-18T05:45:34-0500 back_to_back baseline 4
+{'ready.ws_MiB': 272.898, 'ready.private_MiB': 249.914, 'paste_s': 12.962527099996805, 'back_to_back_s': 1.8586462999955984, 'peak.ws_MiB': 963.734, 'peak.private_MiB': 1039.707, 'active_cpu_s': 9.906245, 'cpu_s': 9.90625}
+2026-12-18T05:46:27-0500 back_to_back candidate 4
+Traceback (most recent call last):
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\run.py", line 294, in run
+    obj.launch(suite)
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\run.py", line 261, in launch
+    workload(self)
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\desktop.py", line 330, in workload
+    dictate(run,2 if run.suite=="back_to_back" else 1,focused)
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\desktop.py", line 92, in dictate
+    _, released = press(ALT, WIN, hold=12.35, before_release=focused)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\desktop.py", line 69, in press
+    before_release()
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\desktop.py", line 51, in focused
+    raise RuntimeError("editor lost focus")
+RuntimeError: editor lost focus
+{'ready.ws_MiB': 191.238, 'ready.private_MiB': 193.332}
+2026-12-18T05:47:12-0500 back_to_back candidate 4
+Traceback (most recent call last):
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\run.py", line 294, in run
+    obj.launch(suite)
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\run.py", line 261, in launch
+    workload(self)
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\desktop.py", line 330, in workload
+    dictate(run,2 if run.suite=="back_to_back" else 1,focused)
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\desktop.py", line 92, in dictate
+    _, released = press(ALT, WIN, hold=12.35, before_release=focused)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\desktop.py", line 69, in press
+    before_release()
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\desktop.py", line 51, in focused
+    raise RuntimeError("editor lost focus")
+RuntimeError: editor lost focus
+{'ready.ws_MiB': 190.566, 'ready.private_MiB': 192.387}
+2026-12-18T05:47:53-0500 back_to_back candidate 4
+{'ready.ws_MiB': 190.242, 'ready.private_MiB': 192.48, 'paste_s': 12.631934499993804, 'back_to_back_s': 0.8293458000116516, 'peak.ws_MiB': 902.34, 'peak.private_MiB': 935.594, 'active_cpu_s': 8.26563, 'cpu_s': 8.265625}
+2026-12-18T05:48:28-0500 back_to_back baseline 5
+{'ready.ws_MiB': 272.34, 'ready.private_MiB': 249.641, 'paste_s': 12.594437500010827, 'back_to_back_s': 0.9223264000029303, 'peak.ws_MiB': 974.949, 'peak.private_MiB': 1043.758, 'active_cpu_s': 9.73438, 'cpu_s': 9.734375}
+2026-12-18T05:49:05-0500 back_to_back candidate 5
+{'ready.ws_MiB': 190.809, 'ready.private_MiB': 192.574, 'paste_s': 1.6678660000034142, 'back_to_back_s': 1.0622062000038568, 'peak.ws_MiB': 851.602, 'peak.private_MiB': 896.945, 'active_cpu_s': 7.59375, 'cpu_s': 7.59375}
+missing trials: []
+2026-12-18T05:49:47-0500 read13 baseline 1
+Traceback (most recent call last):
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\run.py", line 294, in run
+    obj.launch(suite)
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\run.py", line 261, in launch
+    workload(self)
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\desktop.py", line 338, in workload
+    playback(run)
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\desktop.py", line 147, in playback
+    run.metrics["first_audio_s"] = sound(lb,t)-t
+                                   ^^^^^^^^^^^
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\desktop.py", line 127, in sound
+    return wait(lambda: next(iter(loud(lb,since)),None), 15, .01)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\run.py", line 85, in wait
+    raise TimeoutError(str(fn))
+TimeoutError: <function sound.<locals>.<lambda> at 0x00000277B9682C00>
+{}
+2026-12-18T05:50:15-0500 read13 baseline 1
+{'first_audio_s': 1.1283218000025954, 'pause_s': 0.17374009999912232, 'resume_s': 0.17625729998690076, 'stop_s': 0.13835209999524523, 'gaps': 0, 'gap_s': 0.0, 'device_underflows': 0, 'peak.ws_MiB': 553.961, 'peak.private_MiB': 719.559, 'cpu_s': 67.65625}
+2026-12-18T05:50:55-0500 read13 candidate 1
+{'first_audio_s': 0.9752615000033984, 'pause_s': 0.2152191000059247, 'resume_s': 0.1707083000073908, 'stop_s': 0.07381329999770969, 'gaps': 0, 'gap_s': 0.0, 'device_underflows': 0, 'peak.ws_MiB': 421.555, 'peak.private_MiB': 666.82, 'cpu_s': 67.78125}
+2026-12-18T05:51:28-0500 read13 baseline 2
+Traceback (most recent call last):
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\run.py", line 294, in run
+    obj.launch(suite)
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\run.py", line 261, in launch
+    workload(self)
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\desktop.py", line 338, in workload
+    playback(run)
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\desktop.py", line 147, in playback
+    run.metrics["first_audio_s"] = sound(lb,t)-t
+                                   ^^^^^^^^^^^
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\desktop.py", line 127, in sound
+    return wait(lambda: next(iter(loud(lb,since)),None), 15, .01)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\run.py", line 85, in wait
+    raise TimeoutError(str(fn))
+TimeoutError: <function sound.<locals>.<lambda> at 0x00000277B96A1800>
+{}
+2026-12-18T05:52:14-0500 read13 baseline 2
+Traceback (most recent call last):
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\run.py", line 294, in run
+    obj.launch(suite)
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\run.py", line 261, in launch
+    workload(self)
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\desktop.py", line 338, in workload
+    playback(run)
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\desktop.py", line 139, in playback
+    with editor(run, True) as focused:
+         ^^^^^^^^^^^^^^^^^
+  File "C:\Users\<user>\AppData\Local\Programs\Python\Python312\Lib\contextlib.py", line 137, in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\desktop.py", line 52, in editor
+    focused()
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\desktop.py", line 51, in focused
+    raise RuntimeError("editor lost focus")
+RuntimeError: editor lost focus
+{}
+2026-12-18T05:52:33-0500 read13 baseline 2
+Traceback (most recent call last):
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\run.py", line 294, in run
+    obj.launch(suite)
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\run.py", line 261, in launch
+    workload(self)
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\desktop.py", line 338, in workload
+    playback(run)
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\desktop.py", line 147, in playback
+    run.metrics["first_audio_s"] = sound(lb,t)-t
+                                   ^^^^^^^^^^^
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\desktop.py", line 127, in sound
+    return wait(lambda: next(iter(loud(lb,since)),None), 15, .01)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\run.py", line 85, in wait
+    raise TimeoutError(str(fn))
+TimeoutError: <function sound.<locals>.<lambda> at 0x00000277B96A1D00>
+{}
+2026-12-18T05:53:09-0500 read13 candidate 2
+Traceback (most recent call last):
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\run.py", line 294, in run
+    obj.launch(suite)
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\run.py", line 261, in launch
+    workload(self)
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\desktop.py", line 338, in workload
+    playback(run)
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\desktop.py", line 168, in playback
+    focused()
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\desktop.py", line 51, in focused
+    raise RuntimeError("editor lost focus")
+RuntimeError: editor lost focus
+{'first_audio_s': 0.8826747999992222, 'pause_s': 0.20686449999629986, 'resume_s': 0.1822830999881262}
+2026-12-18T05:53:37-0500 read13 candidate 2
+{'first_audio_s': 0.969153500001994, 'pause_s': 0.20955580000008922, 'resume_s': 0.18405799999891315, 'stop_s': 0.05373229998804163, 'gaps': 0, 'gap_s': 0.0, 'device_underflows': 0, 'peak.ws_MiB': 424.195, 'peak.private_MiB': 666.797, 'cpu_s': 74.140625}
+2026-12-18T05:54:07-0500 read13 baseline 3
+Traceback (most recent call last):
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\run.py", line 294, in run
+    obj.launch(suite)
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\run.py", line 261, in launch
+    workload(self)
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\desktop.py", line 338, in workload
+    playback(run)
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\desktop.py", line 147, in playback
+    run.metrics["first_audio_s"] = sound(lb,t)-t
+                                   ^^^^^^^^^^^
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\desktop.py", line 127, in sound
+    return wait(lambda: next(iter(loud(lb,since)),None), 15, .01)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\run.py", line 85, in wait
+    raise TimeoutError(str(fn))
+TimeoutError: <function sound.<locals>.<lambda> at 0x00000277B96A20C0>
+{}
+2026-12-18T05:54:41-0500 read13 baseline 3
+Traceback (most recent call last):
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\run.py", line 294, in run
+    obj.launch(suite)
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\run.py", line 261, in launch
+    workload(self)
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\desktop.py", line 338, in workload
+    playback(run)
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\desktop.py", line 145, in playback
+    focused()
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\desktop.py", line 51, in focused
+    raise RuntimeError("editor lost focus")
+RuntimeError: editor lost focus
+{}
+2026-12-18T05:55:01-0500 read13 baseline 3
+Traceback (most recent call last):
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\run.py", line 294, in run
+    obj.launch(suite)
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\run.py", line 261, in launch
+    workload(self)
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\desktop.py", line 338, in workload
+    playback(run)
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\desktop.py", line 150, in playback
+    focused()
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\desktop.py", line 51, in focused
+    raise RuntimeError("editor lost focus")
+RuntimeError: editor lost focus
+{'first_audio_s': 1.2261029000073904}
+2026-12-18T05:55:16-0500 read13 candidate 3
+Traceback (most recent call last):
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\run.py", line 294, in run
+    obj.launch(suite)
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\run.py", line 261, in launch
+    workload(self)
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\desktop.py", line 338, in workload
+    playback(run)
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\desktop.py", line 139, in playback
+    with editor(run, True) as focused:
+         ^^^^^^^^^^^^^^^^^
+  File "C:\Users\<user>\AppData\Local\Programs\Python\Python312\Lib\contextlib.py", line 137, in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\desktop.py", line 47, in editor
+    activate(hwnd)
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\desktop.py", line 33, in activate
+    wait(attempt, 5, .1)
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\run.py", line 85, in wait
+    raise TimeoutError(str(fn))
+TimeoutError: <function activate.<locals>.attempt at 0x00000277B96A1B20>
+{}
+2026-12-18T05:55:30-0500 read13 candidate 3
+Traceback (most recent call last):
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\run.py", line 294, in run
+    obj.launch(suite)
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\run.py", line 261, in launch
+    workload(self)
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\desktop.py", line 338, in workload
+    playback(run)
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\desktop.py", line 147, in playback
+    run.metrics["first_audio_s"] = sound(lb,t)-t
+                                   ^^^^^^^^^^^
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\desktop.py", line 127, in sound
+    return wait(lambda: next(iter(loud(lb,since)),None), 15, .01)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\run.py", line 85, in wait
+    raise TimeoutError(str(fn))
+TimeoutError: <function sound.<locals>.<lambda> at 0x00000277B96A2660>
+{}
+2026-12-18T05:55:54-0500 read13 candidate 3
+Traceback (most recent call last):
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\run.py", line 294, in run
+    obj.launch(suite)
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\run.py", line 261, in launch
+    workload(self)
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\desktop.py", line 338, in workload
+    playback(run)
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\desktop.py", line 139, in playback
+    with editor(run, True) as focused:
+         ^^^^^^^^^^^^^^^^^
+  File "C:\Users\<user>\AppData\Local\Programs\Python\Python312\Lib\contextlib.py", line 137, in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\desktop.py", line 47, in editor
+    activate(hwnd)
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\desktop.py", line 33, in activate
+    wait(attempt, 5, .1)
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\run.py", line 85, in wait
+    raise TimeoutError(str(fn))
+TimeoutError: <function activate.<locals>.attempt at 0x00000277B96A27A0>
+{}
+2026-12-18T05:56:06-0500 read13 baseline 4
+Traceback (most recent call last):
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\run.py", line 294, in run
+    obj.launch(suite)
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\run.py", line 261, in launch
+    workload(self)
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\desktop.py", line 338, in workload
+    playback(run)
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\desktop.py", line 139, in playback
+    with editor(run, True) as focused:
+         ^^^^^^^^^^^^^^^^^
+  File "C:\Users\<user>\AppData\Local\Programs\Python\Python312\Lib\contextlib.py", line 137, in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\desktop.py", line 47, in editor
+    activate(hwnd)
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\desktop.py", line 33, in activate
+    wait(attempt, 5, .1)
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\run.py", line 85, in wait
+    raise TimeoutError(str(fn))
+TimeoutError: <function activate.<locals>.attempt at 0x00000277B96A1620>
+{}
+2026-12-18T05:56:19-0500 read13 baseline 4
+Traceback (most recent call last):
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\run.py", line 294, in run
+    obj.launch(suite)
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\run.py", line 261, in launch
+    workload(self)
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\desktop.py", line 338, in workload
+    playback(run)
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\desktop.py", line 150, in playback
+    focused()
+  File "C:\Users\<user>\Documents\Projects\Yappr-t3-loop\tools\bench\desktop.py", line 51, in focused
+    raise RuntimeError("editor lost focus")
+RuntimeError: editor lost focus
+{'first_audio_s': 0.7661220000009052}
+2026-12-18T05:56:36-0500 read13 baseline 4
+{'first_audio_s': 0.8507800999941537, 'pause_s': 0.18378520000260323, 'resume_s': 0.1816738999914378, 'stop_s': 0.021640700011630543, 'gaps': 0, 'gap_s': 0.0, 'device_underflows': 0, 'peak.ws_MiB': 556.184, 'peak.private_MiB': 719.688, 'cpu_s': 62.046875}
+2026-12-18T05:57:04-0500 read13 candidate 4

@@ -1,0 +1,2 @@
+CPU before run 100%
+CPU after run 100%

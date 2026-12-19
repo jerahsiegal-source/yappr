@@ -1,0 +1,11 @@
+2026-12-18 00:08:18,728 INFO yappr: Yappr started
+2026-12-18 00:08:18,730 INFO yappr: WARNING: update URL override configured
+2026-12-18 00:08:19,236 INFO yappr: hotkey read_faster (recording=False, pending=0)
+2026-12-18 00:08:19,528 INFO yappr: window opened (welcome)
+2026-12-18 00:08:20,009 INFO yappr: hotkey read_faster (recording=False, pending=0)
+2026-12-18 00:08:20,757 INFO yappr: hotkey read_slower (recording=False, pending=0)
+2026-12-18 00:08:24,759 INFO yappr: voice model loaded in 3.0s
+2026-12-18 00:08:27,161 INFO yappr: hotkey read (recording=False, pending=0)
+2026-12-18 00:08:41,933 INFO yappr: read finished at 2.0x: 107 chars, 4 chunks, first audio 1.271s (first synth 1.260s), gaps 2 (1.54s), device underflows 0
+2026-12-18 00:08:51,132 INFO yappr: hotkey read (recording=False, pending=0)
+2026-12-18 00:09:07,291 INFO yappr: meeting chunk 0 transcribed

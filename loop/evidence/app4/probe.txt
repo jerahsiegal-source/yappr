@@ -1,0 +1,708 @@
+trial ['--speed'] 02:07:45 cpu 52.4 available MiB 2410
+binary sha256 0d3316c5afb44781abc0de0326ba3e9e4f67c1f8cb7dbb9c9906b8a716b27f3e
+host 1094884 window 5769044
+welcome Step 1 of 3
+Hi, I'm Yappr. Let's try it.
+
+Click in the box below, then hold Ctrl + Win and say something, like what you had for breakfast. Let go, and your word
+sample af_heart 1.0 cpu before 62.9 available MiB 1409
+cpu during 43.0 available MiB 2112
+loopback frames 312960 rate 48000 rms 0.2936950922012329
+sample af_heart 2.0 cpu before 35.2 available MiB 2114
+cpu during 46.2 available MiB 1895
+loopback frames 173760 rate 48000 rms 0.3024870455265045
+sample af_heart 2.0 cpu before 42.9 available MiB 1476
+cpu during 50.7 available MiB 1230
+loopback frames 174720 rate 48000 rms 0.3014795184135437
+loaded onnxruntime [WindowsPath('C:/Users/<user>/.t3/worktrees/Voice-to-text/t3-362f0bc4-30abae9d85306c17/target/install/versions/4f6d8a686acf49fd934f004636426aca/onnxruntime.dll')]
+loaded vcruntime140 [WindowsPath('C:/Users/<user>/.t3/worktrees/Voice-to-text/t3-362f0bc4-30abae9d85306c17/target/install/versions/4f6d8a686acf49fd934f004636426aca/vcruntime140.dll')]
+loaded vcruntime140_1 [WindowsPath('C:/Users/<user>/.t3/worktrees/Voice-to-text/t3-362f0bc4-30abae9d85306c17/target/install/versions/4f6d8a686acf49fd934f004636426aca/vcruntime140_1.dll')]
+loaded msvcp140 [WindowsPath('C:/Users/<user>/.t3/worktrees/Voice-to-text/t3-362f0bc4-30abae9d85306c17/target/install/versions/4f6d8a686acf49fd934f004636426aca/msvcp140.dll')]
+loaded msvcp140_1 [WindowsPath('C:/Users/<user>/.t3/worktrees/Voice-to-text/t3-362f0bc4-30abae9d85306c17/target/install/versions/4f6d8a686acf49fd934f004636426aca/msvcp140_1.dll')]
+loaded espeak-ng [WindowsPath('C:/Users/<user>/.t3/worktrees/Voice-to-text/t3-362f0bc4-30abae9d85306c17/target/install/espeak-ng.dll')]
+2026-12-18 02:07:51,097 INFO yappr: voice model loaded in 1.2s
+2026-12-18 02:07:59,809 INFO yappr: read finished at 1.0x: 107 chars, 4 chunks, first audio 0.515s (first synth 0.511s), gaps 0 (0.00s), device underflows 0
+2026-12-18 02:08:05,126 INFO yappr: read finished at 2.0x: 107 chars, 4 chunks, first audio 0.230s (first synth 0.228s), gaps 0 (0.00s), device underflows 0
+2026-12-18 02:08:10,249 INFO yappr: read finished at 2.0x: 107 chars, 4 chunks, first audio 0.246s (first synth 0.236s), gaps 0 (0.00s), device underflows 0
+end cpu 57.2
+trial ['--read'] 02:08:18 cpu 26.9 available MiB 1537
+binary sha256 0d3316c5afb44781abc0de0326ba3e9e4f67c1f8cb7dbb9c9906b8a716b27f3e
+host 1283108 window 8849450
+welcome Step 1 of 3
+Hi, I'm Yappr. Let's try it.
+
+Click in the box below, then hold Ctrl + Win and say something, like what you had for breakfast. Let go, and your word
+selection cpu before 47.9 available MiB 1224
+clipboard restored True text present True
+dictation interrupt True speed 1.4
+2026-12-18 02:08:20,465 INFO yappr: hotkey read (recording=False, pending=0)
+2026-12-18 02:08:23,062 INFO yappr: voice model loaded in 0.9s
+2026-12-18 02:08:24,018 INFO yappr: hotkey read (recording=False, pending=0)
+2026-12-18 02:08:24,994 INFO yappr: hotkey read_pause (recording=False, pending=0)
+2026-12-18 02:08:25,914 INFO yappr: hotkey read_faster (recording=False, pending=0)
+2026-12-18 02:08:26,437 INFO yappr: hotkey read_pause (recording=False, pending=0)
+2026-12-18 02:08:27,509 INFO yappr: hotkey start (recording=False, pending=0)
+2026-12-18 02:08:30,308 INFO yappr: hotkey stop (recording=True, pending=0)
+2026-12-18 02:08:30,490 INFO yappr: dictation 2.7s audio -> ready in 0.15s (stt 0.14s, rules)
+end cpu 50.8
+trial ['--during'] 02:08:40 cpu 47.3 available MiB 1614
+binary sha256 0d3316c5afb44781abc0de0326ba3e9e4f67c1f8cb7dbb9c9906b8a716b27f3e
+host 1127656 window 891582
+welcome Step 1 of 3
+Hi, I'm Yappr. Let's try it.
+
+Click in the box below, then hold Ctrl + Win and say something, like what you had for breakfast. Let go, and your word
+practice focus True length 29
+practice paste during meeting {'text': 'Please send the report today.', 'ts': '2026-12-18T07:08:49+00:00'}
+2026-12-18 02:08:42,570 INFO yappr: hotkey read (recording=False, pending=0)
+2026-12-18 02:08:45,499 INFO yappr: voice model loaded in 1.2s
+2026-12-18 02:08:46,205 INFO yappr: hotkey start (recording=False, pending=0)
+2026-12-18 02:08:49,206 INFO yappr: hotkey stop (recording=True, pending=0)
+2026-12-18 02:08:49,368 INFO yappr: dictation 2.9s audio -> ready in 0.12s (stt 0.12s, rules)
+2026-12-18 02:08:51,744 INFO yappr: meeting chunk 0 transcribed
+end cpu 27.4
+trial ['--fixture'] 02:08:56 cpu 23.6 available MiB 1913
+binary sha256 0d3316c5afb44781abc0de0326ba3e9e4f67c1f8cb7dbb9c9906b8a716b27f3e
+host 1084796 window 5965652
+welcome Step 1 of 3
+Hi, I'm Yappr. Let's try it.
+
+Click in the box below, then hold Ctrl + Win and say something, like what you had for breakfast. Let go, and your word
+second instance exited True
+today {'dictations': 0, 'meetings': 0, 'next_meeting': None, 'timeline': [], 'words': 0}
+meetings []
+dictations []
+usage {'calls': 0, 'days_with_use': 0, 'projected_month_usd': 0, 'span_days': 1, 'tokens_in': 0, 'tokens_out': 0, 'usd': 0}
+google_status {'available': False, 'busy': False, 'connected': False, 'email': '', 'error': ''}
+last_dictation None
+unfinished notes {'has_transcript': True, 'id': '2026-12-18 0209 Meeting', 'sections': [{'heading': '', 'items': [{'text': 'Notes are still being written…'}]}], 'title': 'Meeting', 'when': ''}
+notes {'has_transcript': True, 'id': '2026-12-18 0209 Meeting', 'sections': [{'heading': 'Summary', 'items': [{'text': '(fake summary)'}]}, {'heading': 'Next steps', 'items': [{'done': False, 'text': '(fake)'}]}], 'title': 'Meeting', 'when': 'Friday, December 18, 2026 at 02:09'}
+round trip # Meeting
+
+Friday, December 18, 2026 at 02:09
+
+[0:00:00] **Others:** Please send the report today.
+
+
+host 1319140 window 3677026
+recovered 2026-12-18 0209 Meeting (2) # Meeting
+
+Friday, December 18, 2026 at 02:09
+
+[0:00:00] **Note:** _(the part below was recovered after Yappr was closed during the call)_
+
+[0:00:00] **Others:** Please send the report today.
+
+
+today Today
+Notes
+My words
+Settings
+Today
+Friday, December 18
+No meetings coming up
+Connect your calendar and Yappr will offer to take notes when one starts.
+Take not
+words Today
+Notes
+My words
+Settings
+My words
+
+Names and words Yappr should always spell your way. If it keeps writing something else instead, add that under “Sounds l
+settings Today
+Notes
+My words
+Settings
+Settings
+AI helper
+Spelling
+Meetings
+Read aloud
+General
+Shortcuts
+AI helper
+Tidy up my dictation with AI
+Fixes punctuation, “um”s
+notes Today
+Notes
+My words
+Settings
+Meetings
+Dictations
+TODAY
+Meeting (2)
+02:09 · 1 min · 1 next step
+Meeting
+02:09 · 1 min · 1 next step
+Friday, December 18, 2026 at
+completed
+2026-12-18 02:09:01,709 INFO yappr: voice model loaded in 1.0s
+2026-12-18 02:09:11,711 INFO yappr: meeting chunk 0 transcribed
+2026-12-18 02:09:23,714 INFO yappr: voice model loaded in 0.9s
+end cpu 24.0
+trial ['--read', '--long'] 02:09:31 cpu 39.4 available MiB 2726
+binary sha256 0d3316c5afb44781abc0de0326ba3e9e4f67c1f8cb7dbb9c9906b8a716b27f3e
+host 1273680 window 923738
+welcome Step 1 of 3
+Hi, I'm Yappr. Let's try it.
+
+Click in the box below, then hold Ctrl + Win and say something, like what you had for breakfast. Let go, and your word
+selection cpu before 23.2 available MiB 2438
+clipboard restored True text present True
+selection cpu during 34.2 available MiB 1870
+2026-12-18 02:09:36,961 INFO yappr: voice model loaded in 1.0s
+2026-12-18 02:09:38,575 INFO yappr: hotkey read (recording=False, pending=0)
+2026-12-18 02:10:03,906 INFO yappr: read finished at 2.0x: 755 chars, 8 chunks, first audio 0.807s (first synth 0.265s), gaps 0 (0.00s), device underflows 0
+end cpu 52.2
+trial ['--speed', '--baseline'] 02:10:06 cpu 45.0 available MiB 2466
+host 1130708 window 1152404
+welcome Step 1 of 3
+Hi, I'm Yappr. Let's try it.
+
+Click in the box below, then hold Ctrl + Win and say something, like what you had for breakfast. Let go, and your word
+sample af_heart 1.0 cpu before 100.0 available MiB 1861
+cpu during 53.1 available MiB 1706
+loopback frames 342720 rate 48000 rms 0.280180960893631
+sample af_heart 2.0 cpu before 54.9 available MiB 1950
+cpu during 78.2 available MiB 1449
+loopback frames 192480 rate 48000 rms 0.28731316328048706
+sample af_heart 2.0 cpu before 100.0 available MiB 1449
+cpu during 100.0 available MiB 1428
+loopback frames 203520 rate 48000 rms 0.27343422174453735
+2026-12-18 02:10:15,955 INFO yappr.tts: voice model loaded in 5.0s
+2026-12-18 02:10:25,501 INFO yappr.tts: read finished at 1.0x: 107 chars, 4 chunks, first audio 0.610s (first synth 0.61s), gaps 0 (0.00s), device underflows 0
+2026-12-18 02:10:30,996 INFO yappr.tts: read finished at 2.0x: 107 chars, 4 chunks, first audio 0.343s (first synth 0.343s), gaps 0 (0.00s), device underflows 0
+2026-12-18 02:10:37,521 INFO yappr.tts: read finished at 2.0x: 107 chars, 4 chunks, first audio 0.797s (first synth 0.782s), gaps 1 (0.03s), device underflows 0
+end cpu 100.0
+trial ['--read', '--long', '--baseline'] 02:10:46 cpu 27.8 available MiB 1718
+host 1136752 window 862130
+welcome Step 1 of 3
+Hi, I'm Yappr. Let's try it.
+
+Click in the box below, then hold Ctrl + Win and say something, like what you had for breakfast. Let go, and your word
+selection cpu before 14.3 available MiB 2245
+2026-12-18 02:10:51,910 INFO yappr.tts: voice model loaded in 1.3s
+2026-12-18 02:10:53,496 INFO yappr: hotkey read (recording=False, pending=0)
+end cpu 23.5
+trial ['--voices'] 02:12:26 cpu 32.3 available MiB 1578
+binary sha256 0d3316c5afb44781abc0de0326ba3e9e4f67c1f8cb7dbb9c9906b8a716b27f3e
+host 1243668 window 3939170
+welcome Step 1 of 3
+Hi, I'm Yappr. Let's try it.
+
+Click in the box below, then hold Ctrl + Win and say something, like what you had for breakfast. Let go, and your word
+sample af_heart 1.0 cpu before 47.2 available MiB 1267
+cpu during 41.2 available MiB 1183
+loopback frames 309600 rate 48000 rms 0.294733464717865
+sample af_bella 1.0 cpu before 20.7 available MiB 1192
+cpu during 32.2 available MiB 1083
+loopback frames 319680 rate 48000 rms 0.3020489811897278
+sample af_nicole 1.0 cpu before 24.7 available MiB 1161
+cpu during 34.8 available MiB 1113
+loopback frames 440640 rate 48000 rms 0.24891279637813568
+sample am_michael 1.0 cpu before 23.7 available MiB 1111
+cpu during 38.4 available MiB 1101
+loopback frames 364800 rate 48000 rms 0.2126106321811676
+sample am_fenrir 1.0 cpu before 24.3 available MiB 1109
+cpu during 33.5 available MiB 1090
+loopback frames 307200 rate 48000 rms 0.2865607440471649
+sample am_puck 1.0 cpu before 27.0 available MiB 1111
+cpu during 34.0 available MiB 1104
+loopback frames 323520 rate 48000 rms 0.3019104301929474
+sample bf_emma 1.0 cpu before 16.7 available MiB 1110
+cpu during 37.2 available MiB 1101
+loopback frames 369600 rate 48000 rms 0.2855428159236908
+sample bm_george 1.0 cpu before 24.0 available MiB 1102
+cpu during 39.3 available MiB 1106
+loopback frames 427200 rate 48000 rms 0.3163876533508301
+idle seconds 65.04700000000594
+sample af_heart 2.0 cpu before 18.3 available MiB 1115
+cpu during 32.1 available MiB 1107
+loopback frames 174720 rate 48000 rms 0.3014795184135437
+loaded onnxruntime [WindowsPath('C:/Users/<user>/.t3/worktrees/Voice-to-text/t3-362f0bc4-30abae9d85306c17/target/install/versions/4f6d8a686acf49fd934f004636426aca/onnxruntime.dll')]
+loaded vcruntime140 [WindowsPath('C:/Users/<user>/.t3/worktrees/Voice-to-text/t3-362f0bc4-30abae9d85306c17/target/install/versions/4f6d8a686acf49fd934f004636426aca/vcruntime140.dll')]
+loaded vcruntime140_1 [WindowsPath('C:/Users/<user>/.t3/worktrees/Voice-to-text/t3-362f0bc4-30abae9d85306c17/target/install/versions/4f6d8a686acf49fd934f004636426aca/vcruntime140_1.dll')]
+loaded msvcp140 [WindowsPath('C:/Users/<user>/.t3/worktrees/Voice-to-text/t3-362f0bc4-30abae9d85306c17/target/install/versions/4f6d8a686acf49fd934f004636426aca/msvcp140.dll')]
+loaded msvcp140_1 [WindowsPath('C:/Users/<user>/.t3/worktrees/Voice-to-text/t3-362f0bc4-30abae9d85306c17/target/install/versions/4f6d8a686acf49fd934f004636426aca/msvcp140_1.dll')]
+loaded espeak-ng [WindowsPath('C:/Users/<user>/.t3/worktrees/Voice-to-text/t3-362f0bc4-30abae9d85306c17/target/install/espeak-ng.dll')]
+2026-12-18 02:12:31,330 INFO yappr: voice model loaded in 1.0s
+2026-12-18 02:12:39,993 INFO yappr: read finished at 1.0x: 107 chars, 4 chunks, first audio 0.501s (first synth 0.453s), gaps 0 (0.00s), device underflows 0
+2026-12-18 02:12:48,239 INFO yappr: read finished at 1.0x: 107 chars, 4 chunks, first audio 0.401s (first synth 0.395s), gaps 0 (0.00s), device underflows 0
+2026-12-18 02:12:58,923 INFO yappr: read finished at 1.0x: 107 chars, 4 chunks, first audio 0.515s (first synth 0.511s), gaps 0 (0.00s), device underflows 0
+2026-12-18 02:13:08,131 INFO yappr: read finished at 1.0x: 107 chars, 4 chunks, first audio 0.459s (first synth 0.453s), gaps 0 (0.00s), device underflows 0
+2026-12-18 02:13:15,913 INFO yappr: read finished at 1.0x: 107 chars, 4 chunks, first audio 0.357s (first synth 0.350s), gaps 0 (0.00s), device underflows 0
+2026-12-18 02:13:23,990 INFO yappr: read finished at 1.0x: 107 chars, 4 chunks, first audio 0.372s (first synth 0.367s), gaps 0 (0.00s), device underflows 0
+2026-12-18 02:13:33,273 INFO yappr: read finished at 1.0x: 107 chars, 4 chunks, first audio 0.473s (first synth 0.468s), gaps 0 (0.00s), device underflows 0
+2026-12-18 02:13:43,873 INFO yappr: read finished at 1.0x: 107 chars, 4 chunks, first audio 0.526s (first synth 0.521s), gaps 0 (0.00s), device underflows 0
+2026-12-18 02:14:54,707 INFO yappr: read finished at 2.0x: 107 chars, 4 chunks, first audio 0.261s (first synth 0.255s), gaps 0 (0.00s), device underflows 0
+end cpu 13.6
+trial ['--keys'] 02:15:01 cpu 33.3 available MiB 1555
+binary sha256 0d3316c5afb44781abc0de0326ba3e9e4f67c1f8cb7dbb9c9906b8a716b27f3e
+host 1168496 window 15598274
+welcome Step 1 of 3
+Hi, I'm Yappr. Let's try it.
+
+Click in the box below, then hold Ctrl + Win and say something, like what you had for breakfast. Let go, and your word
+normal typing exactly once, no hook replacement
+tap cancelled
+observed release to exact paste seconds 0.46899999999732245
+clipboard Unicode restored after paste
+practice recognized ✓ That's it. Works in any app: email, chat, documents. matched True
+hands-free matched True length 58
+repaste deferred with Alt and Shift held
+re-paste matched
+2026-12-18 02:15:06,263 INFO yappr: hotkey start (recording=False, pending=0)
+2026-12-18 02:15:06,337 INFO yappr: hotkey cancel (recording=True, pending=0)
+2026-12-18 02:15:07,211 INFO yappr: voice model loaded in 1.1s
+2026-12-18 02:15:08,368 INFO yappr: hotkey start (recording=False, pending=0)
+2026-12-18 02:15:10,764 INFO yappr: hotkey stop (recording=True, pending=0)
+2026-12-18 02:15:10,928 INFO yappr: dictation 2.3s audio -> ready in 0.13s (stt 0.13s, rules)
+2026-12-18 02:15:13,145 INFO yappr: hotkey start (recording=False, pending=0)
+2026-12-18 02:15:13,146 INFO yappr: hotkey handsfree (recording=True, pending=0)
+2026-12-18 02:15:16,166 INFO yappr: hotkey stop (recording=True, pending=0)
+2026-12-18 02:15:16,362 INFO yappr: dictation 3.0s audio -> ready in 0.16s (stt 0.16s, rules)
+2026-12-18 02:15:17,953 INFO yappr: hotkey paste_last (recording=False, pending=0)
+end cpu 26.3
+trial ['--fields'] 02:15:21 cpu 27.5 available MiB 742
+binary sha256 0d3316c5afb44781abc0de0326ba3e9e4f67c1f8cb7dbb9c9906b8a716b27f3e
+host 1179252 window 2107466
+welcome Step 1 of 3
+Hi, I'm Yappr. Let's try it.
+
+Click in the box below, then hold Ctrl + Win and say something, like what you had for breakfast. Let go, and your word
+defaults {'auto_update': True, 'calendar_ics_url': '', 'calendar_prompt_min_before': 1, 'learn_from_edits': True, 'llm_base_url': 'http://127.0.0.1:59757/v1', 'llm_model': 'claude-haiku-5-5', 'llm_provider': 'openai', 'llm_summary_model': '', 'meetings_dir': 'C:/Users/<user>\\.t3\\worktrees\\Voice-to-text\\t3-362f0bc4-30abae9d85306c17\\target\\trial-1797578121592673700\\Meetings', 'mic_device': '', 'price_in_per_m': 0.1, 'price_out_per_m': 0.5, 'read_speed': 1.3, 'read_voice': 'af_heart', 'retention_days': 90, 'screen_context': False, 'show_bar': True, 'stt_idle_unload_min': 10, 'use_llm_cleanup': False} voices {'af_bella': 'Bella (US, female)', 'af_heart': 'Heart (US, female)', 'af_nicole': 'Nicole (US, female, soft)', 'am_fenrir': 'Fenrir (US, male)', 'am_michael': 'Michael (US, male)', 'am_puck': 'Puck (US, male)', 'bf_emma': 'Emma (UK, female)', 'bm_george': 'George (UK, male)'}
+rejected retention_days 0 {'error': 'Keep things for at least 1 day. Nothing was saved.', 'ok': False}
+rejected price_in_per_m -1 {'error': "That can't be below 0. Nothing was saved.", 'ok': False}
+rejected read_speed  {'error': "That box can't be empty. Nothing was saved.", 'ok': False}
+rejected read_speed bad {'error': "That isn't a number. Nothing was saved.", 'ok': False}
+saved {'llm_provider': 'openai', 'llm_base_url': 'http://127.0.0.1:59757/v1', 'llm_model': 'mock-text', 'llm_summary_model': 'mock-summary', 'price_in_per_m': 1.2, 'price_out_per_m': 3.4, 'llm_timeout_s': 4.0, 'use_llm_cleanup': True, 'learn_from_edits': False, 'screen_context': True, 'stt_model': 'nemo-parakeet-tdt-0.6b-v2', 'stt_quantization': 'int8', 'stt_threads': 4, 'stt_idle_unload_min': 0.0, 'mic_device': '', 'meetings_dir': 'C:/Users/<user>\\.t3\\worktrees\\Voice-to-text\\t3-362f0bc4-30abae9d85306c17\\target\\trial-1797578121592673700\\Custom', 'retention_days': 7, 'calendar_ics_url': 'file:///C:/Users/<user>/.t3/worktrees/Voice-to-text/t3-362f0bc4-30abae9d85306c17/target/trial-1797578121592673700/empty.ics', 'calendar_prompt_min_before': 0.0, 'google_email': '', 'read_voice': 'bm_george', 'read_speed': 1.6, 'show_bar': False, 'bar_position': [], 'auto_update': False}
+all editable fields, atomic rejection, read-only fields, voice fallback and bounds passed
+2026-12-18 02:15:26,795 INFO yappr: voice model loaded in 1.0s
+end cpu 23.5
+trial ['--pages'] 02:15:32 cpu 28.5 available MiB 1611
+binary sha256 0d3316c5afb44781abc0de0326ba3e9e4f67c1f8cb7dbb9c9906b8a716b27f3e
+2026-12-18 02:15:37,817 INFO yappr: voice model loaded in 1.0s
+2026-12-18 02:16:10,500 INFO yappr: hotkey read (recording=False, pending=0)
+2026-12-18 02:16:32,653 INFO yappr: hotkey read (recording=False, pending=0)
+end cpu 30.2
+trial ['--ui'] 02:17:04 cpu 29.4 available MiB 1451
+binary sha256 0d3316c5afb44781abc0de0326ba3e9e4f67c1f8cb7dbb9c9906b8a716b27f3e
+host 1131012 window 1939450
+welcome Step 1 of 3
+Hi, I'm Yappr. Let's try it.
+
+Click in the box below, then hold Ctrl + Win and say something, like what you had for breakfast. Let go, and your word
+provider #wprov claude ['claude-haiku-5-5', 0.1, 0.5]
+provider #wprov openai ['gpt-4.1-nano', 0.1, 0.4]
+provider #prov claude ['claude-haiku-5-5', 0.1, 0.5]
+provider #prov openai ['gpt-4.1-nano', 0.1, 0.4]
+key fields ['password', '•••••••• (saved)', 'off']
+test Testing…
+reply ✓ Connected. Replied in 0.0 s It tidied the test to: “um so this is uh a quick test of the the cleanup”
+collapsed [False, '', 'to do']
+rewrite Writing…
+updated Summary updated
+2026-12-18 02:17:09,862 INFO yappr: voice model loaded in 1.0s
+2026-12-18 02:17:23,974 INFO yappr: meeting chunk 0 transcribed
+end cpu 22.9
+trial ['--tray'] 02:17:28 cpu 28.9 available MiB 2274
+binary sha256 0d3316c5afb44781abc0de0326ba3e9e4f67c1f8cb7dbb9c9906b8a716b27f3e
+host 19860 window 1058662
+welcome Step 1 of 3
+Hi, I'm Yappr. Let's try it.
+
+Click in the box below, then hold Ctrl + Win and say something, like what you had for breakfast. Let go, and your word
+next card 02:18
+Planning fixture
+Starting now · Yappr will offer to take notes
+Take notes now
+calendar prompt accepted, named meeting, noactivate and dismissal passed
+tray callback restored minimized window
+tray callback reopened closed window
+2026-12-18 02:17:33,239 INFO yappr: voice model loaded in 0.9s
+2026-12-18 02:17:35,469 INFO yappr: meeting chunk 0 transcribed
+end cpu 42.0
+trial ['--bar'] 02:17:38 cpu 28.9 available MiB 2279
+binary sha256 0d3316c5afb44781abc0de0326ba3e9e4f67c1f8cb7dbb9c9906b8a716b27f3e
+host 1268560 window 15925954
+welcome Step 1 of 3
+Hi, I'm Yappr. Let's try it.
+
+Click in the box below, then hold Ctrl + Win and say something, like what you had for breakfast. Let go, and your word
+drag (839, 978, 1080, 1022) (719, 878, 960, 922) [0.43723958333333335, 0.8934108527131783] 0x8080088
+bar returned to original bounds
+2026-12-18 02:17:43,006 INFO yappr: voice model loaded in 0.8s
+end cpu 26.2
+trial ['--button'] 02:17:45 cpu 40.5 available MiB 2230
+binary sha256 0d3316c5afb44781abc0de0326ba3e9e4f67c1f8cb7dbb9c9906b8a716b27f3e
+host 1265204 window 2172996
+welcome Step 1 of 3
+Hi, I'm Yappr. Let's try it.
+
+Click in the box below, then hold Ctrl + Win and say something, like what you had for breakfast. Let go, and your word
+bar Stop ended hands-free and pasted once
+2026-12-18 02:17:50,166 INFO yappr: hotkey start (recording=False, pending=0)
+2026-12-18 02:17:50,167 INFO yappr: hotkey handsfree (recording=True, pending=0)
+2026-12-18 02:17:51,153 INFO yappr: voice model loaded in 1.3s
+2026-12-18 02:17:52,735 INFO yappr: hotkey stop (recording=True, pending=0)
+2026-12-18 02:17:52,942 INFO yappr: dictation 2.5s audio -> ready in 0.17s (stt 0.17s, rules)
+end cpu 19.2
+trial ['--learn'] 02:17:55 cpu 26.2 available MiB 2248
+binary sha256 0d3316c5afb44781abc0de0326ba3e9e4f67c1f8cb7dbb9c9906b8a716b27f3e
+host 1306020 window 4791138
+welcome Step 1 of 3
+Hi, I'm Yappr. Let's try it.
+
+Click in the box below, then hold Ctrl + Win and say something, like what you had for breakfast. Let go, and your word
+2026-12-18 02:17:59,713 INFO yappr: hotkey start (recording=False, pending=0)
+2026-12-18 02:18:00,636 INFO yappr: voice model loaded in 1.2s
+2026-12-18 02:18:02,612 INFO yappr: hotkey stop (recording=True, pending=0)
+2026-12-18 02:18:02,790 INFO yappr: dictation 2.8s audio -> ready in 0.14s (stt 0.14s, rules)
+end cpu 20.2
+trial ['--errors'] 02:18:16 cpu 39.6 available MiB 2241
+binary sha256 0d3316c5afb44781abc0de0326ba3e9e4f67c1f8cb7dbb9c9906b8a716b27f3e
+host 1234600 window 1578652
+welcome Step 1 of 3
+Hi, I'm Yappr. Let's try it.
+
+Click in the box below, then hold Ctrl + Win and say something, like what you had for breakfast. Let go, and your word
+render error Something went wrong showing this page.
+PAGES[page] is not a function
+Try again
+toast ms 2212.1000000089407
+2026-12-18 02:18:21,646 INFO yappr: voice model loaded in 1.1s
+end cpu 36.4
+trial ['--settings'] 02:18:27 cpu 38.4 available MiB 2122
+binary sha256 0d3316c5afb44781abc0de0326ba3e9e4f67c1f8cb7dbb9c9906b8a716b27f3e
+host 1222972 window 1316788
+welcome Step 1 of 3
+Hi, I'm Yappr. Let's try it.
+
+Click in the box below, then hold Ctrl + Win and say something, like what you had for breakfast. Let go, and your word
+MME ['Microphone Array (Intel® Smart , MME', 'Microsoft Sound Mapper - Input, MME'] version 2e871b9
+startup launcher toggle, auto_update, mic, bar, check now off passed
+2026-12-18 02:18:32,712 INFO yappr: voice model loaded in 1.1s
+2026-12-18 02:18:37,611 INFO yappr: notification: Updates are off
+end cpu 36.1
+trial ['--failures'] 02:18:42 cpu 49.3 available MiB 2063
+binary sha256 0d3316c5afb44781abc0de0326ba3e9e4f67c1f8cb7dbb9c9906b8a716b27f3e
+host 1290852 window 1665758
+welcome Step 1 of 3
+Hi, I'm Yappr. Let's try it.
+
+Click in the box below, then hold Ctrl + Win and say something, like what you had for breakfast. Let go, and your word
+failed capture cleaned up
+summary failure retained transcript summary failed: http://127.0.0.1:59074/v1/chat/completions: Connection Failed: Connect error: No connection could be made because the target machine actively refused it. (os error 10061)
+2026-12-18 02:18:48,096 INFO yappr: voice model loaded in 1.2s
+2026-12-18 02:18:55,111 INFO yappr: meeting chunk 0 transcribed
+end cpu 41.0
+trial ['--extended'] 02:19:10 cpu 45.5 available MiB 1939
+binary sha256 0d3316c5afb44781abc0de0326ba3e9e4f67c1f8cb7dbb9c9906b8a716b27f3e
+host 1136404 window 1447860
+welcome Step 1 of 3
+Hi, I'm Yappr. Let's try it.
+
+Click in the box below, then hold Ctrl + Win and say something, like what you had for breakfast. Let go, and your word
+extended dictation {'text': 'Please send the report today. Please send the report today.', 'ts': '2026-12-18T07:19:33+00:00'}
+2026-12-18 02:19:16,224 INFO yappr: hotkey start (recording=False, pending=0)
+2026-12-18 02:19:16,389 INFO yappr: voice model loaded in 1.4s
+2026-12-18 02:19:33,221 INFO yappr: hotkey stop (recording=True, pending=0)
+2026-12-18 02:19:33,292 INFO yappr: dictation 16.9s audio -> ready in 0.01s (stt 0.00s, rules)
+end cpu 29.6
+trial ['--quit'] 02:19:46 cpu 36.4 available MiB 2150
+binary sha256 0d3316c5afb44781abc0de0326ba3e9e4f67c1f8cb7dbb9c9906b8a716b27f3e
+host 1180648 window 1796830
+welcome Step 1 of 3
+Hi, I'm Yappr. Let's try it.
+
+Click in the box below, then hold Ctrl + Win and say something, like what you had for breakfast. Let go, and your word
+tray menu ['Open Yappr', 'Take meeting notes', 'Paste last dictation', 'Hide the bar', '', 'Meeting notes', 'Settings', 'Check for updates now', '', 'Quit Yappr']
+2026-12-18 02:19:51,471 INFO yappr: voice model loaded in 1.3s
+end cpu 37.8
+trial ['--read', '--long', '--baseline'] 02:20:29 cpu 38.7 available MiB 2083
+host 979716 window 1779558
+welcome Step 1 of 3
+Hi, I'm Yappr. Let's try it.
+
+Click in the box below, then hold Ctrl + Win and say something, like what you had for breakfast. Let go, and your word
+selection cpu before 53.3 available MiB 1589
+2026-12-18 02:20:38,079 INFO yappr.tts: voice model loaded in 2.7s
+2026-12-18 02:20:44,946 INFO yappr: hotkey read (recording=False, pending=0)
+end cpu 31.2
+trial ['--pages'] 02:27:41 cpu 30.6 available MiB 2015
+binary sha256 0d3316c5afb44781abc0de0326ba3e9e4f67c1f8cb7dbb9c9906b8a716b27f3e
+host 1219100 window 726596
+welcome Step 1 of 3
+Hi, I'm Yappr. Let's try it.
+
+Click in the box below, then hold Ctrl + Win and say something, like what you had for breakfast. Let go, and your word
+second instance exited True
+today {'dictations': 0, 'meetings': 0, 'next_meeting': None, 'timeline': [], 'words': 0}
+meetings []
+dictations []
+usage {'calls': 0, 'days_with_use': 0, 'projected_month_usd': 0, 'span_days': 1, 'tokens_in': 0, 'tokens_out': 0, 'usd': 0}
+google_status {'available': False, 'busy': False, 'connected': False, 'email': '', 'error': ''}
+last_dictation None
+webview [1040, 700, 1, 'rgb(251, 248, 243)', 2]
+icon True
+browser flags [('--disable-background-networking', True), ('--disable-component-update', True), ('--disable-sync', True), ('--no-pings', True), ('--disable-breakpad', True), ('--disable-client-side-phishing-detection', True)]
+CSS media ['(prefers-color-scheme: dark)', '(prefers-color-scheme: dark)', '(max-width: 900px)', '(prefers-reduced-motion: reduce)']
+page today
+checklist hidden
+page words
+added ['Ada\nsounds like “a da”, “add a”\nRemove', '', '', 'ww']
+removed []
+page settings
+private inputs ['password', 'password']
+number validation ! Enter a number (1 or more). Nothing was saved.
+decline retention ['Keep notes and dictations for 1 day? Anything older is deleted for good.', '90']
+retained 90
+hidden False
+visible True
+page notes
+meeting traversal, absolute and nested IDs refused
+2026-12-18 02:27:46,574 INFO yappr: voice model loaded in 1.1s
+end cpu 33.3
+trial ['--retention'] 02:28:06 cpu 31.4 available MiB 1910
+binary sha256 0d3316c5afb44781abc0de0326ba3e9e4f67c1f8cb7dbb9c9906b8a716b27f3e
+host 1092460 window 3615886
+expired history purged on startup and unmarked folder intact
+end cpu 61.1
+trial ['--models'] 02:28:12 cpu 28.2 available MiB 1906
+binary sha256 0d3316c5afb44781abc0de0326ba3e9e4f67c1f8cb7dbb9c9906b8a716b27f3e
+host 1165880 window 727104
+welcome Step 1 of 3
+Hi, I'm Yappr. Let's try it.
+
+Click in the box below, then hold Ctrl + Win and say something, like what you had for breakfast. Let go, and your word
+dictionary meeting # Meeting
+
+Friday, December 18, 2026 at 02:28
+
+[0:00:00] **Others:** Please send the Reportly today.
+
+
+summary requests [{'path': '/v1/chat/completions', 'content_type': 'application/json', 'bytes': 1008, 'json': True, 'model': 'fixture-default', 'max_tokens': None, 'fixture_spelling': True, 'fixture_email': False, 'keys': ['messages', 'model', 'temperature'], 'message_types': ['str'], 'user_text': '[0:00:00] Others: Please send the Reportly today.', 'binary_bytes': 0}, {'path': '/v1/chat/completions', 'content_type': 'application/json', 'bytes': 1013, 'json': True, 'model': 'fixture-summary', 'max_tokens': None, 'fixture_spelling': True, 'fixture_email': False, 'keys': ['messages', 'model', 'temperature'], 'message_types': ['str'], 'user_text': '[0:00:00] Others: Please send the Reportly today.', 'binary_bytes': 0}]
+2026-12-18 02:28:17,649 INFO yappr: voice model loaded in 0.9s
+2026-12-18 02:28:22,007 INFO yappr: meeting chunk 0 transcribed
+end cpu 31.1
+trial ['--failures'] 02:28:25 cpu 41.7 available MiB 2043
+binary sha256 0d3316c5afb44781abc0de0326ba3e9e4f67c1f8cb7dbb9c9906b8a716b27f3e
+host 1227328 window 2041702
+welcome Step 1 of 3
+Hi, I'm Yappr. Let's try it.
+
+Click in the box below, then hold Ctrl + Win and say something, like what you had for breakfast. Let go, and your word
+failed capture cleaned up
+summary failure retained transcript summary failed: http://127.0.0.1:60544/v1/chat/completions: Connection Failed: Connect error: No connection could be made because the target machine actively refused it. (os error 10061)
+2026-12-18 02:28:30,396 INFO yappr: voice model loaded in 1.2s
+2026-12-18 02:28:36,339 INFO yappr: meeting chunk 0 transcribed
+end cpu 28.9
+trial ['--extended'] 02:28:40 cpu 35.3 available MiB 2043
+binary sha256 0d3316c5afb44781abc0de0326ba3e9e4f67c1f8cb7dbb9c9906b8a716b27f3e
+host 1039592 window 17105602
+welcome Step 1 of 3
+Hi, I'm Yappr. Let's try it.
+
+Click in the box below, then hold Ctrl + Win and say something, like what you had for breakfast. Let go, and your word
+2026-12-18 02:28:45,573 INFO yappr: voice model loaded in 0.9s
+2026-12-18 02:28:45,829 INFO yappr: hotkey start (recording=False, pending=0)
+2026-12-18 02:29:02,830 INFO yappr: hotkey stop (recording=True, pending=0)
+2026-12-18 02:29:32,863 INFO yappr: dictation 17.0s audio -> ready in 0.01s (stt 0.00s, llm)
+end cpu 33.5
+trial ['--learn', '--native'] 02:29:41 cpu 38.4 available MiB 1968
+binary sha256 0d3316c5afb44781abc0de0326ba3e9e4f67c1f8cb7dbb9c9906b8a716b27f3e
+host 1212388 window 2509650
+welcome Step 1 of 3
+Hi, I'm Yappr. Let's try it.
+
+Click in the box below, then hold Ctrl + Win and say something, like what you had for breakfast. Let go, and your word
+2026-12-18 02:29:46,186 INFO yappr: hotkey start (recording=False, pending=0)
+2026-12-18 02:29:46,754 INFO yappr: voice model loaded in 1.3s
+2026-12-18 02:29:49,040 INFO yappr: hotkey stop (recording=True, pending=0)
+end cpu 44.9
+trial ['--quit'] 02:29:59 cpu 36.4 available MiB 1978
+binary sha256 0d3316c5afb44781abc0de0326ba3e9e4f67c1f8cb7dbb9c9906b8a716b27f3e
+host 1242628 window 3940100
+welcome Step 1 of 3
+Hi, I'm Yappr. Let's try it.
+
+Click in the box below, then hold Ctrl + Win and say something, like what you had for breakfast. Let go, and your word
+tray menu ['Open Yappr', 'Take meeting notes', 'Paste last dictation', 'Hide the bar', '', 'Meeting notes', 'Settings', 'Check for updates now', '', 'Quit Yappr']
+tray menu ['Open Yappr', 'Stop meeting notes', 'Paste last dictation', 'Hide the bar', '', 'Meeting notes', 'Settings', 'Check for updates now', '', 'Quit Yappr']
+tray quit finished meeting and closed window
+2026-12-18 02:30:04,911 INFO yappr: voice model loaded in 1.4s
+2026-12-18 02:30:07,658 INFO yappr: meeting chunk 0 transcribed
+end cpu 40.8
+trial ['--quit', '--menu'] 02:30:09 cpu 42.3 available MiB 1784
+binary sha256 0d3316c5afb44781abc0de0326ba3e9e4f67c1f8cb7dbb9c9906b8a716b27f3e
+host 1129056 window 4398492
+welcome Step 1 of 3
+Hi, I'm Yappr. Let's try it.
+
+Click in the box below, then hold Ctrl + Win and say something, like what you had for breakfast. Let go, and your word
+tray menu ['Open Yappr', 'Take meeting notes', 'Paste last dictation', 'Hide the bar', '', 'Meeting notes', 'Settings', 'Check for updates now', '', 'Quit Yappr']
+tray menu ['Open Yappr', 'Take meeting notes', 'Paste last dictation', 'Show the bar', '', 'Meeting notes', 'Settings', 'Check for updates now', '', 'Quit Yappr']
+tray menu ['Open Yappr', 'Take meeting notes', 'Paste last dictation', 'Hide the bar', '', 'Meeting notes', 'Settings', 'Check for updates now', '', 'Quit Yappr']
+tray menu ['Open Yappr', 'Take meeting notes', 'Paste last dictation', 'Hide the bar', '', 'Meeting notes', 'Settings', 'Check for updates now', '', 'Quit Yappr']
+tray menu ['Open Yappr', 'Take meeting notes', 'Paste last dictation', 'Hide the bar', '', 'Meeting notes', 'Settings', 'Check for updates now', '', 'Quit Yappr']
+tray visibility, check, notes and settings routes passed
+tray menu ['Open Yappr', 'Take meeting notes', 'Paste last dictation', 'Hide the bar', 'Stop reading aloud', '', 'Meeting notes', 'Settings', 'Check for updates now', '', 'Quit Yappr']
+tray stopped playback
+2026-12-18 02:30:14,417 INFO yappr: voice model loaded in 1.1s
+2026-12-18 02:30:16,175 INFO yappr: notification: Updates are off
+end cpu 50.8
+trial ['--tray', '--refresh'] 02:30:30 cpu 36.2 available MiB 1930
+binary sha256 0d3316c5afb44781abc0de0326ba3e9e4f67c1f8cb7dbb9c9906b8a716b27f3e
+host 1303528 window 1185856
+welcome Step 1 of 3
+Hi, I'm Yappr. Let's try it.
+
+Click in the box below, then hold Ctrl + Win and say something, like what you had for breakfast. Let go, and your word
+next card 02:31
+Planning fixture
+Starting now · Yappr will offer to take notes
+Take notes now
+new feed applied without restart, untitled meeting started via API
+calendar named meeting, noactivate and dismissal passed
+tray callback restored minimized window
+tray callback reopened closed window
+2026-12-18 02:30:35,306 INFO yappr: voice model loaded in 1.0s
+2026-12-18 02:30:38,855 INFO yappr: meeting chunk 0 transcribed
+end cpu 54.9
+trial ['--memory'] 02:30:42 cpu 41.2 available MiB 1930
+binary sha256 0d3316c5afb44781abc0de0326ba3e9e4f67c1f8cb7dbb9c9906b8a716b27f3e
+host 1135296 window 2923198
+welcome Step 1 of 3
+Hi, I'm Yappr. Let's try it.
+
+Click in the box below, then hold Ctrl + Win and say something, like what you had for breakfast. Let go, and your word
+host thread priorities {1227152: 0, 1154652: 0, 1291332: 0, 1336516: 0, 1072612: 0, 1147200: 0, 1123096: 0, 1054104: 0, 1102300: 0, 1221060: 0, 1293040: 0, 1165172: 2, 1204572: 0, 1293036: 0, 1291504: 0, 1156776: -1, 1192428: 0, 1017820: 0, 1036180: 0, 1129968: 0, 1258552: 0, 1256844: 0, 1155144: 0}
+before meeting private bytes 202223616
+2026-12-18 02:30:47,111 INFO yappr: voice model loaded in 1.0s
+end cpu 41.4
+trial ['--learn', '--native'] 02:33:02 cpu 39.4 available MiB 2602
+binary sha256 0d3316c5afb44781abc0de0326ba3e9e4f67c1f8cb7dbb9c9906b8a716b27f3e
+host 1304620 window 11667498
+welcome Step 1 of 3
+Hi, I'm Yappr. Let's try it.
+
+Click in the box below, then hold Ctrl + Win and say something, like what you had for breakfast. Let go, and your word
+native edit learned [{'sounds_like': ['report'], 'word': 'Reporte'}]
+Undo removed correction without logging edited text
+2026-12-18 02:33:07,803 INFO yappr: hotkey start (recording=False, pending=0)
+2026-12-18 02:33:08,362 INFO yappr: voice model loaded in 1.3s
+2026-12-18 02:33:10,662 INFO yappr: hotkey stop (recording=True, pending=0)
+2026-12-18 02:33:10,847 INFO yappr: dictation 2.8s audio -> ready in 0.14s (stt 0.14s, rules)
+end cpu 42.0
+trial ['--extended'] 02:33:24 cpu 40.0 available MiB 2607
+binary sha256 0d3316c5afb44781abc0de0326ba3e9e4f67c1f8cb7dbb9c9906b8a716b27f3e
+host 998408 window 2368214
+welcome Step 1 of 3
+Hi, I'm Yappr. Let's try it.
+
+Click in the box below, then hold Ctrl + Win and say something, like what you had for breakfast. Let go, and your word
+extended dictation {'text': 'Please send the Reportly today. The team will review the budget and discuss the calendar for our next planning meeting on Friday.', 'ts': '2026-12-18T07:33:47+00:00'}
+cleanup requests [{'path': '/v1/chat/completions', 'content_type': 'application/json', 'bytes': 5856, 'json': True, 'model': 'claude-haiku-5-5', 'max_tokens': 256, 'fixture_spelling': True, 'fixture_email': False, 'keys': ['max_tokens', 'messages', 'model', 'temperature'], 'message_types': ['str'], 'user_text': '<transcript>Please send the Reportly today. The team will review the budget and discuss the calendar for our next planning meeting on Friday.</transcript>', 'binary_bytes': 0}]
+2026-12-18 02:33:30,152 INFO yappr: voice model loaded in 1.0s
+2026-12-18 02:33:30,685 INFO yappr: hotkey start (recording=False, pending=0)
+2026-12-18 02:33:47,685 INFO yappr: hotkey stop (recording=True, pending=0)
+2026-12-18 02:33:47,739 INFO yappr: dictation 17.0s audio -> ready in 0.01s (stt 0.00s, llm)
+end cpu 20.6
+trial ['--pages'] 02:33:56 cpu 39.8 available MiB 2550
+binary sha256 0d3316c5afb44781abc0de0326ba3e9e4f67c1f8cb7dbb9c9906b8a716b27f3e
+host 1004444 window 2692688
+welcome Step 1 of 3
+Hi, I'm Yappr. Let's try it.
+
+Click in the box below, then hold Ctrl + Win and say something, like what you had for breakfast. Let go, and your word
+second instance exited True
+today {'dictations': 0, 'meetings': 0, 'next_meeting': None, 'timeline': [], 'words': 0}
+meetings []
+dictations []
+usage {'calls': 0, 'days_with_use': 0, 'projected_month_usd': 0, 'span_days': 1, 'tokens_in': 0, 'tokens_out': 0, 'usd': 0}
+google_status {'available': False, 'busy': False, 'connected': False, 'email': '', 'error': ''}
+last_dictation None
+webview [1040, 700, 1, 'rgb(251, 248, 243)', 2]
+icon True
+browser flags [('--disable-background-networking', True), ('--disable-component-update', True), ('--disable-sync', True), ('--no-pings', True), ('--disable-breakpad', True), ('--disable-client-side-phishing-detection', True)]
+CSS media ['(prefers-color-scheme: dark)', '(prefers-color-scheme: dark)', '(max-width: 900px)', '(prefers-reduced-motion: reduce)']
+page today
+checklist hidden
+page words
+added ['Ada\nsounds like “a da”, “add a”\nRemove', '', '', 'ww']
+removed []
+2026-12-18 02:34:02,124 INFO yappr: voice model loaded in 1.2s
+end cpu 29.5
+trial ['--credentials'] 02:34:52 cpu 37.8 available MiB 2484
+binary sha256 0d3316c5afb44781abc0de0326ba3e9e4f67c1f8cb7dbb9c9906b8a716b27f3e
+host 1230192 window 2499286
+welcome Step 1 of 3
+Hi, I'm Yappr. Let's try it.
+
+Click in the box below, then hold Ctrl + Win and say something, like what you had for breakfast. Let go, and your word
+2026-12-18 02:34:57,596 INFO yappr: voice model loaded in 1.0s
+end cpu 31.1
+trial ['--memory'] 02:36:13 cpu 45.1 available MiB 2221
+binary sha256 0d3316c5afb44781abc0de0326ba3e9e4f67c1f8cb7dbb9c9906b8a716b27f3e
+host 1158680 window 3877260
+welcome Step 1 of 3
+Hi, I'm Yappr. Let's try it.
+
+Click in the box below, then hold Ctrl + Win and say something, like what you had for breakfast. Let go, and your word
+host thread priorities {1311752: 0, 1091136: 0, 1174632: 0, 1217164: 0, 948624: 0, 1252192: 0, 1150636: 0, 1218352: 0, 1151288: 0, 1061108: 0, 1110412: 0, 1135532: 2, 1017176: 0, 1054760: 0, 1011052: 0, 1053288: -1, 970588: 0, 1072144: 0, 1107644: 0, 1238124: 0, 1271516: 0, 1302952: 0, 1023624: 0}
+before meeting private bytes 201940992
+2026-12-18 02:36:18,956 INFO yappr: voice model loaded in 1.0s
+end cpu 45.7
+trial ['--pages', '--history'] 02:40:05 cpu 55.7 available MiB 1922
+binary sha256 0d3316c5afb44781abc0de0326ba3e9e4f67c1f8cb7dbb9c9906b8a716b27f3e
+host 1238164 window 3249556
+welcome Step 1 of 3
+Hi, I'm Yappr. Let's try it.
+
+Click in the box below, then hold Ctrl + Win and say something, like what you had for breakfast. Let go, and your word
+second instance exited True
+today {'dictations': 0, 'meetings': 0, 'next_meeting': None, 'timeline': [], 'words': 0}
+meetings []
+dictations []
+usage {'calls': 0, 'days_with_use': 0, 'projected_month_usd': 0, 'span_days': 1, 'tokens_in': 0, 'tokens_out': 0, 'usd': 0}
+google_status {'available': False, 'busy': False, 'connected': False, 'email': '', 'error': ''}
+last_dictation None
+webview [1040, 700, 1, 'rgb(251, 248, 243)', 2]
+icon True
+browser flags [('--disable-background-networking', True), ('--disable-component-update', True), ('--disable-sync', True), ('--no-pings', True), ('--disable-breakpad', True), ('--disable-client-side-phishing-detection', True)]
+CSS media ['(prefers-color-scheme: dark)', '(prefers-color-scheme: dark)', '(max-width: 900px)', '(prefers-reduced-motion: reduce)']
+page notes
+meeting traversal, absolute and nested IDs refused
+expanded original Um, synthetic draft.
+unpasted hint, raw detail, selected copy payload and toast
+remote page resources 0
+2026-12-18 02:40:11,077 INFO yappr: voice model loaded in 1.1s
+end cpu 47.9
+trial ['--credentials'] 02:40:25 cpu 44.4 available MiB 1902
+binary sha256 0d3316c5afb44781abc0de0326ba3e9e4f67c1f8cb7dbb9c9906b8a716b27f3e
+host 1306560 window 5185284
+welcome Step 1 of 3
+Hi, I'm Yappr. Let's try it.
+
+Click in the box below, then hold Ctrl + Win and say something, like what you had for breakfast. Let go, and your word
+welcome rejected empty key, local test and save advanced, Settings masked, rejected empty and replaced
+scratch provider credential removed
+2026-12-18 02:40:30,859 INFO yappr: voice model loaded in 1.0s
+end cpu 42.0
+trial ['--memory'] 02:40:41 cpu 29.0 available MiB 1986
+binary sha256 0d3316c5afb44781abc0de0326ba3e9e4f67c1f8cb7dbb9c9906b8a716b27f3e
+host 1054404 window 7543650
+welcome Step 1 of 3
+Hi, I'm Yappr. Let's try it.
+
+Click in the box below, then hold Ctrl + Win and say something, like what you had for breakfast. Let go, and your word
+host thread priorities {1222616: 0, 1202644: 0, 1204504: 0, 1121532: 0, 1129892: 0, 1103528: 0, 1225148: 0, 1130752: 0, 1164224: 0, 1293956: 0, 1163300: 0, 1194072: 2, 966396: 0, 1049808: 0, 1054028: 0, 1073284: -1, 972924: 0, 1213468: 0, 1113860: 0, 1313032: 0, 1310916: 0, 1147948: 0, 1122784: 0}
+before meeting private bytes 201908224
+after STT idle sweep during meeting private bytes 897019904
+meeting priority classes [<Priority.NORMAL_PRIORITY_CLASS: 32>, <Priority.BELOW_NORMAL_PRIORITY_CLASS: 16384>] after 32
+after idle unload private bytes 207929344
+2026-12-18 02:40:46,546 INFO yappr: voice model loaded in 1.0s
+2026-12-18 02:41:06,392 INFO yappr: meeting chunk 0 transcribed
+end cpu 26.7

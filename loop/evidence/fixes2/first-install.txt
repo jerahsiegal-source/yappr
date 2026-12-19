@@ -1,0 +1,5 @@
+    Finished `release` profile [optimized] target(s) in 45.01s
+    Finished `release` profile [optimized] target(s) in 1.01s
+PASS shortcut and Run point at launcher, legacy shortcut gone, Python absent from PATH
+C629223A9473C880DB071FC3399D4B881F63FB9B93294B5426F45057B5D4C766
+D5A1BBB7A6757DE0E1ED03CDE65B8EC9DA0A244ED4B4AAAC5BC73EC9F6FF79AA

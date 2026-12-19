@@ -1,0 +1,14 @@
+notify|9.0.0|this copy isn't set up for updates (without git or installer)|https://example.invalid
+current
+off
+current
+ready|main e661b71
+notify|main e661b71|local edits|https://github.com/jerahsiegal-source/yappr/releases
+notify|main e661b71|on the branch feature|https://github.com/jerahsiegal-source/yappr/releases
+current
+ready|0.3.0
+current
+ready|main e661b71
+notify|main e661b71|changes of its own|https://github.com/jerahsiegal-source/yappr/releases
+ready|main e661b71
+current

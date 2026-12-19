@@ -1,0 +1,41 @@
+== old behaviour put back (expected to fail)
+test google_auth::tests::slow_refresh_leaves_the_state_free ... FAILED
+thread 'google_auth::tests::slow_refresh_leaves_the_state_free' (443168) panicked at crates\core\src\google_tests.rs:409:9:
+the state was locked while Google answered
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 21 filtered out; finished in 0.01s
+error: test failed, to rerun pass `-p yappr-core --lib`
+test own_zone_with_leading_slash ... FAILED
+thread 'own_zone_with_leading_slash' (459576) panicked at crates\core\tests\calendar_feed.rs:86:5:
+assertion `left == right` failed
+  left: "2026-01-05T20:00:00+00:00"
+ right: "2026-01-05T13:43:00+00:00"
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 4 filtered out; finished in 0.01s
+error: test failed, to rerun pass `-p yappr-core --test calendar_feed`
+error: 2 targets failed:
+test audio::tests::failed_last_write_keeps_the_other_track ... FAILED
+test runtime::integration::quit_waits_for_text_in_progress ... FAILED
+test update::tests::python_helper_result_is_shown ... FAILED
+thread 'audio::tests::failed_last_write_keeps_the_other_track' (469652) panicked at crates\app\src\audio.rs:607:9:
+assertion `left == right` failed
+  left: (1, 0)
+ right: (1, 1)
+thread 'runtime::integration::quit_waits_for_text_in_progress' (465172) panicked at crates\app\src\runtime.rs:1398:9:
+assertion `left == right` failed
+  left: 1
+ right: 0
+thread 'update::tests::python_helper_result_is_shown' (457144) panicked at crates\app\src\update\tests.rs:801:5:
+assertion `left == right` failed
+  left: []
+ right: ["Yappr updated to 9|Welcome"]
+test result: FAILED. 0 passed; 3 failed; 0 ignored; 0 measured; 129 filtered out; finished in 0.00s
+error: test failed, to rerun pass `-p yappr --lib`
+error: 1 target failed:
+== with the fixes
+test google_auth::tests::slow_refresh_leaves_the_state_free ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 21 filtered out; finished in 0.02s
+test own_zone_with_leading_slash ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 4 filtered out; finished in 0.00s
+test audio::tests::failed_last_write_keeps_the_other_track ... ok
+test update::tests::python_helper_result_is_shown ... ok
+test runtime::integration::quit_waits_for_text_in_progress ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 129 filtered out; finished in 0.21s

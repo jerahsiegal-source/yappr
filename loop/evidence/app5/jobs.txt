@@ -1,0 +1,260 @@
+trial-1797581757205866300 ['--app5', '--bar'] 1089664
+job before cleanup []
+job survivors []
+
+trial-1797581771069742600 ['--app5', '--keys'] 1321316
+TimeoutError: <function <lambda> at 0x000001FE7F3231A0>
+job before cleanup []
+job survivors []
+
+trial-1797582039948431300 ['--app5', '--keys'] 1166208
+job before cleanup []
+job survivors []
+
+trial-1797582065660280200 ['--app5', '--retention'] 1290880
+NameError: name 'log' is not defined
+job before cleanup []
+job survivors []
+
+trial-1797582066371122100 ['--app5', '--bar'] 1180144
+job before cleanup []
+job survivors []
+
+trial-1797582076203886100 ['--app5', '--keys', '--signals', '--no-key'] 1008696
+job before cleanup []
+job survivors []
+
+trial-1797582109924310800 ['--app5', '--learn', '--native'] 1224904
+job before cleanup []
+job survivors []
+
+trial-1797582127717182700 ['--app5', '--learn', '--native', '--again'] 1157828
+TimeoutError: <function <lambda> at 0x0000025C2DBE02C0>
+job before cleanup []
+job survivors []
+
+trial-1797582175871135700 ['--app5', '--retention'] 1035968
+retention before ['fallback', 'legacy', 'old', 'recent', 'unrelated']
+job before cleanup []
+job survivors []
+
+trial-1797582183152574600 ['--app5', '--keys', '--focus'] 1079160
+KeyError: 'pasted'
+job before cleanup []
+job survivors []
+
+trial-1797582202486633600 ['--app5', '--learn', '--native', '--again'] 1252912
+TimeoutError: <function <lambda> at 0x00000222A7AD02C0>
+job before cleanup []
+job survivors []
+
+trial-1797582225440970000 ['--app5', '--keys', '--signals', '--no-key'] 1057636
+AssertionError
+job before cleanup []
+job survivors []
+
+trial-1797583125674186000 ['--app5', '--retention'] 1019148
+retention before ['fallback', 'legacy', 'old', 'recent', 'unrelated']
+job before cleanup []
+job survivors []
+
+trial-1797583133008727200 ['--app5', '--picker', '--net'] 1073972
+AssertionError
+job before cleanup []
+job survivors []
+
+trial-1797583146018846700 ['--app5', '--keys', '--focus'] 1247176
+job before cleanup []
+job survivors []
+
+trial-1797583171217414300 ['--app5', '--learn', '--native', '--again'] 1292156
+job before cleanup []
+job survivors []
+
+trial-1797583195554229700 ['--app5', '--keys', '--net'] 1138740
+AssertionError: [psutil.Process(pid=1065480, name='msedgewebview2.exe', status='running', started='03:39:58')]
+job before cleanup [1085188, 1065480, 1125984]
+job survivors []
+
+trial-1797583232551793900 ['--app5', '--read', '--net'] 1318036
+AssertionError: [psutil.Process(pid=1002252, name='msedgewebview2.exe', status='running', started='03:40:35')]
+job before cleanup [1229016, 1002252, 1301224]
+job survivors []
+
+trial-1797583346251475000 ['--app5', '--picker', '--net'] 1001524
+TimeoutError: <function <lambda> at 0x0000024C3BD00360>
+job before cleanup []
+job survivors []
+
+trial-1797583365559174000 ['--app5', '--autosave'] 1321176
+AssertionError
+job before cleanup []
+job survivors []
+
+trial-1797583383160656400 ['--app5', '--explorer'] 1187692
+job before cleanup []
+job survivors []
+
+trial-1797583397996639000 ['--app5', '--tray'] 1129872
+job before cleanup []
+job survivors []
+
+trial-1797583408932856900 ['--app5', '--read', '--net'] 1231844
+job before cleanup []
+job survivors []
+
+trial-1797583430175982700 ['--app5', '--picker'] 1287256
+job before cleanup []
+job survivors []
+
+trial-1797583442249579100 ['--app5', '--autosave'] 1144748
+AssertionError
+job before cleanup []
+job survivors []
+
+trial-1797583459505549000 ['--app5', '--keys', '--extras'] 1042772
+job before cleanup []
+job survivors []
+
+trial-1797583478091246800 ['--app5', '--learn', '--native', '--hidden'] 1230392
+TimeoutError: <function <lambda> at 0x0000020730AF4F40>
+job before cleanup []
+job survivors []
+
+trial-1797583535036068500 ['--app5', '--updates'] 1279672
+update-a7175adf
+PASS window opened
+PASS automatic check
+old host 1337876 plan fields ['channel', 'clone', 'label', 'notes', 'old', 'release', 'target', 'wait_pid']
+PASS open window deferred automatic install
+PASS window running
+PASS window void window.pywebview.api.call('toggle_m
+PASS recording
+PASS window running
+PASS window void window.pywebview.api.call('check_up
+PASS 0.3.0 is ready
+PASS manual check deferred during meeting
+PASS window running
+PASS window void window.pywebview.api.call('toggle_m
+PASS update started
+PASS retained original helper 1247460
+old host exited seconds from log observation 2.032 bar still open False
+PASS post-update restart
+PASS healthy nonce, launcher pointer, result consumed
+2026-12-18 03:46:02,200 INFO yappr: Updating Yappr
+job before cleanup [1308832, 1030384, 1213540, 1106880, 1080092, 1300912, 1257180]
+job survivors []
+
+trial-1797583574999407600 ['--app5', '--autosave'] 1098168
+job before cleanup []
+job survivors []
+
+trial-1797583801826375200 ['--app5', '--migration'] 1069356
+job before cleanup []
+job survivors []
+both scratch migration services empty
+
+trial-1797583817853657200 ['--app5', '--keys', '--chunks'] 1323484
+TimeoutError: <function <lambda> at 0x0000022CCBC3C4A0>
+job before cleanup []
+job survivors []
+
+trial-1797583877175722300 ['--app5', '--learn', '--native', '--hidden'] 1162320
+AssertionError
+job before cleanup []
+job survivors []
+
+trial-1797583892436815300 ['--app5', '--updates'] 1281980
+update-08a9c22e
+PASS window opened
+PASS automatic check
+old host 1028988 plan fields ['channel', 'clone', 'label', 'notes', 'old', 'release', 'target', 'wait_pid']
+PASS open window deferred automatic install
+PASS window running
+PASS window void window.pywebview.api.call('toggle_m
+PASS recording
+PASS window running
+PASS window void window.pywebview.api.call('check_up
+PASS 0.3.0 is ready
+PASS manual check deferred during meeting
+PASS window running
+PASS window void window.pywebview.api.call('toggle_m
+PASS update started
+PASS retained original helper 1164904
+Shell_NotifyIconW delete success=true
+old host exited seconds from log observation 1.75 bar still open False
+PASS post-update restart
+PASS healthy nonce, launcher pointer, result consumed
+2026-12-18 03:52:00,405 INFO yappr: Updating Yappr
+job before cleanup [1101700, 1277432, 957888, 1262628, 1169992, 1303340, 1158908]
+job survivors []
+
+trial-1797583935389687500 ['--app5', '--keys', '--net'] 1264756
+TimeoutError: <function <lambda> at 0x000001D4A0097560>
+job before cleanup []
+job survivors []
+
+trial-1797583981074948200 ['--app5', '--keys', '--chunks'] 1319924
+job before cleanup []
+job survivors []
+
+trial-1797584013325127900 ['--app5', '--keys', '--queue'] 1225984
+TimeoutError: <function <lambda> at 0x000001A1E0A9F2E0>
+job before cleanup []
+job survivors []
+
+trial-1797584042526339200 ['--app5', '--learn', '--native', '--hidden'] 1135912
+job before cleanup []
+job survivors []
+
+trial-1797584060495580900 ['--app5', '--keys'] 1302120
+job before cleanup [1108576]
+job survivors []
+
+trial-1797584090734846900 ['--app5', '--keys', '--focus'] 1325964
+IndexError: list index out of range
+job before cleanup []
+job survivors []
+
+trial-1797584122781135200 ['--app5', '--keys', '--focus'] 1256688
+job before cleanup []
+job survivors []
+
+trial-1797584147655502900 ['--app5', '--keys', '--queue'] 1279248
+ConnectionAbortedError: [WinError 10053] An established connection was aborted by the software in your host machine
+job before cleanup []
+job survivors []
+
+trial-1797584352285964700 ['--app5', '--migration-fail'] 1289192
+job before cleanup []
+job survivors []
+
+trial-1797584358902201100 ['--app5', '--read', '--fallback-copy'] 1208904
+job before cleanup []
+job survivors []
+
+trial-1797584368809105500 ['--app5', '--notices'] 1205064
+job before cleanup []
+job survivors []
+
+trial-1797584388176165800 ['--app5', '--notices', '--error'] 1054284
+job before cleanup []
+job survivors []
+
+trial-1797584408187945800 ['--app5', '--launch-install'] 1170736
+PASS installer launched Yappr without NoStart, start logged in isolated profile
+job before cleanup [1128048]
+job survivors []
+
+trial-1797584427835865800 ['--app5', '--geometry'] 1141564
+AssertionError
+job before cleanup []
+job survivors []
+
+trial-1797584435001599400 ['--app5', '--restart-hidden'] 1279376
+job before cleanup []
+job survivors []
+
+trial-1797584463364563400 ['--app5', '--geometry'] 959700
+job before cleanup [1296036, 1070856]
+job survivors []

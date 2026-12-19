@@ -1,0 +1,14 @@
+Python host CPU before (%) 43.9
+0.6315551999999798
+0.6130041000000119
+0.6531479000000218
+Python interpreter peak working set in bytes 70823936
+Rust host CPU before (%) 27.4
+running 1 test
+37.4911ms
+20.0515ms
+16.8414ms
+test large_feed ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.08s
+Rust peak working set in bytes 10452992

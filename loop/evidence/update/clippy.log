@@ -1,0 +1,27 @@
+    Blocking waiting for file lock on package cache
+    Checking yappr v0.2.0 (C:\Users\<user>\AppData\Local\Temp\yu2-6abc07b\crates\app)
+warning: unused dependency `yappr-core`
+  --> crates\app\Cargo.toml:13:1
+   |
+13 | yappr-core = { path = "../core" }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `yappr-core`
+warning: unused dependency `yappr-stt`
+  --> crates\app\Cargo.toml:14:1
+   |
+14 | yappr-stt = { path = "../stt" }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the dependency on `yappr-stt`
+warning: unused dependency `yappr-tts`
+  --> crates\app\Cargo.toml:15:1
+   |
+15 | yappr-tts = { path = "../tts" }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the dependency on `yappr-tts`
+warning: `yappr` (manifest) generated 3 warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1m 52s
+exit=0

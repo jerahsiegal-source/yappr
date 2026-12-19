@@ -1,0 +1,224 @@
+binary sha256 30325e6bedd339d550ae6259fb64f87d9937a6c57db5db78bc2c86664605568a
+welcome Step 1 of 3
+Hi, I'm Yappr. Let's try it.
+
+Click in the box below, then hold Ctrl + Win and say something, like what you had for breakfast. Let go, and your word
+second instance exited True
+today {'dictations': 0, 'meetings': 0, 'next_meeting': None, 'timeline': [], 'words': 0}
+meetings []
+dictations []
+usage {'calls': 0, 'days_with_use': 0, 'projected_month_usd': 0, 'span_days': 1, 'tokens_in': 0, 'tokens_out': 0, 'usd': 0}
+google_status {'available': False, 'busy': False, 'connected': False, 'email': '', 'error': ''}
+last_dictation None
+loopback frames 310080 rate 48000 rms 0.2941127419471741
+notes {'has_transcript': True, 'id': '2026-12-17 2232 Meeting', 'sections': [{'heading': 'Summary', 'items': [{'text': '(fake summary)'}]}, {'heading': 'Next steps', 'items': [{'done': False, 'text': '(fake)'}]}], 'title': 'Meeting', 'when': 'Thursday, December 17, 2026 at 22:32'}
+binary sha256 30325e6bedd339d550ae6259fb64f87d9937a6c57db5db78bc2c86664605568a
+welcome Step 1 of 3
+Hi, I'm Yappr. Let's try it.
+
+Click in the box below, then hold Ctrl + Win and say something, like what you had for breakfast. Let go, and your word
+second instance exited True
+today {'dictations': 0, 'meetings': 0, 'next_meeting': None, 'timeline': [], 'words': 0}
+meetings []
+dictations []
+usage {'calls': 0, 'days_with_use': 0, 'projected_month_usd': 0, 'span_days': 1, 'tokens_in': 0, 'tokens_out': 0, 'usd': 0}
+google_status {'available': False, 'busy': False, 'connected': False, 'email': '', 'error': ''}
+last_dictation None
+page today
+page words
+page settings
+page notes
+binary sha256 285fc013905aae0e9d2f5a062a451eaf4f81ee596ec481c815430887a5c8645d
+welcome Step 1 of 3
+Hi, I'm Yappr. Let's try it.
+
+Click in the box below, then hold Ctrl + Win and say something, like what you had for breakfast. Let go, and your word
+second instance exited True
+today {'dictations': 0, 'meetings': 0, 'next_meeting': None, 'timeline': [], 'words': 0}
+meetings []
+dictations []
+usage {'calls': 0, 'days_with_use': 0, 'projected_month_usd': 0, 'span_days': 1, 'tokens_in': 0, 'tokens_out': 0, 'usd': 0}
+google_status {'available': False, 'busy': False, 'connected': False, 'email': '', 'error': ''}
+last_dictation None
+page today
+page words
+added ['Ada\nsounds like “a da”, “add a”\nRemove', '', '', 'ww']
+removed []
+page settings
+private inputs ['password', 'password']
+number validation ! Enter a number (1 or more). Nothing was saved.
+decline retention ['Keep notes and dictations for 1 day? Anything older is deleted for good.', '90']
+retained 90
+hidden False
+visible True
+page notes
+binary sha256 8cb658ed979c79b0a5253e7abbbacc95aa2763a0a2be2b3b712f32a177521919
+welcome Step 1 of 3
+Hi, I'm Yappr. Let's try it.
+
+Click in the box below, then hold Ctrl + Win and say something, like what you had for breakfast. Let go, and your word
+binary sha256 8cb658ed979c79b0a5253e7abbbacc95aa2763a0a2be2b3b712f32a177521919
+welcome Step 1 of 3
+Hi, I'm Yappr. Let's try it.
+
+Click in the box below, then hold Ctrl + Win and say something, like what you had for breakfast. Let go, and your word
+tap cancelled
+practice recognized ✓ That's it. Works in any app: email, chat, documents. matched True
+hands-free matched True
+binary sha256 8cb658ed979c79b0a5253e7abbbacc95aa2763a0a2be2b3b712f32a177521919
+welcome Step 1 of 3
+Hi, I'm Yappr. Let's try it.
+
+Click in the box below, then hold Ctrl + Win and say something, like what you had for breakfast. Let go, and your word
+second instance exited True
+today {'dictations': 0, 'meetings': 0, 'next_meeting': None, 'timeline': [], 'words': 0}
+meetings []
+dictations []
+usage {'calls': 0, 'days_with_use': 0, 'projected_month_usd': 0, 'span_days': 1, 'tokens_in': 0, 'tokens_out': 0, 'usd': 0}
+google_status {'available': False, 'busy': False, 'connected': False, 'email': '', 'error': ''}
+last_dictation None
+loopback frames 333600 rate 48000 rms 0.28415340185165405
+notes {'has_transcript': True, 'id': '2026-12-17 2252 Meeting', 'sections': [{'heading': 'Summary', 'items': [{'text': '(fake summary)'}]}, {'heading': 'Next steps', 'items': [{'done': False, 'text': '(fake)'}]}], 'title': 'Meeting', 'when': 'Thursday, December 17, 2026 at 22:52'}
+recovered 2026-12-17 2253 Meeting # Meeting
+
+Thursday, December 17, 2026 at 22:53
+
+[0:00:00] **Note:** _(the part below was recovered after Yappr was closed during the call)_
+
+[0:00:00] **Others:** This is how I'll sound when I read to you. Highlight any text, press Ctrl Alt X, and I'll read it aloud.
+
+
+today Today
+Notes
+My words
+Settings
+Today
+Thursday, December 17
+No meetings coming up
+Connect your calendar and Yappr will offer to take notes when one starts.
+Take n
+words Today
+Notes
+My words
+Settings
+My words
+
+Names and words Yappr should always spell your way. If it keeps writing something else instead, add that under “Sounds l
+settings Today
+Notes
+My words
+Settings
+Settings
+AI helper
+Spelling
+Meetings
+Read aloud
+General
+Shortcuts
+AI helper
+Tidy up my dictation with AI
+Fixes punctuation, “um”s
+notes Today
+Notes
+My words
+Settings
+Meetings
+Dictations
+TODAY
+Meeting
+22:53 · 1 min · 1 next step
+Meeting
+22:52 · 1 min · 1 next step
+Thursday, December 17, 2026 at 2
+completed
+binary sha256 8cb658ed979c79b0a5253e7abbbacc95aa2763a0a2be2b3b712f32a177521919
+welcome Step 1 of 3
+Hi, I'm Yappr. Let's try it.
+
+Click in the box below, then hold Ctrl + Win and say something, like what you had for breakfast. Let go, and your word
+clipboard restored True
+dictation interrupt True speed 1.4
+binary sha256 8cb658ed979c79b0a5253e7abbbacc95aa2763a0a2be2b3b712f32a177521919
+welcome Step 1 of 3
+Hi, I'm Yappr. Let's try it.
+
+Click in the box below, then hold Ctrl + Win and say something, like what you had for breakfast. Let go, and your word
+loopback frames 232800 rate 48000 rms 0.26138734817504883
+persisted af_heart 2.0
+meeting pinned private bytes 898605056
+priority classes [<Priority.NORMAL_PRIORITY_CLASS: 32>, <Priority.BELOW_NORMAL_PRIORITY_CLASS: 16384>] after 32
+sample 2x # Meeting
+
+Thursday, December 17, 2026 at 22:55
+
+[0:00:01] **Others:** It's how I'll sound when I ratio, lighting hacked press control all decks. Now read it aloud.
+
+
+after idle private bytes 209276928
+binary sha256 8cb658ed979c79b0a5253e7abbbacc95aa2763a0a2be2b3b712f32a177521919
+welcome Step 1 of 3
+Hi, I'm Yappr. Let's try it.
+
+Click in the box below, then hold Ctrl + Win and say something, like what you had for breakfast. Let go, and your word
+provider #wprov claude ['claude-haiku-5-5', 0.1, 0.5]
+provider #wprov openai ['gpt-4.1-nano', 0.1, 0.4]
+provider #prov claude ['claude-haiku-5-5', 0.1, 0.5]
+provider #prov openai ['gpt-4.1-nano', 0.1, 0.4]
+key fields ['password', '•••••••• (saved)', 'off']
+test Testing…
+reply ✓ Connected. Replied in 0.0 s It tidied the test to: “um so this is uh a quick test of the the cleanup”
+collapsed [False, '', 'to do']
+rewrite Writing…
+updated Summary updated
+binary sha256 dd16fb4ef586b1b63f71c77885c8b3c27f8cf5f6fca669fdd182c9c8e8c2ba62
+binary sha256 dd16fb4ef586b1b63f71c77885c8b3c27f8cf5f6fca669fdd182c9c8e8c2ba62
+welcome Step 1 of 3
+Hi, I'm Yappr. Let's try it.
+
+Click in the box below, then hold Ctrl + Win and say something, like what you had for breakfast. Let go, and your word
+tap cancelled
+practice recognized ✓ That's it. Works in any app: email, chat, documents. matched True
+welcome Step 1 of 3
+Hi, I'm Yappr. Let's try it.
+
+Click in the box below, then hold Ctrl + Win and say something, like what you had for breakfast. Let go, and your word
+render error Something went wrong showing this page.
+PAGES[page] is not a function
+Try again
+toast ms 2210.8000000044703
+binary sha256 dd16fb4ef586b1b63f71c77885c8b3c27f8cf5f6fca669fdd182c9c8e8c2ba62
+welcome Step 1 of 3
+Hi, I'm Yappr. Let's try it.
+
+Click in the box below, then hold Ctrl + Win and say something, like what you had for breakfast. Let go, and your word
+hands-free matched True
+binary sha256 dd16fb4ef586b1b63f71c77885c8b3c27f8cf5f6fca669fdd182c9c8e8c2ba62
+welcome Step 1 of 3
+Hi, I'm Yappr. Let's try it.
+
+Click in the box below, then hold Ctrl + Win and say something, like what you had for breakfast. Let go, and your word
+practice paste during meeting {'text': 'Please send the report today.', 'ts': '2026-12-18T04:09:43+00:00'}
+binary sha256 dd16fb4ef586b1b63f71c77885c8b3c27f8cf5f6fca669fdd182c9c8e8c2ba62
+welcome Step 1 of 3
+Hi, I'm Yappr. Let's try it.
+
+Click in the box below, then hold Ctrl + Win and say something, like what you had for breakfast. Let go, and your word
+tap cancelled
+practice recognized ✓ That's it. Works in any app: email, chat, documents. matched False
+hands-free matched False
+binary sha256 dd16fb4ef586b1b63f71c77885c8b3c27f8cf5f6fca669fdd182c9c8e8c2ba62
+welcome Step 1 of 3
+Hi, I'm Yappr. Let's try it.
+
+Click in the box below, then hold Ctrl + Win and say something, like what you had for breakfast. Let go, and your word
+tap cancelled
+practice recognized ✓ That's it. Works in any app: email, chat, documents. matched True
+hands-free matched False
+binary sha256 dd16fb4ef586b1b63f71c77885c8b3c27f8cf5f6fca669fdd182c9c8e8c2ba62
+welcome Step 1 of 3
+Hi, I'm Yappr. Let's try it.
+
+Click in the box below, then hold Ctrl + Win and say something, like what you had for breakfast. Let go, and your word
+tap cancelled
+practice recognized ✓ That's it. Works in any app: email, chat, documents. matched True
+hands-free matched True length 58

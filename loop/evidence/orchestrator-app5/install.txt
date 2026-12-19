@@ -1,0 +1,6 @@
+commit 4ecaf2310679463dfe038e63bd275f1a972f9444
+Yappr installed in C:\Users\<user>\Documents\Projects\Yappr-t3-loop\target\install (off)
+PASS shortcut and Run point at launcher, legacy shortcut gone, Python absent from PATH
+43CAE166D9255160BC0EA86DA644E08ACCB70BC6861E35D4CC1CAB825280374B
+1989C62FC590CF6B93F00CE616B4172B3BDD79CB12A6E5D0761C2B1831AE4285
+exit 0

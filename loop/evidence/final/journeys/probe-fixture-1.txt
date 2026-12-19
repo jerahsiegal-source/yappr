@@ -1,0 +1,83 @@
+trial-1797621528494308600 ['--fixture'] 496704
+trial ['--fixture'] 14:18:48 cpu 30.3 available MiB 8393
+binary sha256 371be97552c61ac9859bf0ff58f32e46155cf8bfb71ced01e837c3494160bbda
+host 497584 window 14550816
+welcome Step 1 of 3
+Hi, I'm Yappr. Let's try it.
+
+Click in the box below, then hold Ctrl + Win and say something, like what you had for breakfast. Let go, and your word
+second instance exited True
+today {'dictations': 0, 'meetings': 0, 'next_meeting': None, 'timeline': [], 'words': 0}
+meetings []
+dictations []
+usage {'calls': 0, 'days_with_use': 0, 'projected_month_usd': 0, 'span_days': 1, 'tokens_in': 0, 'tokens_out': 0, 'usd': 0}
+google_status {'available': False, 'busy': False, 'connected': False, 'email': '', 'error': ''}
+last_dictation None
+unfinished notes {'has_transcript': True, 'id': '2026-12-18 1418 Meeting', 'sections': [{'heading': '', 'items': [{'text': 'Notes are still being written…'}]}], 'title': 'Meeting', 'when': ''}
+notes {'has_transcript': True, 'id': '2026-12-18 1418 Meeting', 'sections': [{'heading': 'Summary', 'items': [{'text': '(fake summary)'}]}, {'heading': 'Next steps', 'items': [{'done': False, 'text': '(fake)'}]}], 'title': 'Meeting', 'when': 'Friday, December 18, 2026 at 14:18'}
+round trip # Meeting
+
+Friday, December 18, 2026 at 14:18
+
+[0:00:00] **Others:** Please send the report today.
+
+
+host 497860 window 12126060
+recovered 2026-12-18 1419 Meeting # Meeting
+
+Friday, December 18, 2026 at 14:19
+
+[0:00:00] **Note:** _(the part below was recovered after Yappr was closed during the call)_
+
+[0:00:00] **Others:** Please send the report today.
+
+
+today Today
+Notes
+My words
+Settings
+Today
+Friday, December 18
+No meetings coming up
+Connect your calendar and Yappr will offer to take notes when one starts.
+Take not
+words Today
+Notes
+My words
+Settings
+My words
+
+Names and words Yappr should always spell your way. If it keeps writing something else instead, add that under “Sounds l
+settings Today
+Notes
+My words
+Settings
+Settings
+AI helper
+Spelling
+Meetings
+Read aloud
+General
+Shortcuts
+AI helper
+Tidy up my dictation with AI
+Fixes punctuation, “um”s 
+notes Today
+Notes
+My words
+Settings
+Meetings
+Dictations
+TODAY
+Meeting
+14:19 · 1 min · 1 next step
+Meeting
+14:18 · 1 min · 1 next step
+Friday, December 18, 2026 at 14:
+completed
+2026-12-18 14:18:53,586 INFO yappr.runtime: voice model loaded in 1.0s
+2026-12-18 14:19:02,632 INFO yappr.runtime: meeting chunk 0 transcribed (1+1 segments)
+2026-12-18 14:19:13,508 INFO yappr.runtime: voice model loaded in 0.9s
+end cpu 47.5
+job before cleanup []
+job survivors []

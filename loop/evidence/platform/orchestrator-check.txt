@@ -1,0 +1,6 @@
+Orchestrator check after merging rust/t3-loop-platform (027a35d) into rust/t3-loop:
+- cargo test -p yappr -p yappr-core: all pass (app 18 + 1, core as before).
+- Mutation: hotkeys.rs hands-free event removed -> hotkeys::tests::shortcuts FAILED; restored -> pass.
+- Bar side-by-side screenshots (python left, rust right) reviewed for idle/listening/meeting: same size, layout, colours, Skip badge; only anti-aliasing differences.
+- Modules present: hotkeys, paste (clipboard snapshot/restore, focus checks, copy_selection), uia (focused, password, element_text, window_text, screen_read, Watcher), audio (mic + loopback FLAC tracks, fake mic/meeting env), bar (+tray, toast, balloon), window (wry child), pipe (named-pipe RPC), startup (Run entry, single-instance mutex).
+- Not yet verified live (phase 2 journeys): Notepad paste/selection, physical devices, tray clicks, higher DPI, registry migration.

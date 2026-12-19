@@ -1,0 +1,81 @@
+update-dbf34192
+PASS window opened
+PASS automatic check
+PASS open window deferred automatic install
+PASS window running
+PASS window void window.pywebview.api.call('toggle_m
+PASS recording
+PASS window running
+PASS window void window.pywebview.api.call('check_up
+PASS 0.3.0 is ready
+PASS manual check deferred during meeting
+PASS window running
+PASS window void window.pywebview.api.call('toggle_m
+PASS post-update restart
+PASS healthy nonce, launcher pointer, result consumed
+PASS window running
+PASS window void window.pywebview.api.call('save_set
+PASS disabled automatic updates
+PASS window running
+PASS window void window.pywebview.api.call('check_up
+PASS 0.4.0 is ready
+PASS couldn't update to 0.4.0
+PASS rollback badcheck
+PASS window running
+PASS window void window.pywebview.api.call('check_up
+PASS 0.5.0 is ready
+PASS couldn't update to 0.5.0
+PASS rollback crash
+PASS window running
+PASS window void window.pywebview.api.call('check_up
+PASS 0.6.0 is ready
+PASS couldn't update to 0.6.0
+PASS rollback hang
+PASS window running
+PASS window void window.pywebview.api.call('check_up
+PASS Yappr is up to date
+PASS window running
+PASS window void window.pywebview.api.call('check_up
+PASS Couldn't check for updates
+PASS window running
+PASS window void window.pywebview.api.call('check_up
+PASS 0.7.0 is out
+2026-12-18 14:16:07,617 INFO yappr.runtime: Yappr started
+2026-12-18 14:16:07,618 WARNING yappr.runtime: update URL override configured
+2026-12-18 14:16:08,496 INFO yappr.runtime: window opened (settings)
+2026-12-18 14:16:11,648 INFO yappr.runtime: voice model loaded in 1.0s
+2026-12-18 14:16:24,847 INFO yappr.runtime: STT model loaded in 1.7s
+2026-12-18 14:16:27,744 INFO yappr.runtime: notification: Yappr 0.3.0 is ready
+2026-12-18 14:16:31,274 INFO yappr.runtime: meeting chunk 0 transcribed (0+0 segments)
+2026-12-18 14:16:31,966 INFO yappr.runtime: Updating Yappr
+2026-12-18 14:16:35,317 INFO yappr.runtime: Yappr started
+2026-12-18 14:16:35,320 WARNING yappr.runtime: update URL override configured
+2026-12-18 14:16:35,584 INFO yappr.runtime: notification: Yappr updated to 0.3.0
+2026-12-18 14:16:36,288 INFO yappr.runtime: window opened (settings)
+2026-12-18 14:16:39,327 INFO yappr.runtime: voice model loaded in 1.0s
+2026-12-18 14:16:40,142 INFO yappr.runtime: notification: Yappr 0.4.0 is ready
+2026-12-18 14:16:40,807 INFO yappr.runtime: Updating Yappr
+2026-12-18 14:16:43,309 INFO yappr.runtime: Yappr started
+2026-12-18 14:16:43,310 WARNING yappr.runtime: update URL override configured
+2026-12-18 14:16:43,311 INFO yappr.runtime: notification: Yappr couldn't update to 0.4.0
+2026-12-18 14:16:44,189 INFO yappr.runtime: window opened (settings)
+2026-12-18 14:16:45,407 INFO yappr.runtime: notification: Yappr 0.5.0 is ready
+2026-12-18 14:16:45,641 INFO yappr.runtime: Updating Yappr
+2026-12-18 14:16:47,824 INFO yappr.runtime: Yappr started
+2026-12-18 14:16:47,825 WARNING yappr.runtime: update URL override configured
+2026-12-18 14:16:47,825 INFO yappr.runtime: notification: Yappr couldn't update to 0.5.0
+2026-12-18 14:16:48,761 INFO yappr.runtime: window opened (settings)
+2026-12-18 14:16:50,103 INFO yappr.runtime: notification: Yappr 0.6.0 is ready
+2026-12-18 14:16:50,320 INFO yappr.runtime: Updating Yappr
+2026-12-18 14:16:51,790 INFO yappr.runtime: voice model loaded in 1.0s
+2026-12-18 14:17:52,603 INFO yappr.runtime: Yappr started
+2026-12-18 14:17:52,604 WARNING yappr.runtime: update URL override configured
+2026-12-18 14:17:52,605 INFO yappr.runtime: notification: Yappr couldn't update to 0.6.0
+2026-12-18 14:17:53,367 INFO yappr.runtime: window opened (settings)
+2026-12-18 14:17:54,637 INFO yappr.updater: 0.6.0 didn't work here before; waiting for the next one
+2026-12-18 14:17:54,637 INFO yappr.runtime: notification: Yappr is up to date
+2026-12-18 14:17:56,282 INFO yappr.updater: update check failed: provider error
+2026-12-18 14:17:56,282 INFO yappr.runtime: notification: Couldn't check for updates
+2026-12-18 14:17:56,524 INFO yappr.runtime: voice model loaded in 0.9s
+2026-12-18 14:17:57,957 INFO yappr.runtime: notification: Yappr 0.7.0 is out
+

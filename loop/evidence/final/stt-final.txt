@@ -1,0 +1,3 @@
+Final speech code, commit 9625fe4, shipped onnxruntime.dll, against the saved Python output (stt/python0.json)
+dictation clips identical: 25/25
+meeting segments: python 67, rust 67, identical text and times within 10 ms: True

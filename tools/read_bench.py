@@ -10,14 +10,13 @@ from __future__ import annotations
 
 import argparse
 import json
-import sys
 import threading
 import time
 from pathlib import Path
 
 import numpy as np
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+# Set PYTHONPATH to the extracted f8eef60 tree (see crates/README.md).
 from yappr import tts  # noqa: E402
 from yappr.speech_text import clean_for_speech  # noqa: E402
 

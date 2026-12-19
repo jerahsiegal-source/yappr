@@ -1,0 +1,43 @@
+running 35 tests
+test reader_tests::fallback ... ok
+test reader_tests::early_cancel ... ok
+test reader_tests::bounds ... ok
+test text_tests::symbols ... ok
+test reader_tests::missing_model ... ok
+test text_tests::joined ... ok
+test text_tests::long ... ok
+test reader_tests::broken_device ... ok
+test text_tests::growth ... ok
+test text_tests::test_file_name_helper ... ok
+test reader_tests::pause ... ok
+test reader_tests::ordered ... ok
+test reader_tests::speed ... ok
+test reader_tests::normalization ... ok
+test reader_tests::bounded_queue ... ok
+test reader_tests::interrupt ... ok
+test text_tests::test_markdown_links_to_files_read_link_text ... ok
+test text_tests::test_markdown_symbols_not_read ... ok
+test text_tests::digits ... ok
+test text_tests::short_first ... ok
+test text_tests::test_real_ai_reply ... ok
+test text_tests::test_quoted_paths_with_spaces ... ok
+test text_tests::test_arrows_emoji_and_snake_case ... ok
+test text_tests::test_relative_windows_paths_and_dotfiles ... ok
+test text_tests::test_comparisons_and_spaced_slashes ... ok
+test text_tests::test_programming_symbols_read_sensibly ... ok
+test text_tests::test_code_blocks_skipped_inside_prose_but_read_when_alone ... ok
+test text_tests::test_unix_and_relative_paths ... ok
+test text_tests::test_words_with_slashes_are_left_alone ... ok
+test text_tests::test_urls_become_site_names ... ok
+test text_tests::test_slash_lists_in_prose_are_kept ... ok
+test text_tests::test_windows_paths_become_file_names ... ok
+test voice::native_tests::baseline_phonemes ... ok
+test text_tests::huge ... ok
+test reader_tests::stop ... ok
+
+test result: ok. 35 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.38s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

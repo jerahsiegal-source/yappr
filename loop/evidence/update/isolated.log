@@ -1,0 +1,47 @@
+   Compiling getrandom v0.4.4
+   Compiling windows-sys v0.61.2
+   Compiling fastrand v2.5.0
+   Compiling tempfile v3.27.0
+   Compiling yappr-update-tools v0.2.0 (C:\Users\<user>\.t3\worktrees\Voice-to-text\t3-218612ea-ad97e79d819683a8\packaging\native)
+    Finished `release` profile [optimized] target(s) in 10.71s
+     Running unittests ..\..\tools\update_host.rs (packaging\native\target\release\build\yappr-update-tools/5292a8c890eb3740\out\update_host-5292a8c890eb3740.exe)
+
+running 26 tests
+test update::tests::busy_always_defers ... ok
+test update::tests::ahead ... ok
+test update::tests::already_running ... ok
+test update::tests::commit_before_staging ... ok
+test update::tests::crash ... ok
+test update::tests::detached ... ok
+test update::tests::edited ... ok
+test update::tests::diverged ... ok
+test update::tests::fast_forward_only ... ok
+test update::tests::feature ... ok
+test update::tests::fork ... ok
+test update::tests::hang ... ok
+test update::tests::late_branch ... ok
+test update::tests::manual_ignores_idle_and_preference ... ok
+test update::tests::off ... ok
+test update::tests::late_commit has been running for over 60 seconds
+test update::tests::late_edit ... ok
+test update::tests::late_commit ... ok
+test update::tests::main_changes has been running for over 60 seconds
+test update::tests::releases_only has been running for over 60 seconds
+test update::tests::releases_only ... ok
+test update::tests::selfcheck_failure has been running for over 60 seconds
+test update::tests::skip_bad has been running for over 60 seconds
+test update::tests::selfcheck_failure ... ok
+test update::tests::main_changes ... ok
+test update::tests::started_during_install has been running for over 60 seconds
+test update::tests::started_during_install ... ok
+test update::tests::versions ... ok
+test update::tests::zip_link ... ok
+test update::tests::starts_new has been running for over 60 seconds
+test update::tests::unconfigured has been running for over 60 seconds
+test update::tests::unconfigured ... ok
+test update::tests::starts_new ... ok
+test update::tests::skip_bad ... ok
+
+test result: ok. 26 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 329.72s
+
+exit=0

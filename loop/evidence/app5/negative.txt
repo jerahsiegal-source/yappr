@@ -1,0 +1,59 @@
+Focused negative controls before restoration. See README for the altered behaviors.
+
+test
+test outlook_future_override ... FAILED
+  left: "Original"
+ right: "Moved"
+
+red
+test hotkeys::tests::repeats ... FAILED
+test hotkeys::tests::modifier_passthrough ... FAILED
+test update::schedule_defaults_and_overrides ... FAILED
+
+mutations
+test runtime::integration::selection_gates ... FAILED
+test runtime::integration::update_exclusion ... FAILED
+test regression::window_roundtrip ... FAILED
+test uia::settling_and_focus_loss ... FAILED
+test window::page ... FAILED
+test runtime::integration::watch_threshold ... FAILED
+test paste::tests::roundtrip ... FAILED
+test paste::tests::roundtrip ... FAILED
+test runtime::integration::capture_failures_and_recovery ... FAILED
+test runtime::integration::capture_failures_and_recovery ... FAILED
+test llm::tests::refuse_remote_http ... FAILED
+test llm::tests::monthly_usage ... FAILED
+test google_auth::tests::cancelled ... FAILED
+test google_auth::tests::connect_pkce_wrong_state ... FAILED
+test legacy_broken_settings ... FAILED
+test legacy_unfinished_grace ... FAILED
+test default_cleanup_budget ... FAILED
+test baseline_prompt_and_screen_limit ... FAILED
+
+red2
+test hotkeys::tests::consumed_chord ... FAILED
+test hotkeys::tests::callback_fail_open ... FAILED
+test hotkeys::tests::copy_sequence ... FAILED
+test bar::bar_fallbacks ... FAILED
+test hotkeys::tests::heals_and_resyncs ... FAILED
+test paste::injected_tag ... FAILED
+test runtime::integration::key_activity ... FAILED
+test uia::tests::document_scope ... FAILED
+test update::tests::manual_during_background ... FAILED
+test regression::window_roundtrip ... FAILED
+test meeting::recovery_isolates_failure_and_excludes_new_recordings ... FAILED
+test runtime::integration::queued_dictations_and_missing_screen ... FAILED
+test calendar_watch::calendar_fetch_schedule ... FAILED
+test google_auth::tests::refresh_revocation_and_source_preference ... FAILED
+test tests::model_lifecycle ... FAILED
+test reader::warm_poll ... FAILED
+test voice::warm_interval ... FAILED
+test reader_tests::late_cancel_retries_current_chunk ... FAILED
+
+learn-red
+test regression::simultaneous_learning_and_manual_word ... FAILED
+
+purge-red
+test runtime::housekeeping_interval ... FAILED
+test runtime::integration::context_and_announcements ... FAILED
+test runtime::integration::queued_target ... FAILED

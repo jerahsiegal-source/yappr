@@ -1,0 +1,4 @@
+﻿cargo clippy -p yappr-core -- -D warnings
+    Checking yappr-core v0.2.0 (C:\Users\<user>\.t3\worktrees\Voice-to-text\t3-1f020235-577cd054a5c1b506\crates\core)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 3.51s
+exit code 0
